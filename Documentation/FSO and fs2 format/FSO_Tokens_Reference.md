@@ -141,8 +141,8 @@ This section lists a subset of canonical flags generally useful for mission auth
 *   `special-warp` — Ship arrives via Knossos subspace node
 *   `stealth` — Is this particular ship stealth
 *   `friendly-stealth-invisible` — When stealth, don't appear on radar even if friendly
-*   `no-arrival-warp` — No arrival warp in effect
-*   `no-departure-warp` — No departure warp in effect
+*   `no-arrival-warp` — No arrival warp effect
+*   `no-departure-warp` — No departure warp effect
 *   `beam-protected` — Protected against beams
 *   `flak-protected` — Protected against flaks
 *   `laser-protected` — Protected against lasers (primaries)

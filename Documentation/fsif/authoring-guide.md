@@ -243,6 +243,7 @@ environment:
 - **Suns are still allowed.** They are visible inside the nebula and can be authored normally.
 - **The "at least 3 background nebula bitmaps" richness advisory does not apply** to full nebula missions.
 - **Increase visibility via design.** With reduced sensor range, players cannot easily navigate. Use visible `Terran NavBuoy` ships, clear HUD directives, and in-mission comms to guide the player, or create more compact missions. Do not rely on distant ships being visible or targetable.
+- **Silent arrivals/departures:** Add `no-arrival-warp` / `no-departure-warp` to a ship's or wing's `flags` to make it suddenly appear on arrival or suddenly disappear when `departure_cue` triggers (no warp effect) — useful in nebula missions.
 - Volumetric nebula is often used to simulate gas giant atmospheres or supernova remnant systems.
 
 **Dynamic nebula changes via SEXPs:**
