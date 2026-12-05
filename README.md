@@ -74,7 +74,9 @@ See `developer_setup.md` for virtual environment setup, dependency installation,
 
 ## Documentation for AI agents
 - `Documentation/index.md` — documentation home, index, navigation, and recommended reading order.
-- `Freespace Bibles/` — FreeSpace universe Bibles (full and condensed version)
+- `Freespace Bibles/` — FreeSpace universe Bibles:
+  - `Freespace Bibles/Freespace Universe Bible.txt` (full) — for the **FreeSpace Creative Writing Agent**.
+  - `Freespace Bibles/FS_Universe_Bible_Condensed.txt` (condensed) — for the **FSIF+FCIF Writing Agent** and **Single FSIF Mission Editing Agent**.
 
 ## Manuals for human users
 
