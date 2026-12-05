@@ -664,7 +664,16 @@ mission_flow:
       - text: "Rendezvous at Nav Buoy and scan the marked container. $h Rama will intercept - protect the $f{ GTC Fenris $}."
         voice_name: "Gacrux"
         icons: []
+```
 
+## Debriefings
+- FSO shows **every** stage whose `display_condition` is true; if none match, the debriefing is blank.
+- Never omit `display_condition` or use bare `( true )` — it fires on every outcome (including failures).
+- Primary-outcome stages must be **mutually exclusive and collectively exhaustive**: cover every conceivable end state — success, failure, any partial outcomes, and **premature player departure / AWOL** (exiting before primary objectives resolve). Use complementary conditions (e.g., `is-goal-true-delay` / `is-goal-false-delay` / `is-goal-incomplete`, or explicit `not` complements).
+- Secondary/bonus stages may be additive (appended alongside the primary outcome).
+
+```yaml
+mission_flow:
   debriefing:
     stages:
       - display_condition: |
@@ -675,10 +684,14 @@ mission_flow:
           ( has-departed-delay 0 "GTC Fenris 1" )
         text: "Excellent work, $rank $callsign. The convoy withdrew successfully and the $f{ GTC Fenris $} is safe."
         voice_name: "Gacrux"
+      - display_condition: |
+          ( and
+            ( not ( is-destroyed-delay 0 "GTC Fenris 1" ) )
+            ( not ( has-departed-delay 0 "GTC Fenris 1" ) )
+          )
+        text: "You jumped out before the $f{ GTC Fenris $} reached safety. Abandoning your post without authorization is unacceptable."
+        voice_name: "Gacrux"
 ```
-
-**Debriefing stage display_condition authoring note:**
-`display_condition` is optional. When omitted, it defaults to `( true )`, which causes the stage to display unconditionally after every mission outcome. Authors should provide a restrictive SEXP that precisely targets the intended outcome — a stage describing mission success should never use `( true )` (or omit the field), because that would cause it to display even after a failure. Prefer specific SEXPs such as `( is-event-true-delay "..." 0 )`.
 
 ## Briefing Room Grid View
 
@@ -1019,3 +1032,4 @@ After completing a mission file, confirm:
 - wings that need a fixed initial facing author `orientation` directly on the wing definition; wings that should face a named ship use a setup event with `set-object-facing-object`
 - direction vectors were sanity-checked so X/Z components were not swapped
 - the opening scene was reviewed for visually plausible battle lines, bomber approach vectors, and station/convoy facing
+- debriefing `display_condition`s cover every conceivable outcome with no gaps or contradictions

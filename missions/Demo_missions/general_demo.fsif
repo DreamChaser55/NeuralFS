@@ -292,6 +292,10 @@ mission_flow:
         text: "Outstanding work, pilot. Both the $f{ Dauntless $} and the $f{ Trent $} made it to the jump node safely."
         voice_name: "Gacrux"
       - display_condition: |
+          ( is-goal-incomplete "EscortConvoy" )
+        text: "You jumped out before the $f{ Dauntless $} and $f{ Trent $} cleared the node. Leaving the evacuation convoy unescorted is unacceptable."
+        voice_name: "Gacrux"
+      - display_condition: |
           ( is-cargo-known-delay 0 "ST Mahishi" )
         text: "Your scan of the Shivan transport provided us with valuable intelligence on their supply routes."
         voice_name: "Gacrux"

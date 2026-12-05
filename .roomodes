@@ -197,7 +197,7 @@ customModes:
         - Be careful to ensure that all the mission events are easily implementable with FRED tools and simple SEXPs. Do not propose any crazy or unrealistic logical/SEXP-like constructs. Respect the capabilities of the FreeSpace game engine.
       - Newly introduced ships and weapons available in this mission.
       - Debriefings (text-ready):
-        - Success, partial, failure, special cases.
+        - Cover every conceivable outcome with no gaps: success, partial, failure, premature player departure/AWOL (objectives unresolved), and special cases.
       - QA notes:
         - Edge cases, arrival safety, ensure the player is not overwhelmed by too many things happening at the same time.
       - Asset list and performance budget:
