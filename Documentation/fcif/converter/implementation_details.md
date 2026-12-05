@@ -171,9 +171,17 @@ Finally, the converter regex-scans the `.fsif` file for new `allow-ship` and `al
 - If an un-granted ship or weapon is used by the player in a mission whose FSIF was successfully parsed, an `[ERROR]` is emitted listing the missing items and providing actionable advice. The conversion process returns `False` and aborts.
 - If all player ships and weapons are covered across every parsed mission, an `[INFO]` confirmation is printed and the conversion proceeds.
 
+## Cross-Mission Consistency Checks & Unlock Audit
+
+After the fatal reference and loadout checks pass, `check_campaign_consistency()` runs three non-fatal cross-mission checks across all readable `.fsif` files in campaign order:
+
+1. **TTS Provider Consistency (`[WARNING]`)**: Collects all real `audio.tts_provider` values (`google`, `elevenlabs`, `inworld`; ignoring omitted/`none`) across campaign missions. If more than one real provider is mixed in the same campaign, emits a warning listing each provider and its missions.
+2. **Red-Alert Carry Parity (`[WARNING]`)**: For every mission (after the first) carrying the `red_alert` mission flag, compares ship and wing names flagged with `red_alert_carry` (including flags inherited from `ship_templates`) against the immediately preceding mission. Warns if a `red_alert` mission has no `red_alert_carry` entries or references `red_alert_carry` names not also flagged in the preceding mission.
+3. **Unlock-Event Audit (`[INFO]`)**: Logs which event grants each `allow-ship` or `allow-weapon` token in every mission so authors and AI agents can verify that every required unlock executes on the mission's advance path rather than an optional branch.
+
 ## Validation-Only (Log-Only) Mode
 
-`process_campaign(validate_only=True)` runs the full validation pipeline (steps 1–5 in the function's docstring) and short-circuits **before** calling `write_fc2()`, so no `.fc2` file is ever created.
+`process_campaign(validate_only=True)` runs the full validation pipeline (steps 1–6) and short-circuits **before** calling `write_fc2()`, so no `.fc2` file is ever created.
 
 The pipeline that runs in validate-only mode is identical to a normal conversion run:
 
@@ -182,6 +190,7 @@ The pipeline that runs in validate-only mode is identical to a normal conversion
 3. `check_campaign_advance_conditions()` — non-fatal unconditional-advancement warnings.
 4. `check_campaign_advance_condition_references()` — fatal reference check.
 5. `check_campaign_player_loadouts()` — fatal loadout check.
+6. `check_campaign_consistency()` — non-fatal TTS provider parity, `red_alert_carry` parity, and unlock-event audit logging.
 
 On clean validation the function logs:
 

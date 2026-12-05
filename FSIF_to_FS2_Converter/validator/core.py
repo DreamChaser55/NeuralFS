@@ -214,6 +214,8 @@ class Validator(
         self.validate_goals_and_directives()
         self.validate_directive_text_sexp_compatibility()
         self.validate_ship_vanish_departure_conflicts()
+        self.validate_player_ship_outcome_sexps()
+        self.validate_message_usage_and_speakers()
         self.validate_mission_balance()
 
         # Validate SEXP scalar styles (YAML block format check)

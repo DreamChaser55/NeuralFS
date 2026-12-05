@@ -813,6 +813,169 @@ def check_campaign_advance_conditions(fcif: 'FCIF'):
             logger.warning(f"Advance conditions check: Mission '{mission.filename}' has no advance conditions (success or failure goals/events) defined. It will advance unconditionally.")
 
 
+def _extract_red_alert_carry_names(fsif_data: dict) -> set[str]:
+    """Return ship and wing names carrying the ``red_alert_carry`` flag in an FSIF mapping."""
+    carried: set[str] = set()
+    entities = fsif_data.get('entities') or {}
+    if not isinstance(entities, dict):
+        return carried
+
+    templates_raw = entities.get('ship_templates') or {}
+    templates = {
+        k: v for k, v in templates_raw.items() if isinstance(v, dict)
+    } if isinstance(templates_raw, dict) else {}
+
+    def _has_carry_flag(obj: dict, template_name: Optional[str]) -> bool:
+        flags = obj.get('flags') or []
+        if isinstance(flags, list) and any(str(f).lower() == 'red_alert_carry' for f in flags):
+            return True
+        if template_name and template_name in templates:
+            tflags = templates[template_name].get('flags') or []
+            if isinstance(tflags, list) and any(str(f).lower() == 'red_alert_carry' for f in tflags):
+                return True
+        return False
+
+    ships_raw = entities.get('ships') or []
+    if isinstance(ships_raw, list):
+        for ship in ships_raw:
+            if not isinstance(ship, dict):
+                continue
+            name = ship.get('name')
+            tname = ship.get('template') if isinstance(ship.get('template'), str) else None
+            if isinstance(name, str) and name and _has_carry_flag(ship, tname):
+                carried.add(name)
+
+    wings_raw = entities.get('wings') or []
+    if isinstance(wings_raw, list):
+        for wing in wings_raw:
+            if not isinstance(wing, dict):
+                continue
+            wname = wing.get('name')
+            tname = wing.get('template') if isinstance(wing.get('template'), str) else None
+            if isinstance(wname, str) and wname and _has_carry_flag(wing, tname):
+                carried.add(wname)
+
+    return carried
+
+
+def check_campaign_consistency(fcif: 'FCIF', input_path: Path):
+    """Run non-fatal cross-mission consistency advisories and unlock audit logging.
+
+    Inspects every readable mission ``.fsif`` file in campaign order and reports:
+
+    1. **TTS provider consistency** (WARNING): flags when missions in the same
+       campaign mix multiple real ``audio.tts_provider`` values
+       (``google``, ``elevenlabs``, ``inworld``).
+    2. **Red-alert carry parity** (WARNING): when a mission sets the
+       ``red_alert`` mission flag, verifies that ``red_alert_carry`` ship/wing
+       names match entries carrying ``red_alert_carry`` in the immediately
+       preceding mission.
+    3. **Unlock-event audit** (INFO): logs which event grants each
+       ``allow-ship`` or ``allow-weapon`` token so authors/agents can verify
+       reachability on the mission's advance path.
+
+    Missing or unparseable FSIF files are silently skipped here because earlier
+    checks already warn or error on them.
+    """
+    real_providers = {"google", "elevenlabs", "inworld"}
+    providers_by_type: dict[str, list[str]] = {}
+    parsed_missions: list[tuple[str, Optional[dict]]] = []
+
+    for mission in fcif.missions:
+        fsif_path = _infer_fsif_path(input_path, mission)
+        if not fsif_path.exists() or not fsif_path.is_file():
+            parsed_missions.append((fsif_path.name, None))
+            continue
+        try:
+            with open(fsif_path, 'r', encoding='utf-8') as f:
+                data = yaml.safe_load(f)
+        except Exception:
+            parsed_missions.append((fsif_path.name, None))
+            continue
+        if not isinstance(data, dict):
+            parsed_missions.append((fsif_path.name, None))
+            continue
+
+        parsed_missions.append((fsif_path.name, data))
+
+        # 1. Collect real TTS providers
+        audio = data.get('audio') or {}
+        if isinstance(audio, dict):
+            raw_provider = audio.get('tts_provider')
+            if isinstance(raw_provider, str):
+                norm_provider = raw_provider.strip().lower()
+                if norm_provider in real_providers:
+                    providers_by_type.setdefault(norm_provider, []).append(fsif_path.name)
+
+        # 3. Log unlock-event audit entries
+        mission_flow = data.get('mission_flow') or {}
+        events = mission_flow.get('events') or [] if isinstance(mission_flow, dict) else []
+        if isinstance(events, list):
+            for idx, ev in enumerate(events):
+                if not isinstance(ev, dict):
+                    continue
+                formula = ev.get('formula')
+                if not isinstance(formula, str):
+                    continue
+                ev_name = ev.get('name') or f"(unnamed, index {idx})"
+                ships_granted = re.findall(r'\(\s*allow-ship\s+"([^"]+)"', formula)
+                weapons_granted = re.findall(r'\(\s*allow-weapon\s+"([^"]+)"', formula)
+                if ships_granted or weapons_granted:
+                    parts = []
+                    if ships_granted:
+                        parts.append(f"allow-ship: {ships_granted}")
+                    if weapons_granted:
+                        parts.append(f"allow-weapon: {weapons_granted}")
+                    logger.info(
+                        f"Campaign unlock audit: '{fsif_path.name}' event '{ev_name}' grants "
+                        + ", ".join(parts)
+                        + ". Verify this event executes on every advance path."
+                    )
+
+    # Emit TTS provider mismatch warning if multiple real providers are mixed
+    if len(providers_by_type) > 1:
+        summary = "; ".join(
+            f"{prov}: {', '.join(files)}"
+            for prov, files in sorted(providers_by_type.items())
+        )
+        logger.warning(
+            f"Campaign consistency check: multiple TTS providers are mixed across campaign missions ({summary}). "
+            f"Use a single consistent audio.tts_provider across all missions in a campaign."
+        )
+
+    # 2. Check red_alert + red_alert_carry parity between adjacent missions
+    for idx in range(1, len(parsed_missions)):
+        curr_name, curr_data = parsed_missions[idx]
+        prev_name, prev_data = parsed_missions[idx - 1]
+        if curr_data is None or prev_data is None:
+            continue
+
+        mission_info = curr_data.get('mission_info') or {}
+        flags = mission_info.get('flags') or [] if isinstance(mission_info, dict) else []
+        is_red_alert = isinstance(flags, list) and any(str(f).lower() == 'red_alert' for f in flags)
+        if not is_red_alert:
+            continue
+
+        curr_carry = _extract_red_alert_carry_names(curr_data)
+        prev_carry = _extract_red_alert_carry_names(prev_data)
+
+        if not curr_carry:
+            logger.warning(
+                f"Campaign consistency check: red_alert mission '{curr_name}' has no ships or wings "
+                f"with the 'red_alert_carry' flag. Verify whether carried ships/wings should be flagged "
+                f"in both '{prev_name}' and '{curr_name}'."
+            )
+        else:
+            missing_in_prev = sorted(curr_carry - prev_carry)
+            if missing_in_prev:
+                missing_str = ", ".join(f"'{n}'" for n in missing_in_prev)
+                logger.warning(
+                    f"Campaign consistency check: red_alert mission '{curr_name}' marks {missing_str} "
+                    f"with 'red_alert_carry', but they are not flagged with 'red_alert_carry' in the "
+                    f"preceding mission '{prev_name}'. Ensure carried ship/wing names match verbatim in both missions."
+                )
+
+
 def process_campaign(
     input_file: str,
     output_file: Optional[str] = None,
@@ -885,6 +1048,7 @@ def process_campaign(
             return False
         if not check_campaign_player_loadouts(fcif_data, input_path):
             return False
+        check_campaign_consistency(fcif_data, input_path)
 
     # Validation-only / log-only mode: return here without writing FC2.
     if validate_only:

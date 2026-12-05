@@ -268,6 +268,20 @@ class BriefingChecksMixin:
             if validate_voice_names and stage.voice_name and stage.voice_name not in self.voices:
                 self.log_error(f"Debriefing stage {i+1} uses unknown voice_name '{stage.voice_name}'")
 
+        # Advisory coverage check: a mission with Primary goal(s) and only 1 debriefing
+        # stage very likely omits failure, partial, or premature-departure (AWOL) coverage.
+        has_primary_goal = any(
+            (getattr(g, "type", "") or "").lower() == "primary"
+            for g in self.mission.goals
+        )
+        if has_primary_goal and len(self.mission.debriefing.stages) == 1:
+            self.log_warning(
+                "Mission defines Primary goal(s) but has only 1 debriefing stage. "
+                "Debriefings should cover all conceivable outcomes (success, failure, "
+                "partial completion, and premature player departure / AWOL) with mutually "
+                "exclusive, collectively exhaustive display_condition SEXPs."
+            )
+
     def validate_command_briefing(self):
         """
         Validate command briefing stage definitions.

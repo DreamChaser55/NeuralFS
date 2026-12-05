@@ -34,7 +34,7 @@ pip install -e ".[dev,google-tts,elevenlabs-tts,inworld-tts]"
 python -m pytest
 ```
 
-This automatically discovers tests under `FSIF_to_FS2_Converter/tests/`, `FCIF_to_FC2_Converter/tests/`, and `Fiction_Viewer_Validator/tests/`.
+This automatically discovers tests under `FSIF_to_FS2_Converter/tests/`, `FCIF_to_FC2_Converter/tests/`, `Fiction_Viewer_Validator/tests/`, and `tests/`.
 
 ## 4. Run a Python syntax check
 

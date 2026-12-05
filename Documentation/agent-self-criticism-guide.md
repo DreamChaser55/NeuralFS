@@ -1,0 +1,132 @@
+# NeuralFS Agent Self-Criticism Guide
+
+This guide defines the shared iterative self-criticism protocol, defect taxonomy, domain rubrics, and worked anti-pattern checks used by all three NeuralFS AI agents:
+- **FreeSpace Creative Writing Agent** (`freespace-creative-writing-agent`)
+- **FSIF+FCIF Writing Agent** (`fsif-fcif-writing-agent`)
+- **Single FSIF Mission Editing Agent** (`single-fsif-mission-editing-agent`)
+
+Its goal is to catch narrative, logical, gameplay, continuity, and FSO-engine defects *before* advancing stages, writing mission files, or declaring work complete—without wasting context window budget on unbounded or repetitive self-reflection.
+
+---
+
+## 1. Universal Self-Criticism Loop
+
+Every agent runs the same 5-step refinement cycle at each mandatory gate:
+
+1. **Adversarial Role Shift**: Step out of *Author* mindset and adopt a skeptical reviewer persona:
+   - Creative Writing Agent: *Lead Campaign Editor & FSO Implementability Auditor*.
+   - FSIF/FCIF Writing & Editing Agents: *FSO Veteran Playtester & SEXP/Logic Auditor*.
+2. **Evidence-Based Rubric Audit (Anti-Rubber-Stamping)**: Never wave a draft through with *"looks good."* Check every rubric item for the current gate and actively hunt for failure modes, edge cases, and silent assumptions.
+3. **3-Tier Defect Triage**:
+   - **Critical (Blocker)**: Hard validator errors, canon/era violations, mission soft-locks, missing or broken debriefing coverage (including AWOL), invalid or broken SEXP logic, unimplementable MDD mechanics, unintended regressions in existing missions, or unreachable campaign unlocks. **Must be 0 to proceed.**
+   - **Major (Quality)**: Distance-vs-timing implausibility, dead speakers or `<any wingman>` voice mismatches, duplicated or contradictory briefing text, unjustified converter warnings, MDD-to-FSIF fidelity drops, Insane-difficulty balance flaws, or pacing fatigue. **Must be 0 to proceed.**
+   - **Minor (Polish)**: Prose tightening, phrasing polish, or minor aesthetic tweaks. Fix opportunistically; never stall convergence over minor items.
+4. **Targeted Revision & Re-Verification**: Fix root causes rather than papering over symptoms. After revising, re-check every affected section (and re-run validators such as `--validate-only`) so fixes do not introduce regressions.
+5. **Bounded Convergence & Token Discipline**:
+   - **Exit criteria**: `0 Critical`, `0 Major`, clean validator pass (when applicable), and every remaining advisory warning either fixed or explicitly justified.
+   - **Hard cap**: At most **3 critique-and-revise cycles** per gate/artifact. If defects remain at cycle 3:
+     - In collaborative workflows, surface the exact remaining tradeoffs to the user and ask for direction.
+     - In autonomous workflows, select the safest canonical/playable fallback and log the tradeoff briefly.
+   - **Compact reporting**: Keep visible self-critique notes terse (structured bullets listing defects found, fixes applied, and any justified warnings) so long campaigns do not exhaust the context window.
+
+---
+
+## 2. Part A — FreeSpace Creative Writing Agent Rubrics
+
+Run the self-criticism loop **before every approval gate in BOTH Collaborative and Autonomous modes** (polish the draft before asking the user in Collaborative mode; iterate to convergence before advancing in Autonomous mode).
+
+### Stage 1: Campaign Pitches
+- All 3–5 pitches are genuinely distinct in premise, tone, and operational theater (not cosmetic reskins).
+- No beat-for-beat retreads of retail FS1/Silent Threat plotlines.
+- Central dramatic question, stakes, and twists feel surprising yet earned in hindsight.
+- Strict FS1-era compliance: no capital beam cannons, no corvettes, valid node connections (or explicitly justified unstable nodes), no branched campaigns or persistent variables.
+
+### Stage 2: Campaign Bible
+- Dates, timeline windows, and node routes are internally consistent and cite canonical geography.
+- Every named ship and wing uses valid faction prefixes (`GTF`, `GTB`, `GTC`, `GTD`, `PVF`, `PVB`, `PVC`, `PVD`, `SF`, `SB`, `SC`, `SD`) and canonical wing pools with zero name collisions.
+- Era rules respected: shield/subspace constraints, Shivan Lovecraftian silence (unless opted out), coherent antagonist motivation, and clear protagonist arc.
+
+### Stage 3: Mission List
+- Varied mission types and pacing (avoid back-to-back identical mission profiles or unspaced difficulty spikes).
+- Logical ship and weapon introduction curve aligned with mission escalating stakes.
+- Command Briefings and Fiction Viewer entries placed at high-impact narrative junctures, not redundantly repeating mission briefings.
+- Every major plot setup has an explicit payoff mission.
+
+### Stage 4: Detailed Mission Design Documents (MDDs) & Stories
+Check all three dimensions on **every** MDD before advancing:
+1. **Narrative & Voice**:
+   - No duplicated sentences or redundant exposition across Command Briefing and Mission Briefing stages.
+   - Crisp GTA/PVN military tone; distinct, consistent personas; Fiction Viewer story (`missionname_story.txt`) reads as clean standalone prose with zero meta-notes, headers, or the internal phrase `"Fiction Viewer"`.
+2. **FSO/FSIF Implementability Audit (Critical)**:
+   - **No dynamic string placeholders** in dialogue (e.g., never write `[Name of lost pilot]` or `[number]` — FSO message strings are static text).
+   - **Distance-vs-timing sanity math**: Check that fighter travel time (`distance / ~65-80 m/s`) matches dialogue timing. Never trigger *"weapons ineffective!"* 10 seconds after enemies spawn 8 km away.
+   - **Realistic ship roles & capabilities**: Escape pods (`GTEP Hermes`) do not have subspace drives; freighters carry docked cargo containers rather than internal `cargo` strings; player ships cannot trigger downstream logic after death/departure.
+   - **Alive-speaker safety**: Never require a ship that may already be destroyed to deliver critical dialogue unless an explicit fallback speaker is specified.
+   - **Engine realism**: All mission events must be cleanly expressible with standard FRED/FSO mission logic (no unimplementable custom UI, cutscenes, or persistent-variable dependencies).
+3. **Outcomes & Balance**:
+   - **Complete debriefing matrix**: Cover success, partial outcomes, failure, **premature player departure / AWOL** (objectives unresolved), and special cases with zero logical gaps or contradictions.
+   - **Insane-difficulty fairness**: Verify intercept windows, escort survivability, and weapon effectiveness against enemy shields (remember the player is not clairvoyant).
+
+### Stage 5: Campaign-Wide QA Audit
+- **Continuity**: Destroyed ships stay destroyed; dates strictly ascend; recurring characters and star systems stay consistent.
+- **Payoffs & Balance**: Every setup pays off; difficulty spikes are spaced; unlock pacing matches combat demands.
+- **Packaging hygiene**: `Campaign_Bible.txt`, all Act folders, MDD `.txt` files, and `missionname_story.txt` files follow exact naming conventions.
+
+---
+
+## 3. Part B — FSIF+FCIF Writing & Editing Agent Rubrics
+
+### Gate 1: Fiction Viewer Audit
+- Validate with `python Fiction_Viewer_Validator/fiction_viewer_validator.py <story.txt>` until zero errors and zero warnings remain.
+- Confirm no leaked MDD headers, developer notes, or stage labels; verify color tags (`$f`, `$h`, `$V`, `$y`) match faction usage in mission briefings and close cleanly with `$}`.
+
+### Gate 2: Implementation Plan Critique (Before Writing YAML)
+Critique `<basename>_implementation_plan.md` adversarially before authoring or editing `.fsif`/`.fcif`:
+- **Source / Request Fidelity**: Every MDD beat or user requirement is mapped (or any FSO-driven adjustment is explicitly documented).
+- **SEXP Signature Verification**: Every planned SEXP operator, argument order, ship-vs-wing compatibility, and AI goal priority is verified against `Documentation/FSO SEXPs/`. Confirm no event/goal-referencing SEXPs in `hud_directive_text` events and no `ship-vanish` vs. departure-check conflicts.
+- **Debriefing Truth Table**: Draft the exact boolean partition of `display_condition`s in the plan and confirm mutual exclusivity + collective exhaustiveness (success, partial, failure, premature AWOL departure).
+- **3D Spatial & Timing Math**: Check non-flat Y variation, mission scale (<20 km overall, <10 km enemy wing `arrival_distance`), opening sightlines/orientations, and travel-time vs. message-delay alignment.
+- **Campaign Unlock Reachability**: Any `allow-ship` / `allow-weapon` needed for the next mission must live in an event guaranteed to fire on the mission's advance path.
+- **Regression Blast Radius (Editing Agent)**: When editing an existing mission/campaign, list every untouched event, goal, message, debriefing stage, briefing icon, or parent `.fcif` advance condition/loadout that could be affected.
+
+### Gate 3: Automated Validation + 5-Path Mental Playtest
+1. **Iterative Validation (`--validate-only`)**:
+   - Run `python FSIF_to_FS2_Converter/fsif_to_fs2.py <file.fsif> --validate-only` during fix iterations.
+   - Fix **every error** and **every warning**. A warning may remain *only* with an explicit written justification grounded in intentional mission design.
+2. **5-Path Mental Playtest** (trace step-by-step *after* `--validate-only` passes):
+   - **Path A — Happy Path**: Start (`t=0`) → opening sightlines & orientations → arrival cues → HUD directives → comms → primary/secondary/bonus goals → departure. Confirm no distance check or goal formula can evaluate true at `t=0` prematurely, and no event chain can soft-lock.
+   - **Path B — Premature Departure / AWOL**: Simulate pressing `Alt-J` at `t=10s` and mid-mission before primary objectives resolve. Trace every debriefing `display_condition` to verify **exactly one** AWOL/failure stage triggers—never a blank debrief and never praise for unreached combat beats.
+   - **Path C — Primary Failure & Partial Outcomes**: Simulate losing key escort ships, failing primary goals, and completing subsets of secondary/bonus objectives. Confirm debriefings, goals, and directives stay mutually consistent.
+   - **Path D — Speaker Death & Voice Cast**: Check every `send-message*` call:
+     - Can the named sender already be dead when the event fires? If so, guard it or use a reliable fallback.
+     - For `<any wingman>`, verify the voice fits all surviving wing members (avoid assigning a distinctly female voice to `<any wingman>` if male wingmen are the only likely speakers, or name a surviving wingman / `#Command` explicitly).
+     - Confirm consistent `voice_name` casting for recurring characters and `#Command` across the campaign.
+   - **Path E — Spatial, Timing, Visual & Balance Check**:
+     - Travel-time math: `arrival_distance / fighter_speed` vs. combat-message delays.
+     - Briefing schematic matches actual layout and **never spoils** surprise arrivals/ambushes.
+     - Escort flag covers mission-critical large ships; HUD directives match important goals.
+     - Same star system across missions keeps consistent `suns`, `background_bitmaps`, and `ambient_light_level` palette.
+3. **Final Conversion**: Once `0 Critical` and `0 Major` remain, run full `fsif_to_fs2.py` (without `--validate-only`) to produce `.fs2`.
+
+### Gate 4: FCIF & Cross-Mission Campaign Audit
+1. Run `python FCIF_to_FC2_Converter/fcif_to_fc2.py <file.fcif> --validate-only` and resolve all errors/warnings.
+2. Audit across all mission `.fsif` files + `.fcif`:
+   - **Unlock Reachability**: Review the converter's unlock audit log and verify every `allow-ship` / `allow-weapon` needed by Mission `N+1` runs on *every* victory path satisfying Mission `N`'s advance condition (never trapped in an optional/secondary event).
+   - **Advance ↔ Debriefing Alignment**: Failing a mission's FCIF advance condition must show a failure/repeat debriefing; passing it must show a victory debriefing.
+   - **Red-Alert Parity**: For any `red_alert` mission, verify `red_alert_carry` ship names match verbatim in both Mission `N` and Mission `N+1`.
+   - **Campaign Continuity**: Consistent `audio.tts_provider`, consistent recurring character voices, and coherent star-system environments across missions.
+3. Run full `fcif_to_fc2.py` conversion to produce `.fc2`.
+
+---
+
+## 4. Part C — Worked Anti-Pattern Examples
+
+Use these concrete traps as quick sanity checks during critique passes:
+
+| Silent Defect | Why Converters Miss It | How to Fix |
+|---|---|---|
+| **AWOL Debriefing Gap**: Debriefing only checks `( not ( has-departed-delay 0 "Pod 1" ) )` and says *"You faced terrifying Shivan shields."* | Structurally valid SEXP; not `( true )`. | Gate the post-engagement failure debrief on `( has-arrived-delay 0 "Brahma" )` (or equivalent engagement event) and add a dedicated AWOL stage when `( not ( has-arrived-delay 0 "Brahma" ) )` or `( is-goal-incomplete "Primary" )`. |
+| **Impossible Message Timing**: Enemy wing arrives 10 km away; wingman yells *"Direct hits, no effect!"* via `( has-arrived-delay 10 "Brahma" )`. | Valid SEXP syntax and timing operator. | Trigger combat-reaction comms on proximity `( < ( distance "Alpha 1" "Brahma 1" ) 1800 )` or hull/shield damage, not raw arrival delay when spawn distance is several kilometers. |
+| **Unlock Trapped on Optional Branch**: `allow-ship "GTF Valkyrie"` placed inside a Bonus-goal event, while Mission 2 requires `GTF Valkyrie` in Alpha wing. | FCIF loadout scanner sees `allow-ship` in the file and passes. | Place campaign-required `allow-ship`/`allow-weapon` calls in the event that satisfies the mission's FCIF advance condition (or a guaranteed mission-start / primary-completion event). |
+| **Player-Ship Destruction Trigger**: Event checks `( is-destroyed-delay 0 "Alpha 1" )` to trigger a failure message or goal update. | Valid ship name and SEXP syntax. | Never check player destruction/departure for downstream logic—FSO ends the mission immediately when the player dies or jumps out. |
+| **Unintended Regression During Edit**: Renaming primary goal `"Escort Convoy"` to `"Protect Convoy"` in `.fsif` without updating the campaign `.fcif`. | Single-mission `fsif_to_fs2.py` passes cleanly. | In Editing Agent Gate 1 & Gate 2, check whether the mission belongs to a campaign and verify/run `fcif_to_fc2.py --validate-only` when event/goal/loadout names change. |

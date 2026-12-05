@@ -26,6 +26,7 @@ testpaths = [
     "FSIF_to_FS2_Converter/tests",
     "FCIF_to_FC2_Converter/tests",
     "Fiction_Viewer_Validator/tests",
+    "tests",
 ]
 # Suppress the .pytest_cache noise from the FSIF_to_FS2_Converter sub-directory.
 norecursedirs = [".git", ".venv", "__pycache__", "*.egg-info", "build", "dist"]

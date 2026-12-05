@@ -7,7 +7,7 @@ This guide will walk you through the campaign creation process with NeuralFS usi
 2. Open the Zoo Code extension.
 3. Select the "Freespace Creative Writing Agent" as the interaction mode.
 4. Copy the initial prompt from `VS Code prompts/freespace creative writing agent.txt` and paste it into Zoo Code.
-5. Add your campaign concept to the prompt and send it. The agent will ask how you would like to collaborate: choose `Collaborative mode` (the agent pauses for your approval after each significant phase, which is the default) or `Autonomous mode` (the agent proceeds through all stages without waiting, self-critiquing at each gate).
+5. Add your campaign concept to the prompt and send it. The agent will ask how you would like to collaborate: choose `Collaborative mode` (the agent self-critiques and polishes each stage before pausing for your approval, which is the default) or `Autonomous mode` (the agent runs the full self-criticism loop at each gate until zero Critical/Major defects remain and proceeds automatically).
 6. Wait until the FreeSpace Creative Writing Agent finishes its work. When it is done, there should be a new folder named after your campaign, containing the Campaign Bible and another folder with detailed mission design documents in natural language. If there is any fiction viewer content, it will be in separate text files in the same folder, using the naming pattern `missionname_story.txt`.
 
 Note: Using AI for this phase is optional. If you prefer to write your own Campaign Bible and mission design documents, you can skip this phase and proceed to the next one.
@@ -16,8 +16,7 @@ Note: Using AI for this phase is optional. If you prefer to write your own Campa
 1. Start a new task in Zoo Code to clear the context window. Switch the interaction mode to "FSIF+FCIF Writing Agent".
 2. Copy the initial prompt from `VS Code prompts/fsif+fcif writing agent.txt` and paste it into Zoo Code.
 3. Replace the `<write_campaign_folder_name_here>` placeholder in the prompt with the name of the campaign folder created by the creative writing agent.
-4. Send the prompt and wait until the agent finishes its work. When it is done, there should be:
-   - A new `/plans/` folder inside your campaign folder, containing one implementation plan `.md` file per mission.
+4. Send the prompt and wait until the agent finishes its work. For each mission, it plans, self-critiques the plan, writes `.fsif`, runs `--validate-only` plus a 5-path mental playtest, converts to `.fs2`, and cleans up the transient plan file; after all missions convert, it writes and cross-audits the `.fcif` campaign file. When it is done, there should be:
    - A new `/fsif/` folder inside your campaign folder, containing the `.fsif` files and converted `.fs2` files for all the missions.
    - A `.fcif` campaign definition file and a converted `.fc2` campaign file inside your campaign folder.
 

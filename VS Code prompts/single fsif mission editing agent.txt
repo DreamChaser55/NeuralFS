@@ -6,6 +6,7 @@ Freespace Universe Bible (condensed):
 NeuralFS:
 @/README.md 
 @/Documentation/index.md 
+@/Documentation/agent-self-criticism-guide.md 
 
 FSIF:
 @/Documentation/fsif/specification.md 

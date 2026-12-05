@@ -149,11 +149,11 @@ The validator is structured as a single `Validator` class built using a Python M
 | Mixin (`validator/*.py`) | Primary responsibilities |
 |---|---|
 | `ascii_checks` | ASCII-only enforcement and double-quote prohibition in XSTR text for all FSO-facing string fields |
-| `sexp_checks` | SEXP parenthesis balance, YAML comment leakage, token length, basic operator validity; directive-text SEXP compatibility; `ship-vanish` vs. departure-check conflict advisory |
+| `sexp_checks` | SEXP parenthesis balance, YAML comment leakage, token length, basic operator validity; directive-text SEXP compatibility; `ship-vanish` vs. departure-check conflict advisory; player-ship destruction/departure SEXP advisory; unused-message and pre-destroyed-speaker advisories |
 | `spatial` | Mission scale and 3D design advisories; hyperspace spawn collisions; waypoint path collisions; shared waypoint order conflicts |
 | `ship_wing_checks` | Ship class/team/flag/AI class/weapon compatibility/hardpoint validation; wing count and flag checks; standalone wing-name pattern advisory; docking pair validation; reinforcement reference validation; arrival/departure anchor validation with fighterbay check; player setup and start-ship validation; large-ship escort recommendation |
 | `environment` | Sun, background bitmap, and full-nebula token validation; asteroid/debris field object-variant and target-ship validation |
-| `briefing` | Span-style tag balancing; text-styling scope and mission-level color-tag presence checks; briefing stage voice/icon/proximity validation; debriefing stage condition and voice validation; command briefing stage voice validation |
+| `briefing` | Span-style tag balancing; text-styling scope and mission-level color-tag presence checks; briefing stage voice/icon/proximity validation; debriefing stage condition, voice, and single-stage coverage validation; command briefing stage voice validation |
 | `misc` | Global name uniqueness and length enforcement (Objects, Events, Goals, Messages namespaces); mission-info flag validation; message voice-name validation; audio music-token validation; goals-vs-directives count advisory |
 | `balance` | Advisory mission combat-balance check: tallies allied/enemy combat scores (including wing waves, shield and AI-class modifiers) and warns when one side outweighs the other by >= 50 % |
 
@@ -259,6 +259,7 @@ The validator checks the following areas:
 
 #### **Debriefing Integrity**:
 *   **Trivial `( true )` condition**: Warns if any debriefing stage uses `( true )` as its `display_condition`. An always-true condition causes the stage to display regardless of the mission outcome.
+*   **Single-stage coverage advisory**: Warns when a mission defines Primary goal(s) and `debriefing.stages` has only 1 stage. Missions with primary objectives should cover all conceivable outcomes (success, failure, partial completion, and premature player departure / AWOL) with mutually exclusive, collectively exhaustive `display_condition` SEXPs.
 
 #### **Directive Text SEXP Compatibility**:
 *   **Event/goal-referencing SEXPs in directive formulas**: Warns if an event with a `hud_directive_text` uses `is-event-true-delay`, `is-event-false-delay`, `is-event-true-msecs-delay`, `is-event-false-msecs-delay`, `is-goal-true-delay`, or `is-goal-false-delay` in its formula.
@@ -266,6 +267,15 @@ The validator checks the following areas:
 #### **`ship-vanish` vs. Departure-Check Conflicts**:
 *   Warns if a ship targeted by `ship-vanish` in any event — or a wing containing such a ship — is also checked by a departure-tracking SEXP (`has-departed`, `has-departed-delay`, `destroyed-or-departed-delay`, `percent-ships-departed`, `depart-node-delay`, `time-ship-departed`, or `time-wing-departed`) in any event, goal, ship/wing arrival or departure cue, or debriefing `display_condition`.
 *   Because `ship-vanish` removes a ship without logging a departure, those departure checks will never trigger for the vanished ship. The warning is advisory and does not abort conversion.
+
+#### **Player-Ship Destruction/Departure SEXP Checks**:
+*   Warns if `is-destroyed`, `is-destroyed-delay`, `has-departed`, or `has-departed-delay` checks `player_setup.start_ship` in any event formula, goal formula, ship/wing arrival or departure cue, or debriefing `display_condition`.
+*   FreeSpace ends the mission immediately when the player ship is destroyed or departs, so downstream logic checking player destruction or departure cannot trigger as intended. The warning is advisory and does not abort conversion.
+
+#### **Unused Messages & Pre-Destroyed Message Speakers**:
+*   **Unused messages**: Warns if a message defined in `mission_flow.messages` is never referenced by any `send-message`, `send-message-list`, `send-random-message`, or `training-msg` SEXP in any event.
+*   **Pre-destroyed speakers**: Warns if any `send-message`, `send-message-list`, or `send-random-message` SEXP specifies a ship with `destroyed_before_mission_seconds > 0` as the message sender. Pre-destroyed wreckage cannot transmit comms in FSO.
+*   Both checks are advisory and do not abort conversion.
 
 #### **Briefing Integrity**:
 *   **Teams**: Validates `icon.team` against allowed factions (Friendly, Hostile, Unknown).
