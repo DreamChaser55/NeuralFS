@@ -987,6 +987,7 @@ Use `destroyed_before_mission_seconds` to create ship debris at mission start. T
 - Check that goal formulas are not already true at mission start.
 - Events with `hud_directive_text` must use directly-evaluable conditions, not `is-event-true-delay`, `is-event-false-delay` (see Events section above).
 - Operator `is-destroyed-delay` or `has-departed-delay` must never check the player ship. FreeSpace ends the mission immediately when the player ship is destroyed or departs, so this condition can never trigger any downstream logic.
+- `ship-vanish` removes a ship without logging a departure, so departure checks (`has-departed-delay`, `destroyed-or-departed-delay`, `percent-ships-departed`, etc.) will never trigger for it. Use normal warp-out (`departure_cue` / `ai-warp-out`) if departure tracking is needed, or chain off the vanishing event (`is-event-true-delay`).
 
 ### Docking
 - See the dedicated Docking section above for rules and the worked example.

@@ -213,6 +213,7 @@ class Validator(
         self.validate_audio()
         self.validate_goals_and_directives()
         self.validate_directive_text_sexp_compatibility()
+        self.validate_ship_vanish_departure_conflicts()
         self.validate_mission_balance()
 
         # Validate SEXP scalar styles (YAML block format check)

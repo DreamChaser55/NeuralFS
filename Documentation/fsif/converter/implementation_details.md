@@ -149,7 +149,7 @@ The validator is structured as a single `Validator` class built using a Python M
 | Mixin (`validator/*.py`) | Primary responsibilities |
 |---|---|
 | `ascii_checks` | ASCII-only enforcement and double-quote prohibition in XSTR text for all FSO-facing string fields |
-| `sexp_checks` | SEXP parenthesis balance, YAML comment leakage, token length, basic operator validity; directive-text SEXP compatibility |
+| `sexp_checks` | SEXP parenthesis balance, YAML comment leakage, token length, basic operator validity; directive-text SEXP compatibility; `ship-vanish` vs. departure-check conflict advisory |
 | `spatial` | Mission scale and 3D design advisories; hyperspace spawn collisions; waypoint path collisions; shared waypoint order conflicts |
 | `ship_wing_checks` | Ship class/team/flag/AI class/weapon compatibility/hardpoint validation; wing count and flag checks; standalone wing-name pattern advisory; docking pair validation; reinforcement reference validation; arrival/departure anchor validation with fighterbay check; player setup and start-ship validation; large-ship escort recommendation |
 | `environment` | Sun, background bitmap, and full-nebula token validation; asteroid/debris field object-variant and target-ship validation |
@@ -262,6 +262,10 @@ The validator checks the following areas:
 
 #### **Directive Text SEXP Compatibility**:
 *   **Event/goal-referencing SEXPs in directive formulas**: Warns if an event with a `hud_directive_text` uses `is-event-true-delay`, `is-event-false-delay`, `is-event-true-msecs-delay`, `is-event-false-msecs-delay`, `is-goal-true-delay`, or `is-goal-false-delay` in its formula.
+
+#### **`ship-vanish` vs. Departure-Check Conflicts**:
+*   Warns if a ship targeted by `ship-vanish` in any event — or a wing containing such a ship — is also checked by a departure-tracking SEXP (`has-departed`, `has-departed-delay`, `destroyed-or-departed-delay`, `percent-ships-departed`, `depart-node-delay`, `time-ship-departed`, or `time-wing-departed`) in any event, goal, ship/wing arrival or departure cue, or debriefing `display_condition`.
+*   Because `ship-vanish` removes a ship without logging a departure, those departure checks will never trigger for the vanished ship. The warning is advisory and does not abort conversion.
 
 #### **Briefing Integrity**:
 *   **Teams**: Validates `icon.team` against allowed factions (Friendly, Hostile, Unknown).

@@ -1,4 +1,32 @@
 import re
+from typing import Dict, Iterator, List, Set, Tuple
+
+try:
+    from ..Advanced_SEXP_Validator.advanced_sexp_validator import SexpNode, SexpParser
+except (ImportError, ValueError):
+    from Advanced_SEXP_Validator.advanced_sexp_validator import SexpNode, SexpParser
+
+
+# Departure-checking SEXP operators that rely on logged ship departures and
+# therefore will not trigger/register for ships removed via 'ship-vanish'.
+# Value tuple: (first_entity_arg_index, accepts_ships, accepts_wings).
+_DEPARTURE_CHECK_OPERATORS: Dict[str, Tuple[int, bool, bool]] = {
+    "has-departed": (0, True, True),
+    "has-departed-delay": (1, True, True),
+    "destroyed-or-departed-delay": (1, True, True),
+    "percent-ships-departed": (1, True, True),
+    "depart-node-delay": (2, True, False),
+    "time-ship-departed": (0, True, False),
+    "time-wing-departed": (0, False, True),
+}
+
+
+def _iter_sexp_nodes(node: SexpNode) -> Iterator[SexpNode]:
+    """Yield *node* and every descendant ``SexpNode`` in pre-order."""
+    yield node
+    for child in node.children:
+        yield from _iter_sexp_nodes(child)
+
 
 class SexpChecksMixin:
     def validate_sexps(self):
@@ -122,3 +150,125 @@ class SexpChecksMixin:
                     f"Use simpler, directly-evaluable conditions (e.g., is-destroyed-delay, "
                     f"has-arrived-delay, percent-ships-destroyed) in events with hud_directive_text."
                 )
+
+    def validate_ship_vanish_departure_conflicts(self):
+        """
+        Warn if a ship removed with ``ship-vanish`` (or a wing containing such a
+        ship) is checked by a departure-tracking SEXP anywhere in the mission.
+
+        In FSO, ``ship-vanish`` removes a ship without logging a departure, so
+        operators such as ``has-departed-delay``, ``destroyed-or-departed-delay``,
+        and ``percent-ships-departed`` will not count that ship as departed.
+        """
+        parser = SexpParser()
+
+        # Pass 1: Collect every ship targeted by (ship-vanish ...) across events.
+        vanished_ships: Dict[str, List[str]] = {}
+        for i, event in enumerate(self.mission.events):
+            if not event.formula:
+                continue
+            event_name = event.name if event.name else f"(unnamed, index {i})"
+            try:
+                roots = parser.parse(event.formula)
+            except SyntaxError:
+                continue
+            for root in roots:
+                for node in _iter_sexp_nodes(root):
+                    if node.is_list and node.text == "ship-vanish":
+                        for arg in node.children:
+                            if not arg.is_list and arg.text:
+                                events_list = vanished_ships.setdefault(arg.text, [])
+                                if event_name not in events_list:
+                                    events_list.append(event_name)
+
+        if not vanished_ships:
+            return
+
+        # Map wings that contain at least one vanished member ship.
+        vanished_wing_members: Dict[str, List[str]] = {}
+        for wing in self.mission.wings:
+            for member in wing.ships:
+                if member.name in vanished_ships:
+                    members_list = vanished_wing_members.setdefault(wing.name, [])
+                    if member.name not in members_list:
+                        members_list.append(member.name)
+
+        # Pass 2: Gather all SEXP fields where departure checks can appear.
+        sexp_fields: List[Tuple[str, str]] = []
+        for i, event in enumerate(self.mission.events):
+            if event.formula:
+                event_name = event.name if event.name else f"(unnamed, index {i})"
+                sexp_fields.append((f"Event '{event_name}' formula", event.formula))
+        for goal in self.mission.goals:
+            if goal.formula:
+                sexp_fields.append((f"Goal '{goal.name}' formula", goal.formula))
+        for ship in self.mission.ships:
+            if ship.arrival_cue:
+                sexp_fields.append((f"Ship '{ship.name}' arrival_cue", ship.arrival_cue))
+            if ship.departure_cue:
+                sexp_fields.append((f"Ship '{ship.name}' departure_cue", ship.departure_cue))
+        for wing in self.mission.wings:
+            if wing.arrival_cue:
+                sexp_fields.append((f"Wing '{wing.name}' arrival_cue", wing.arrival_cue))
+            if wing.departure_cue:
+                sexp_fields.append((f"Wing '{wing.name}' departure_cue", wing.departure_cue))
+        if getattr(self.mission, "debriefing", None) and self.mission.debriefing.stages:
+            for i, stage in enumerate(self.mission.debriefing.stages):
+                if stage.display_condition:
+                    sexp_fields.append(
+                        (f"Debriefing stage {i + 1} display_condition", stage.display_condition)
+                    )
+
+        seen_warnings: Set[Tuple[str, str, str]] = set()
+
+        for ctx, sexp in sexp_fields:
+            try:
+                roots = parser.parse(sexp)
+            except SyntaxError:
+                continue
+            for root in roots:
+                for node in _iter_sexp_nodes(root):
+                    if not node.is_list or node.text not in _DEPARTURE_CHECK_OPERATORS:
+                        continue
+                    start_idx, accepts_ships, accepts_wings = _DEPARTURE_CHECK_OPERATORS[node.text]
+                    for arg in node.children[start_idx:]:
+                        if arg.is_list or not arg.text:
+                            continue
+                        target = arg.text
+                        if accepts_ships and target in vanished_ships:
+                            key = (ctx, node.text, target)
+                            if key in seen_warnings:
+                                continue
+                            seen_warnings.add(key)
+                            events_str = ", ".join(f"'{e}'" for e in vanished_ships[target])
+                            self.log_warning(
+                                f"{ctx} uses '{node.text}' to check ship '{target}', which is "
+                                f"removed via 'ship-vanish' in event(s) {events_str}. Ships "
+                                f"vanished with 'ship-vanish' do not log a departure, so "
+                                f"'{node.text}' will never trigger for '{target}'. Use a normal "
+                                f"warp-out (departure_cue / ai-warp-out) if departure tracking "
+                                f"is needed, or chain off the vanishing event with "
+                                f"'is-event-true-delay'."
+                            )
+                        elif accepts_wings and target in vanished_wing_members:
+                            key = (ctx, node.text, target)
+                            if key in seen_warnings:
+                                continue
+                            seen_warnings.add(key)
+                            members = vanished_wing_members[target]
+                            members_str = ", ".join(f"'{m}'" for m in members)
+                            vanish_events: List[str] = []
+                            for m in members:
+                                for ev in vanished_ships[m]:
+                                    if ev not in vanish_events:
+                                        vanish_events.append(ev)
+                            events_str = ", ".join(f"'{e}'" for e in vanish_events)
+                            self.log_warning(
+                                f"{ctx} uses '{node.text}' to check wing '{target}', whose "
+                                f"member(s) {members_str} are removed via 'ship-vanish' in "
+                                f"event(s) {events_str}. Ships vanished with 'ship-vanish' do "
+                                f"not log a departure, so '{node.text}' may not evaluate as "
+                                f"expected for wing '{target}'. Use a normal warp-out "
+                                f"(departure_cue / ai-warp-out) or track the vanishing event "
+                                f"with 'is-event-true-delay'."
+                            )
