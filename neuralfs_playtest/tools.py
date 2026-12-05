@@ -1,0 +1,311 @@
+"""Local MCP stdio tools. The airborne pilot has access only to the cockpit interface."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .protocol import ACTIONS, atomic_write, cache, observe, records, save_json, submit
+from .runner import digest, load_yaml
+
+STRING = {"type": "string"}
+
+
+def tool(name, description, properties=None, required=()):
+    return {"name": name, "description": description,
+            "inputSchema": {"type": "object", "properties": properties or {},
+                            "required": list(required), "additionalProperties": False}}
+
+
+START = tool("start_run", "Start a live FSO flight using the user's mission and case. Receive only the pilot assignment.",
+             {"mission": STRING, "case": STRING, "campaign": STRING}, ["mission", "case"])
+OBS = tool("read_observation", "Read briefing, radio, cockpit information and objective receipts after a cursor.",
+           {"after": {"type": "integer", "minimum": 0}, "wait": {"type": "integer", "minimum": 0, "maximum": 25},
+            "events_only": {"type": "boolean", "description": "Wait for a cue or receipt between cockpit samples."}})
+ACT = tool("submit_objective", "Respond to a specific observed cue. Steer to a chart marker, escort a displayed escort, "
+           "engage a HUD-acquired hostile, issue a comm-menu order, hold or jump.",
+           {"observation": {"type": "integer"}, "action": {"type": "string", "enum": sorted(ACTIONS)},
+            "target": STRING, "recipient": STRING, "order": STRING, "duration": {"type": "number"},
+            "stop": STRING, "until_radio": STRING}, ["observation", "action", "stop"])
+REVIEW = tool("review_run", "Read post-flight assertions, engine evidence and the failed source condition.")
+SOURCE = tool("read_source", "Read a section of the authored or generated file used in the completed flight.",
+              {"source": {"type": "string", "enum": ["mission", "campaign", "generated_mission", "generated_campaign"]},
+               "find": STRING, "line": {"type": "integer", "minimum": 1},
+               "count": {"type": "integer", "minimum": 1, "maximum": 100}}, ["source"])
+TRIAL = tool("test_repair", "Test an exact replacement in a disposable FSIF or FCIF copy and replay the failing case.",
+             {"old": STRING, "new": STRING, "source": {"type": "string", "enum": ["mission", "campaign"]}}, ["old", "new"])
+ADJACENT = tool("verify_adjacent_case", "Fly another case against the same candidate and installation.",
+                {"case": STRING}, ["case"])
+APPLY = tool("apply_verified_repair", "Apply the verified source change only when the author explicitly authorized this repair.",
+             {"authorized": {"type": "boolean"}}, ["authorized"])
+
+
+def workspace_file(root, name, suffix):
+    path = (root / name).resolve(strict=True)
+    if not path.is_relative_to(root) or not path.is_file() or path.suffix.lower() != suffix:
+        raise ValueError(f"Select a {suffix} source in this workspace")
+    return path
+
+
+def evidence(run):
+    result = json.loads((run / "result.json").read_text(encoding="utf-8"))
+    rows, _ = records(cache(run) / "trace.jsonl")
+    kinds = {"message_state", "order_issued", "assigned_order", "warp_request", "goal", "event", "departure_state",
+             "stage", "debrief", "pilot_lost", "case_timeout", "handoff", "selectable_ship", "error"}
+    result["evidence"] = [r for r in rows if r["kind"] in kinds][-65:]
+    control_kinds = ("target_readback", "primary_fire", "secondary_fire", "weapon_hit", "order_issued", "assigned_order")
+    result["control_evidence"] = {kind: next(r for r in rows if r["kind"] == kind)
+                                  for kind in control_kinds if any(r["kind"] == kind for r in rows)}
+    result["report_path"] = str(run / "result.json")
+    first = result.get("first_unmet") or {}
+    source = first.get("source", "")
+    if result.get("files") and source:
+        file = next(iter(result["files"].values()))
+        authored = Path(file["source"])
+        if authored.is_file() and digest(authored) == file["sha256"]:
+            flow = load_yaml(authored).get("mission_flow", {})
+            if "debriefing" in source:
+                result["source_excerpt"] = flow.get("debriefing", {}).get("stages", [])
+            else:
+                result["source_excerpt"] = [entry for group in ("events", "goals")
+                                            for entry in flow.get(group, []) if entry["name"] in source]
+    return result
+
+
+@dataclass
+class RepairTrial:
+    baseline: Path
+    path: Path
+    before: str
+    variant: Path
+    after: str
+    campaign: bool
+    runs: dict = field(default_factory=dict)
+
+
+class FlightTools:
+    def __init__(self, root, run=None):
+        self.root, self.run = Path(root).resolve(), Path(run).resolve() if run else None
+        self.process = None
+        self.trial = None
+
+    def available(self):
+        if self.run is None:
+            return [START]
+        if self.process and self.process.poll() is not None and not (self.run / "result.json").exists():
+            self.run.mkdir(parents=True, exist_ok=True)
+            save_json(self.run / "result.json", {"status": "runner error",
+                      "reason": f"The playtest process exited before producing a report (code {self.process.returncode})"})
+        if (self.run / "result.json").exists():
+            tools = [START, REVIEW, SOURCE, TRIAL]
+            if self.trial:
+                tools.extend([ADJACENT, APPLY])
+            return tools
+        if self.trial:
+            return [OBS]
+        assignment = self.run / "assignment.json"
+        if assignment.is_file() and json.loads(assignment.read_text(encoding="utf-8")).get("policy", "live") != "live":
+            return [OBS]
+        return [OBS, ACT]
+
+    def launch(self, args):
+        directory = self.root / ".neuralfs-playtests" / uuid.uuid4().hex
+        cmd = [sys.executable, "-m", "neuralfs_playtest", "run", *map(str, args), "--output", str(directory)]
+        self.process = subprocess.Popen(cmd, cwd=self.root, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.run = directory
+        return {"run": self.run.name}
+
+    def run_candidate(self, case):
+        trial = self.trial
+        result = evidence(trial.baseline)
+        first = next(iter(result["files"].values()))
+        if digest(trial.variant) != trial.after or digest(trial.path) != trial.before:
+            raise ValueError("The baseline or candidate changed")
+        for file in result["files"].values():
+            if digest(Path(file["source"])) != file["sha256"]:
+                raise ValueError("A mission in the baseline changed")
+        campaign = result.get("campaign")
+        if campaign and digest(Path(campaign.get("source", campaign["path"]))) != campaign["sha256"]:
+            raise ValueError("The campaign changed since the baseline")
+        scenario = trial.baseline / "scenario.yaml"
+        if not scenario.is_file():
+            scenario = Path(result["scenario"])
+        if digest(scenario) != result["scenario_sha256"] or digest(Path(result["binary"])) != result["binary_sha256"]:
+            raise ValueError("The case expectations or FSO build changed since the baseline")
+        profile = result["profile"]
+        if profile != "fsport25":
+            profile = trial.variant.parent / "profile.yaml"
+            save_json(profile, {"mods": result["mods"]})
+        flags = [result.get("mission", first["source"]), "--case", case, "--scenario", scenario,
+                 "--profile", profile, "--binary", result["binary"], "--fs2-root", result["fs2_root"],
+                 "--speed", result["speed"]]
+        if result.get("campaign"):
+            flags.extend(["--campaign", result["campaign"]["path"]])
+        if result.get("pilot_template"):
+            saved_pilot = trial.baseline / "initial-pilot.json"
+            flags.extend(["--pilot", saved_pilot if saved_pilot.is_file() else result["pilot_template"]])
+        if result.get("resumed_from"):
+            flags.extend(["--resume-run", result["resumed_from"]])
+        flags.extend(["--campaign-variant" if trial.campaign else "--variant", trial.variant])
+        if case == result["case"] and not result.get("resumed_from"):
+            flags.extend(["--replay", trial.baseline])
+        response = self.launch(flags)
+        trial.runs[case] = self.run
+        return response
+
+    def call(self, name, args):
+        available = {t["name"]: t["inputSchema"] for t in self.available()}
+        if name == "read_observation" and "review_run" in available:
+            return {"state": "finished", "available": ["review_run"]}
+        if name not in available:
+            raise ValueError("This tool is unavailable in the current flight phase")
+        schema = available[name]
+        if set(args) - schema["properties"].keys() or set(schema["required"]) - args.keys():
+            raise ValueError("Invalid tool arguments")
+        if name == "start_run":
+            mission = workspace_file(self.root, args["mission"], ".fsif")
+            flags = [mission, "--case", args["case"], "--policy", "live"]
+            if args.get("campaign"):
+                flags.extend(["--campaign", workspace_file(self.root, args["campaign"], ".fcif")])
+            response = self.launch(flags)
+            self.trial = None
+            return response
+        if name == "read_observation":
+            deadline = time.monotonic() + min(25, max(0, args.get("wait", 0)))
+            after = args.get("after", 0)
+            while True:
+                ready = (self.run / "assignment.json").exists()
+                payload = observe(self.run, after) if ready else {"state": "starting", "cursor": 0}
+                if (self.run / "result.json").exists():
+                    return {"state": "finished", "cursor": payload["cursor"]}
+                if self.process and self.process.poll() is not None:
+                    raise RuntimeError("The playtest process exited before producing a report")
+                updated = payload.get("events") if args.get("events_only") else payload["cursor"] > after
+                if updated or time.monotonic() >= deadline:
+                    return payload
+                time.sleep(0.15)
+        if name == "submit_objective":
+            return submit(self.run, **args)
+        if name == "review_run":
+            return evidence(self.run)
+        if name == "read_source":
+            if args["source"] not in SOURCE["inputSchema"]["properties"]["source"]["enum"]:
+                raise ValueError("Select an authored or generated mission or campaign")
+            result = json.loads((self.run / "result.json").read_text(encoding="utf-8"))
+            generated = args["source"].startswith("generated_")
+            campaign_file = args["source"] in ("campaign", "generated_campaign")
+            if campaign_file:
+                if not result.get("campaign"):
+                    raise ValueError("This flight has no campaign file")
+                file = result["campaign"]
+                path = Path(file.get("source", file["path"]))
+                staged = cache(self.run).parent / "missions" / Path(file["path"]).with_suffix(".fc2").name
+            else:
+                if not result.get("files"):
+                    raise ValueError("This flight has no staged mission file")
+                name, file = next(iter(result["files"].items()))
+                path = Path(file["source"])
+                staged = cache(self.run).parent / "missions" / Path(name).with_suffix(".fs2").name
+            path = staged if generated else path
+            if digest(path) != file["generated" if generated else "sha256"]:
+                raise ValueError("The file changed since the flight")
+            lines = path.read_text(encoding="utf-8-sig").splitlines()
+            start = max(0, args.get("line", 1) - 1)
+            if args.get("find"):
+                start = next((i for i in range(start, len(lines)) if args["find"] in lines[i]), None)
+                if start is None:
+                    raise ValueError("Text was not found in the selected file")
+            count = min(100, max(1, args.get("count", 25)))
+            return {"path": str(path), "line": start + 1, "total": len(lines), "text": "\n".join(lines[start:start+count])}
+        if name == "test_repair":
+            baseline = self.trial.baseline if self.trial else self.run
+            result = evidence(baseline)
+            if not result.get("files"):
+                raise ValueError("This run has no authored mission to repair")
+            first = next(iter(result["files"].values()))
+            campaign = result.get("campaign")
+            fixing_campaign = args.get("source") == "campaign"
+            if fixing_campaign and not campaign:
+                raise ValueError("This run has no campaign source")
+            path = workspace_file(self.root, campaign["path"] if fixing_campaign else first["source"],
+                                  ".fcif" if fixing_campaign else ".fsif")
+            original = path.read_bytes().decode("utf-8")
+            eol = "\r\n" if "\r\n" in original else "\n"
+            old, new = (args[key].replace("\r\n", "\n").replace("\n", eol) for key in ("old", "new"))
+            expected = campaign["sha256"] if fixing_campaign else first["sha256"]
+            if digest(path) != expected or not old or original.count(old) != 1:
+                raise ValueError("Source changed or the requested replacement is not unique")
+            variant_dir = baseline / "variants" / uuid.uuid4().hex
+            variant_dir.mkdir(parents=True)
+            variant = variant_dir / path.name
+            atomic_write(variant, original.replace(old, new, 1))
+            self.trial = RepairTrial(baseline, path, expected, variant, digest(variant), fixing_campaign)
+            return self.run_candidate(result["case"])
+        if name == "verify_adjacent_case":
+            return self.run_candidate(args["case"])
+        if name == "apply_verified_repair":
+            trial = self.trial
+            if args.get("authorized") is not True or not trial.runs or any(
+                    evidence(run)["status"] != "passed" for run in trial.runs.values()):
+                raise ValueError("An authorized repair and a passing trial are required")
+            if digest(trial.path) != trial.before or digest(trial.variant) != trial.after:
+                raise ValueError("The verified source or candidate changed")
+            atomic_write(trial.path, trial.variant.read_bytes().decode("utf-8"))
+            self.trial = None
+            return {"updated": str(trial.path), "sha256": digest(trial.path)}
+
+
+def serve_stdio(run=None, instream=None, outstream=None, *, static_catalog=False):
+    """MCP's newline-delimited JSON-RPC transport, with no network listener."""
+    if instream is None and hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8-sig")
+    stream, out = instream or sys.stdin, outstream or sys.stdout
+    api = FlightTools(Path.cwd(), run or os.environ.get("NEURALFS_PLAYTEST_RUN"))
+    versions = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+    def write(value):
+        out.write(json.dumps({"jsonrpc": "2.0", **value}, ensure_ascii=True) + "\n")
+        out.flush()
+    prior = None
+    for line in stream:
+        request = {}
+        try:
+            request = json.loads(line)
+            method = request["method"]
+            if "id" not in request:
+                continue
+            params = request.get("params", {})
+            if method == "initialize":
+                version = params.get("protocolVersion")
+                answer = {"protocolVersion": version if version in versions else versions[0],
+                          "serverInfo": {"name": "neuralfs-playtest", "version": "1.0"},
+                          "capabilities": {"tools": {"listChanged": not static_catalog}}}
+            elif method == "ping":
+                answer = {}
+            elif method == "tools/list":
+                catalog = [START, OBS, ACT, REVIEW, SOURCE, TRIAL, ADJACENT, APPLY] if static_catalog else api.available()
+                answer = {"tools": catalog}
+            elif method == "tools/call":
+                try:
+                    value = api.call(params["name"], params.get("arguments", {}))
+                    answer = {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}]}
+                except (KeyError, OSError, ValueError, RuntimeError, TypeError) as exc:
+                    answer = {"isError": True, "content": [{"type": "text", "text": str(exc)}]}
+            else:
+                write({"id": request["id"], "error": {"code": -32601, "message": "Method not found"}})
+                continue
+            write({"id": request["id"], "result": answer})
+            current = tuple(t["name"] for t in api.available())
+            if not static_catalog and prior is not None and current != prior:
+                write({"method": "notifications/tools/list_changed"})
+            prior = current
+        except (ValueError, KeyError, TypeError):
+            write({"id": request.get("id") if isinstance(request, dict) else None,
+                   "error": {"code": -32600, "message": "Invalid JSON-RPC request"}})
+    return 0

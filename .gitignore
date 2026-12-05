@@ -38,3 +38,4 @@ campaigns/Demo_campaigns/campaign_demo.fc2
 
 # Test cache
 .pytest_cache/
+.neuralfs-playtests/

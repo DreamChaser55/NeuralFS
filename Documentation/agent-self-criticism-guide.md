@@ -1,6 +1,6 @@
 # NeuralFS Agent Self-Criticism Guide
 
-This guide defines the shared iterative self-criticism protocol, defect taxonomy, domain rubrics, and worked anti-pattern checks used by all three NeuralFS AI agents:
+This guide defines the shared iterative self-criticism protocol, defect taxonomy, domain rubrics, and worked anti-pattern checks used by the three NeuralFS authoring agents:
 - **FreeSpace Creative Writing Agent** (`freespace-creative-writing-agent`)
 - **FSIF+FCIF Writing Agent** (`fsif-fcif-writing-agent`)
 - **Single FSIF Mission Editing Agent** (`single-fsif-mission-editing-agent`)
@@ -120,6 +120,8 @@ Critique `<basename>_implementation_plan.md` adversarially before authoring or e
 ---
 
 ## 4. Part C — Worked Anti-Pattern Examples
+
+After Gate 3, use the runtime playtester for missions with a scenario sidecar and an FSO installation. After Gate 4, check campaign replay, advancement and the next briefing loadout. Keep the approved scenario expectations fixed across a repair. An unachieved pilot precondition leaves that check inconclusive. Use the existing edit authority and return the evidence to the responsible writer. [Runtime workflow](runtime-playtesting.md)
 
 Use these concrete traps as quick sanity checks during critique passes:
 

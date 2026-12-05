@@ -4,7 +4,7 @@
   <img src="neuralfslogo.png" alt="NeuralFS Logo" />
 </p>
 
-NeuralFS is an agentic AI framework that can create fully playable original campaigns for the FreeSpace Open (FSO) engine from text descriptions. It consists of three AI agents (LLMs with tool calling and custom system prompts) and specialized Python conversion and validation scripts. NeuralFS supports two agentic AI engines:
+NeuralFS is an agentic AI framework that can create fully playable original campaigns for the FreeSpace Open (FSO) engine from text descriptions. It consists of four AI agents (LLMs with tool calling and custom system prompts) and specialized Python conversion and validation scripts. NeuralFS supports two agentic AI engines:
 - Visual Studio Code (using the Zoo Code extension)
 - OpenCode
 
@@ -31,6 +31,10 @@ The agent follows a **Plan → Self-Critique → Act → Mental-Playtest** workf
 #### Single FSIF Mission Editing Agent
 
 This agent is intended to write or edit single FSIF missions or FCIF campaign files outside the existing NeuralFS campaign creation workflow. It allows users to quickly make changes to existing missions or create standalone missions without going through the full campaign authoring process. Similar to the FSIF+FCIF Writing Agent, it follows a **Plan → Self-Critique → Act → Mental-Playtest** workflow, works with the FSIF and FCIF formats, and runs the converter scripts to validate its work. This agent is collaborative, not autonomous: it self-critiques plans before presenting them and makes file changes only if approved by the user (with scoped autonomous fix-and-reverify cycles permitted strictly for converter errors or clear typos within the already-approved plan). You can think of this agent as a NeuralFS FRED alternative: for the first time, you can create a playable FreeSpace mission just by talking to your editor in plain English!
+
+#### Runtime Playtesting Agent
+
+The fourth agent flies the generated mission in an isolated FreeSpace Open client. It makes decisions from briefing, cockpit and radio observations. Lua controls the player ship and wingman comm menu. After flight the agent compares the engine trace with scenario expectations and can replay a candidate source fix. [Runtime playtesting setup](Documentation/runtime-playtesting.md)
 
 ### Conversion Scripts
 

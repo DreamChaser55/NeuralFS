@@ -180,7 +180,7 @@ Command: "Alpha Lead, get your people home NOW."
 Message 8 — Alpha 2, trigger: if both escape pods are alive when Alpha wing turns for jump-out
 "Pods are still moving. They might make it if we buy them thirty seconds."
 
-Message 9 — Command, trigger: player within 2,000m of jump-out waypoint
+Message 9 — Command, trigger: Alpha 1 within 500 m of the jump-out waypoint after Command orders withdrawal
 "Alpha Lead, jump when ready. We'll send salvage for the pods if they don't make it. Get home."
 
 Message 10 — Alpha 2, trigger: mission end (player jumping out)
@@ -248,12 +248,9 @@ handed the wrong tools for the job and you still brought people home.
 We're sending all your sensor recordings to Command immediately. Whatever those ships are,
 we need answers fast.
 
-Failure (Alpha 1 survived but no pods saved):
-Alpha Lead, glad you're back. The pods are lost. The crew of the Meridian will be listed as
-killed in action. That is a hard outcome, but given what you faced out there, I'm not
-prepared to call this your fault. Those shields absorbed everything you had.
-The data you brought back is the only thing we came away with. It had better count for
-something.
+Zero confirmed pod departures (including an early return)
+Alpha Lead, we have no confirmed pod departures. Your flight recorder will be reviewed
+before Command reports on the Meridian crew.
 
 QA NOTES
 - Ensure Brahma wing spawns from a direction that makes sense (toward Capella node) and not

@@ -1,0 +1,1 @@
+Use the Runtime Playtesting Agent for the mission and case I specify. Start a fresh flight using @/Documentation/playtest-cockpit.md. Follow the received briefing, give orders through the ship's comm menu, and review the trace after the flight. Return the run report and the first unmet expectation.

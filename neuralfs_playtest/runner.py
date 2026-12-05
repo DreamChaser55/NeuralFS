@@ -1,0 +1,369 @@
+"""Stage an isolated FSO mod, supervise the client and produce a reproducible report."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+import yaml
+
+from .protocol import EXIT_CODES, cache, evaluate, matches, records, replay_rules, save_json, submit
+
+ASSETS = Path(__file__).parent
+PROFILE_MODS = ["fsport-mediavps-4.7.2", "fsport-3.7.3", "MVPS-4.7.3", "MjnMHs-1.7.3"]
+READ_ONLY = {"and", "or", "not", "true", "false", "=", ">", "<", "has-arrived-delay",
+             "has-departed-delay", "is-destroyed-delay", "is-goal-true", "is-goal-false",
+             "is-goal-incomplete", "is-event-true-delay", "is-event-false-delay",
+             "is-event-incomplete", "is-goal-true-delay", "is-goal-false-delay"}
+
+
+def load_yaml(path):
+    value = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(value, dict):
+        raise ValueError(f"Expected a YAML mapping in {path}")
+    return value
+
+
+def briefing_markers(mission, allowed):
+    """Only mark navigation symbols on a stage whose text FSO actually delivers."""
+    chart = {}
+    for stage in mission.get("mission_flow", {}).get("briefing", {}).get("stages", []):
+        text = stage.get("text", "")
+        labels = [icon["label"] for icon in stage.get("icons", [])
+                  if icon.get("icon_type", "").lower() in ("waypoint", "jump node")
+                  and icon.get("label") in allowed and icon["label"] in text]
+        if labels:
+            chart[text] = labels
+    return chart
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def lua_literal(value):
+    if isinstance(value, str):
+        return '"' + "".join(chr(c) if 32 <= c < 127 and c not in (34, 92)
+                             else f"\\{c:03}" for c in value.encode("utf-8")) + '"'
+    if isinstance(value, dict):
+        return "{" + ",".join("[" + lua_literal(k) + "]=" + lua_literal(v)
+                              for k, v in value.items()) + "}"
+    if isinstance(value, list):
+        return "{" + ",".join(map(lua_literal, value)) + "}"
+    return json.dumps(value, allow_nan=False)
+
+
+def profile_paths(opts):
+    if opts.profile == "fsport25":
+        cfg = {"mods": PROFILE_MODS}
+    else:
+        cfg = load_yaml(Path(opts.profile).resolve())
+    library = Path(os.environ.get("NEURALFS_KNOSSOS", ".")).expanduser().resolve()
+    root = Path(opts.fs2_root or cfg.get("fs2_root") or os.environ.get("NEURALFS_FS2_ROOT")
+                or library / "FS2").expanduser().resolve()
+    executable = opts.binary or cfg.get("binary") or os.environ.get("NEURALFS_FSO_BINARY")
+    if not executable:
+        candidates = sorted((library / "bin" / "FSO-25.0.0").glob("**/fs2_open*FASTDBG.exe"))
+        executable = next((p for p in candidates if p.parent.name == "x64_avx"), None)
+        executable = executable or next(iter(candidates), "")
+    binary = Path(executable).expanduser().resolve()
+    if not binary.is_file() or not root.is_dir():
+        raise ValueError("Configure the FSO binary and FS2 data root using --binary and --fs2-root or NEURALFS_KNOSSOS")
+    mods = cfg["mods"]
+    if not isinstance(mods, list) or not all(isinstance(m, str) and m and
+            Path(m).name == m and "," not in m and (root / m).is_dir() for m in mods):
+        raise ValueError(f"Missing or invalid ordered mod dependencies under {root}: {mods}")
+    return binary, root, mods
+
+
+def convert(source, dest, log, validate_first=False):
+    module = ("FCIF_to_FC2_Converter.fcif_to_fc2" if source.suffix.lower() == ".fcif"
+              else "FSIF_to_FS2_Converter.fsif_to_fs2")
+    with log.open("ab") as out:
+        base = [sys.executable, "-m", module, str(source)]
+        if validate_first:
+            valid = subprocess.run([*base, "--validate-only"], stdin=subprocess.DEVNULL,
+                                   stdout=out, stderr=subprocess.STDOUT, timeout=120)
+            if valid.returncode:
+                raise ValueError(f"Candidate validation failed for {source.name}. See {log}")
+        proc = subprocess.run([*base, "-o", str(dest)], stdin=subprocess.DEVNULL,
+                              stdout=out, stderr=subprocess.STDOUT, timeout=120)
+    if proc.returncode or not dest.is_file():
+        raise ValueError(f"Conversion failed for {source.name}. See {log}")
+
+
+def stage_assets(source, data, mission):
+    # FSIF fiction references are resolved relative to the source campaign.
+    name = mission.get("mission_flow", {}).get("fiction_viewer")
+    if name:
+        filename = Path(name).name
+        campaign = source.parent.parent if source.parent.name.lower() == "fsif" else source.parent
+        locations = [source.parent / filename, campaign / "fiction" / filename, campaign / "data" / "fiction" / filename]
+        design = campaign / "Detailed_Mission_Design_Documents"
+        if design.is_dir():
+            locations.extend(sorted(design.rglob(filename)))
+        story = next((p for p in locations if p.is_file()), None)
+        if story:
+            (data / "fiction").mkdir(exist_ok=True)
+            shutil.copy2(story, data / "fiction" / filename)
+    for folder in (source.parent / "voice", source.parent / "data" / "voice", source.parent.parent / "data" / "voice"):
+        if folder.is_dir():
+            shutil.copytree(folder, data / "voice", dirs_exist_ok=True)
+
+
+def setup_run(opts, run, info):
+    binary, root, mods = profile_paths(opts)
+    src = Path(opts.mission).resolve(strict=True)
+    saved_spec = Path(opts.replay) / "scenario.yaml" if opts.replay else None
+    spec_file = Path(opts.scenario).resolve() if opts.scenario else (
+        saved_spec.resolve() if saved_spec and saved_spec.is_file() else src.with_suffix(".playtest.yaml"))
+    snapshot = run / "scenario.yaml"
+    shutil.copyfile(spec_file, snapshot)
+    spec = load_yaml(snapshot)
+    cases = spec.get("cases")
+    if not isinstance(cases, dict) or not isinstance(cases.get(opts.case), dict):
+        raise ValueError(f"Unknown playtest case {opts.case!r} in {spec_file}")
+    case = cases[opts.case]
+    if not isinstance(case.get("assignment"), str) or not isinstance(case.get("checks"), list):
+        raise ValueError("A case needs a pilot assignment and a list of checks")
+    sample_seconds = spec.get("sample_seconds", 0.5)
+    if not isinstance(sample_seconds, (int, float)) or not 0.1 <= sample_seconds <= 5:
+        raise ValueError("sample_seconds must be between 0.1 and 5 mission seconds")
+    watched = spec.get("watch_events", [])
+    if not isinstance(watched, list) or not all(isinstance(n, str) and n and len(n) <= 64
+            and all(c.isprintable() and c not in ('"', "\\") for c in n) for n in watched):
+        raise ValueError("watch_events must contain named mission events")
+    checks = list(case["checks"])
+    if opts.campaign:
+        checks.extend(case.get("campaign_checks", []))
+    if opts.resume_run:
+        checks = [dict(c, after={"kind": "state", "name": "GS_STATE_BRIEFING"})
+                  for c in case.get("campaign_checks", [])]
+    rules = case.get("rules", []) if opts.policy == "scripted" else []
+    if opts.replay:
+        rules = replay_rules(Path(opts.replay) / "decisions")
+    for rule in rules:
+        if not isinstance(rule, dict) or not isinstance(rule.get("when"), dict) or not isinstance(rule.get("do"), dict):
+            raise ValueError("Each policy rule requires a cockpit condition and an objective")
+    if not checks:
+        raise ValueError("A case needs at least one assertion")
+    for check in checks:
+        if (not isinstance(check, dict) or not check.get("name") or not check.get("source")
+            or not isinstance(check.get("after"), dict) or ("expect" in check) == ("forbid" in check)
+            or not isinstance(check.get("expect", check.get("forbid")), dict)
+            or check.get("on_miss", "mission assertion failed") not in ("mission assertion failed", "inconclusive")):
+            raise ValueError("Each assertion needs a name, source, after, and one expected or forbidden condition")
+    data = cache(run).parent
+    for folder in (data / "missions", data / "tables", cache(run), run / "decisions", run / "data"):
+        folder.mkdir(parents=True, exist_ok=True)
+    (cache(run) / "objective.txt").touch()
+    stages = {}
+    charts = {}
+    player_ship = {}
+    paths = [src]
+    if opts.campaign:
+        campaign = Path(opts.campaign).resolve(strict=True)
+        authored_campaign = Path(opts.campaign_variant).resolve(strict=True) if opts.campaign_variant else campaign
+        fcif = load_yaml(authored_campaign)
+        paths = []
+        for slot in fcif["missions"]:
+            name = Path(slot["filename"]).with_suffix(".fsif").name
+            possible = [src] if name.casefold() == src.name.casefold() else []
+            possible.extend([campaign.parent / "fsif" / name, campaign.parent / name])
+            paths.append(next((p for p in possible if p.is_file()), possible[-1]))
+        if paths[0] != src:
+            raise ValueError("A fresh campaign case must start with its first mission")
+        validation_source = authored_campaign
+        if opts.variant or opts.campaign_variant:
+            campaign_context = run / "source" / "fsif"
+            campaign_context.mkdir(parents=True)
+            for path in paths:
+                shutil.copy2(opts.variant if opts.variant and path == src else path, campaign_context / path.name)
+            validation_source = campaign_context.parent / campaign.name
+            shutil.copy2(authored_campaign, validation_source)
+        dest_campaign = data / "missions" / (campaign.stem + ".fc2")
+        convert(validation_source, dest_campaign, run / "converter.log", bool(opts.variant or opts.campaign_variant))
+        info["campaign"] = {"path": str(campaign), "source": str(authored_campaign), "sha256": digest(authored_campaign),
+                            "generated": digest(dest_campaign)}
+    info["files"] = {}
+    for path in paths:
+        authored = Path(opts.variant).resolve(strict=True) if opts.variant and path == src else path
+        parsed = load_yaml(authored)
+        key = path.stem.lower()
+        player_ship[key] = parsed["player_setup"]["start_ship"]
+        charts[key] = briefing_markers(parsed, spec.get("markers", []))
+        stage_defs = parsed.get("mission_flow", {}).get("debriefing", {}).get("stages", [])
+        stages[key] = [bool(ops) and all(op in READ_ONLY for op in ops) for ops in
+                       (re.findall(r"\(\s*([^\s()]+)", str(s.get("display_condition", "( true )")))
+                        for s in stage_defs)]
+        dest = data / "missions" / path.with_suffix(".fs2").name
+        convert(authored, dest, run / "converter.log", authored != path)
+        stage_assets(path, data, parsed)
+        info["files"][path.name] = {"source": str(authored), "sha256": digest(authored), "generated": digest(dest)}
+    config = {"run": info["run"], "player": player_ship, "charts": charts,
+              "safeStages": stages, "speed": opts.speed, "sampleSeconds": sample_seconds, "watch": watched,
+              "limit": case.get("mission_timeout", 420), "campaign": bool(opts.campaign),
+              "resume": bool(opts.resume_run), "nextShip": case.get("next_ship", "")}
+    script = (ASSETS / "pilot.lua").read_text(encoding="utf-8")
+    (data / "tables" / "neuralfs-sct.lua").write_text("local cfg = " + lua_literal(config) + "\n" + script,
+                                                       encoding="utf-8")
+    (run / "fs2_open.ini").write_text("[Default]\nVideocardFs2open=OGL -(800x600)x32 bit\n", encoding="ascii")
+    (run / "data" / "nfsplaytest_settings.ini").write_text("[Game]\nUnfocusedPause=false\n", encoding="ascii")
+    if opts.pilot:
+        pilot = Path(opts.pilot).resolve(strict=True)
+        pilot_dir = run / "data" / "players"
+        pilot_dir.mkdir(exist_ok=True)
+        shutil.copy2(pilot, run / "initial-pilot.json")
+        shutil.copy2(run / "initial-pilot.json", pilot_dir / "NfsPilot.json")
+        info["pilot_template"] = str(pilot)
+    if opts.resume_run:
+        prior = Path(opts.resume_run).resolve(strict=True)
+        previous = json.loads((prior / "result.json").read_text(encoding="utf-8"))
+        if previous.get("campaign", {}).get("generated") != info["campaign"]["generated"]:
+            raise ValueError("The saved test pilot belongs to a different campaign revision")
+        saves = prior / "data" / "players"
+        if not (saves / "NfsPilot.json").is_file() or not list(saves.glob("NfsPilot.*.csg")):
+            raise ValueError("The previous run has no saved campaign pilot")
+        shutil.copytree(saves, run / "data" / "players")
+        info["resumed_from"] = str(prior)
+    save_json(run / "assignment.json", {"run": info["run"], "assignment": case["assignment"],
+                                       "policy": "replay" if opts.replay else opts.policy})
+    info.update(mission=str(src), binary=str(binary), binary_sha256=digest(binary), mods=mods, fs2_root=str(root),
+                scenario=str(spec_file), scenario_sha256=digest(snapshot), speed=opts.speed)
+    if opts.profile != "fsport25":
+        info["profile"] = str(Path(opts.profile).resolve())
+    if os.name == "nt":
+        bindir = run / "engine"
+        bindir.mkdir()
+        for lib in binary.parent.glob("*.dll"):
+            shutil.copy2(lib, bindir / lib.name)
+        shutil.copy2(binary, bindir / binary.name)
+        binary = bindir / binary.name
+    flags = ["-parse_cmdline_only", "-mod", ",".join(["nfsplaytest", *mods]), "-window",
+             "-no_unfocused_pause", "-noninteractive", "-nosound", "-nomovies", "-nograb"]
+    if opts.campaign:
+        flags.extend(["-campaign", Path(opts.campaign).stem])
+    else:
+        flags.extend(["-start_mission", src.with_suffix(".fs2").name])
+    return [str(binary), *flags], root, rules, checks
+
+
+def supervise(opts, run, cmd, root, rules):
+    env = dict(os.environ, FSO_PREFERENCES_PATH=str(run))
+    startup = None
+    if os.name == "nt":
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = 0
+    start = progress = time.monotonic()
+    pub_offset = trace_offset = log_offset = 0
+    last_state = None
+    remaining = list(rules)
+    pending = []
+    with (run / "process.log").open("wb") as out:
+        proc = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out,
+                                stderr=subprocess.STDOUT, startupinfo=startup)
+        try:
+            while proc.poll() is None:
+                now = time.monotonic()
+                trace, trace_offset = records(cache(run) / "trace.jsonl", trace_offset)
+                if trace:
+                    progress = now
+                    for row in trace:
+                        if row["kind"] == "state":
+                            last_state = row["name"]
+                error = next((r["reason"] for r in trace if r["kind"] == "error"), None)
+                if error:
+                    raise RuntimeError(error)
+                native = run / "data" / "fs2_open.log"
+                if native.is_file():
+                    with native.open("rb") as log:
+                        log.seek(log_offset)
+                        chunk = log.read()
+                        complete = chunk.rfind(b"\n") + 1
+                        log_offset += complete
+                    fatal = re.search(rb"^(?:ASSERTION:|FATAL ERROR:|LUA ERROR:)[^\r\n]*", chunk[:complete], re.M)
+                    if fatal:
+                        raise RuntimeError(fatal.group().decode("utf-8", errors="replace"))
+                if now - start > opts.timeout:
+                    raise RuntimeError(f"Wall-clock deadline exceeded in {last_state or 'startup'}")
+                if now - progress > opts.stall_timeout:
+                    reason = f"No Lua progress in {last_state}" if last_state else "No Lua startup heartbeat"
+                    raise RuntimeError(reason)
+                public, pub_offset = records(cache(run) / "cockpit.jsonl", pub_offset)
+                pending.extend(public)
+                while pending:
+                    row = pending[0]
+                    candidates = remaining[:1] if opts.replay else remaining
+                    rule = next((r for r in candidates if matches(row, r["when"])), None)
+                    if rule:
+                        try:
+                            submit(run, row["id"], trigger=rule["when"], **rule["do"])
+                        except (PermissionError, BlockingIOError):
+                            break
+                        del remaining[:remaining.index(rule) + 1]
+                    pending.pop(0)
+                time.sleep(0.06)
+            if proc.returncode:
+                raise RuntimeError(f"FSO exited with code {proc.returncode}")
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+    return remaining
+
+
+def run_case(opts):
+    run_id = uuid.uuid4().hex
+    run = Path(opts.output or Path(".neuralfs-playtests") / run_id).resolve()
+    run.mkdir(parents=True, exist_ok=False)
+    print(f"Run directory: {run}", flush=True)
+    policy = "replay" if opts.replay else opts.policy
+    report = {"run": run_id, "case": opts.case, "policy": policy, "profile": opts.profile,
+              "status": "runner error", "trace": "nfsplaytest/data/cache/trace.jsonl",
+              "native_log": "data/fs2_open.log"}
+    try:
+        cmd, root, rules, checks = setup_run(opts, run, report)
+        remaining = supervise(opts, run, cmd, root, rules)
+        trace, _ = records(cache(run) / "trace.jsonl")
+        errors = [r for r in trace if r["kind"] == "error"]
+        if errors:
+            raise RuntimeError(errors[0]["reason"])
+        if not trace or trace[-1]["kind"] != "finished":
+            raise RuntimeError("The engine exited without a terminal trace record")
+        checks = evaluate(checks, trace)
+        if opts.replay:
+            report["replay"] = {"original": str(Path(opts.replay).resolve()), "expected": len(rules),
+                                "matched": len(rules) - len(remaining)}
+            if remaining:
+                checks.append({"name": "Replay reached every recorded cockpit cue", "source": "recorded decisions",
+                               "status": "inconclusive", "expect": remaining[0]["when"], "observed": None})
+        report["checks"] = checks
+        report["loadout"] = next((r for r in trace if r["kind"] == "loadout"), None)
+        report["decisions"] = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((run / "decisions").glob("*.json"))]
+        report["status"] = next((s for s in ("mission assertion failed", "inconclusive")
+                                 if any(c["status"] == s for c in checks)), "passed")
+        report["first_unmet"] = next((c for c in checks if c["status"] == report["status"]), None) if report["status"] != "passed" else None
+    except (OSError, KeyError, TypeError, ValueError, RuntimeError, subprocess.SubprocessError, yaml.YAMLError) as exc:
+        report["reason"] = str(exc)
+    finally:
+        save_json(run / "result.json", report)
+        # Remove only the runtime copies created in this uniquely owned directory.
+        engine = run / "engine"
+        if engine.is_dir():
+            for copy in engine.iterdir():
+                if copy.is_file() and copy.suffix.lower() in (".dll", ".exe"):
+                    copy.unlink()
+    print(f"{report['status']}: {report.get('reason') or run / 'result.json'}", flush=True)
+    return EXIT_CODES[report["status"]]

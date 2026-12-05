@@ -2,11 +2,10 @@
 
 Ensures that:
 - ``.roomodes`` (VS Code / Zoo Code) and ``opencode.json`` (OpenCode) parse cleanly
-  and define the exact same three agents.
+  and define the same four agents.
 - Every ``{file:./...}`` reference in ``opencode.json`` and every ``@/...`` file
   mention in ``VS Code prompts/*.txt`` resolves to an existing file on disk.
-- ``Documentation/agent-self-criticism-guide.md`` is referenced across all three
-  agents in both engines, all starter prompts, and ``Documentation/index.md``.
+- The authors share a review rubric. The pilot gets a spoiler-free cockpit reference.
 - Core self-criticism gates and behavioral rules stay synchronized between
   ``.roomodes`` and ``opencode.json``.
 """
@@ -25,6 +24,7 @@ EXPECTED_AGENTS = {
     "freespace-creative-writing-agent",
     "fsif-fcif-writing-agent",
     "single-fsif-mission-editing-agent",
+    "runtime-playtesting-agent",
 }
 
 
@@ -61,7 +61,7 @@ class AgentPromptSyncTests(unittest.TestCase):
             refs = pattern.findall(prompt)
             self.assertTrue(refs, f"{slug} in opencode.json has no {{file:...}} references")
             self.assertIn(
-                GUIDE_REL_PATH,
+                "Documentation/playtest-cockpit.md" if slug == "runtime-playtesting-agent" else GUIDE_REL_PATH,
                 refs,
                 f"{slug} in opencode.json must embed {GUIDE_REL_PATH}",
             )
@@ -75,7 +75,7 @@ class AgentPromptSyncTests(unittest.TestCase):
     def test_vscode_starter_prompts_reference_existing_files_and_guide(self):
         prompts_dir = REPO_ROOT / "VS Code prompts"
         prompt_files = sorted(prompts_dir.glob("*.txt"))
-        self.assertEqual(len(prompt_files), 3)
+        self.assertEqual(len(prompt_files), len(EXPECTED_AGENTS))
 
         # Matches @/path where escaped spaces '\ ' are allowed inside the path token.
         mention_re = re.compile(r"@/((?:\\ |[^\s])+)")
@@ -83,7 +83,7 @@ class AgentPromptSyncTests(unittest.TestCase):
             content = pf.read_text(encoding="utf-8")
             mentions = [m.replace("\\ ", " ").rstrip(".,;:") for m in mention_re.findall(content)]
             self.assertIn(
-                GUIDE_REL_PATH,
+                "Documentation/playtest-cockpit.md" if pf.stem == "runtime playtesting agent" else GUIDE_REL_PATH,
                 mentions,
                 f"{pf.name} must mention @/{GUIDE_REL_PATH}",
             )
@@ -96,6 +96,7 @@ class AgentPromptSyncTests(unittest.TestCase):
 
     def test_self_criticism_markers_in_sync_for_all_agents(self):
         required_markers = {
+            "runtime-playtesting-agent": [GUIDE_REL_PATH, "read_observation", "submit_objective", "read_source", "test_repair", "verify_adjacent_case", "apply_verified_repair"],
             "freespace-creative-writing-agent": [
                 GUIDE_REL_PATH,
                 "Self-criticism protocol",

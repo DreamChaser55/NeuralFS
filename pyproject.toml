@@ -22,9 +22,11 @@ dev = [
 
 [project.scripts]
 fsif-convert = "FSIF_to_FS2_Converter.fsif_to_fs2:main"
+neuralfs-playtest = "neuralfs_playtest.__main__:main"
 
 [tool.setuptools]
 packages = [
+    "neuralfs_playtest",
     "common",
     "FSIF_to_FS2_Converter",
     "FSIF_to_FS2_Converter.validator",
@@ -33,6 +35,9 @@ packages = [
     "FCIF_to_FC2_Converter",
     "Fiction_Viewer_Validator",
 ]
+
+[tool.setuptools.package-data]
+neuralfs_playtest = ["pilot.lua"]
 
 [tool.pytest.ini_options]
 testpaths = ["FSIF_to_FS2_Converter", "FCIF_to_FC2_Converter", "Fiction_Viewer_Validator", "common", "tests"]

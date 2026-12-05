@@ -211,7 +211,7 @@ mission_flow:
             ( not ( has-departed-delay 0 "Escape Pod 1" ) )
             ( not ( has-departed-delay 0 "Escape Pod 2" ) )
           )
-        text: "$f{ Alpha Lead $}, glad you're back. The pods are lost. The crew of the $f{ Meridian $} will be listed as killed in action. That is a hard outcome, but given what you faced out there, I'm not prepared to call this your fault. Those shields absorbed everything you had.\n\nThe data you brought back is the only thing we came away with. It had better count for something."
+        text: "Alpha Lead, we have no confirmed pod departures. Your flight recorder will be reviewed before Command reports on the Meridian crew."
         voice_name: "Gacrux"
 
   events:
@@ -322,7 +322,7 @@ mission_flow:
         ( when
           ( and
             ( is-event-true-delay "CommandRetreatMsg" 0 )
-            ( < ( distance "Alpha 1" "Jump-Out Point" ) 2000 )
+            ( < ( distance "Alpha 1" "Jump-Out Point" ) 500 )
           )
           ( send-message "#Command" "Normal" "Msg9" )
         )

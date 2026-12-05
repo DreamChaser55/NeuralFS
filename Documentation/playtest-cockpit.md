@@ -1,0 +1,9 @@
+# Flying a runtime test
+
+Start a fresh flight with the mission path and case the user specified. Read the pilot assignment, briefing, radio and cockpit through `read_observation`. Keep the returned cursor and pass it as `after` on your next call. Pass `wait` for up to 25 seconds. Add `events_only: true` to wait for a radio message, comm event or objective receipt while Lua continues flying. In flight, the server exposes the two cockpit tools.
+
+Submit an objective with the ID of the observation that prompted it, a mission-time duration and a short description of when to stop. Use the spelling of a marker on the briefing chart or an escort label shown in the cockpit. `approach` and `withdraw` fly to a charted marker. `escort` follows a displayed escort. `engage` acquires a hostile through the targeting controls and uses the armed banks when aligned and in range. `order` opens the comm menu. Supply the ship label or `first available` and the order as it appears on the menu. `hold` reduces throttle and `jump` requests normal warp.
+
+Read the receipts. A received objective can subsequently complete, become blocked, time out or be interrupted by a newer decision. Change objectives when a radio instruction, a contact, damage or a receipt warrants it. Lua handles steering and firing between decisions. Use `until_radio` to interrupt immediately on a delivered phrase, such as a recall. The `stop` text records the pilot’s intent, and `duration` limits the action in mission seconds. Report uncertainty when sensors lose a contact.
+
+When the flight ends, review the run. Identify the first unmet expectation and the evidence relating it to the authored mission. Use `read_source` for an exact excerpt, `test_repair` to test a change on a disposable copy and `verify_adjacent_case` for related outcomes. Apply a verified change to the author's source only within the approval given for that change.

@@ -1,0 +1,134 @@
+# Names on the actual briefing chart. The controller checks the received briefing.
+markers: [Nav Alpha, Jump-Out Point]
+watch_events: [BrahmaArrives, CommandRetreatMsg, CommandJumpReady, Alpha1Safe]
+cases:
+  early-jump:
+    assignment: Remain near the arrival point and make a normal subspace jump ten seconds into the flight.
+    mission_timeout: 45
+    campaign_checks:
+      - name: A failed first mission reopens the first briefing.
+        source: Vega_Requiem.fcif missions[0].success_goal
+        after: {kind: debrief, campaign: true}
+        expect: {kind: handoff, mission: mission_1_1, campaign: true}
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: The early departure reaches a debrief.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: debrief}
+      - name: The debrief offers an account of this flight.
+        source: mission_flow.debriefing.stages
+        after: {kind: warp_request}
+        expect: {kind: stage}
+      - name: A pilot leaving before contact receives no account of fighting shields.
+        source: mission_flow.debriefing.stages (zero pods departed)
+        after: {kind: warp_request}
+        unless_seen: {kind: arrival, name: Brahma 1}
+        forbid: {kind: stage, text__contains: "shields absorbed"}
+  weapons-and-comms:
+    assignment: Investigate the briefed location. On contact, assign an available wingman to your target and fire both armed weapon banks. Make a normal jump once the weapons check is complete.
+    mission_timeout: 235
+    rules:
+      - when: {kind: cockpit, action: idle}
+        do: {action: approach, target: Nav Alpha, duration: 160, stop: contact reported}
+      - when: {kind: radio, text__contains: multiple bogeys}
+        do: {action: engage, duration: 120, stop: hostile acquired}
+      - when: {kind: acquired}
+        do: {action: order, recipient: first available, order: Destroy my target, duration: 15, stop: wingman assigned}
+      - when: {kind: objective, action: order, status: complete}
+        do: {action: engage, duration: 140, stop: both weapon banks fired}
+      - when: {kind: fired, bank: secondary}
+        do: {action: jump, duration: 15, stop: weapons check complete}
+    checks:
+      - name: The HUD-acquired target is confirmed by FSO.
+        source: entities.wings (Brahma)
+        after: {kind: radio, text__contains: multiple bogeys}
+        expect: {kind: target_readback}
+        on_miss: inconclusive
+      - name: A wingman receives an attack order on the selected contact.
+        source: entities.wings (Alpha)
+        after: {kind: acquired}
+        expect: {kind: assigned_order, order: ORDER_ATTACK}
+        on_miss: inconclusive
+      - name: The engine records primary fire from the player.
+        source: player_setup
+        after: {kind: acquired}
+        expect: {kind: primary_fire, shooter: Alpha 1}
+        on_miss: inconclusive
+      - name: The engine records secondary fire from the player.
+        source: player_setup
+        after: {kind: acquired}
+        expect: {kind: secondary_fire, shooter: Alpha 1}
+        on_miss: inconclusive
+      - name: The weapons check ends with a normal warp to debrief.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: debrief}
+  jump-on-clearance: &return_case
+    assignment: Investigate the location in the briefing. Engage a reported hostile with one available wingman. Cover the survivors as conditions permit. Follow Command's withdrawal order and jump immediately when Command clears you.
+    next_ship: GTF Valkyrie
+    campaign_checks:
+      - name: A successful return opens the second campaign mission.
+        source: Vega_Requiem.fcif missions[0].success_goal
+        after: {kind: goal, name: Survive and Return, phase: debrief, status: complete}
+        expect: {kind: handoff, mission: mission_1_2, campaign: true}
+      - name: A Valkyrie is offered in the next mission's ship pool.
+        source: mission_flow.events.Alpha1Safe and Mission_1_2 player_setup
+        after: {kind: handoff, mission: mission_1_2, campaign: true}
+        expect: {kind: selectable_ship, name: GTF Valkyrie, available: true}
+    mission_timeout: 450
+    rules: &return_rules
+      - when: {kind: cockpit, action: idle}
+        do: {action: approach, target: Nav Alpha, duration: 180, stop: marker reached or contact reported}
+      - when: {kind: radio, text__contains: multiple bogeys}
+        do: {action: engage, duration: 130, stop: hostile acquired}
+      - when: {kind: acquired}
+        do: {action: order, recipient: first available, order: Destroy my target, duration: 10, stop: comm order issued}
+      - when: {kind: objective, action: order, status: complete}
+        do: {action: engage, duration: 155, stop: withdrawal order or target lost}
+      - when: {kind: radio, text__contains: distress transponders}
+        do: {action: escort, target: Escort 1, duration: 160, stop: withdrawal order or contact lost}
+      - when: {kind: radio, text__contains: disengage}
+        do: {action: withdraw, target: Jump-Out Point, duration: 250, stop: jump clearance or marker reached}
+      - when: {kind: radio, text__contains: jump when ready}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks: &return_checks
+      - name: A wingman receives the player's attack order through comms.
+        source: entities.wings (Alpha)
+        after: {kind: acquired}
+        expect: {kind: assigned_order, order: ORDER_ATTACK}
+        on_miss: inconclusive
+      - name: Command's withdrawal reaches the player after the second wave arrives.
+        source: mission_flow.events.CommandRetreatMsg
+        after: {kind: arrival, name: Vishnu 1}
+        expect: {kind: radio, text__contains: disengage}
+        within: 35
+      - name: The pilot returns on the received withdrawal order.
+        source: mission_flow.events.CommandJumpReady
+        after: {kind: radio, text__contains: disengage}
+        expect: {kind: radio, text__contains: jump when ready}
+        on_miss: inconclusive
+      - name: Following the clearance completes Survive and Return.
+        source: mission_flow.events.CommandJumpReady and Alpha1Safe
+        after: {kind: warp_request}
+        expect: {kind: goal, name: Survive and Return, phase: debrief, status: complete}
+  return-to-marker:
+    <<: *return_case
+    assignment: Investigate, engage a reported hostile with an available wingman and withdraw on Command's order. Fly all the way to the marked Jump-Out Point before jumping.
+    rules:
+      - when: {kind: cockpit, action: idle}
+        do: {action: approach, target: Nav Alpha, duration: 180, stop: marker reached or contact reported}
+      - when: {kind: radio, text__contains: multiple bogeys}
+        do: {action: engage, duration: 130, stop: hostile acquired}
+      - when: {kind: acquired}
+        do: {action: order, recipient: first available, order: Destroy my target, duration: 10, stop: comm order issued}
+      - when: {kind: objective, action: order, status: complete}
+        do: {action: engage, duration: 155, stop: withdrawal order or target lost}
+      - when: {kind: radio, text__contains: distress transponders}
+        do: {action: escort, target: Escort 1, duration: 160, stop: withdrawal order or contact lost}
+      - when: {kind: radio, text__contains: disengage}
+        do: {action: withdraw, target: Jump-Out Point, duration: 250, stop: marker reached}
+      - when: {kind: objective, action: withdraw, status: complete}
+        do: {action: jump, duration: 15, stop: warp initiated}

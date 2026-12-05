@@ -1,0 +1,42 @@
+# Runtime playtesting
+
+The Runtime Playtesting Agent flies a single-player FSO client through Lua. The editor supplies the agent model. The Python runner stages a separate mod and pilot profile, converts the authored sources and evaluates scenario assertions. Your game installation supplies the engine, retail data and mods.
+
+## Configure the game
+
+Install NeuralFS in the Python environment used by the editor with `python -m pip install -e .`. For the tested Windows Knossos installation, set `NEURALFS_KNOSSOS` to the library directory containing `FS2` and `bin` before starting the editor. The `fsport25` profile locates FSO 25.0.0 FastDebug there and loads FSPort MediaVPs 4.7.2, FSPort 3.7.3, MVPS 4.7.3 and MjnMHs 1.7.3 in that order. The client needs a working graphics context. Use `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT` to supply explicit paths, or pass `--binary` and `--fs2-root` to a terminal run. A custom `--profile` YAML takes `binary`, `fs2_root` and an ordered `mods` list of directories under the game root.
+
+## Fly from the editor
+
+Select **Runtime Playtesting Agent** in Zoo Code or OpenCode. In a fresh chat, give it a mission path and case such as `Vega_Requiem/fsif/Mission_1_1.fsif` and `return-to-marker`. Add `Vega_Requiem/Vega_Requiem.fcif` to test campaign advancement. The project config starts the local MCP server with `python -m neuralfs_playtest tools`. Zoo Code receives a stable tool catalog for its cached tool list. The server checks the flight phase on every call in both editors.
+
+The writer prepares the scenario from the approved design and hands off the mission path and case name. The agent calls `start_run`, then `read_observation` and `submit_objective`. The two in-flight tools expose briefed goals and markers, conservative radar returns, selected-target range, own hull and ammunition, radio messages and comm-menu choices. A partial return carries no identity. The pilot receives the visible directive-line count on FSO 25.0.0. Internal event directive strings can describe future events and belong to post-flight diagnosis. A closed or disabled comm choice produces a blocked receipt. After flight, `review_run` supplies identified ships, AI orders, goals, eligible debrief stages and source evidence. [Pilot tool reference](playtest-cockpit.md)
+
+## Repeat a case from the terminal
+
+```sh
+python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case early-jump
+python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case weapons-and-comms
+python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case jump-on-clearance
+python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case return-to-marker --campaign Vega_Requiem/Vega_Requiem.fcif
+```
+
+The installed command is `neuralfs-playtest`. The default scripted policy makes repeatable decisions using the cockpit stream. To fly interactively from a terminal, add `--policy live` and use `observe RUN` and `objective RUN OBSERVATION_ID ACTION` from a second terminal. `tools --run RUN` attaches an MCP client to the same flight. Use a fresh run directory each time. The runner prints its location at startup. The default is `.neuralfs-playtests/<id>/`.
+
+Each run keeps `result.json`, decisions, converter output, native log, generated mission, and separate cockpit and diagnostic JSON Lines under `nfsplaytest/data/cache/`. Reports identify source and generated-file hashes, loadout, actual difficulty, time compression and ordered mods. Exit codes are 0 for passed, 1 for mission assertion failed, 2 for runner error and 3 for inconclusive. A pilot that dies on the return flight leaves the jump result inconclusive. The `--timeout` and `--stall-timeout` options bound wall-clock time and missing progress. Use `--speed 2` or `--speed 4` for accelerated runs. Match speed and pilot setup across a comparison. Combat outcomes can vary.
+
+## Author a scenario
+
+Place `NAME.playtest.yaml` beside `NAME.fsif`, or supply `--scenario`. List charted markers and named cases. The pilot can navigate to a sensor-visible nav buoy when its label appears as a navigation icon on a delivered briefing stage that names it. Set `sample_seconds` to change the cockpit sampling interval (0.1–5 mission seconds, default 0.5). `watch_events` lists authored events whose status changes go into the verifier trace. Each case defines the pilot assignment, a mission-time limit and checks. The scripted policy uses an ordered list of `when` conditions on cockpit observations and `do` objectives. A later cue, such as a retreat order, can preempt an unfinished maneuver. Conditions match fields exactly and also support `__contains`, `__gte` and `__lte`. A live agent receives the assignment. Rules, checks and diagnostic records stay with the verifier. [Strange Fires scenarios](../Vega_Requiem/fsif/Mission_1_1.playtest.yaml)
+
+An assertion names its source and specifies an `after` precondition and either `expect` or `forbid`. Optional `within` bounds mission seconds from the precondition. `unless_seen` excludes an already-exercised branch. An unmet precondition is inconclusive. The runner snapshots the scenario in each run directory so replays can check the same expectations. Use `on_miss: inconclusive` for a pilot capability or reachability check. Campaign-specific checks can assert the next mission and ship availability. Debrief eligibility probes evaluate only recognized read-only expressions. An uninspected stage makes an otherwise unproven absence assertion inconclusive. Tests of rendered text, audio or perceived difficulty need additional observation.
+
+## Reproduce and repair
+
+Match the first unmet assertion to its cue, decision, input and engine response in the report. Compare the generated condition with the authored FSIF or FCIF. Use `read_source` to locate the exact line in the authored or generated file. `test_repair` stages an exact FSIF or FCIF replacement, validates it and replays the original decisions on matching cues. `verify_adjacent_case` flies a second case using the same candidate and setup. `apply_verified_repair` requires author authorization, passing trial reports and matching source hashes. Use this command to replay a terminal run.
+
+```sh
+neuralfs-playtest run PATH/NAME.fsif --case CASE --variant PATH/candidate.fsif --replay ORIGINAL_RUN
+```
+
+Rerun adjacent cases with the same candidate and setup. The source mission keeps its in-game filename. A campaign candidate uses `--campaign-variant` together with `--campaign`. A campaign run continues through debrief to the next briefing, recording the equipped ship, unlock and spare pool. Add `--resume-run COMPLETED_RUN` to the same campaign command to reopen an independent copy of the saved pilot and check that loadout again. [Design and acceptance cases](runtime-playtesting-plan.md)

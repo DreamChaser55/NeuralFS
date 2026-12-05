@@ -3,7 +3,7 @@
 This guide will walk you through the campaign creation process with NeuralFS using the VS Code agentic AI engine.
 
 ## Phase 1: Creative Writing
-1. Open the NeuralFS folder with Visual Studio Code. The Zoo Code extension should automatically load the three AI agent definitions (defined in the `.roomodes` file, because Zoo Code was originally called "Roo Code").
+1. Open the NeuralFS folder with Visual Studio Code. The Zoo Code extension should automatically load the four AI agent definitions (defined in the `.roomodes` file, because Zoo Code was originally called "Roo Code").
 2. Open the Zoo Code extension.
 3. Select the "Freespace Creative Writing Agent" as the interaction mode.
 4. Copy the initial prompt from `VS Code prompts/freespace creative writing agent.txt` and paste it into Zoo Code.
@@ -28,6 +28,12 @@ If you want to edit an existing FSIF mission or create a single standalone missi
 2. Copy the initial prompt from `VS Code prompts/single fsif mission editing agent.txt` and paste it into Zoo Code.
 3. Provide your instructions (e.g. what mission to edit and how, or the details for a new mission) at the end of the prompt.
 4. Send the prompt and wait until the agent finishes its work. It will write the FSIF file and run it through the converter to validate it and convert it to `.fs2`.
+
+## Runtime playtesting
+
+Use the Runtime Playtesting Agent to fly a generated mission in FreeSpace Open. Activate the project Python environment and configure the local game installation before opening the editor. Start a fresh playtester chat with the FSIF path, scenario name and optional FCIF campaign path. The local NeuralFS MCP server supplies the flight tools. After the run the agent can review the trace, test a scoped repair in a disposable copy and present the before/after reports. [Setup, cases and replay](../runtime-playtesting.md)
+
+The Zoo Code starter is [runtime playtesting agent.txt](<../../VS Code prompts/runtime playtesting agent.txt>).
 
 ## Phase 3: Final Steps
 1. Move the `.fs2` and `.fc2` files into your `/FSO/fsport-mediavps/data/missions/` folder.

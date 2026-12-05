@@ -1,0 +1,232 @@
+"""Player-only flight tools, replay and assertion regressions."""
+import io
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from neuralfs_playtest.__main__ import main
+from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
+from neuralfs_playtest.runner import briefing_markers, digest
+from neuralfs_playtest.tools import FlightTools, serve_stdio
+
+ROOT = Path(__file__).resolve().parents[1]
+MISSION = ROOT / "Vega_Requiem/fsif/Mission_1_1.fsif"
+
+
+def emit(path, row):
+    with path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(row) + "\n")
+
+
+@pytest.fixture
+def flight(tmp_path):
+    cache(tmp_path).mkdir(parents=True)
+    (tmp_path / "decisions").mkdir()
+    save_json(tmp_path / "assignment.json", {"assignment": "Investigate the marked point."})
+    emit(cache(tmp_path) / "cockpit.jsonl", {"run": "one", "time": 12, "id": 1,
+                                             "kind": "radio", "sender": "Ops", "text": "Return to base."})
+    return tmp_path
+
+
+def test_hidden_arrival_does_not_change_pilot_inputs(flight):
+    before = observe(flight)
+    emit(cache(flight) / "trace.jsonl", {"kind": "arrival", "name": "Undiscovered wing", "time": 12})
+    assert observe(flight) == before
+    server = FlightTools(flight, flight)
+    assert {t["name"] for t in server.available()} == {"read_observation", "submit_objective"}
+    with pytest.raises(ValueError, match="unavailable"):
+        server.call("review_run", {})
+    assert "Undiscovered" not in json.dumps(server.call("read_observation", {}))
+
+
+def test_partial_line_is_not_consumed(flight):
+    path = cache(flight) / "cockpit.jsonl"
+    original, pos = records(path)
+    with path.open("ab") as out:
+        out.write(b'{"kind":"ended"')
+    assert records(path, pos) == ([], pos)
+    with path.open("ab") as out:
+        out.write(b',"time":14,"id":2}\n')
+    assert len(records(path, pos)[0]) == 1
+    assert len(original) == 1
+
+
+def test_replay_and_idempotent_publication(flight):
+    args = dict(observation=1, action="withdraw", target="Nav", stop="arrive",
+                duration=40, until_radio="jump now")
+    result = submit(flight, **args)
+    assert submit(flight, **args) == result
+    assert (cache(flight) / "objective.txt").read_text().splitlines()[-1] == "jump now"
+    rule, = replay_rules(flight / "decisions")
+    assert rule["when"] == {"kind": "radio", "sender": "Ops", "text": "Return to base."}
+    assert rule["do"]["action"] == "withdraw"
+    with pytest.raises(ValueError, match="different"):
+        submit(flight, 1, "jump")
+    with pytest.raises(ValueError, match="single-line"):
+        submit(flight, 1, "hold", stop="newline\nin a field")
+
+
+def test_reject_stale_unknown_or_closed_decision(flight):
+    with pytest.raises(ValueError, match="active flight"):
+        submit(flight, 2, "hold")
+    emit(cache(flight) / "cockpit.jsonl", {"run": "one", "time": 80, "id": 2, "kind": "cockpit", "action": "idle"})
+    with pytest.raises(ValueError, match="expired"):
+        submit(flight, 1, "hold", duration=3)
+    submit(flight, 2, "hold")
+    with pytest.raises(ValueError, match="later"):
+        submit(flight, 1, "hold", duration=100)
+    save_json(flight / "result.json", {"status": "inconclusive"})
+    with pytest.raises(ValueError, match="active flight"):
+        submit(flight, 2, "jump")
+
+
+def test_wait_for_lua_receipt_before_publishing_another_decision(flight):
+    submit(flight, 1, "hold")
+    emit(cache(flight) / "cockpit.jsonl", {"run": "one", "time": 13, "id": 2, "kind": "cockpit", "action": "idle"})
+    with pytest.raises(BlockingIOError, match="receipt"):
+        submit(flight, 2, "jump")
+    assert not (flight / "decisions" / "00000002.json").exists()
+    emit(cache(flight) / "cockpit.jsonl", {"run": "one", "time": 13, "id": 3, "kind": "objective",
+                                         "action": "hold", "decision": 1, "status": "received"})
+    assert submit(flight, 3, "jump")["id"] == 3
+
+
+def test_recorded_policy_cannot_be_overwritten_by_the_live_pilot(flight):
+    save_json(flight / "assignment.json", {"assignment": "Return to base.", "policy": "replay"})
+    assert [t["name"] for t in FlightTools(flight, flight).available()] == ["read_observation"]
+    with pytest.raises(ValueError, match="recorded"):
+        submit(flight, 1, "jump")
+    assert submit(flight, 1, "jump", trigger={"kind": "radio"})["action"] == "jump"
+
+
+def test_assertions_distinguish_pilot_failure_deadline_and_debrief():
+    rule = {"name": "return completed", "source": "goals.Return", "after": {"kind": "warp_request"},
+            "expect": {"kind": "goal", "phase": "debrief", "status": "complete"}}
+    loss = [{"kind": "pilot_lost", "time": 11}]
+    assert evaluate([rule], loss)[0]["status"] == "inconclusive"
+    arrival = {"kind": "warp_request", "time": 20}
+    failure = {"kind": "goal", "phase": "debrief", "status": "failed", "time": 23}
+    final = {"kind": "debrief", "time": 23}
+    report, = evaluate([rule], [arrival, failure, final])
+    assert report["status"] == "mission assertion failed"
+    assert report["observed"] == failure and report["precondition"] == arrival
+    short = dict(rule, within=2)
+    assert evaluate([short], [arrival, dict(failure, status="complete"), final])[0]["status"] == "mission assertion failed"
+    assert evaluate([rule], [arrival, dict(failure, status="complete"), final])[0]["status"] == "passed"
+
+
+def test_uninspected_stage_and_unreached_branch_are_inconclusive():
+    check = {"name": "debrief", "source": "stage", "after": {"kind": "jump"},
+             "forbid": {"kind": "stage", "text__contains": "shield"}, "unless_seen": {"kind": "encounter"}}
+    trace = [{"kind": k, "time": i} for i, k in enumerate(("jump", "uninspected_stage", "debrief"))]
+    assert evaluate([check], trace)[0]["status"] == "inconclusive"
+    assert evaluate([check], [trace[0], trace[-1]])[0]["status"] == "passed"
+    assert evaluate([check], [{"kind": "encounter", "time": 0}, *trace])[0]["status"] == "inconclusive"
+
+
+def test_mcp_transport_and_editor_permissions(flight):
+    messages = [{"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                {"method": "notifications/initialized"}, {"id": 2, "method": "tools/list"},
+                {"id": 3, "method": "tools/call", "params": {"name": "read_observation", "arguments": {}}},
+                {"id": 4, "method": "tools/call", "params": {"name": "test_repair", "arguments": {}}}]
+    inp = io.StringIO("\n".join(json.dumps(dict(jsonrpc="2.0", **m)) for m in messages) + "\n")
+    output = io.StringIO()
+    serve_stdio(flight, inp, output)
+    replies = [json.loads(l)["result"] for l in output.getvalue().splitlines()]
+    assert replies[0]["protocolVersion"] == "2025-06-18"
+    assert {t["name"] for t in replies[1]["tools"]} == {"read_observation", "submit_objective"}
+    assert json.loads(replies[2]["content"][0]["text"])["cursor"] == 1
+    assert replies[3]["isError"]
+    catalog = io.StringIO()
+    inp.seek(0)
+    serve_stdio(flight, inp, catalog, static_catalog=True)
+    stable = [json.loads(line)["result"] for line in catalog.getvalue().splitlines()]
+    assert not stable[0]["capabilities"]["tools"]["listChanged"]
+    assert {"start_run", "submit_objective", "review_run"} <= {t["name"] for t in stable[1]["tools"]}
+    assert stable[3]["isError"]
+    zoo = json.loads((ROOT / ".roo/mcp.json").read_text(encoding="utf-8"))
+    assert "--static-catalog" in zoo["mcpServers"]["neuralfs"]["args"]
+    config = json.loads((ROOT / "opencode.json").read_text(encoding="utf-8"))
+    role = config["agent"]["runtime-playtesting-agent"]
+    assert role["permission"]["*"] == "deny"
+    assert role["mode"] == "all"
+    assert "{file:./Documentation/agent-self-criticism-guide.md}" not in role["prompt"]
+
+
+def test_missing_installation_reports_runner_error(tmp_path):
+    out = tmp_path / "run"
+    code = main(["run", str(MISSION), "--case", "early-jump", "--binary", str(tmp_path / "missing"),
+                 "--output", str(out)])
+    assert code == 2
+    assert "FSO binary" in json.loads((out / "result.json").read_text())["reason"]
+
+
+def test_only_navigation_icons_on_delivered_stages_qualify_as_markers():
+    stage = {"text": "Follow Blue to Nav Bravo.", "icons": [
+        {"icon_type": "Waypoint", "label": "Nav Bravo"},
+        {"icon_type": "Fighter", "label": "Blue"}, {"icon_type": "Waypoint", "label": "Undisclosed"}]}
+    mission = {"mission_flow": {"briefing": {"stages": [stage]}}}
+    assert briefing_markers(mission, ["Blue", "Nav Bravo", "Undisclosed"]) == {stage["text"]: ["Nav Bravo"]}
+
+
+def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monkeypatch):
+    source = tmp_path / "mission.fsif"
+    original = b"\xef\xbb\xbfmission_flow:\r\n  events: []\r\n  goals: []\r\n"
+    source.write_bytes(original)
+    binary = tmp_path / "fso"
+    binary.touch()
+    base = tmp_path / "baseline"
+    base.mkdir()
+    snapshot = base / "scenario.yaml"
+    snapshot.write_text("cases: {}")
+    report = {"case": "early", "profile": "fsport25", "scenario": str(tmp_path / "moved.yaml"),
+              "scenario_sha256": digest(snapshot), "binary": str(binary), "binary_sha256": digest(binary),
+              "fs2_root": str(tmp_path), "speed": 1, "status": "mission assertion failed",
+              "files": {source.name: {"source": str(source), "sha256": digest(source)}}}
+    save_json(base / "result.json", report)
+    calls = []
+    def fake_launch(cmd, **kwargs):
+        calls.append(cmd)
+        Path(cmd[cmd.index("--output") + 1]).mkdir(parents=True)
+    monkeypatch.setattr("neuralfs_playtest.tools.subprocess.Popen", fake_launch)
+    api = FlightTools(tmp_path, base)
+    read = api.call("read_source", {"source": "mission", "find": "events", "count": 2})
+    assert read["line"] == 2 and read["text"] == "  events: []\n  goals: []"
+    assert api.call("read_observation", {})["state"] == "finished"
+    api.call("test_repair", {"old": read["text"], "new": "  events: []\n  goals: [Return]"})
+    assert calls[-1][calls[-1].index("--replay") + 1] == str(base)
+    assert calls[-1][calls[-1].index("--scenario") + 1] == str(snapshot)
+    assert source.read_bytes() == original
+    with pytest.raises(ValueError, match="unavailable"):
+        api.call("apply_verified_repair", {"authorized": True})
+    save_json(api.run / "result.json", {"status": "passed"})
+    api.call("verify_adjacent_case", {"case": "late"})
+    assert "--replay" not in calls[-1] and calls[-1][calls[-1].index("--case") + 1] == "late"
+    save_json(api.run / "result.json", {"status": "inconclusive"})
+    with pytest.raises(ValueError, match="passing"):
+        api.call("apply_verified_repair", {"authorized": True})
+    save_json(api.run / "result.json", {"status": "passed"})
+    with pytest.raises(ValueError, match="authorized"):
+        api.call("apply_verified_repair", {"authorized": False})
+    source.write_bytes(original + b"# concurrent edit\r\n")
+    with pytest.raises(ValueError, match="changed"):
+        api.call("apply_verified_repair", {"authorized": True})
+    source.write_bytes(original)
+    api.call("apply_verified_repair", {"authorized": True})
+    assert source.read_bytes() == original.replace(b"goals: []", b"goals: [Return]")
+
+
+@pytest.mark.skipif(os.environ.get("NEURALFS_RUN_FSO_TESTS") != "1", reason="requires the local FSO installation")
+def test_strange_fires_in_real_game(tmp_path):
+    out = tmp_path / "early"
+    assert main(["run", str(MISSION), "--case", "early-jump", "--output", str(out)]) == 0
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert result["status"] == "passed"
+    diagnostic, _ = records(cache(out) / "trace.jsonl")
+    stage, = [row for row in diagnostic if row["kind"] == "stage"]
+    assert "no confirmed pod departures" in stage["text"]
+    assert any(r["kind"] == "event" and r["name"] == "Alpha1Safe" for r in diagnostic)
+    public, _ = records(cache(out) / "cockpit.jsonl")
+    assert all(r["kind"] != "event" for r in public)
