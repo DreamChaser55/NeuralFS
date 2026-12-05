@@ -297,7 +297,7 @@ mission_flow:
         voice_name: "Gacrux"
       - display_condition: |
           ( is-subsystem-destroyed-delay "SC Vinayaka" "weapons" 0 )
-        text: "Disarming that Shivan cruiser was a brilliant tactical move. It saved the convoy from taking heavy fire."
+        text: "Knocking out the Shivan cruiser's weapons subsystem was a brilliant tactical move. Its turrets couldn't hit a thing, saving the convoy from heavy fire."
         voice_name: "Gacrux"
 
   events:
@@ -471,7 +471,7 @@ mission_flow:
       voice_name: "Achird"
       voice_style_instructions: "Alarmed warning"
     - name: "CainArrivedMsg"
-      text: "Alpha, a Shivan cruiser just warped in blocking the jump node! Target its weapons subsystem to neutralize the threat!"
+      text: "Alpha, a Shivan cruiser just warped in blocking the jump node! Target its weapons subsystem to ruin its turret accuracy!"
       voice_name: "Alnilam"
       voice_style_instructions: "Panicked command"
     - name: "ZealotWarningMsg"
@@ -479,7 +479,7 @@ mission_flow:
       voice_name: "Alnilam"
       voice_style_instructions: "Panicked warning"
     - name: "CainWeaponsDownMsg"
-      text: "The Cain's weapons are down! Excellent work!"
+      text: "The Cain's weapons targeting is offline - its turrets can barely hit anything now! Excellent work!"
       voice_name: "Alnilam"
       voice_style_instructions: "Relieved"
     - name: "ConvoySafeMsg"

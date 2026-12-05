@@ -1878,6 +1878,7 @@ FSO engine capabilities:
 - Scramble missions: no loadout customization at all; player launches with a fixed preset loadout.
 - FSO has issues if the player ship is not part of friendly player starting wings (Alpha, Beta, Gamma). Even if there is no other friendly ship in the mission except the player ship, it's best to define it as "Alpha 1" (a wing with one member), instead of standalone ship.
 - Only fighters and bombers can have shields in FSO; larger ships cannot have shields.
+- Weapons subsystem: destroying a ship's `weapons` subsystem makes all of its turrets very inaccurate (greatly reducing threat and anti-bomb point defense), though turrets still fire; stopping fire completely requires destroying the turrets themselves (disarming).
 
 NeuralFS limitations:
 - Wings are defined using a single position argument; wing formation is fixed. All ships in a wing are defined by a single ship template (all wing members have the same ship class and weapon configuration).

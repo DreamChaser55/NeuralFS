@@ -599,6 +599,7 @@ Note: Do not confuse docking (connects two ships; uses dockpoint names) with the
 ## Subsystems
 - Subsystem names must match the per-ship canonical lists. See the documentation index for paths to the naming files.
 - CAUTION: there are subtle spelling differences among ships (e.g., "communication" vs "communications", "engine" vs "engines"). Always consult the subsystem naming documentation.
+- Gameplay note: destroying a ship's `weapons` subsystem does **not** silence its turrets or satisfy `is-disarmed-delay` — it makes all turrets very inaccurate (degrading anti-fighter/anti-bomb fire). To stop turret fire completely or satisfy `is-disarmed-delay`, all turret subsystems must be destroyed (e.g., `ai-disarm-ship`).
 
 Example SEXP referring to a subsystem:
 ```lisp
