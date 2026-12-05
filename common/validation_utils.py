@@ -25,6 +25,8 @@ def find_non_ascii_characters(value: Union[str, bytes]) -> Optional[str]:
     if not offenders:
         return None
         
+    if isinstance(value, bytes):
+        return ", ".join(offenders)
     details = ", ".join(offenders[:5])
     if len(offenders) > 5:
         details += f", ... (+{len(offenders) - 5} more)"

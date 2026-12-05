@@ -16,14 +16,14 @@ try:
 except ImportError:
     requests = None
 
-from tts_provider_base import BaseTTSProvider, TTSConfig
+from FSIF_to_FS2_Converter.tts_provider_base import BaseTTSProvider, TTSConfig
 
 class InworldTTSProvider(BaseTTSProvider):
     """Handles Inworld TTS synthesis via REST API (Non-Streaming)."""
 
     def __init__(self, config: TTSConfig):
         super().__init__(config)
-        if requests is None:
+        if requests is None and not config.dry_run:
             raise ImportError(
                 "requests is not installed. Install it with: pip install requests"
             )

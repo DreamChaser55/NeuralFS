@@ -8,7 +8,7 @@ Covers:
 
 import unittest
 
-from data_models import Environment
+from FSIF_to_FS2_Converter.data_models import Environment
 from _fsif_test_helpers import SilencedTestCase
 
 

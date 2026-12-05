@@ -26,7 +26,7 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from fsif_to_fs2 import process_mission  # noqa: E402
+from FSIF_to_FS2_Converter.fsif_to_fs2 import process_mission  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +172,7 @@ class TestValidateOnlyMode(unittest.TestCase):
         """FS2Writer.write_mission() must not be invoked when validate_only=True."""
         path = _write_temp_fsif(_MINIMAL_VALID)
 
-        with patch('fs2_writer.FS2Writer.write_mission') as mock_write:
+        with patch('FSIF_to_FS2_Converter.fs2_writer.FS2Writer.write_mission') as mock_write:
             result = process_mission(path, validate_only=True)
 
         self.assertTrue(result)
@@ -187,7 +187,7 @@ class TestValidateOnlyMode(unittest.TestCase):
         path = _write_temp_fsif(_MINIMAL_VALID)
 
         tts_settings = {'enabled': True, 'dry_run': True}
-        with patch('voice_manager.VoiceManager.process') as mock_vm:
+        with patch('FSIF_to_FS2_Converter.voice_manager.VoiceManager.process') as mock_vm:
             result = process_mission(path, tts_settings=tts_settings, validate_only=True)
 
         self.assertTrue(result)

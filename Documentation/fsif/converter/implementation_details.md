@@ -13,7 +13,7 @@ Environment: backgrounds and full nebula are emitted to .fs2. FSIF uses separate
 
 Fiction Viewer: if `mission_flow.fiction_viewer` is present, the converter emits `#Fiction Viewer` with `$File: <filename>`.
 
-Ships: per-ship weapons loadouts are emitted in `#Objects` using +Primary Banks and +Secondary Banks; +Sbank Ammo is emitted when secondary ammo is provided (weapons.secondary_ammo_counts). Custom subsystem states are emitted as `+Subsystem: <name>` with optional `$Damage: <percent>` (percent damaged = 100 - health). A minimal `+Subsystem: Pilot` is always written.
+In `#Objects`, each ship has a `+Subsystem: Pilot` block for `+Primary Banks`, `+Secondary Banks` and optional `+Sbank Ammo`. Ammunition values give the percentage of capacity in each secondary bank. Custom subsystems follow in separate named blocks. Their `$Damage` is 100 minus the authored health percentage.
 
 Ship and wing orientation: FSIF `orientation` values are emitted directly into FS2 `$Orientation:` blocks in row-major order. The converter does not transpose matrices, infer target-facing vectors, or convert between math-library and FSO/FRED orientation conventions. Authors must provide the FSO/FRED-compatible 9-float matrix themselves; see the FSIF Authoring Guide for the FRED-verified yaw-only formula.
 

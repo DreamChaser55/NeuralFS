@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools>=67", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "NeuralFS"
@@ -20,13 +20,20 @@ dev = [
     "pytest",
 ]
 
-[tool.pytest.ini_options]
-# Discover tests in both converter test directories.
-testpaths = [
-    "FSIF_to_FS2_Converter/tests",
-    "FCIF_to_FC2_Converter/tests",
-    "Fiction_Viewer_Validator/tests",
-    "tests",
+[project.scripts]
+fsif-convert = "FSIF_to_FS2_Converter.fsif_to_fs2:main"
+
+[tool.setuptools]
+packages = [
+    "common",
+    "FSIF_to_FS2_Converter",
+    "FSIF_to_FS2_Converter.validator",
+    "FSIF_to_FS2_Converter.Advanced_SEXP_Validator",
+    "FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code",
+    "FCIF_to_FC2_Converter",
+    "Fiction_Viewer_Validator",
 ]
-# Suppress the .pytest_cache noise from the FSIF_to_FS2_Converter sub-directory.
+
+[tool.pytest.ini_options]
+testpaths = ["FSIF_to_FS2_Converter", "FCIF_to_FC2_Converter", "Fiction_Viewer_Validator", "common", "tests"]
 norecursedirs = [".git", ".venv", "__pycache__", "*.egg-info", "build", "dist"]

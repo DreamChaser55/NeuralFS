@@ -235,7 +235,7 @@ class BriefingChecksMixin:
 
         Invariants:
         - ``display_condition`` must be a structurally valid SEXP boolean
-          expression (checked via ``_check_sexp_string``).
+          expression (checked by ``validate_sexps``).
         - A bare ``( true )`` display_condition is warned against because it
           causes the stage to display after every mission outcome, regardless
           of success or failure.  Authors should use specific SEXPs that target
@@ -249,8 +249,6 @@ class BriefingChecksMixin:
         for i, stage in enumerate(self.mission.debriefing.stages):
             # Validate SEXP condition
             if stage.display_condition:
-                self._check_sexp_string(f"Debriefing stage {i+1} display_condition", stage.display_condition)
-
                 # Warn if condition is a bare '( true )' — always-true conditions are
                 # insufficiently restrictive and may cause incorrect text to be shown
                 normalized_cue = "".join(stage.display_condition.split()).lower()

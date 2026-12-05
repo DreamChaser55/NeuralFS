@@ -1,10 +1,6 @@
-import re
-from typing import Dict, Iterator, List, Set, Tuple
+from typing import Dict, List, Set, Tuple
 
-try:
-    from ..Advanced_SEXP_Validator.advanced_sexp_validator import SexpNode, SexpParser
-except (ImportError, ValueError):
-    from Advanced_SEXP_Validator.advanced_sexp_validator import SexpNode, SexpParser
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser, iter_mission_sexps
 
 
 # Departure-checking SEXP operators that rely on logged ship departures and
@@ -30,91 +26,27 @@ _PLAYER_OUTCOME_OPERATORS: Dict[str, int] = {
 }
 
 
-def _iter_sexp_nodes(node: SexpNode) -> Iterator[SexpNode]:
-    """Yield *node* and every descendant ``SexpNode`` in pre-order."""
-    yield node
-    for child in node.children:
-        yield from _iter_sexp_nodes(child)
-
-
 class SexpChecksMixin:
     def validate_sexps(self):
-        """
-        Perform structural validation of all SEXP formulas in the mission.
-
-        Checks:
-        - Event formulas, goal formulas, ship/wing arrival_cue and
-          departure_cue fields, and initial_orders.
-        - Parenthesis balance.
-        - YAML comment leakage.
-        - Token length limits.
-        - Basic operator validity (outermost operator only).
-
-        Note: Deep semantic analysis of nested operators, argument types, and
-        entity references is delegated to the Advanced SEXP Validator.
-        """
-        # Gather all SEXP strings with context
-        sexps = []
-        
-        # Events
-        for e in self.mission.events:
-            if e.formula: sexps.append((f"Event '{e.name}' formula", e.formula))
-            
-        # Goals
-        for g in self.mission.goals:
-            if g.formula: sexps.append((f"Goal '{g.name}' formula", g.formula))
-            
-        # Ships/Wings conditions and initial_orders
-        for s in self.mission.ships:
-            if s.arrival_cue: sexps.append((f"Ship '{s.name}' arrival_cue", s.arrival_cue))
-            if s.departure_cue: sexps.append((f"Ship '{s.name}' departure_cue", s.departure_cue))
-            if s.initial_orders: sexps.append((f"Ship '{s.name}' initial_orders", s.initial_orders))
-            
-        for w in self.mission.wings:
-            if w.arrival_cue: sexps.append((f"Wing '{w.name}' arrival_cue", w.arrival_cue))
-            if w.departure_cue: sexps.append((f"Wing '{w.name}' departure_cue", w.departure_cue))
-            if w.initial_orders: sexps.append((f"Wing '{w.name}' initial_orders", w.initial_orders))
-            
-        for ctx, sexp in sexps:
-            self._check_sexp_string(ctx, sexp)
-
-    def _check_sexp_string(self, context, sexp):
-        """
-        Helper method to perform basic structural checks on a single SEXP string.
-        """
-        if not sexp: return
-        
-        # 1. Parens
-        open_p = sexp.count('(')
-        close_p = sexp.count(')')
-        if open_p != close_p:
-            self.log_error(f"SEXP error: {context}: Mismatched parentheses (Open: {open_p}, Close: {close_p})")
-            
-        # Regex to strip string literals, respecting escaped quotes/backslashes
-        clean = re.sub(r'"(\\.|[^"\\])*"', '""', sexp)
-
-        # 2. YAML Comments (# space)
-        if re.search(r'#\s', clean):
-             self.log_error(f"SEXP error: {context}: Likely YAML comment leakage ('# ' found).")
-             
-        # 3. Token Length & Operator Validity
-        # Parse first token (Outermost Operator)
-        match = re.search(r'\(\s*([^\s)]+)', clean)
-        if match:
-             operator = match.group(1)
-             if self.allowed_sexp_operators and operator not in self.allowed_sexp_operators:
-                  try:
-                      float(operator)
-                  except ValueError:
-                      if operator not in ('true', 'false'):
-                           self.log_error(f"SEXP error: {context}: Unknown operator '{operator}'.")
-
-        # Split by delimiters (parens, whitespace) for length check
-        tokens = re.split(r'[\s()]+', clean)
-        for t in tokens:
-            if not t: continue
-            if len(t) >= 30:
-                self.log_error(f"SEXP error: {context}: Token '{t[:15]}...' length {len(t)} exceeds limit (<30).")
+        """Check field boundaries and engine token limits with the semantic validator's parser."""
+        parser = SexpParser()
+        for context, sexp, _, order_subject in iter_mission_sexps(self.mission):
+            try:
+                roots = parser.parse_field(sexp, multiple=order_subject is not None)
+            except SyntaxError as exc:
+                detail = f"Mismatched parentheses: {exc}" if "parenthesis" in str(exc) else str(exc)
+                self.log_error(f"SEXP error: {context}: {detail}")
+                continue
+            for root in roots:
+                if self.allowed_sexp_operators and root.text not in self.allowed_sexp_operators:
+                    self.log_error(f"SEXP error: {context}: Unknown operator '{root.text}'.")
+            for token in parser.tokens:
+                if token.startswith('"'):
+                    continue
+                if token == "#":
+                    self.log_error(f"SEXP error: {context}: Likely YAML comment leakage ('# ' found).")
+                if len(token) >= 30:
+                    self.log_error(f"SEXP error: {context}: Token '{token[:15]}...' length {len(token)} exceeds limit (<30).")
 
     def validate_directive_text_sexp_compatibility(self):
         """
@@ -137,15 +69,17 @@ class SexpChecksMixin:
             "is-goal-false-delay",
         ]
 
+        parser = SexpParser()
         for i, event in enumerate(self.mission.events):
             if not event.hud_directive_text or not event.formula:
                 continue
 
-            # Strip quoted string literals to avoid false positives from event/goal
-            # name arguments that happen to contain an operator name as a substring.
-            formula_clean = re.sub(r'"(\\.|[^"\\])*"', '""', event.formula)
-
-            found_ops = [op for op in DIRECTIVE_INCOMPATIBLE_SEXPS if op in formula_clean]
+            try:
+                root, = parser.parse_field(event.formula)
+            except SyntaxError:
+                continue  # validate_sexps reports structural errors with the field name.
+            operators = {node.text for node in root.walk() if node.is_list}
+            found_ops = [op for op in DIRECTIVE_INCOMPATIBLE_SEXPS if op in operators]
 
             if found_ops:
                 event_name = event.name if event.name else f"(unnamed, index {i})"
@@ -182,7 +116,7 @@ class SexpChecksMixin:
             except SyntaxError:
                 continue
             for root in roots:
-                for node in _iter_sexp_nodes(root):
+                for node in root.walk():
                     if node.is_list and node.text == "ship-vanish":
                         for arg in node.children:
                             if not arg.is_list and arg.text:
@@ -236,7 +170,7 @@ class SexpChecksMixin:
             except SyntaxError:
                 continue
             for root in roots:
-                for node in _iter_sexp_nodes(root):
+                for node in root.walk():
                     if not node.is_list or node.text not in _DEPARTURE_CHECK_OPERATORS:
                         continue
                     start_idx, accepts_ships, accepts_wings = _DEPARTURE_CHECK_OPERATORS[node.text]
@@ -332,7 +266,7 @@ class SexpChecksMixin:
             except SyntaxError:
                 continue
             for root in roots:
-                for node in _iter_sexp_nodes(root):
+                for node in root.walk():
                     if not node.is_list or node.text not in _PLAYER_OUTCOME_OPERATORS:
                         continue
                     start_idx = _PLAYER_OUTCOME_OPERATORS[node.text]
@@ -382,7 +316,7 @@ class SexpChecksMixin:
                 continue
 
             for root in roots:
-                for node in _iter_sexp_nodes(root):
+                for node in root.walk():
                     if not node.is_list:
                         continue
                     op = node.text

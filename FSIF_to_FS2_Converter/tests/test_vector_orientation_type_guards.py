@@ -23,7 +23,7 @@ if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
 from pydantic import ValidationError
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     Ship,
     Wing,
     Sun,

@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
 from _fsif_test_helpers import SilencedTestCase, REPO_ROOT
 
 
@@ -195,7 +195,7 @@ environment:
             adv_val_dir = REPO_ROOT / "FSIF_to_FS2_Converter" / "Advanced_SEXP_Validator"
             if str(adv_val_dir) not in sys.path:
                 sys.path.insert(0, str(adv_val_dir))
-            import advanced_sexp_validator
+            from FSIF_to_FS2_Converter.Advanced_SEXP_Validator import advanced_sexp_validator
             is_valid = advanced_sexp_validator.validate_mission(mission)
             self.assertFalse(
                 is_valid,

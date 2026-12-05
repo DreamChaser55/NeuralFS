@@ -22,10 +22,10 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from mission_loader import load_mission_from_fsif
-from data_models import AsteroidField, Environment, Mission, MissionInfo, PlayerSetup, Ship, Weapons, Wing
-from validator import Validator
-from fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.data_models import AsteroidField, Environment, Mission, MissionInfo, PlayerSetup, Ship, Weapons, Wing
+from FSIF_to_FS2_Converter.validator import Validator
+from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
 
 
 # ---------------------------------------------------------------------------
@@ -519,8 +519,6 @@ class TestDemoMissionsConvert(unittest.TestCase):
 
     def _try_load(self, relative_path: str):
         path = _repo_root / relative_path
-        if not path.exists():
-            self.skipTest(f"Demo file not found: {path}")
         return load_mission_from_fsif(str(path))
 
     def test_general_demo_loads(self):
@@ -530,8 +528,8 @@ class TestDemoMissionsConvert(unittest.TestCase):
         result = v.validate()
         self.assertTrue(result, v.errors)
 
-    def test_evacuation_demo_loads(self):
-        mission = self._try_load("missions/Demo_missions/evacuation_demo.fsif")
+    def test_vega_asteroid_mission_loads(self):
+        mission = self._try_load("Vega_Requiem/fsif/Mission_2_1.fsif")
         v = _make_validator(mission)
         result = v.validate()
         self.assertTrue(result, v.errors)

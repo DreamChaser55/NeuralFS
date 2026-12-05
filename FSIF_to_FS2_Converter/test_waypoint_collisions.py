@@ -10,8 +10,8 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from data_models import Mission, MissionInfo, PlayerSetup, Ship, Wing, Environment
-from validator import Validator
+from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Ship, Wing, Environment
+from FSIF_to_FS2_Converter.validator import Validator
 
 class TestWaypointCollisions(unittest.TestCase):
     @staticmethod

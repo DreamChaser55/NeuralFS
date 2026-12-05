@@ -1,9 +1,9 @@
 import re
 from typing import Set
-import fs_flags_constants
+from FSIF_to_FS2_Converter import fs_flags_constants
 from common import fs_data
 try:
-    from weapons_compatibility_data import WEAPON_COMPATIBILITY
+    from FSIF_to_FS2_Converter.weapons_compatibility_data import WEAPON_COMPATIBILITY
 except ImportError:
     WEAPON_COMPATIBILITY = {}
 

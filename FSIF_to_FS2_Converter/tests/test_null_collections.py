@@ -35,7 +35,7 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
 
 
 # ---------------------------------------------------------------------------
@@ -112,6 +112,15 @@ class TestNullEntitiesCollections(unittest.TestCase):
         standalone = [s for s in mission.ships if s.name not in wing_ship_names]
         self.assertEqual(standalone, [],
                          "No standalone ships expected when ships: null")
+
+    def test_player_template_null_flags_and_ammo_match_omission(self):
+        baseline = _write_and_load(_fsif()).ships[0]
+        entities = _ALPHA_WING_BLOCK.replace("      weapons:", "      flags: null\n      weapons:")
+        entities = entities.replace("        primary:", "        secondary_ammo_counts: null\n        primary:")
+        ship = _write_and_load(_fsif(entities_block=entities)).ships[0]
+        self.assertIn("player-start", ship.flags)
+        self.assertEqual(ship.flags, baseline.flags)
+        self.assertEqual(ship.weapons, baseline.weapons)
 
     def test_wings_null_uses_only_standalone_ships(self):
         """entities.wings: null — mission loads with no wings."""

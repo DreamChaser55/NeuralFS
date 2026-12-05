@@ -6,11 +6,11 @@ import sys
 import logging
 from pathlib import Path
 
-# Make the project root importable so common.converter_gui_base can be found when
-# this script is run directly from its own subdirectory.
-sys.path.insert(0, str(Path(__file__).parent.parent))
+if not __package__:  # Direct invocation from a source checkout.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from common.converter_gui_base import LogMixin
-from fcif_to_fc2 import process_campaign, SUCCESS_LEVEL, logger as fcif_logger
+from FCIF_to_FC2_Converter.fcif_to_fc2 import process_campaign, SUCCESS_LEVEL, logger as fcif_logger
 
 
 def _is_success(record, msg):

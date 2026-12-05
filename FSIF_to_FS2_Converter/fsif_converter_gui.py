@@ -7,11 +7,11 @@ import sys
 import logging
 from pathlib import Path
 
-# Make the project root importable so common.converter_gui_base can be found when
-# this script is run directly from its own subdirectory.
-sys.path.insert(0, str(Path(__file__).parent.parent))
+if not __package__:  # Direct invocation from a source checkout.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from common.converter_gui_base import LogMixin
-from fsif_to_fs2 import process_mission
+from FSIF_to_FS2_Converter.fsif_to_fs2 import process_mission
 
 
 def _is_success(record, msg):
@@ -41,7 +41,7 @@ class ConverterGUI(LogMixin):
         self.tts_provider_var = tk.StringVar(value="fsif")
         self.tts_mode_var = tk.StringVar(value="unique")
         self.tts_dry_run_var = tk.BooleanVar(value=False)
-        self.api_key_var = tk.StringVar()
+        self.api_keys = {name: tk.StringVar() for name in ("google", "elevenlabs", "inworld")}
         self.tts_rate_limit_var = tk.DoubleVar(value=0.0)
         self.validate_only_var = tk.BooleanVar(value=False)
 
@@ -158,11 +158,11 @@ class ConverterGUI(LogMixin):
         self.api_key_label = ttk.Label(tts_paths_frame, text="API Key (Optional):")
         self.api_key_label.grid(row=1, column=0, sticky="w", pady=5)
         
-        self.api_key_entry = ttk.Entry(tts_paths_frame, textvariable=self.api_key_var, show="*")
+        self.api_key_entry = ttk.Entry(tts_paths_frame, show="*")
         self.api_key_entry.grid(row=1, column=1, sticky="ew", padx=5, pady=5)
         
         self.api_key_info = ttk.Label(tts_paths_frame, text="", foreground="green")
-        self.api_key_info.grid(row=1, column=0, columnspan=3, sticky="w", pady=5)
+        self.api_key_info.grid(row=2, column=0, columnspan=3, sticky="w", pady=5)
         
         # Initial UI state update
         self.update_api_key_visibility()
@@ -267,6 +267,14 @@ class ConverterGUI(LogMixin):
         has_file = False
         filename = ""
         
+        if provider == "fsif":
+            self.api_key_label.grid_remove()
+            self.api_key_entry.grid_remove()
+            self.api_key_info.config(text="Each mission uses its provider's key. Select a provider to enter an override.")
+            self.api_key_info.grid()
+            return
+
+        self.api_key_entry.configure(textvariable=self.api_keys[provider])
         if provider == "google":
             self.api_key_label.config(text="Gemini API Key:")
             has_file = self.has_google_key_file
@@ -283,15 +291,13 @@ class ConverterGUI(LogMixin):
             self.api_key_label.config(text="API Key:")
             has_file = False
             
+        self.api_key_label.grid()
+        self.api_key_entry.grid()
         if has_file:
-            self.api_key_label.grid_remove()
-            self.api_key_entry.grid_remove()
-            self.api_key_info.config(text=f"✓ API key loaded from {filename}")
+            self.api_key_info.config(text=f"A key is available in {filename}. Enter a key above to override it.")
             self.api_key_info.grid()
         else:
             self.api_key_info.grid_remove()
-            self.api_key_label.grid()
-            self.api_key_entry.grid()
 
     def start_conversion(self):
         if self.is_converting:
@@ -312,17 +318,14 @@ class ConverterGUI(LogMixin):
         logging.info("-" * 50)
         logging.info("Starting conversion task...")
 
-        thread = threading.Thread(target=self.run_conversion_task, args=(input_path,))
+        thread = threading.Thread(target=self.run_conversion_task, args=(
+            input_path, self.mode_var.get(), self.output_path_var.get().strip() or None,
+            self._build_tts_settings(), self.validate_only_var.get(),
+        ))
         thread.daemon = True
         thread.start()
 
-    def run_conversion_task(self, input_path):
-        tts_settings = self._build_tts_settings()
-        validate_only = self.validate_only_var.get()
-
-        mode = self.mode_var.get()
-        output_path = self.output_path_var.get().strip() or None
-        
+    def run_conversion_task(self, input_path, mode, output_path, tts_settings, validate_only):
         root_logger = logging.getLogger()
 
         try:
@@ -377,14 +380,14 @@ class ConverterGUI(LogMixin):
         if provider == "fsif":
             provider = None
             
-        api_key = self.api_key_var.get().strip() or None
+        api_keys = {name: value.get().strip() for name, value in self.api_keys.items()}
 
         return {
             'enabled': self.tts_enabled_var.get(),
             'provider': provider,
             'mode': self.tts_mode_var.get(),
             'dry_run': self.tts_dry_run_var.get(),
-            'api_key': api_key,
+            'api_keys': api_keys,
             'rate_limit_delay': self.tts_rate_limit_var.get()
         }
 

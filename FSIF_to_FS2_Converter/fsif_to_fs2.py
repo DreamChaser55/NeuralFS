@@ -2,22 +2,20 @@
 # Main executable script for the converter.
 
 import argparse
-import os
 import sys
 import logging
 import yaml
 from pathlib import Path
 
-# Inject root directory to sys.path to allow imports from common
-_root_dir = Path(__file__).resolve().parent.parent
-if str(_root_dir) not in sys.path:
-    sys.path.insert(0, str(_root_dir))
+if not __package__:  # Direct invocation from a source checkout.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from mission_loader import load_mission_with_yaml_root
-from fs2_writer import FS2Writer
-from validator import Validator
-from voice_manager import VoiceManager
-from common.utils import sanitize_path
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator import advanced_sexp_validator
+from FSIF_to_FS2_Converter.mission_loader import load_mission_with_yaml_root
+from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.validator import Validator
+from FSIF_to_FS2_Converter.voice_manager import VoiceManager
+from common.utils import conversion_output, sanitize_path
 
 # Setup basic module logger
 logger = logging.getLogger(__name__)
@@ -92,18 +90,6 @@ def resolve_tts_provider(
     generation_enabled = (final_provider in _REAL_TTS_PROVIDERS)
     return (final_provider, generation_enabled, validation_provider)
 
-# Import Advanced SEXP Validator
-try:
-    # Try relative import (Package Mode)
-    from .Advanced_SEXP_Validator import advanced_sexp_validator
-except (ImportError, ValueError):
-    try:
-        # Fallback: Absolute/Local import (Script Mode)
-        from Advanced_SEXP_Validator import advanced_sexp_validator
-    except ImportError:
-        advanced_sexp_validator = None
-
-
 def process_mission(input_file, output_file=None, tts_settings=None, validate_only=False):
     """
     Core conversion logic.
@@ -115,8 +101,8 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
                          - provider: str | None (default: None, i.e. defer to FSIF file setting)
                          - mode: str (default 'unique', can be 'unique', 'overwrite', or 'keep')
                          - dry_run: bool (default False)
-                         - api_key: str (optional)
-                         - model_id: str (optional)
+                         - api_keys / model_ids: overrides keyed by provider name
+                         - api_key / model_id: optional defaults for single-provider callers
     :param validate_only: When True, run all validation (FSIF loading, standard validator,
                           advanced SEXP validator, voice-name checks) and return without writing
                           an FS2 file or running TTS filename normalization / voice generation.
@@ -227,15 +213,12 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
 
     # Advanced SEXP Validation (Core Feature)
     logger.info("[INFO] Running Advanced SEXP Validation...")
-    if advanced_sexp_validator:
-        try:
-            if not advanced_sexp_validator.validate_mission(mission):
-                is_valid = False
-        except Exception as e:
-            logger.exception(f"[ERROR] Advanced SEXP validation crashed: {e}")
+    try:
+        if not advanced_sexp_validator.validate_mission(mission):
             is_valid = False
-    else:
-         logger.warning("[WARNING] Advanced SEXP Validator module not available. Validation skipped.")
+    except Exception as e:
+        logger.exception(f"[ERROR] Advanced SEXP validation crashed: {e}")
+        is_valid = False
 
     if not is_valid:
         logger.error("[ERROR] Validation failed. See logs above for details.")
@@ -246,6 +229,12 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
         suffix = " (with warnings)" if validator.warnings else ""
         logger.info(f"[SUCCESS] Validation successful{suffix}; no FS2 file written (validation-only mode).")
         return True
+
+    try:
+        op = conversion_output(ip, output_file, '.fs2')
+    except (ValueError, OSError) as exc:
+        logger.error("[ERROR] %s", exc)
+        return False
 
     # Voice Filename Normalization (if TTS enabled)
     if generation_enabled:
@@ -260,55 +249,31 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     # Generate TTS voice files (if enabled and library available)
     if generation_enabled:
         try:
-            from tts_provider_base import TTSConfig, get_provider
+            from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig, get_provider
             
             tts_config = TTSConfig(
                 provider=final_provider,
                 skip_existing=skip_existing,
                 dry_run=tts_opts['dry_run'],
-                api_key=tts_opts.get('api_key'),
-                model_id=tts_opts.get('model_id'),
+                api_key=(tts_opts.get('api_keys') or {}).get(final_provider) or tts_opts.get('api_key'),
+                model_id=(tts_opts.get('model_ids') or {}).get(final_provider) or tts_opts.get('model_id'),
                 rate_limit_delay=tts_opts.get('rate_limit_delay', 0.0)
             )
             
-            try:
-                generator = get_provider(tts_config)
-            except Exception as e:
-                logger.error(f"[ERROR] Failed to initialize TTS provider '{final_provider}': {e}")
-                logger.error("Check if required libraries are installed (e.g., 'pip install google-genai' for Google, 'pip install elevenlabs' for ElevenLabs, 'pip install requests' for Inworld)")
-                generator = None
-
-            if generator:
-                if generator.is_available():
-                    logger.info(f"[INFO] Generating voice files (Provider: {final_provider}, Mode: {mode})...")
-                    items = generator.collect_items_from_mission(mission, ip.parent)
-                    
-                    if items:
-                        generated_count = generator.generate_all(items)
-                        if tts_opts['dry_run']:
-                            logger.info(f"[INFO] [DRY RUN] Would generate {len(items)} voice file(s)")
-                        else:
-                            skipped = len(items) - generated_count
-                            if generated_count > 0:
-                                msg = f"[INFO] Generated {generated_count} voice file(s)"
-                                if skipped > 0:
-                                    msg += f" (skipped {skipped} existing)"
-                                logger.info(msg)
-                            elif skipped > 0:
-                                logger.info(f"[INFO] All {skipped} voice file(s) already exist (skipped)")
-                    else:
-                        logger.info("[INFO] No voiced lines found - skipping TTS")
-                else:
-                    logger.info(f"[INFO] TTS provider '{final_provider}' libraries not available - skipping TTS generation")
-                    logger.info("       Install 'google-genai' for Google TTS, 'elevenlabs' for ElevenLabs TTS, or 'requests' for Inworld TTS.")
+            generator = get_provider(tts_config)
+            if not tts_config.dry_run and not generator.is_available():
+                logger.error("[ERROR] TTS provider '%s' is unavailable. Install the %s-tts extra.", final_provider, final_provider)
+                return False
+            logger.info(f"[INFO] Generating voice files (Provider: {final_provider}, Mode: {mode})...")
+            items = generator.collect_items_from_mission(mission, ip.parent)
+            generated = generator.generate_all(items)
+            if tts_config.dry_run:
+                logger.info("[INFO] [DRY RUN] Would generate %d voice file(s)", generated)
+            else:
+                logger.info("[INFO] Generated %d voice file(s), skipped %d", generated, len(items) - generated)
         except Exception as e:
             logger.exception(f"[ERROR] TTS generation failed: {e}")
             return False
-
-    if output_file:
-        op = Path(sanitize_path(output_file))
-    else:
-        op = ip.with_suffix('.fs2')
 
     logger.info(f"[INFO] Writing to '{op}'...")
     
@@ -333,7 +298,7 @@ def main():
     
     # TTS options
     parser.add_argument("--enable-tts", dest="tts", action="store_true", default=False,
-                        help="Enable automatic TTS generation (default: disabled; requires Google GenAI)")
+                        help="Enable automatic TTS generation (default: disabled)")
     
     # Mode selection
     parser.add_argument("--tts-mode", dest="tts_mode", choices=['unique', 'overwrite', 'keep'],
@@ -383,26 +348,14 @@ def main():
     elif args.tts_skip_legacy:
         mode = 'keep'
 
-    # Determine API key based on provider
-    api_key = None
-    model_id = None
-    if args.tts_provider == 'google':
-        api_key = args.google_api_key
-    elif args.tts_provider == 'elevenlabs':
-        api_key = args.elevenlabs_api_key
-        model_id = args.elevenlabs_model
-    elif args.tts_provider == 'inworld':
-        api_key = args.inworld_api_key
-        model_id = args.inworld_model
-
     # Map args to tts_settings dict
     tts_settings = {
         'enabled': args.tts,
         'provider': args.tts_provider,
         'mode': mode,
         'dry_run': args.tts_dry_run,
-        'api_key': api_key,
-        'model_id': model_id,
+        'api_keys': {'google': args.google_api_key, 'elevenlabs': args.elevenlabs_api_key, 'inworld': args.inworld_api_key},
+        'model_ids': {'elevenlabs': args.elevenlabs_model, 'inworld': args.inworld_model},
         'rate_limit_delay': args.tts_rate_limit_delay
     }
 

@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from data_models import Environment, Message, Mission, MissionInfo, PlayerSetup
-from voice_manager import VoiceManager
+from FSIF_to_FS2_Converter.data_models import Environment, Message, Mission, MissionInfo, PlayerSetup
+from FSIF_to_FS2_Converter.voice_manager import VoiceManager
 from _fsif_test_helpers import SilencedTestCase
 
 

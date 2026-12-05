@@ -18,7 +18,7 @@ _converter_dir = _tests_dir.parent
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from fcif_to_fc2 import (
+from FCIF_to_FC2_Converter.fcif_to_fc2 import (
     check_campaign_player_loadouts,
     process_campaign,
     FCIF,

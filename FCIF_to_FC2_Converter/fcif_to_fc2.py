@@ -2,17 +2,17 @@ import argparse
 import sys
 import yaml
 import logging
-import re
 from pathlib import Path
-from typing import Annotated, List, Optional
-from pydantic import AfterValidator, BaseModel, Field, ConfigDict, ValidationError, field_validator, model_validator
+from typing import List, Optional
+from pydantic import BaseModel, Field, ConfigDict, ValidationError, field_validator, model_validator
 
-_root_dir = Path(__file__).resolve().parent.parent
-if str(_root_dir) not in sys.path:
-    sys.path.insert(0, str(_root_dir))
-from common.utils import sanitize_path
+if not __package__:  # Direct invocation from a source checkout.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from FCIF_to_FC2_Converter.campaign_missions import MissionFile
+from common.utils import atomic_text_output, conversion_output, sanitize_path
 from common.validation_utils import AsciiStr
-from common.fs_data import ALLOWED_SHIP_CLASSES, ALLOWED_WEAPONS, PLAYER_START_WING_NAMES
+from common.fs_data import ALLOWED_SHIP_CLASSES, ALLOWED_WEAPONS
 
 SUCCESS_LEVEL = 25
 logging.addLevelName(SUCCESS_LEVEL, "SUCCESS")
@@ -391,7 +391,7 @@ def write_fc2(fcif: FCIF, output_path: Path):
         OSError: if the output file cannot be opened or written.
     """
     
-    with open(output_path, 'w', encoding='utf-8', newline='\n') as f:
+    with atomic_text_output(output_path) as f:
         # Header
         f.write(f"$Name: {fcif.campaign.name}\n")
         f.write("$Type: single\n")
@@ -433,14 +433,14 @@ def write_fc2(fcif: FCIF, output_path: Path):
 
 # --- Campaign Loadout Check ---
 
-def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path) -> bool:
+def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path, sources=None) -> bool:
     """Verify that all player ships and weapons are unlocked before they are used.
 
     For each mission in the campaign, the function:
 
     1. Infers the path to the corresponding ``.fsif`` file as
-       ``<fcif_dir>/fsif/<mission_stem>.fsif`` (see ``_infer_fsif_path()``).
-    2. Parses the FSIF file as raw YAML (no Pydantic validation).
+       ``<fcif_dir>/fsif/<mission_stem>.fsif``.
+    2. Reads and validates the FSIF fields used by campaign checks.
     3. Collects every ship class and weapon reachable by the player in that
        mission, drawn from:
        - Friendly *Alpha*, *Beta*, and *Gamma* wings (the only wings shown on
@@ -453,9 +453,7 @@ def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path) -> bool:
        cumulative *allowed* set (initialized from ``fcif.starting_loadout``
        and grown by any ``allow-ship``/``allow-weapon`` SEXPs found in
        previously processed missions).
-    5. After validating the mission, scans every string value in the FSIF for
-       ``allow-ship`` and ``allow-weapon`` SEXP patterns and adds any matched
-       tokens to the allowed set for subsequent missions.
+    5. Adds grants from parsed event actions to the allowed set for later missions.
 
     File-not-found and parse failures for a mission's FSIF are **non-fatal**:
     a WARNING is logged and that mission is skipped.  An actual loadout
@@ -476,108 +474,17 @@ def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path) -> bool:
     allowed_ships = set(fcif.starting_loadout.ships)
     allowed_weapons = set(fcif.starting_loadout.weapons)
 
-    # Only Alpha, Beta, and Gamma are shown on the FSO loadout screen.
-    player_wings = PLAYER_START_WING_NAMES
-
-    for mission in fcif.missions:
-        mission_filename = Path(mission.filename).stem
-        fsif_path = input_path.parent / "fsif" / f"{mission_filename}.fsif"
-        
-        if not fsif_path.exists() or not fsif_path.is_file():
-            logger.warning(f"Campaign loadout check: file not found at '{fsif_path}'. Skipping check for this mission.")
+    if sources is None:
+        sources = _read_sources(fcif, input_path)
+    for source in sources:
+        fsif_path = source.path
+        if source.unavailable:
+            logger.warning("Campaign loadout check: %s. Skipping check for this mission.", source.error)
             continue
-            
-        try:
-            with open(fsif_path, 'r', encoding='utf-8') as f:
-                raw_content = f.read()
-                data = yaml.safe_load(raw_content)
-        except Exception as e:
-            logger.warning(f"Campaign loadout check: could not load '{fsif_path}': {e}")
-            continue
-
-        if not isinstance(data, dict):
-            logger.warning(f"Campaign loadout check: '{fsif_path}' did not parse as a YAML mapping.")
-            continue
-            
-        # 1. Extract player loadout for the current mission
-        mission_player_ships = set()
-        mission_player_weapons = set()
-
-        player_setup = data.get('player_setup', {}) or {}
-        if isinstance(player_setup, dict):
-            # start_ship
-            start_ship = player_setup.get('start_ship')
-            
-            # player_setup.additional_ship_choices
-            additional_ship_choices = player_setup.get('additional_ship_choices', []) or []
-            if isinstance(additional_ship_choices, list):
-                for es in additional_ship_choices:
-                    if isinstance(es, dict) and 'class' in es:
-                        mission_player_ships.add(str(es['class']))
-            
-            # player_setup.additional_weapons
-            additional_weapons = player_setup.get('additional_weapons', []) or []
-            if isinstance(additional_weapons, list):
-                for ew in additional_weapons:
-                    mission_player_weapons.add(str(ew))
-        else:
-            start_ship = None
-                    
-        entities = data.get('entities', {}) or {}
-        templates_raw = entities.get('ship_templates', {}) or {}
-        ships_raw = entities.get('ships', []) or []
-        wings_raw = entities.get('wings', []) or []
-
-        templates = {}
-        if isinstance(templates_raw, dict):
-            for tname, tprops in templates_raw.items():
-                if isinstance(tprops, dict):
-                    templates[tname] = tprops
-
-        def _add_weapons_from_mapping(weapons_mapping):
-            if not isinstance(weapons_mapping, dict):
-                return
-            for w in (weapons_mapping.get('primary') or []):
-                if w:
-                    mission_player_weapons.add(str(w))
-            for w in (weapons_mapping.get('secondary') or []):
-                if w:
-                    mission_player_weapons.add(str(w))
-
-        # Check wings
-        if isinstance(wings_raw, list):
-            for wing in wings_raw:
-                if not isinstance(wing, dict):
-                    continue
-                wname = wing.get('name')
-                if wname in player_wings:
-                    tname = wing.get('template')
-                    if tname is not None and not isinstance(tname, str):
-                        logger.error(f"Mission '{fsif_path.name}': Wing '{wname}' must use a string reference for 'template'.")
-                        return False
-                    tprops = templates.get(tname, {}) if tname else {}
-                    cls = tprops.get('class')
-                    if cls:
-                        mission_player_ships.add(str(cls))
-                    _add_weapons_from_mapping(tprops.get('weapons'))
-
-        # Check start_ship if it's a standalone ship
-        if start_ship and isinstance(ships_raw, list):
-            for ship in ships_raw:
-                if not isinstance(ship, dict):
-                    continue
-                if ship.get('name') == start_ship:
-                    tname = ship.get('template')
-                    if tname is not None and not isinstance(tname, str):
-                        logger.error(f"Mission '{fsif_path.name}': Ship '{start_ship}' must use a string reference for 'template'.")
-                        return False
-                    tprops = templates.get(tname, {}) if tname else {}
-                    cls = ship.get('class') or tprops.get('class')
-                    if cls:
-                        mission_player_ships.add(str(cls))
-                    ship_weapons = ship.get('weapons') or tprops.get('weapons')
-                    _add_weapons_from_mapping(ship_weapons)
-                    break
+        if source.error:
+            logger.error("Campaign loadout check failed: %s", source.error)
+            return False
+        mission_player_ships, mission_player_weapons = source.data.player_loadout()
 
         # 2. Validate
         missing_ships = sorted(mission_player_ships - allowed_ships)
@@ -597,48 +504,17 @@ def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path) -> bool:
             logger.error(error_msg)
             return False
 
-        # 3. State Update (Granting items for the next mission)
-        def extract_all_strings(obj):
-            if isinstance(obj, str):
-                yield obj
-            elif isinstance(obj, dict):
-                for v in obj.values():
-                    yield from extract_all_strings(v)
-            elif isinstance(obj, list):
-                for item in obj:
-                    yield from extract_all_strings(item)
-
-        for text_val in extract_all_strings(data):
-            for s in re.findall(r'\(\s*allow-ship\s+"([^"]+)"', text_val):
-                allowed_ships.add(s)
-            for w in re.findall(r'\(\s*allow-weapon\s+"([^"]+)"', text_val):
-                allowed_weapons.add(w)
+        for _, operator, item in source.unlocks:
+            allowed = allowed_ships if operator == "allow-ship" else allowed_weapons
+            allowed.add(item)
 
     logger.info("Campaign loadout check passed: all player ships and weapons are covered.")
     return True
 
 
-def _infer_fsif_path(input_path: Path, mission: 'CampaignMission') -> Path:
-    """Infer the expected ``.fsif`` file path for a campaign mission.
-
-    Constructs the path ``<fcif_dir>/fsif/<mission_stem>.fsif``, where
-    ``<fcif_dir>`` is the parent directory of *input_path* and
-    ``<mission_stem>`` is the filename of ``mission.filename`` without its
-    ``.fs2`` extension.
-
-    This convention requires all FSIF source files to be co-located in a
-    ``fsif/`` subdirectory next to the ``.fcif`` campaign file.
-
-    Args:
-        input_path: Path to the ``.fcif`` file being converted.
-        mission:    The ``CampaignMission`` entry whose FSIF path is needed.
-
-    Returns:
-        The expected ``Path`` to the ``.fsif`` file (which may or may not
-        exist on disk).
-    """
-    mission_stem = Path(mission.filename).stem
-    return input_path.parent / "fsif" / f"{mission_stem}.fsif"
+def _read_sources(fcif: FCIF, input_path: Path):
+    directory = input_path.parent / "fsif"
+    return [MissionFile.read(directory / Path(mission.filename).with_suffix(".fsif")) for mission in fcif.missions]
 
 
 def _get_advance_condition_reference(mission: 'CampaignMission'):
@@ -675,15 +551,14 @@ def _get_advance_condition_reference(mission: 'CampaignMission'):
     return (None, None, None)
 
 
-def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path) -> bool:
+def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path, sources=None) -> bool:
     """Verify that every advance condition references an existing goal or event.
 
     For each mission that has an advance condition field set
     (``success_goal``, ``failure_goal``, ``success_event``, or
     ``failure_event``), this function:
 
-    1. Infers the path to the corresponding ``.fsif`` file via
-       ``_infer_fsif_path()``.
+    1. Infers the path to the corresponding ``.fsif`` file from the campaign directory.
     2. Reads and parses the FSIF file as raw YAML.
     3. Extracts every goal/event ``name`` from
        ``mission_flow.goals`` or ``mission_flow.events`` (depending on the
@@ -703,8 +578,7 @@ def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path) 
     Args:
         fcif:       Validated ``FCIF`` model containing the ordered missions.
         input_path: Path to the ``.fcif`` file being converted; used to
-                    resolve the sibling ``fsif/`` directory via
-                    ``_infer_fsif_path()``.
+                    resolve the sibling ``fsif/`` directory.
 
     Returns:
         ``True`` if every advance condition reference resolves to a defined
@@ -713,60 +587,21 @@ def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path) 
     """
     ok = True
 
-    for mission in fcif.missions:
+    if sources is None:
+        sources = _read_sources(fcif, input_path)
+    for mission, source in zip(fcif.missions, sources):
         field_name, referenced_name, collection_key = _get_advance_condition_reference(mission)
-
         if referenced_name is None:
-            # No advance condition set — nothing to verify.
             continue
-
-        fsif_path = _infer_fsif_path(input_path, mission)
-
-        if not fsif_path.exists() or not fsif_path.is_file():
-            logger.error(
-                f"Campaign advance condition reference check failed in mission '{mission.filename}':\n"
-                f"  Field '{field_name}' references {collection_key[:-1]} '{referenced_name}', "
-                f"but the FSIF file could not be found at '{fsif_path}'.\n"
-                f"  Actionable advice: Ensure the FSIF file exists at the expected path "
-                f"(campaign_folder/fsif/{Path(mission.filename).stem}.fsif), or remove the advance condition field."
-            )
+        fsif_path = source.path
+        if source.error:
+            logger.error("Campaign advance condition reference check failed in mission '%s', field '%s': %s",
+                         mission.filename, field_name, source.error)
             ok = False
             continue
-
-        try:
-            with open(fsif_path, 'r', encoding='utf-8') as f:
-                data = yaml.safe_load(f)
-        except Exception as e:
-            logger.error(
-                f"Campaign advance condition reference check failed in mission '{mission.filename}':\n"
-                f"  Field '{field_name}' references {collection_key[:-1]} '{referenced_name}', "
-                f"but the FSIF file '{fsif_path}' could not be parsed: {e}\n"
-                f"  Actionable advice: Fix the YAML syntax in the FSIF file."
-            )
-            ok = False
-            continue
-
-        if not isinstance(data, dict):
-            logger.error(
-                f"Campaign advance condition reference check failed in mission '{mission.filename}':\n"
-                f"  Field '{field_name}' references {collection_key[:-1]} '{referenced_name}', "
-                f"but the FSIF file '{fsif_path}' did not parse as a YAML mapping.\n"
-                f"  Actionable advice: Ensure the FSIF file is a valid YAML mapping."
-            )
-            ok = False
-            continue
-
-        mission_flow = data.get('mission_flow') or {}
-        collection = mission_flow.get(collection_key) or []
-
-        # Extract defined names from the collection (goals or events)
-        defined_names = set()
-        if isinstance(collection, list):
-            for item in collection:
-                if isinstance(item, dict):
-                    name = item.get('name')
-                    if isinstance(name, str) and name:
-                        defined_names.add(name)
+        flow = source.data.mission_flow
+        collection = getattr(flow, collection_key, None) or []
+        defined_names = {item.name for item in collection if item.name}
 
         if referenced_name not in defined_names:
             if defined_names:
@@ -813,124 +648,25 @@ def check_campaign_advance_conditions(fcif: 'FCIF'):
             logger.warning(f"Advance conditions check: Mission '{mission.filename}' has no advance conditions (success or failure goals/events) defined. It will advance unconditionally.")
 
 
-def _extract_red_alert_carry_names(fsif_data: dict) -> set[str]:
-    """Return ship and wing names carrying the ``red_alert_carry`` flag in an FSIF mapping."""
-    carried: set[str] = set()
-    entities = fsif_data.get('entities') or {}
-    if not isinstance(entities, dict):
-        return carried
-
-    templates_raw = entities.get('ship_templates') or {}
-    templates = {
-        k: v for k, v in templates_raw.items() if isinstance(v, dict)
-    } if isinstance(templates_raw, dict) else {}
-
-    def _has_carry_flag(obj: dict, template_name: Optional[str]) -> bool:
-        flags = obj.get('flags') or []
-        if isinstance(flags, list) and any(str(f).lower() == 'red_alert_carry' for f in flags):
-            return True
-        if template_name and template_name in templates:
-            tflags = templates[template_name].get('flags') or []
-            if isinstance(tflags, list) and any(str(f).lower() == 'red_alert_carry' for f in tflags):
-                return True
-        return False
-
-    ships_raw = entities.get('ships') or []
-    if isinstance(ships_raw, list):
-        for ship in ships_raw:
-            if not isinstance(ship, dict):
-                continue
-            name = ship.get('name')
-            tname = ship.get('template') if isinstance(ship.get('template'), str) else None
-            if isinstance(name, str) and name and _has_carry_flag(ship, tname):
-                carried.add(name)
-
-    wings_raw = entities.get('wings') or []
-    if isinstance(wings_raw, list):
-        for wing in wings_raw:
-            if not isinstance(wing, dict):
-                continue
-            wname = wing.get('name')
-            tname = wing.get('template') if isinstance(wing.get('template'), str) else None
-            if isinstance(wname, str) and wname and _has_carry_flag(wing, tname):
-                carried.add(wname)
-
-    return carried
-
-
-def check_campaign_consistency(fcif: 'FCIF', input_path: Path):
-    """Run non-fatal cross-mission consistency advisories and unlock audit logging.
-
-    Inspects every readable mission ``.fsif`` file in campaign order and reports:
-
-    1. **TTS provider consistency** (WARNING): flags when missions in the same
-       campaign mix multiple real ``audio.tts_provider`` values
-       (``google``, ``elevenlabs``, ``inworld``).
-    2. **Red-alert carry parity** (WARNING): when a mission sets the
-       ``red_alert`` mission flag, verifies that ``red_alert_carry`` ship/wing
-       names match entries carrying ``red_alert_carry`` in the immediately
-       preceding mission.
-    3. **Unlock-event audit** (INFO): logs which event grants each
-       ``allow-ship`` or ``allow-weapon`` token so authors/agents can verify
-       reachability on the mission's advance path.
-
-    Missing or unparseable FSIF files are silently skipped here because earlier
-    checks already warn or error on them.
-    """
-    real_providers = {"google", "elevenlabs", "inworld"}
+def check_campaign_consistency(fcif: FCIF, input_path: Path, sources=None):
+    """Report mixed providers, unlock events and inherited red-alert ship names."""
+    if sources is None:
+        sources = _read_sources(fcif, input_path)
     providers_by_type: dict[str, list[str]] = {}
-    parsed_missions: list[tuple[str, Optional[dict]]] = []
-
-    for mission in fcif.missions:
-        fsif_path = _infer_fsif_path(input_path, mission)
-        if not fsif_path.exists() or not fsif_path.is_file():
-            parsed_missions.append((fsif_path.name, None))
+    for source in sources:
+        if source.data is None:
             continue
-        try:
-            with open(fsif_path, 'r', encoding='utf-8') as f:
-                data = yaml.safe_load(f)
-        except Exception:
-            parsed_missions.append((fsif_path.name, None))
-            continue
-        if not isinstance(data, dict):
-            parsed_missions.append((fsif_path.name, None))
-            continue
-
-        parsed_missions.append((fsif_path.name, data))
-
-        # 1. Collect real TTS providers
-        audio = data.get('audio') or {}
-        if isinstance(audio, dict):
-            raw_provider = audio.get('tts_provider')
-            if isinstance(raw_provider, str):
-                norm_provider = raw_provider.strip().lower()
-                if norm_provider in real_providers:
-                    providers_by_type.setdefault(norm_provider, []).append(fsif_path.name)
-
-        # 3. Log unlock-event audit entries
-        mission_flow = data.get('mission_flow') or {}
-        events = mission_flow.get('events') or [] if isinstance(mission_flow, dict) else []
-        if isinstance(events, list):
-            for idx, ev in enumerate(events):
-                if not isinstance(ev, dict):
-                    continue
-                formula = ev.get('formula')
-                if not isinstance(formula, str):
-                    continue
-                ev_name = ev.get('name') or f"(unnamed, index {idx})"
-                ships_granted = re.findall(r'\(\s*allow-ship\s+"([^"]+)"', formula)
-                weapons_granted = re.findall(r'\(\s*allow-weapon\s+"([^"]+)"', formula)
-                if ships_granted or weapons_granted:
-                    parts = []
-                    if ships_granted:
-                        parts.append(f"allow-ship: {ships_granted}")
-                    if weapons_granted:
-                        parts.append(f"allow-weapon: {weapons_granted}")
-                    logger.info(
-                        f"Campaign unlock audit: '{fsif_path.name}' event '{ev_name}' grants "
-                        + ", ".join(parts)
-                        + ". Verify this event executes on every advance path."
-                    )
+        audio = source.data.audio
+        if audio and audio.tts_provider:
+            provider = audio.tts_provider.strip().lower()
+            if provider in {"google", "elevenlabs", "inworld"}:
+                providers_by_type.setdefault(provider, []).append(source.path.name)
+        by_event = {}
+        for event, operator, item in source.unlocks:
+            by_event.setdefault(event, []).append(f"{operator}: {item}")
+        for event, grants in by_event.items():
+            logger.info("Campaign unlock audit: '%s' event '%s' grants %s. Verify this event executes on every advance path.",
+                        source.path.name, event, ", ".join(grants))
 
     # Emit TTS provider mismatch warning if multiple real providers are mixed
     if len(providers_by_type) > 1:
@@ -943,26 +679,21 @@ def check_campaign_consistency(fcif: 'FCIF', input_path: Path):
             f"Use a single consistent audio.tts_provider across all missions in a campaign."
         )
 
-    # 2. Check red_alert + red_alert_carry parity between adjacent missions
-    for idx in range(1, len(parsed_missions)):
-        curr_name, curr_data = parsed_missions[idx]
-        prev_name, prev_data = parsed_missions[idx - 1]
-        if curr_data is None or prev_data is None:
+    # 2. Check red_alert + red-alert-carry parity between adjacent missions
+    for previous, current in zip(sources, sources[1:]):
+        if previous.data is None or current.data is None:
             continue
-
-        mission_info = curr_data.get('mission_info') or {}
-        flags = mission_info.get('flags') or [] if isinstance(mission_info, dict) else []
-        is_red_alert = isinstance(flags, list) and any(str(f).lower() == 'red_alert' for f in flags)
-        if not is_red_alert:
+        info = current.data.mission_info
+        if not info or "red_alert" not in [flag.lower() for flag in info.flags or []]:
             continue
-
-        curr_carry = _extract_red_alert_carry_names(curr_data)
-        prev_carry = _extract_red_alert_carry_names(prev_data)
+        curr_name, prev_name = current.path.name, previous.path.name
+        curr_carry = current.data.carry_names()
+        prev_carry = previous.data.carry_names()
 
         if not curr_carry:
             logger.warning(
                 f"Campaign consistency check: red_alert mission '{curr_name}' has no ships or wings "
-                f"with the 'red_alert_carry' flag. Verify whether carried ships/wings should be flagged "
+                f"with the 'red-alert-carry' flag. Verify whether carried ships/wings should be flagged "
                 f"in both '{prev_name}' and '{curr_name}'."
             )
         else:
@@ -971,7 +702,7 @@ def check_campaign_consistency(fcif: 'FCIF', input_path: Path):
                 missing_str = ", ".join(f"'{n}'" for n in missing_in_prev)
                 logger.warning(
                     f"Campaign consistency check: red_alert mission '{curr_name}' marks {missing_str} "
-                    f"with 'red_alert_carry', but they are not flagged with 'red_alert_carry' in the "
+                    f"with 'red-alert-carry', but they are not flagged with 'red-alert-carry' in the "
                     f"preceding mission '{prev_name}'. Ensure carried ship/wing names match verbatim in both missions."
                 )
 
@@ -1043,26 +774,22 @@ def process_campaign(
         return False
 
     if fcif_data.missions:
+        sources = _read_sources(fcif_data, input_path)
         check_campaign_advance_conditions(fcif_data)
-        if not check_campaign_advance_condition_references(fcif_data, input_path):
+        if not check_campaign_advance_condition_references(fcif_data, input_path, sources):
             return False
-        if not check_campaign_player_loadouts(fcif_data, input_path):
+        if not check_campaign_player_loadouts(fcif_data, input_path, sources):
             return False
-        check_campaign_consistency(fcif_data, input_path)
+        check_campaign_consistency(fcif_data, input_path, sources)
 
     # Validation-only / log-only mode: return here without writing FC2.
     if validate_only:
         logger.log(SUCCESS_LEVEL, f"Validation successful; no FC2 file written (validation-only mode).")
         return True
 
-    if output_file is None:
-        output_path = input_path.with_suffix('.fc2')
-    else:
-        output_path = Path(sanitize_path(output_file))
-
-    logger.info(f"Converting '{fcif_data.campaign.name}' ({len(fcif_data.missions)} missions)...")
-    
     try:
+        output_path = conversion_output(input_path, output_file, '.fc2')
+        logger.info(f"Converting '{fcif_data.campaign.name}' ({len(fcif_data.missions)} missions)...")
         write_fc2(fcif_data, output_path)
         logger.log(SUCCESS_LEVEL, f"Successfully wrote: {output_path}")
         return True

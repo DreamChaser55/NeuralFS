@@ -3,9 +3,9 @@ from pathlib import Path
 from typing import Set, Dict, List, Optional
 from common import fs_data
 import yaml
-from data_models import Mission
-import briefing_icon_types
-from validate_sexp_scalar_styles import validate_sexp_styles
+from FSIF_to_FS2_Converter.data_models import Mission
+from FSIF_to_FS2_Converter import briefing_icon_types
+from FSIF_to_FS2_Converter.validate_sexp_scalar_styles import validate_sexp_styles
 
 from .ascii_checks import AsciiChecksMixin
 from .sexp_checks import SexpChecksMixin

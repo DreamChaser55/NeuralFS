@@ -26,7 +26,7 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     Environment,
     Mission,
     MissionInfo,
@@ -35,7 +35,7 @@ from data_models import (
     Weapons,
     Wing,
 )
-from fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
 
 
 def _make_minimal_mission() -> Mission:

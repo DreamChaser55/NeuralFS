@@ -133,7 +133,7 @@
 - `flags` (List[String], optional, default: `["cargo-known"]`)
 - `respawn_priority` (Integer, optional, default: `0`)
 - `subsystems` (Mapping, optional). Keys: `status` (`"all_ok"` or `"custom"`), `list` (List of `{name, health}`). Names must match the per-ship canonical lists.
-- `weapons` (Mapping, optional). Keys: `primary` (List), `secondary` (List), `secondary_ammo_counts` (List[Integer]). `secondary_ammo_counts` gives per-bank ammo overrides, ordered to match the `secondary` list.
+- `weapons` (Mapping, optional). Keys: `primary` (List), `secondary` (List), `secondary_ammo_counts` (List[Integer]). `secondary_ammo_counts` gives percentages of bank capacity in the same order as `secondary`. For example, `[50, 100]` starts the first bank half full and the second full.
 - `dock` (Mapping, optional). Keys: `dockee` (name of the ship being docked to), `docker_point`, `dockee_point`. Author only on the docker; pairs only; player ships cannot be pre-spawn docked.
 - `initial_orders` (String, optional). SEXP. Initial AI orders assigned at mission start. FSO SEXP docs commonly refer to these as "AI goals".
 - `escort_list_priority` (Integer, optional, default: `0`). Controls ordering/importance in the HUD escort list. Requires the `escort` flag.

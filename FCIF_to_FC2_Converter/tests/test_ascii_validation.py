@@ -36,7 +36,7 @@ _converter_dir = _tests_dir.parent
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from fcif_to_fc2 import (
+from FCIF_to_FC2_Converter.fcif_to_fc2 import (
     FCIF,
     CampaignInfo,
     CampaignMission,
@@ -697,7 +697,7 @@ class TestCampaignMissionDoubleQuoteRejection(unittest.TestCase):
     def test_double_quote_in_description_raises(self):
         """campaign.description with a double quote raises ValidationError (regression)."""
         from pydantic import ValidationError as _VE
-        from fcif_to_fc2 import CampaignInfo
+        from FCIF_to_FC2_Converter.fcif_to_fc2 import CampaignInfo
         with self.assertRaises(_VE) as ctx:
             CampaignInfo(name="Campaign", description='A "quoted" description')
         err_str = str(ctx.exception)

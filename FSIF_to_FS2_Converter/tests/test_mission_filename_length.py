@@ -13,7 +13,7 @@ import yaml
 from pathlib import Path
 
 from _fsif_test_helpers import REPO_ROOT, SilencedTestCase, make_valid_mission
-from validator import Validator
+from FSIF_to_FS2_Converter.validator import Validator
 
 
 def _make_empty_yaml_root() -> yaml.MappingNode:

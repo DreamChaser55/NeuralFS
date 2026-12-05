@@ -23,11 +23,11 @@ if str(_repo_root) not in sys.path:
 if str(_parent_dir) not in sys.path:
     sys.path.insert(0, str(_parent_dir))
 
-from data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Weapons, Wing
-from validator import Validator
+from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Weapons, Wing
+from FSIF_to_FS2_Converter.validator import Validator
 
 try:
-    from weapons_compatibility_data import WEAPON_COMPATIBILITY
+    from FSIF_to_FS2_Converter.weapons_compatibility_data import WEAPON_COMPATIBILITY
 except ImportError:
     WEAPON_COMPATIBILITY = {}
 

@@ -27,8 +27,8 @@ for _p in (str(_repo_root), str(_parent_dir)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Weapons, Wing
-from validator import Validator
+from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Weapons, Wing
+from FSIF_to_FS2_Converter.validator import Validator
 
 _REPO_ROOT = _repo_root
 

@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Optional
 
 _tests_dir = Path(__file__).resolve().parent
 _converter_dir = _tests_dir.parent
@@ -20,8 +21,8 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from mission_loader import load_mission_from_fsif
-from fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
 
 
 # ---------------------------------------------------------------------------
@@ -82,7 +83,7 @@ def _extract_reinforcements_section(fs2_content: str) -> str:
     return fs2_content[start:next_section] if next_section != -1 else fs2_content[start:]
 
 
-def _find_num_times_for_entry(section: str, entry_name: str) -> str | None:
+def _find_num_times_for_entry(section: str, entry_name: str) -> Optional[str]:
     """Return the ``$Num times: X`` line for a named entry inside a #Reinforcements block.
 
     Returns the stripped line, or ``None`` if the entry is not found.

@@ -1,6 +1,9 @@
 import os
 import re
 import math
+import stat
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 def sanitize_path(arg: str) -> str:
@@ -20,6 +23,34 @@ def sanitize_path(arg: str) -> str:
 
     p = os.path.expandvars(os.path.expanduser(p))
     return str(Path(p))
+
+
+def conversion_output(source: Path, requested: str, suffix: str) -> Path:
+    """Choose an output path before any side effects. Detect hard links as well as symlinks."""
+    output = Path(sanitize_path(requested)) if requested else source.with_suffix(suffix)
+    if output.exists() and output.samefile(source):
+        raise ValueError(f"Output '{output}' identifies the input file. Choose a different output path.")
+    return output
+
+
+@contextmanager
+def atomic_text_output(destination):
+    """Publish a complete UTF-8/LF file, leaving the previous output intact on failure."""
+    target = Path(destination).absolute()
+    stream = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", newline="\n", dir=target.parent,
+        prefix=f".{target.name}.", suffix=".tmp", delete=False,
+    )
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            yield stream
+        if os.name != "nt" and target.exists():
+            temporary.chmod(stat.S_IMODE(target.stat().st_mode))
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
 
 def calculate_briefing_camera_height(delta_x: float, delta_z: float) -> float:
     """

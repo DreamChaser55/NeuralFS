@@ -11,7 +11,7 @@ Document how to invoke the FSIF → FS2 converter, expected inputs/outputs, and 
   ```
 
 ## Entry Point
-- Script: `FSIF_to_FS2_Converter/fsif_to_fs2.py`
+After installing the project with `pip install -e .`, run `fsif-convert <mission.fsif>` from any directory. The script in the checkout also accepts the same arguments.
 
 ## Basic Usage
 ```bash
@@ -34,7 +34,7 @@ python FSIF_to_FS2_Converter/fsif_to_fs2.py <path_to_mission.fsif>
     - When batching in `cmd.exe`, ensure each `%%F` is quoted.
 
 ## TTS Options
-The converter supports automatic voice generation using Google GenAI, ElevenLabs, or Inworld TTS. The TTS provider should ideally be specified in the `.fsif` file itself under the `audio.tts_provider` field. The CLI arguments act as optional overrides.
+The converter supports automatic voice generation using Google GenAI, ElevenLabs, or Inworld TTS. The TTS provider should ideally be specified in the `.fsif` file itself under the `audio.tts_provider` field. Each mission uses only its resolved provider's key and model overrides, including in GUI folder conversions. If provider initialization or synthesis fails, conversion exits with an error and preserves the existing FS2.
 
 - `--enable-tts`: Request TTS generation. Generation proceeds only when a real provider is specified by `--tts-provider` or by `audio.tts_provider` in the `.fsif` file. If no provider is specified, the converter emits a warning and skips TTS generation.
 - `--tts-provider <google|elevenlabs|inworld|none>`: Force a specific TTS provider, overriding the `.fsif` file setting. Using `none` will skip TTS generation with a warning when `--enable-tts` is passed.
@@ -44,7 +44,7 @@ The converter supports automatic voice generation using Google GenAI, ElevenLabs
   - `keep`: Use canonical filenames but skip generation if the file already exists.
 - `--tts-overwrite`: [Deprecated] Equivalent to `--tts-mode overwrite`.
 - `--tts-skip-existing`: [Deprecated] Equivalent to `--tts-mode keep`.
-- `--tts-dry-run`: Simulate generation without calling the API.
+- `--tts-dry-run`: Preview voice generation offline without credentials or optional provider libraries. The converter still writes the FS2.
 - `--google-api-key <key>`: Provide a Google API key directly (overrides other key sources).
 - `--elevenlabs-api-key <key>`: Provide an ElevenLabs API key directly (overrides other key sources).
 - `--inworld-api-key <key>`: Provide an Inworld API key directly (overrides other key sources).
@@ -98,6 +98,8 @@ Use `--validate-only` to run the full validation pipeline without writing any ou
 The Advanced SEXP Validator runs automatically. It performs a deep semantic check on all FSIF SEXP-bearing fields — event and goal formulas, ship/wing `arrival_cue`, `departure_cue`, and `initial_orders`, and debriefing `display_condition` — using FSO engine logic (type checking, return types, reference validation).
 
 ## Output
+
+The output must identify a different file from the input. The converter writes the new FS2 beside the destination and replaces it only after writing succeeds.
 The converter writes a peer `.fs2` file next to the input, preserving the base name:
 - Input: `missions/my_ambush_mission.fsif`
 - Output: `missions/my_ambush_mission.fs2`

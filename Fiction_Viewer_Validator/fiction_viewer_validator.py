@@ -157,6 +157,9 @@ def collect_files(input_paths: List[str]) -> Optional[List[Path]]:
             print(f"[ERROR] Directory parsing is not supported. Please pass specific .txt files (e.g., *_story.txt) instead of directories: '{p}'")
             return None
         elif p.is_file():
+            if p.suffix.lower() != ".txt":
+                print(f"[ERROR] Expected a .txt fiction file: '{p}'")
+                return None
             files.append(p)
         else:
             print(f"[ERROR] Path not found: '{p}'")

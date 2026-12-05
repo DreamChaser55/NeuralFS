@@ -241,7 +241,7 @@ class TestFSIFDocumentSchemaAcceptsStringOrientation(SilencedTestCase):
         }
 
     def test_ship_string_orientation_accepted_by_schema(self):
-        from data_models import FSIFDocument
+        from FSIF_to_FS2_Converter.data_models import FSIFDocument
         from pydantic import ValidationError
         doc = self._make_minimal_doc(orientation="GTC Dauntless")
         try:
@@ -250,7 +250,7 @@ class TestFSIFDocumentSchemaAcceptsStringOrientation(SilencedTestCase):
             self.fail(f"FSIFDocument rejected string orientation: {e}")
 
     def test_wing_string_orientation_accepted_by_schema(self):
-        from data_models import FSIFDocument
+        from FSIF_to_FS2_Converter.data_models import FSIFDocument
         from pydantic import ValidationError
         doc = {
             "fsif_version": "1.0",
@@ -284,7 +284,7 @@ class TestFSIFDocumentSchemaAcceptsStringOrientation(SilencedTestCase):
 
     def test_ship_matrix_orientation_still_accepted(self):
         """Existing 9-float matrix form must still be accepted."""
-        from data_models import FSIFDocument
+        from FSIF_to_FS2_Converter.data_models import FSIFDocument
         from pydantic import ValidationError
         doc = self._make_minimal_doc(orientation=[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0])
         try:
@@ -362,7 +362,7 @@ class TestLoaderOrientationTargetResolution(SilencedTestCase):
     """Integration tests for the loader's _resolve_orientation_targets pass."""
 
     def _load(self, ship_orientation_block="", wing_orientation_block=""):
-        from mission_loader import load_mission_from_fsif
+        from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
         content = _MINIMAL_FSIF.format(
             ship_orientation_block=ship_orientation_block,
             wing_orientation_block=wing_orientation_block,
@@ -473,7 +473,7 @@ class TestLoaderOrientationTargetResolution(SilencedTestCase):
 
     def test_unknown_target_raises_value_error(self):
         """Unknown orientation target name must raise ValueError at load time."""
-        from mission_loader import load_mission_from_fsif
+        from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
         block = "      orientation: \"NonExistent Ship\"\n"
         content = _MINIMAL_FSIF.format(
             ship_orientation_block=block,
@@ -492,7 +492,7 @@ class TestLoaderOrientationTargetResolution(SilencedTestCase):
 
     def test_coincident_position_raises_value_error(self):
         """Source and target at same position must raise ValueError."""
-        from mission_loader import load_mission_from_fsif
+        from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
         # Alpha 1 is at approximately [-25, 0, 0] (centroid 0,0,0, offset -25)
         # If we make it face a ship at exactly that same position... hard to arrange.
         # Instead we test: a standalone ship at [0,0,0] facing GTC Dauntless which
@@ -556,7 +556,7 @@ class TestValidatorAdvisorySkipsOrientationTarget(SilencedTestCase):
 
     def _make_mission_with_cruiser(self, orientation_target=None, orientation_matrix=None):
         """Return a Mission containing a standalone GTC Fenris."""
-        from data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Wing, Weapons
+        from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Wing, Weapons
         player_ship = Ship.model_validate({
             "name": "Alpha 1",
             "class": "GTF Ulysses",
@@ -615,7 +615,7 @@ class TestValidatorAdvisorySkipsOrientationTarget(SilencedTestCase):
 
     def _make_mission_with_large_ship_wing(self, orientation_target=None):
         """Return a Mission with a wing of GTC Fenris ships."""
-        from data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Wing, Weapons
+        from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Wing, Weapons
         player_ship = Ship.model_validate({
             "name": "Alpha 1",
             "class": "GTF Ulysses",
@@ -692,7 +692,7 @@ class TestRuntimeShipModelStillRejectsStringOrientation(SilencedTestCase):
 
     def test_runtime_ship_rejects_string_orientation(self):
         from pydantic import ValidationError
-        from data_models import Ship
+        from FSIF_to_FS2_Converter.data_models import Ship
         with self.assertRaises((ValidationError, ValueError)):
             Ship.model_validate({
                 "name": "Test",

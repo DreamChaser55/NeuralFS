@@ -29,8 +29,8 @@ class InworldOptionalDependencyTesting(SilencedTestCase):
     def test_constructor_raises_clear_importerror_when_requests_is_none(self):
         """InworldTTSProvider.__init__ must raise ImportError with a pip install hint
         when the requests module is unavailable."""
-        import tts_inworld
-        from tts_provider_base import TTSConfig
+        from FSIF_to_FS2_Converter import tts_inworld
+        from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig
 
         original = tts_inworld.requests
         try:
@@ -53,8 +53,8 @@ class InworldOptionalDependencyTesting(SilencedTestCase):
         """get_provider('inworld') must propagate the clear 'requests is not installed'
         ImportError and must NOT replace it with the generic 'Could not import
         InworldTTSProvider' message."""
-        import tts_inworld
-        from tts_provider_base import TTSConfig, get_provider
+        from FSIF_to_FS2_Converter import tts_inworld
+        from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig, get_provider
 
         original = tts_inworld.requests
         try:
@@ -76,8 +76,8 @@ class InworldOptionalDependencyTesting(SilencedTestCase):
     def test_is_available_returns_false_when_requests_is_none(self):
         """is_available() must return False when the module-level requests sentinel
         is None (i.e. requests was not importable at module load time)."""
-        import tts_inworld
-        from tts_provider_base import TTSConfig
+        from FSIF_to_FS2_Converter import tts_inworld
+        from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig
 
         original = tts_inworld.requests
         try:
@@ -90,8 +90,8 @@ class InworldOptionalDependencyTesting(SilencedTestCase):
 
     def test_is_available_returns_true_when_requests_is_present(self):
         """is_available() must return True when requests is importable."""
-        import tts_inworld
-        from tts_provider_base import TTSConfig
+        from FSIF_to_FS2_Converter import tts_inworld
+        from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig
 
         if tts_inworld.requests is None:
             self.skipTest("requests library not installed; skipping positive is_available test")
@@ -108,8 +108,8 @@ class InworldOptionalDependencyTesting(SilencedTestCase):
         """Importing tts_inworld must never raise ImportError, even when requests
         is absent — the guarded import at module level must silently set the
         sentinel to None instead."""
-        import tts_inworld
-        reloaded = importlib.import_module('tts_inworld')
+        from FSIF_to_FS2_Converter import tts_inworld
+        reloaded = importlib.import_module('FSIF_to_FS2_Converter.tts_inworld')
         self.assertIsNotNone(reloaded)
 
 

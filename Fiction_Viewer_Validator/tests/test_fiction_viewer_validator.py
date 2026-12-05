@@ -12,7 +12,30 @@ _parent_dir = _current_dir.parent                       # Fiction_Viewer_Validat
 if str(_parent_dir) not in sys.path:
     sys.path.insert(0, str(_parent_dir))
 
-from fiction_viewer_validator import FictionViewerValidator
+from Fiction_Viewer_Validator.fiction_viewer_validator import FictionViewerValidator
+from Fiction_Viewer_Validator import fiction_viewer_validator
+
+
+def test_cli_checks_extension_and_reports_all_byte_offsets(tmp_path, monkeypatch, capsys):
+    import pytest
+
+    wrong = tmp_path / "story.md"
+    wrong.write_text("ASCII story", encoding="ascii")
+    monkeypatch.setattr(sys, "argv", ["fiction_viewer_validator", str(wrong)])
+    with pytest.raises(SystemExit) as failure:
+        fiction_viewer_validator.main()
+    assert failure.value.code == 1
+    assert ".txt" in capsys.readouterr().out
+
+    story = tmp_path / "story.TXT"
+    story.write_bytes(b"A\x80" * 7)
+    monkeypatch.setattr(sys, "argv", ["fiction_viewer_validator", str(story)])
+    with pytest.raises(SystemExit) as failure:
+        fiction_viewer_validator.main()
+    assert failure.value.code == 1
+    output = capsys.readouterr().out
+    for offset in range(1, 14, 2):
+        assert f"(byte offset {offset})" in output
 
 
 class TestNonAsciiDetection(unittest.TestCase):

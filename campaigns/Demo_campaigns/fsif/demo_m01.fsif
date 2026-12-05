@@ -17,7 +17,7 @@ entities:
       team: "Friendly"
       weapons:
         primary: ["ML-16 Laser", "Avenger"]
-        secondary: ["MX-50"]
+        secondary: ["MX-50", "MX-50"]
   wings:
     - name: "Alpha"
       template: "alpha_t"

@@ -30,7 +30,7 @@ REPO_ROOT: Path = _repo_root
 # ---------------------------------------------------------------------------
 # Imports that helpers depend on
 # ---------------------------------------------------------------------------
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     Mission,
     MissionInfo,
     PlayerSetup,
@@ -39,7 +39,7 @@ from data_models import (
     Weapons,
     Wing,
 )
-from validator import Validator
+from FSIF_to_FS2_Converter.validator import Validator
 
 
 # ---------------------------------------------------------------------------

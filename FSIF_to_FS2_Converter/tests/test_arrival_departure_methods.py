@@ -24,8 +24,8 @@ for _p in [str(_repo_root), str(_parent_dir)]:
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from data_models import Ship, Wing, Weapons, _validate_arrival_method_token, _validate_departure_method_token
-from mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.data_models import Ship, Wing, Weapons, _validate_arrival_method_token, _validate_departure_method_token
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
 from common import fs_data
 from pydantic import ValidationError
 

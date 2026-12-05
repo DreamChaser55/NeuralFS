@@ -34,7 +34,7 @@ pip install -e ".[dev,google-tts,elevenlabs-tts,inworld-tts]"
 python -m pytest
 ```
 
-This automatically discovers tests under `FSIF_to_FS2_Converter/tests/`, `FCIF_to_FC2_Converter/tests/`, `Fiction_Viewer_Validator/tests/`, and `tests/`.
+The default run includes the converters, advanced SEXP validator, waypoint checks, fiction viewer, common utilities, and agent prompts. To run the installed mission CLI from another directory, use `fsif-convert <mission.fsif> --validate-only`.
 
 ## 4. Run a Python syntax check
 

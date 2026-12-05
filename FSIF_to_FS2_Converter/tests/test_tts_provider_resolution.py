@@ -25,7 +25,7 @@ for p in (_converter_dir, _root_dir):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from fsif_to_fs2 import (  # noqa: E402
+from FSIF_to_FS2_Converter.fsif_to_fs2 import (  # noqa: E402
     _KNOWN_PROVIDERS,
     _compute_intended_provider,
     _should_warn_tts_requested_without_provider,

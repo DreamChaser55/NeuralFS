@@ -637,8 +637,7 @@ class FSIFDocument(BaseModel):
     All nested sections use extra='forbid' so any unknown keys are caught
     before any loader normalization runs.
     
-    This model is used solely for validation — the loader continues to work
-    with the raw dict. Do not add loader-specific internal fields here.
+    The loader uses the validated, authored fields for template expansion.
     """
     model_config = ConfigDict(extra='forbid')
     fsif_version: str

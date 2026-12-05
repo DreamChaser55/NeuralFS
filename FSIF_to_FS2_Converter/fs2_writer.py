@@ -3,9 +3,9 @@
 
 import textwrap
 import logging
-from data_models import Mission, DEFAULT_ORIENTATION, pack_ambient_light_rgb
-from common.utils import calculate_briefing_camera_height
-import fs_flags_constants
+from FSIF_to_FS2_Converter.data_models import Mission, DEFAULT_ORIENTATION, pack_ambient_light_rgb
+from common.utils import atomic_text_output, calculate_briefing_camera_height
+from FSIF_to_FS2_Converter import fs_flags_constants
 from common import fs_data
 import math
 
@@ -207,7 +207,7 @@ class FS2Writer:
         which would write CRLF on Windows. The FSO engine and all common
         tooling accept LF-terminated mission files on both platforms.
         """
-        with open(self.output_path, 'w', encoding='utf-8', newline='\n') as f:
+        with atomic_text_output(self.output_path) as f:
             self.file = f
             self.write_mission_info()
             self.write_fiction_viewer()
@@ -571,17 +571,7 @@ class FS2Writer:
             self._write(f'+Initial Velocity: {ship.initial_speed_percent}')
             self._write(f'+Initial Hull: {ship.initial_hull_percent}')
             
-            # Subsystems
-            self._write(f'+Subsystem: Pilot')
-            if ship.subsystems.status == 'custom':
-                 for it in ship.subsystems.list:
-                     if it.name.lower() == 'pilot': continue
-                     self._write(f'+Subsystem: {it.name}')
-                     damage = 100 - it.health
-                     if damage > 0:
-                         self._write(f'$Damage: {damage}')
-
-            # Weapons
+            self._write('+Subsystem: Pilot')
             weapons = ship.weapons
             def _fmt_bank_names(names):
                 return " ".join([f'"{str(n).strip()}"' for n in names if str(n).strip()])
@@ -591,15 +581,22 @@ class FS2Writer:
             if weapons.secondary:
                 self._write(f'+Secondary Banks: ( {_fmt_bank_names(weapons.secondary)} )')
                 
-                # Ammo logic
                 ammo = weapons.secondary_ammo_counts
                 if ammo:
-                     sanitized = []
-                     for k in range(len(weapons.secondary)):
-                         v = ammo[k] if k < len(ammo) else 0
-                         sanitized.append(max(0, v))
-                     ammo_str = " ".join(str(x) for x in sanitized)
-                     self._write(f'+Sbank Ammo: ( {ammo_str} )')
+                    percentages = []
+                    for index in range(len(weapons.secondary)):
+                        value = ammo[index] if index < len(ammo) else 0
+                        percentages.append(str(max(0, value)))
+                    self._write(f'+Sbank Ammo: ( {" ".join(percentages)} )')
+
+            if ship.subsystems.status == 'custom':
+                for subsystem in ship.subsystems.list:
+                    if subsystem.name.lower() == 'pilot':
+                        continue
+                    self._write(f'+Subsystem: {subsystem.name}')
+                    damage = 100 - subsystem.health
+                    if damage > 0:
+                        self._write(f'$Damage: {damage}')
 
             self._write_arrival_block(ship)
             self._write_departure_block(ship)

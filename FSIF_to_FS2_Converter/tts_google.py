@@ -16,7 +16,7 @@ except ImportError:
     genai = None
     types = None
 
-from tts_provider_base import BaseTTSProvider, TTSConfig
+from FSIF_to_FS2_Converter.tts_provider_base import BaseTTSProvider, TTSConfig
 
 
 class GoogleTTSProvider(BaseTTSProvider):

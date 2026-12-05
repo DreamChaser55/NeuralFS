@@ -20,8 +20,8 @@ Covers:
 
 import unittest
 
-import briefing_icon_types as bit
-from data_models import (
+from FSIF_to_FS2_Converter import briefing_icon_types as bit
+from FSIF_to_FS2_Converter.data_models import (
     Briefing,
     BriefingIcon,
     BriefingStage,
@@ -33,7 +33,7 @@ from data_models import (
     Weapons,
     Wing,
 )
-from validator import Validator
+from FSIF_to_FS2_Converter.validator import Validator
 from _fsif_test_helpers import SilencedTestCase, make_valid_mission, REPO_ROOT
 
 

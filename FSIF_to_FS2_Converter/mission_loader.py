@@ -6,18 +6,44 @@ import copy
 import logging
 from pathlib import Path
 from datetime import datetime
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Tuple, get_args, get_origin
 
-from data_models import (
+from pydantic import BaseModel
+
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser
+from FSIF_to_FS2_Converter.data_models import (
     Mission, Ship, Wing, Environment, MissionInfo, PlayerSetup,
     Event, Goal, Message, Reinforcement, JumpNode,
     Briefing, Debriefing, CommandBriefing, BriefingIcon,
     AudioSettings
 )
-import briefing_icon_types as brief_types
+from FSIF_to_FS2_Converter import briefing_icon_types as brief_types
 from common.utils import calculate_briefing_camera_height
 
 logger = logging.getLogger(__name__)
+
+
+def _omit_null_collections(raw, parsed):
+    """Keep authored scalar values for runtime checks while normalizing optional collections."""
+    if isinstance(parsed, BaseModel):
+        result = raw.copy()
+        for name in parsed.model_fields_set:
+            field = type(parsed).model_fields[name]
+            key = field.alias if field.alias in raw else name
+            value = raw[key]
+            if value is None and any(
+                get_origin(t) in (dict, list) or (isinstance(t, type) and issubclass(t, BaseModel))
+                for t in get_args(field.annotation)
+            ):
+                del result[key]
+            elif isinstance(value, (dict, list)):
+                result[key] = _omit_null_collections(value, getattr(parsed, name))
+        return result
+    if isinstance(raw, list):
+        return [_omit_null_collections(value, item) for value, item in zip(raw, parsed)]
+    if isinstance(raw, dict):
+        return {key: _omit_null_collections(value, parsed[key]) for key, value in raw.items()}
+    return raw
 
 
 class MissionLoader:
@@ -158,10 +184,11 @@ class MissionLoader:
         Raises:
             ValueError: If any field in the document violates the schema.
         """
-        from data_models import FSIFDocument
+        from FSIF_to_FS2_Converter.data_models import FSIFDocument
         from pydantic import ValidationError
         try:
-            FSIFDocument(**self.data)
+            document = FSIFDocument.model_validate(self.data)
+            self.data = _omit_null_collections(self.data, document)
         except ValidationError as e:
             raise ValueError(f"FSIF document validation error:\n{e}")
 
@@ -302,18 +329,17 @@ class MissionLoader:
         for ship_data in self._as_list(entities.get('ships'), 'entities.ships'):
             self._process_ship(ship_data)
 
-    def _normalize_initial_orders(self, entity_name: str, raw_orders_str: str) -> str:
-        """
-        Validates and wraps AI goals (initial_orders).
-        """
-        goals_raw = str(raw_orders_str).strip()
-        # Reject explicit ( goals ... ) wrapper; FSIF expects bare SEXP operators
-        cleaned = '\n'.join([line.split(';')[0] for line in goals_raw.splitlines()]).strip()
-        if cleaned:
-            if cleaned.startswith('( goals') or cleaned.startswith('(goals'):
-                raise ValueError(f"{entity_name} initial_orders must NOT be wrapped in '( goals ... )'.")
-            return f"( goals\n{goals_raw}\n)"
-        return raw_orders_str
+    def _normalize_initial_orders(self, entity_name: str, raw_orders_str: Optional[str]) -> Optional[str]:
+        """Validate bare FSIF orders before wrapping them in the FS2 goals expression."""
+        if raw_orders_str is None:
+            return None
+        try:
+            orders = SexpParser().parse_field(raw_orders_str, multiple=True)
+        except SyntaxError as exc:
+            raise ValueError(f"{entity_name} initial_orders: {exc}") from exc
+        if any(order.text == "goals" for order in orders):
+            raise ValueError(f"{entity_name} initial_orders must NOT be wrapped in '( goals ... )'.")
+        return f"( goals\n{raw_orders_str.strip()}\n)"
 
     def _process_wing(self, wing_data: Dict[str, Any], player_setup: PlayerSetup):
         """

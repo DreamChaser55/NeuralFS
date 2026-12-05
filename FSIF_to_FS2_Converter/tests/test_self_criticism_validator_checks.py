@@ -12,7 +12,7 @@ Covers:
 
 import unittest
 from _fsif_test_helpers import SilencedTestCase, make_valid_mission, make_validator
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     Debriefing,
     DebriefingStage,
     Event,

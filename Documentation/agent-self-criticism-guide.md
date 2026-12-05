@@ -113,7 +113,7 @@ Critique `<basename>_implementation_plan.md` adversarially before authoring or e
 2. Audit across all mission `.fsif` files + `.fcif`:
    - **Unlock Reachability**: Review the converter's unlock audit log and verify every `allow-ship` / `allow-weapon` needed by Mission `N+1` runs on *every* victory path satisfying Mission `N`'s advance condition (never trapped in an optional/secondary event).
    - **Advance ↔ Debriefing Alignment**: Failing a mission's FCIF advance condition must show a failure/repeat debriefing; passing it must show a victory debriefing.
-   - **Red-Alert Parity**: For any `red_alert` mission, verify `red_alert_carry` ship names match verbatim in both Mission `N` and Mission `N+1`.
+   - **Red-Alert Parity**: For any `red_alert` mission, verify `red-alert-carry` ship names match verbatim in both Mission `N` and Mission `N+1`.
    - **Campaign Continuity**: Consistent `audio.tts_provider`, consistent recurring character voices, and coherent star-system environments across missions.
 3. Run full `fcif_to_fc2.py` conversion to produce `.fc2`.
 

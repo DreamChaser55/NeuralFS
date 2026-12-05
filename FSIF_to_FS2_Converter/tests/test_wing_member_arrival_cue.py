@@ -25,9 +25,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from data_models import Mission
-from fs2_writer import FS2Writer
-from mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.data_models import Mission
+from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
 from _fsif_test_helpers import SilencedTestCase
 
 

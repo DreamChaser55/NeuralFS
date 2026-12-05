@@ -29,7 +29,7 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from mission_loader import MissionLoader, load_mission_from_fsif
+from FSIF_to_FS2_Converter.mission_loader import MissionLoader, load_mission_from_fsif
 
 
 # ---------------------------------------------------------------------------

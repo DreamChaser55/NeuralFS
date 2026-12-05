@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     Environment,
     Mission,
     MissionInfo,
@@ -21,7 +21,7 @@ from data_models import (
     Wing,
     pack_ambient_light_rgb,
 )
-from fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
 from _fsif_test_helpers import SilencedTestCase, make_valid_mission
 
 

@@ -27,7 +27,7 @@ Covers:
 
 import unittest
 
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     Briefing,
     BriefingStage,
     CommandBriefing,
@@ -41,7 +41,7 @@ from data_models import (
     Ship,
     Weapons,
 )
-from validator import Validator
+from FSIF_to_FS2_Converter.validator import Validator
 from _fsif_test_helpers import SilencedTestCase, REPO_ROOT
 
 

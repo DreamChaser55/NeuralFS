@@ -25,7 +25,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     BackgroundBitmap,
     Environment,
     Mission,
@@ -35,9 +35,9 @@ from data_models import (
     Sun,
     Weapons,
 )
-from fs2_writer import FS2Writer
-from mission_loader import load_mission_from_fsif
-from validator import Validator
+from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.validator import Validator
 from _fsif_test_helpers import SilencedTestCase, REPO_ROOT
 
 

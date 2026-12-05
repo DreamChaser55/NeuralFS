@@ -29,7 +29,7 @@ if str(_repo_root) not in sys.path:
 if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
-from fsif_to_fs2 import process_mission  # noqa: E402 (path setup must come first)
+from FSIF_to_FS2_Converter.fsif_to_fs2 import process_mission  # noqa: E402 (path setup must come first)
 
 
 # ---------------------------------------------------------------------------

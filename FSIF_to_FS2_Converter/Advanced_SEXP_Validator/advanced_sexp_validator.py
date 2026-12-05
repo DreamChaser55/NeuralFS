@@ -1,39 +1,12 @@
 import re
-import sys
 from enum import IntEnum
-from pathlib import Path
 from typing import List, Set, Dict, Any, Optional, Union
 
-# Try relative imports (Package Mode)
-try:
-    from common import fs_data
-    from .. import fs_flags_constants
-    from .generated_code.sexp_definitions import SEXP_DEFINITIONS, INT_MAX
-    from .generated_code.opf_definitions import *
-    from .generated_code.sexp_argument_logic import get_argument_type
-except (ImportError, ValueError):
-    # Fallback for standalone execution (Script Mode)
-    # This allows running the script directly without -m package.module syntax
-    _current_dir = Path(__file__).resolve().parent
-    
-    # Add Advanced_SEXP_Validator to path for local imports
-    if str(_current_dir) not in sys.path:
-        sys.path.append(str(_current_dir))
-        
-    # Add parent to path for fs_data
-    _parent_dir = _current_dir.parent
-    if str(_parent_dir) not in sys.path:
-        sys.path.append(str(_parent_dir))
-        
-    _root_dir = _parent_dir.parent
-    if str(_root_dir) not in sys.path:
-        sys.path.append(str(_root_dir))
-
-    from common import fs_data
-    import fs_flags_constants
-    from generated_code.sexp_definitions import SEXP_DEFINITIONS, INT_MAX
-    from generated_code.opf_definitions import *
-    from generated_code.sexp_argument_logic import get_argument_type
+from common import fs_data
+from FSIF_to_FS2_Converter import fs_flags_constants
+from .generated_code.sexp_definitions import SEXP_DEFINITIONS, INT_MAX
+from .generated_code.opf_definitions import *
+from .generated_code.sexp_argument_logic import get_argument_type
 
 # =============================================================================
 # HELPER DATA (Derived from fs_data)
@@ -54,7 +27,7 @@ def is_fighter_bomber(ship_class: str) -> bool:
         return ship_class in fighter_bomber_classes
 
     try:
-        from weapons_compatibility_data import WEAPON_COMPATIBILITY
+        from FSIF_to_FS2_Converter.weapons_compatibility_data import WEAPON_COMPATIBILITY
         if ship_class in WEAPON_COMPATIBILITY:
             return True
     except ImportError:
@@ -271,6 +244,11 @@ class SexpNode:
         """
         node.parent = self
         self.children.append(node)
+
+    def walk(self):
+        yield self
+        for child in self.children:
+            yield from child.walk()
 
     def __repr__(self) -> str:
         if self.is_list:
@@ -491,8 +469,8 @@ class SexpParser:
         :return: A list of root ``SexpNode`` objects representing the parsed
             expression tree(s).  Returns an empty list when *text* contains only
             whitespace or comments.
-        :raises SyntaxError: If the expression contains unmatched parentheses
-            (extra closing ``)``) at the top level.
+        :raises SyntaxError: If a parenthesis or quoted string is unterminated,
+            or if the input contains an unexpected closing parenthesis.
         """
         self.tokens = self._tokenize(text)
         self.cursor = 0
@@ -503,142 +481,69 @@ class SexpParser:
                 roots.append(node)
         return roots
 
+    def parse_field(self, text: str, multiple: bool = False) -> List[SexpNode]:
+        """Read complete operator expressions. Only initial orders allow several roots."""
+        roots = self.parse(text)
+        if not roots or (not multiple and len(roots) != 1):
+            requirement = "one or more expressions" if multiple else "exactly one expression"
+            raise SyntaxError(f"Expected {requirement}, found {len(roots)}")
+        if any(not node.is_list or not node.text or node.text == "<container>" for node in roots):
+            raise SyntaxError("Expected a parenthesized operator expression")
+        return roots
+
     def _tokenize(self, text):
-        """
-        Splits the raw SEXP string into a flat list of string tokens.
-
-        Tokenization rules (applied in order):
-        - **Whitespace** — any whitespace character is treated as a token separator
-          and is consumed without producing a token.
-        - **Comments** (``; … <newline>``) — everything from a semicolon to the end
-          of the current line is discarded.  Inline comments are supported.
-        - **Parentheses** — each ``(`` or ``)`` becomes a single-character token.
-        - **Quoted strings** — content between ``"…"`` delimiters is extracted as
-          a single token *without* the surrounding quote characters (e.g.,
-          ``"Alpha 1"`` → token ``Alpha 1``).  The closing ``"`` is consumed.
-        - **Atoms** — any other run of non-whitespace, non-``(``/``)``, non-``;``
-          characters (operator names, numbers, bare identifiers) becomes a token.
-
-        This mirrors the FSO tokeniser behaviour described in ``missionparse.cpp``.
-
-        :param text: The raw SEXP source string.
-        :return: A flat list of string tokens ready for ``_parse_node()``.
-        """
+        # Keep quotes until the tree is built, so even a quoted "(" is a literal.
         tokens = []
         i = 0
-        length = len(text)
-        
-        while i < length:
+        while i < len(text):
             char = text[i]
-
-            # 1. Skip Whitespace
             if char.isspace():
                 i += 1
-                continue
-
-            # 2. Comments (;)
-            if char == ';':
-                while i < length and text[i] != '\n':
-                    i += 1
-                continue
-
-            # 3. Parentheses
-            if char in '()':
+            elif char == ";":
+                newline = text.find("\n", i)
+                i = len(text) if newline == -1 else newline + 1
+            elif char in "()":
                 tokens.append(char)
                 i += 1
-                continue
-
-            # 4. Quoted Strings
-            if char == '"':
-                start = i + 1
-                i += 1
-                while i < length and text[i] != '"':
+            elif char == '"':
+                end = text.find('"', i + 1)
+                if end == -1:
+                    raise SyntaxError("Unterminated quoted string")
+                tokens.append(text[i:end + 1])
+                i = end + 1
+            else:
+                start = i
+                while i < len(text) and not text[i].isspace() and text[i] not in '();"':
                     i += 1
-                tokens.append(text[start:i]) # Add content without quotes
-                i += 1 # Skip closing quote
-                continue
-
-            # 5. Standard Atoms (Text, Numbers, Operators)
-            start = i
-            while i < length and not text[i].isspace() and text[i] not in '();':
-                i += 1
-            tokens.append(text[start:i])
-
+                tokens.append(text[start:i])
         return tokens
 
     def _parse_node(self):
-        """
-        Recursively consume tokens and build a single ``SexpNode`` subtree.
-
-        Called by ``parse()`` in a loop to collect top-level expressions, and by
-        itself when building the child list of a list node.
-
-        **Token dispatch:**
-        - ``(`` — start of a list.  Reads the next token as the operator name
-          (or marks the node as an anonymous ``<container>`` when the very next
-          token is itself an opening parenthesis).  Then recursively calls itself
-          for each child until a matching ``)`` is consumed.  An empty ``()``
-          returns a list node with no children.
-        - ``)`` — always a structural error at this call depth: the parent loop in
-          Case A stops *before* consuming ``)`` so a stray ``)`` at the top level
-          or after a closed expression reaches this branch.
-          Raises ``SyntaxError: Unexpected closing parenthesis``.
-        - Any other token — atom node (operator argument, number, string literal,
-          variable reference, etc.).
-
-        :return: The root ``SexpNode`` for the consumed expression, or ``None``
-            when the token stream is exhausted.
-        :raises SyntaxError: On a missing closing parenthesis or an unexpected
-            closing parenthesis.
-        """
-        if self.cursor >= len(self.tokens):
-            return None
-
         token = self.tokens[self.cursor]
         self.cursor += 1
-
-        # Case A: Start of a List
-        if token == '(':
-            # Look ahead: The first token inside ( usually determines the operator
-            if self.cursor < len(self.tokens):
-                op_text = self.tokens[self.cursor]
-                
-                # Check if it's a nested list immediately like ((...))
-                if op_text == '(':
-                    node = SexpNode(text="<container>", is_list=True)
-                elif op_text == ')':
-                    # Empty list ()
-                    self.cursor += 1
-                    return SexpNode(text="", is_list=True)
-                else:
-                    # Normal case: (operator arg1 arg2)
-                    self.cursor += 1 
-                    node = SexpNode(text=op_text, is_list=True)
-
-                # Recursively parse children until ')'
-                while self.cursor < len(self.tokens) and self.tokens[self.cursor] != ')':
-                    child = self._parse_node()
-                    if child:
-                        node.add_child(child)
-
-                # Consume closing ')'
-                if self.cursor < len(self.tokens) and self.tokens[self.cursor] == ')':
-                    self.cursor += 1
-                else:
-                    raise SyntaxError("Missing closing parenthesis")
-                
-                return node
-        
-        # Case B: Stray closing parenthesis — always a structural error.
-        # The loop in Case A already stops before consuming ')'.
-        # If we reach here, a ')' appeared at the top level or in a position
-        # where no matching '(' preceded it.
-        elif token == ')':
+        if token == ")":
             raise SyntaxError("Unexpected closing parenthesis")
+        if token != "(":
+            return SexpNode(text=token[1:-1] if token.startswith('"') else token)
 
-        # Case C: Atom (Number, String, Variable)
+        if self.cursor == len(self.tokens):
+            raise SyntaxError("Missing closing parenthesis")
+        operator = self.tokens[self.cursor]
+        if operator == ")":
+            self.cursor += 1
+            return SexpNode(is_list=True)
+        if operator == "(":
+            node = SexpNode(text="<container>", is_list=True)
         else:
-            return SexpNode(text=token, is_list=False)
+            self.cursor += 1
+            node = SexpNode(text=operator, is_list=True)
+        while self.cursor < len(self.tokens):
+            if self.tokens[self.cursor] == ")":
+                self.cursor += 1
+                return node
+            node.add_child(self._parse_node())
+        raise SyntaxError("Missing closing parenthesis")
+
 
 # =============================================================================
 # VALIDATOR (Mirrors sexp.cpp logic)
@@ -1636,6 +1541,24 @@ class SexpValidator:
 import logging
 logger = logging.getLogger(__name__)
 
+def iter_mission_sexps(mission):
+    """Yield the author-facing field label, formula, expected type and AI-order subject."""
+    for event in mission.events:
+        yield f"Event '{event.name or '<unnamed>'}' formula", event.formula, SexpReturnType.NULL, None
+    for goal in mission.goals:
+        yield f"Goal '{goal.name}' formula", goal.formula, SexpReturnType.BOOL, None
+    for kind, entities in (("Ship", mission.ships), ("Wing", mission.wings)):
+        for entity in entities:
+            for field in ("arrival_cue", "departure_cue"):
+                cue = getattr(entity, field)
+                if cue is not None:
+                    yield f"{kind} '{entity.name}' {field}", cue, SexpReturnType.BOOL, None
+            if entity.initial_orders is not None:
+                yield f"{kind} '{entity.name}' initial_orders", entity.initial_orders, SexpReturnType.NULL, entity.name
+    for index, stage in enumerate(mission.debriefing.stages, 1):
+        yield f"Debriefing stage {index} display_condition", stage.display_condition, SexpReturnType.BOOL, None
+
+
 def validate_mission(mission) -> bool:
     """
     Main entry point for FSIF converter integration.
@@ -1652,103 +1575,12 @@ def validate_mission(mission) -> bool:
     
     total_errors = 0
     
-    # Task list: (description, sexp, expected_type, current_subject)
-    #   description    — Human-readable label using FSIF field names for user-facing errors.
-    #   sexp           — The raw SEXP string to validate.
-    #   expected_type  — Expected SexpReturnType for the root expression.
-    #   current_subject — Ship/wing name to use for AI-goal applicability checks (None if N/A).
-    tasks = []
-
-    # Events
-    for e in mission.events:
-        if e.formula:
-            tasks.append((
-                f"Event '{e.name or '<unnamed>'}' formula",
-                e.formula,
-                SexpReturnType.NULL,
-                None,
-            ))
-
-    # Goals
-    for g in mission.goals:
-        if g.formula:
-            tasks.append((
-                f"Goal '{g.name}' formula",
-                g.formula,
-                SexpReturnType.BOOL,
-                None,
-            ))
-
-    # Ships — use FSIF field names (arrival_cue / departure_cue / initial_orders)
-    for s in mission.ships:
-        if s.arrival_cue:
-            tasks.append((
-                f"Ship '{s.name}' arrival_cue",
-                s.arrival_cue,
-                SexpReturnType.BOOL,
-                None,
-            ))
-        if s.departure_cue:
-            tasks.append((
-                f"Ship '{s.name}' departure_cue",
-                s.departure_cue,
-                SexpReturnType.BOOL,
-                None,
-            ))
-        if s.initial_orders:
-            # initial_orders wraps AI-goal operators inside "( goals ... )".
-            # 'goals' returns SexpReturnType.NULL (Action).
-            # current_subject is set so the validator can check AI-goal applicability.
-            tasks.append((
-                f"Ship '{s.name}' initial_orders",
-                s.initial_orders,
-                SexpReturnType.NULL,
-                s.name,
-            ))
-
-    # Wings — same FSIF field names
-    for w in mission.wings:
-        if w.arrival_cue:
-            tasks.append((
-                f"Wing '{w.name}' arrival_cue",
-                w.arrival_cue,
-                SexpReturnType.BOOL,
-                None,
-            ))
-        if w.departure_cue:
-            tasks.append((
-                f"Wing '{w.name}' departure_cue",
-                w.departure_cue,
-                SexpReturnType.BOOL,
-                None,
-            ))
-        if w.initial_orders:
-            tasks.append((
-                f"Wing '{w.name}' initial_orders",
-                w.initial_orders,
-                SexpReturnType.NULL,
-                w.name,
-            ))
-
-    # Debriefing stages — display_condition (FSIF field name)
-    for i, stage in enumerate(mission.debriefing.stages):
-        if stage.display_condition:
-            tasks.append((
-                f"Debriefing stage {i+1} display_condition",
-                stage.display_condition,
-                SexpReturnType.BOOL,
-                None,
-            ))
-
-    # Note: standard briefing stages have no author-supplied formula in FSIF;
-    # the writer emits "( true )" automatically, so briefing stages are not validated here.
-
     # Execution — current_subject is passed directly in the tuple; no string parsing needed.
-    for desc, sexp, expected_type, current_subject in tasks:
+    for desc, sexp, expected_type, current_subject in iter_mission_sexps(mission):
         validator.current_subject = current_subject
 
         try:
-            roots = parser.parse(sexp)
+            roots = parser.parse_field(sexp, multiple=current_subject is not None)
             for root in roots:
                 errors = validator.validate(root, expected_type=expected_type)
                 if errors:
@@ -1756,6 +1588,9 @@ def validate_mission(mission) -> bool:
                     for e in errors:
                         logger.error(f"  - {e}")
                     total_errors += len(errors)
+        except SyntaxError as e:
+            logger.error(f"[ERROR] {desc}: {e}")
+            total_errors += 1
         except Exception as e:
             logger.error(f"[ERROR] [CRASH] {desc}: Parser exception: {e}")
             total_errors += 1

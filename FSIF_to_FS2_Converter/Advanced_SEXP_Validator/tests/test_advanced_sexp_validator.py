@@ -13,7 +13,7 @@ sys.path.insert(0, str(validator_dir))
 repo_root = converter_dir.parent
 sys.path.insert(0, str(repo_root))
 
-from advanced_sexp_validator import SexpParser, SexpValidator, MissionContext, SexpReturnType
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser, SexpValidator, MissionContext, SexpReturnType
 from common import fs_data
 
 class TestAdvancedSexpValidator(unittest.TestCase):
@@ -276,7 +276,7 @@ class TestAdvancedSexpValidator(unittest.TestCase):
 
 import logging
 from types import SimpleNamespace
-from advanced_sexp_validator import validate_mission, SexpReturnType as _SRT
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import validate_mission, SexpReturnType as _SRT
 
 
 def _make_ship(name, arrival_cue=None, departure_cue=None,
@@ -337,7 +337,7 @@ class TestValidateMissionDiagnosticLabels(unittest.TestCase):
 
         list_handler = ListHandler()
         # Attach to the advanced_sexp_validator logger
-        import advanced_sexp_validator as _mod
+        from FSIF_to_FS2_Converter.Advanced_SEXP_Validator import advanced_sexp_validator as _mod
         logger = logging.getLogger(_mod.__name__)
         logger.addHandler(list_handler)
         original_level = logger.level
@@ -702,7 +702,7 @@ class TestPlayerShipTerminalStateViaValidateMission(unittest.TestCase):
         import logging
         logging.disable(logging.CRITICAL)
         try:
-            from advanced_sexp_validator import validate_mission
+            from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import validate_mission
             mission = self._make_mission_with_event(
                 '( when ( is-destroyed-delay 0 "Alpha 1" ) ( do-nothing ) )'
             )
@@ -716,7 +716,7 @@ class TestPlayerShipTerminalStateViaValidateMission(unittest.TestCase):
         import logging
         logging.disable(logging.CRITICAL)
         try:
-            from advanced_sexp_validator import validate_mission
+            from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import validate_mission
             mission = self._make_mission_with_event(
                 '( when ( has-departed-delay 0 "Alpha 1" ) ( do-nothing ) )'
             )
@@ -731,7 +731,7 @@ class TestPlayerShipTerminalStateViaValidateMission(unittest.TestCase):
         from types import SimpleNamespace
         logging.disable(logging.CRITICAL)
         try:
-            from advanced_sexp_validator import validate_mission
+            from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import validate_mission
 
             event = SimpleNamespace()
             event.name = "TestEvent"

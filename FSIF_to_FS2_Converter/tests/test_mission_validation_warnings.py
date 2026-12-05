@@ -14,7 +14,7 @@ Covers:
 """
 
 import unittest
-from data_models import (
+from FSIF_to_FS2_Converter.data_models import (
     Briefing,
     BriefingStage,
     JumpNode,

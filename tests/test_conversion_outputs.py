@@ -1,0 +1,81 @@
+import os
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from FCIF_to_FC2_Converter import fcif_to_fc2
+from FSIF_to_FS2_Converter import fsif_to_fs2
+
+
+DEMO = Path(__file__).resolve().parents[1] / "campaigns/Demo_campaigns/fsif/demo_m01.fsif"
+CAMPAIGN = """fcif_version: "1.0"
+campaign: {name: Test, description: Test}
+starting_loadout: {ships: [], weapons: []}
+missions: [{filename: example.fs2}]
+"""
+
+
+@pytest.fixture(params=["mission", "campaign"])
+def conversion(request, tmp_path):
+    if request.param == "campaign":
+        source = tmp_path / "source.fcif"
+        source.write_text(CAMPAIGN, encoding="utf-8")
+        return source, fcif_to_fc2.process_campaign, fcif_to_fc2, "generate_formula", ".fc2"
+    source = tmp_path / "source.fsif"
+    source.write_bytes(DEMO.read_bytes())
+    return source, fsif_to_fs2.process_mission, fsif_to_fs2.FS2Writer, "write_objects", ".fs2"
+
+
+@pytest.mark.parametrize("alias", ["same", "relative", "hardlink"])
+def test_source_alias_is_protected_before_audio(conversion, tmp_path, alias):
+    source, convert, _, _, suffix = conversion
+    expected = source.read_bytes()
+    destination = source
+    if alias == "relative":
+        directory = tmp_path / "nested"
+        directory.mkdir()
+        destination = directory / ".." / source.name
+    elif alias == "hardlink":
+        destination = tmp_path / ("alias" + suffix)
+        try:
+            os.link(source, destination)
+        except PermissionError:
+            pytest.skip("This filesystem or sandbox disallows creating hard links")
+    options = {"tts_settings": {"enabled": True, "provider": "google"}} if suffix == ".fs2" else {}
+    with patch("FSIF_to_FS2_Converter.fsif_to_fs2.VoiceManager") as audio:
+        assert convert(source, destination, validate_only=True, **options)
+        assert not convert(source, destination, **options)
+        audio.assert_not_called()
+    assert source.read_bytes() == destination.read_bytes() == expected
+
+
+def test_interrupted_writer_preserves_previous_output(conversion, tmp_path):
+    source, convert, owner, method, suffix = conversion
+    destination = tmp_path / ("existing" + suffix)
+    destination.write_bytes(b"previous output")
+    with patch.object(owner, method, side_effect=OSError("interrupted")) as failing_write:
+        assert not convert(source, destination)
+        failing_write.assert_called_once()
+    assert destination.read_bytes() == b"previous output"
+    assert {p.name for p in tmp_path.iterdir()} == {source.name, destination.name}
+
+
+def test_weapon_banks_and_damage_belong_to_separate_subsystems(tmp_path):
+    source = tmp_path / "inspection.fsif"
+    text = DEMO.read_text(encoding="utf-8").replace(
+        'secondary: ["MX-50", "MX-50"]',
+        'secondary: ["MX-50", "Hornet"]\n'
+        '        secondary_ammo_counts: [50, 100]\n'
+        '      subsystems: {status: custom, list: [{name: engine, health: 80}]}',
+    )
+    source.write_text(text, encoding="utf-8")
+    destination = source.with_suffix(".fs2")
+    assert fsif_to_fs2.process_mission(source, destination)
+    output = destination.read_text(encoding="utf-8")
+    pilot, engine = output.split("+Subsystem: Pilot", 1)[1].split("+Subsystem: engine", 1)
+    assert '+Primary Banks: ( "ML-16 Laser" "Avenger" )' in pilot
+    assert '+Secondary Banks: ( "MX-50" "Hornet" )' in pilot
+    assert "+Sbank Ammo: ( 50 100 )" in pilot
+    assert "$Damage:" not in pilot
+    assert engine.lstrip().startswith("$Damage: 20\n")

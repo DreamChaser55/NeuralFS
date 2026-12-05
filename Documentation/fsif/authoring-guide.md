@@ -1015,7 +1015,7 @@ Use `destroyed_before_mission_seconds` to create ship debris at mission start. T
 - If the ships in the convoy are of the same class and the naming schema allows it, you can make them into a wing and give it a wing-level waypoint movement order; wing members automatically avoid colliding with each other during movements. However, keep in mind that wing members will not automatically avoid collisions with other standalone ships or members of other wings, so any other convoy elements should still have separate waypoints.
 
 ### Red alert missions
-- Missions with the `red_alert` flag inherit player ship hull and loadout from the previous mission. Only the first briefing stage text is shown, with no icons. Use `red_alert_carry` on ships you want to carry between missions (in **both** the previous and the red-alert mission).
+- Missions with the `red_alert` flag inherit player ship hull and loadout from the previous mission. Only the first briefing stage text is shown, with no icons. Use `red-alert-carry` on ships you want to carry between missions (in **both** the previous and the red-alert mission).
 
 ### Distance checks
 - Verify distance-check SEXPs will not fire prematurely. Visualize the triggering object's initial location and movement to ensure it is not in trigger range at mission start or before the trigger should actually fire.

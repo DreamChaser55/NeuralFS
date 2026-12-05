@@ -175,7 +175,7 @@ class BaseTTSProvider(ABC):
                 generated_count += 1
                 
                 # Apply rate limit delay if configured and it's not the last item
-                if getattr(self.config, 'rate_limit_delay', 0.0) > 0 and i < len(items) - 1:
+                if not self.config.dry_run and self.config.rate_limit_delay > 0 and i < len(items) - 1:
                     time.sleep(self.config.rate_limit_delay)
 
         return generated_count
@@ -228,7 +228,7 @@ def get_provider(config: TTSConfig) -> BaseTTSProvider:
     
     if provider_name == 'google':
         try:
-            from tts_google import GoogleTTSProvider
+            from FSIF_to_FS2_Converter.tts_google import GoogleTTSProvider
         except ImportError as exc:
             # Only raised when the tts_google module file itself cannot be found
             raise ImportError("Could not import GoogleTTSProvider. Ensure tts_google.py exists.") from exc
@@ -236,14 +236,14 @@ def get_provider(config: TTSConfig) -> BaseTTSProvider:
 
     elif provider_name == 'elevenlabs':
         try:
-            from tts_elevenlabs import ElevenLabsTTSProvider
+            from FSIF_to_FS2_Converter.tts_elevenlabs import ElevenLabsTTSProvider
         except ImportError as exc:
             raise ImportError("Could not import ElevenLabsTTSProvider. Ensure tts_elevenlabs.py exists.") from exc
         return ElevenLabsTTSProvider(config)
 
     elif provider_name == 'inworld':
         try:
-            from tts_inworld import InworldTTSProvider
+            from FSIF_to_FS2_Converter.tts_inworld import InworldTTSProvider
         except ImportError as exc:
             raise ImportError("Could not import InworldTTSProvider. Ensure tts_inworld.py exists.") from exc
         # Construction may raise ImportError if the `requests` library is missing;

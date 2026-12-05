@@ -2,7 +2,7 @@
 
 Covers:
 1. TTS provider consistency warnings across campaign missions.
-2. red_alert / red_alert_carry parity advisories between adjacent missions.
+2. red_alert / red-alert-carry parity advisories between adjacent missions.
 3. Unlock-event INFO audit logs identifying which event grants allow-ship / allow-weapon.
 4. Integration through process_campaign(..., validate_only=True).
 """
@@ -20,7 +20,7 @@ if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
 import yaml
-from fcif_to_fc2 import (
+from FCIF_to_FC2_Converter.fcif_to_fc2 import (
     FCIF,
     check_campaign_consistency,
     logger as fcif_logger,
@@ -130,14 +130,14 @@ entities:
   ships:
     - name: GTC Fenris 1
       class: GTC Fenris
-      flags: ["red_alert_carry"]
+      flags: ["red-alert-carry"]
 """,
             )
             fcif = _make_fcif(["m01.fs2", "m02.fs2"])
             with capture_fcif_logs() as logs:
                 check_campaign_consistency(fcif, fcif_path)
 
-            warnings = [m for m in logs if m.startswith("[WARNING]") and "red_alert_carry" in m]
+            warnings = [m for m in logs if m.startswith("[WARNING]") and "red-alert-carry" in m]
             self.assertEqual(len(warnings), 1, logs)
             self.assertIn("GTC Fenris 1", warnings[0])
             self.assertIn("m01.fsif", warnings[0])
@@ -156,7 +156,7 @@ entities:
   ship_templates:
     alpha_t:
       class: GTF Ulysses
-      flags: ["red_alert_carry"]
+      flags: ["red-alert-carry"]
   wings:
     - name: Alpha
       template: alpha_t
@@ -172,7 +172,7 @@ entities:
   ship_templates:
     alpha_t:
       class: GTF Ulysses
-      flags: ["red_alert_carry"]
+      flags: ["red-alert-carry"]
   wings:
     - name: Alpha
       template: alpha_t
@@ -182,7 +182,7 @@ entities:
             with capture_fcif_logs() as logs:
                 check_campaign_consistency(fcif, fcif_path)
 
-            warnings = [m for m in logs if "red_alert_carry" in m]
+            warnings = [m for m in logs if "red-alert-carry" in m]
             self.assertEqual(warnings, [], logs)
 
     def test_logs_unlock_audit_events(self):
@@ -214,6 +214,7 @@ entities:
   ship_templates:
     alpha_t:
       class: "GTF Ulysses"
+      team: "Friendly"
       weapons:
         primary: ["ML-16 Laser"]
         secondary: ["MX-50"]
@@ -241,6 +242,7 @@ entities:
   ship_templates:
     alpha_t:
       class: "GTF Valkyrie"
+      team: "Friendly"
       weapons:
         primary: ["Avenger"]
         secondary: ["MX-50"]

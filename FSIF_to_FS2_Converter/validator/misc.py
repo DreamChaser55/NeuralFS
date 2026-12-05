@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import Dict
-import fs_flags_constants
+from FSIF_to_FS2_Converter import fs_flags_constants
 
 class MiscChecksMixin:
     def validate_global_names(self):

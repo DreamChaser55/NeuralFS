@@ -157,17 +157,18 @@ For any mission after the first one, an `allow-ship` or `allow-weapon` SEXP exec
 The converter iterates through all missions sequentially, parsing the FSIF YAML file (using `yaml.safe_load`) and extracting player loadouts for the current mission:
 
 - **Ship classes** from:
-  - Wings named "Alpha", "Beta", or "Gamma" (the only three wings shown on the FSO loadout screen; resolving their `template`). The FSIF validation rule requires `player_setup.start_ship` to be a member of a Friendly Alpha, Beta, or Gamma wing, so the start ship's class is covered by the wing check.
+  - Friendly wings named "Alpha", "Beta", or "Gamma", using the class and banks from the wing template. The FSIF validation rule requires `player_setup.start_ship` to be a member of a Friendly Alpha, Beta, or Gamma wing, so the start ship's class is covered by the wing check.
   - `player_setup.additional_ship_choices`
 - **Primary weapons** from `weapons.primary` lists on the extracted ships and their templates, as well as `player_setup.additional_weapons`.
 - **Secondary weapons** from `weapons.secondary` lists on the extracted ships and their templates, as well as `player_setup.additional_weapons`.
 
 The collected sets are compared against the running "allowed" sets (initialized with `starting_loadout`).
-Finally, the converter regex-scans the `.fsif` file for new `allow-ship` and `allow-weapon` SEXPs and adds those to the running "allowed" sets for the subsequent missions.
+After checking the current mission, the converter parses event formulas and adds each `allow-ship` and `allow-weapon` action to the allowed sets for later missions. The audit identifies the event containing each grant. Comments, quoted arguments and narrative text do not grant equipment.
 
 ### Output
 
 - If the inferred `.fsif` file for a mission is missing, unreadable, or does not parse as a YAML mapping, a `[WARNING]` is emitted and that mission is skipped — this is non-fatal and does not abort conversion.
+- Malformed fields in a readable mission are errors. The diagnostic includes the source mission and the field path.
 - If an un-granted ship or weapon is used by the player in a mission whose FSIF was successfully parsed, an `[ERROR]` is emitted listing the missing items and providing actionable advice. The conversion process returns `False` and aborts.
 - If all player ships and weapons are covered across every parsed mission, an `[INFO]` confirmation is printed and the conversion proceeds.
 
@@ -176,7 +177,7 @@ Finally, the converter regex-scans the `.fsif` file for new `allow-ship` and `al
 After the fatal reference and loadout checks pass, `check_campaign_consistency()` runs three non-fatal cross-mission checks across all readable `.fsif` files in campaign order:
 
 1. **TTS Provider Consistency (`[WARNING]`)**: Collects all real `audio.tts_provider` values (`google`, `elevenlabs`, `inworld`; ignoring omitted/`none`) across campaign missions. If more than one real provider is mixed in the same campaign, emits a warning listing each provider and its missions.
-2. **Red-Alert Carry Parity (`[WARNING]`)**: For every mission (after the first) carrying the `red_alert` mission flag, compares ship and wing names flagged with `red_alert_carry` (including flags inherited from `ship_templates`) against the immediately preceding mission. Warns if a `red_alert` mission has no `red_alert_carry` entries or references `red_alert_carry` names not also flagged in the preceding mission.
+2. **Red-Alert Carry Parity (`[WARNING]`)**: For every mission (after the first) carrying the `red_alert` mission flag, compares the names of individual ships with the effective `red-alert-carry` flag, including members expanded from wing templates (for example `Alpha 1` and `Alpha 2`), against the immediately preceding mission. Warns if a `red_alert` mission has no `red-alert-carry` entries or references `red-alert-carry` names not also flagged in the preceding mission.
 3. **Unlock-Event Audit (`[INFO]`)**: Logs which event grants each `allow-ship` or `allow-weapon` token in every mission so authors and AI agents can verify that every required unlock executes on the mission's advance path rather than an optional branch.
 
 ## Validation-Only (Log-Only) Mode
@@ -190,7 +191,7 @@ The pipeline that runs in validate-only mode is identical to a normal conversion
 3. `check_campaign_advance_conditions()` — non-fatal unconditional-advancement warnings.
 4. `check_campaign_advance_condition_references()` — fatal reference check.
 5. `check_campaign_player_loadouts()` — fatal loadout check.
-6. `check_campaign_consistency()` — non-fatal TTS provider parity, `red_alert_carry` parity, and unlock-event audit logging.
+6. `check_campaign_consistency()` — non-fatal TTS provider parity, `red-alert-carry` parity, and unlock-event audit logging.
 
 On clean validation the function logs:
 
