@@ -38,13 +38,15 @@ The editor explains the impact and asks for your approval before changing files.
 
 ## Fly a runtime case
 
-Live flight needs a working FSO installation, the supported mods and a graphics context. Before starting Codex, set `NEURALFS_KNOSSOS` to the Knossos library containing `FS2` and `bin`, or set both `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT`. Trust the checkout in Codex so its project MCP configuration can start the local `neuralfs` server. In the CLI, `/mcp` shows the connected tools. [Game and mod setup](../runtime-playtesting.md#configure-the-game)
+Live flight needs a working FSO installation, the supported mods and a graphics context. Use `neuralfs-playtest doctor` or `check_setup` to verify the installation. Windows Knossos.NET library discovery works with the default profile. Set `NEURALFS_KNOSSOS` for an explicit library or set both `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT`. Trust the checkout in Codex so its project MCP configuration can start the local `neuralfs` server. In the CLI, `/mcp` shows the connected tools. [Game and mod setup](../runtime-playtesting.md#configure-the-game)
 
 The writer prepares a `NAME.playtest.yaml` scenario beside the mission. Open a **fresh interactive chat** with just the mission path, case name and optional campaign path. Leave design documents, open mission files and case expectations out of the pilot's context.
 
 ```text
 $neuralfs Fly Vega_Requiem/fsif/Mission_1_1.fsif using the early-jump case.
 ```
+
+For a complete campaign, give the pilot just the FCIF path and ask it to fly through the ending. The pilot uses `start_campaign` and launches from each verified briefing. Use `attach_run` to reconnect to a running campaign by its run directory name. [Campaign playthrough and resume](../runtime-playtesting.md#fly-a-complete-campaign)
 
 The pilot flies from briefing, cockpit and radio cues. The mission clock keeps running during tool approvals. For a timed case you can allow repeated `read_observation` and `submit_objective` calls for the current pilot chat when Codex prompts.
 

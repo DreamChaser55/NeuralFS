@@ -1,0 +1,168 @@
+"""Verify campaign progress from native briefing and debrief records."""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import uuid
+from pathlib import Path
+
+from .protocol import cache, save_json
+
+
+class CampaignMismatch(ValueError):
+    """The game reached a different outcome or briefing than the campaign requires."""
+
+
+def campaign_revision(report):
+    def hashes(file):
+        return {key: file[key] for key in ("sha256", "generated")}
+
+    return {"campaign": hashes(report["campaign"]),
+            "missions": {name: hashes(file) for name, file in report["files"].items()}}
+
+
+def mission_content(native):
+    """Keep the converted mission content apart from its generated timestamps."""
+    header = False
+    content = []
+    for line in native.splitlines(keepends=True):
+        if line.startswith(b"#"):
+            header = line.strip() == b"#Mission Info"
+        if not (header and line.startswith((b"$Created:", b"$Modified:"))):
+            content.append(line)
+    return b"".join(content)
+
+
+def matching_revision(before, after, previous, run):
+    if before["campaign"] != after["campaign"] or before["missions"].keys() != after["missions"].keys():
+        return False
+    for name, expected in before["missions"].items():
+        actual = after["missions"][name]
+        if expected["sha256"] != actual["sha256"]:
+            return False
+        if expected["generated"] == actual["generated"]:
+            continue
+        staged = Path(name).with_suffix(".fs2").name
+        original = (cache(previous).parent / "missions" / staged).read_bytes()
+        regenerated = (cache(run).parent / "missions" / staged).read_bytes()
+        if (hashlib.sha256(original).hexdigest() != expected["generated"]
+                or mission_content(original) != mission_content(regenerated)):
+            return False
+    return True
+
+
+def restore_checkpoint(previous, run, report, order):
+    previous = Path(previous).resolve(strict=True)
+    checkpoint = json.loads((previous / "checkpoint.json").read_text(encoding="utf-8"))
+    if not matching_revision(checkpoint["revision"], campaign_revision(report), previous, run):
+        raise ValueError("The campaign checkpoint belongs to a different campaign or mission revision")
+    completed = checkpoint["completed"]
+    if (completed != order[:len(completed)] or len(completed) >= len(order)
+            or checkpoint["next_mission"] != order[len(completed)]):
+        raise ValueError("The saved campaign checkpoint has an invalid mission sequence")
+    saves = (previous / checkpoint["players"]).resolve(strict=True)
+    if not saves.is_relative_to(previous / "checkpoints"):
+        raise ValueError("The saved pilot must be inside the run's checkpoints directory")
+    copy_pilot(saves, run / "data" / "players", Path(report["campaign"]["path"]).stem)
+    report["resumed_from"] = str(previous)
+    report["resumed_checkpoint"] = {"next_mission": checkpoint["next_mission"], "run": checkpoint["run"]}
+    return checkpoint
+
+
+def copy_pilot(source, destination, campaign):
+    pilot = source / "NfsPilot.json"
+    save_name = f"NfsPilot.{campaign}.csg".casefold()
+    save = next((path for path in source.iterdir() if path.name.casefold() == save_name), None)
+    if not pilot.is_file() or save is None or not save.is_file():
+        raise ValueError("The verified briefing has no matching isolated FSO pilot and campaign save")
+    destination.mkdir(parents=True, exist_ok=True)
+    for path in (pilot, save):
+        shutil.copy2(path, destination / path.name)
+
+
+class CampaignProgress:
+    def __init__(self, run, report, order, checkpoint=None):
+        self.run = run
+        self.report = report
+        self.order = order
+        self.current = None
+        self.debrief = None
+        self.terminal = None
+        self.completed = list((checkpoint or {}).get("completed", ()))
+        self.sorties = list((checkpoint or {}).get("sorties", ()))
+        self.handoffs = list((checkpoint or {}).get("handoffs", ()))
+        self.briefings = []
+        self.checkpoint = None
+        self.resuming = checkpoint is not None
+        self.first_unmet = None
+
+    def mismatch(self, message, observed):
+        self.first_unmet = {"name": message, "source": "FreeSpace Open campaign sequence",
+                            "mission": observed.get("mission"), "observed": observed}
+        raise CampaignMismatch(message)
+
+    def feed(self, row):
+        kind = row["kind"]
+        if kind == "briefing_ready":
+            self.briefing(row)
+        elif kind == "mission_debrief":
+            if (not self.current or self.debrief is not None or not row["campaign"]
+                    or (row["mission"], row["attempt"]) != (self.current["mission"], self.current["attempt"])):
+                self.mismatch("Debrief does not belong to the active campaign sortie", row)
+            self.debrief = {**row, "all_primary_complete": all(g["status"] == "complete" for g in row["primary"])}
+            self.sorties.append(self.debrief)
+        elif kind == "campaign_terminal":
+            if (not self.debrief or not self.succeeded() or self.completed != self.order[:-1]
+                    or self.debrief["mission"] != self.order[-1]):
+                self.mismatch("The campaign reached its ending before all primary debriefs were verified", row)
+            self.completed.append(self.order[-1])
+            self.terminal = row
+
+    def succeeded(self):
+        return self.debrief["all_primary_complete"] and not self.debrief["must_replay"]
+
+    def briefing(self, row):
+        mission = row["mission"]
+        self.briefings.append(row)
+        if not row["campaign"]:
+            self.mismatch("The briefing was reached outside campaign mode", row)
+        expected = self.order[len(self.completed)]
+        checkpoint_needed = self.resuming
+        if self.current is not None:
+            previous = self.current["mission"]
+            self.handoffs.append({"from": previous, "mission": mission, "campaign": True,
+                                   "attempt": row["attempt"], "run": row["run"]})
+            if self.debrief is None:
+                self.mismatch("The campaign reached another briefing before a native debrief", row)
+            if self.succeeded():
+                successor = len(self.completed) + 1
+                expected = self.order[successor] if successor < len(self.order) else "the campaign ending"
+                if mission != expected:
+                    self.mismatch(f"Expected {expected} after {previous}, reached {mission}", row)
+                self.completed.append(previous)
+                checkpoint_needed = True
+        if mission != expected:
+            self.mismatch(f"Expected the {expected} briefing, reached {mission}", row)
+        if checkpoint_needed:
+            self.save_checkpoint(row)
+        self.current, self.debrief = row, None
+        self.resuming = False
+        save_json(self.run / "briefing.json", {"observation": row["id"], "attempt": row["attempt"]})
+
+    def save_checkpoint(self, row):
+        folder = self.run / "checkpoints" / uuid.uuid4().hex
+        players = folder / "players"
+        copy_pilot(self.run / "data" / "players", players, Path(self.report["campaign"]["path"]).stem)
+        self.checkpoint = {"run": row["run"], "next_mission": row["mission"],
+                           "players": players.relative_to(self.run).as_posix(),
+                           "revision": campaign_revision(self.report), "completed": list(self.completed),
+                           "sorties": self.sorties, "handoffs": self.handoffs}
+        save_json(self.run / "checkpoint.json", self.checkpoint)
+
+    def summary(self):
+        return {"expected_missions": self.order, "completed": self.completed, "sorties": self.sorties,
+                "briefings": self.briefings, "handoffs": self.handoffs, "terminal": self.terminal,
+                "checkpoint": self.checkpoint and {"next_mission": self.checkpoint["next_mission"],
+                                                   "run": self.checkpoint["run"], "manifest": "checkpoint.json"},
+                "first_unmet": self.first_unmet}

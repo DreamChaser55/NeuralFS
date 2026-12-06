@@ -17,3 +17,37 @@ cases:
         source: The_Sounding_Line.fcif missions[0].success_event
         after: {kind: debrief, campaign: true}
         expect: {kind: handoff, mission: sounding_01, campaign: true}
+  primary-success:
+    assignment: Scan Bell, call Beta when Command reports the bombers, and cover Bell until recovery clearance.
+    mission_timeout: 340
+    rules:
+      - when: {kind: cockpit, action: idle}
+        do: {action: inspect, target: Bell, duration: 120, stop: Bell scanned}
+      - when: {kind: radio, text__contains: "Beta is on your call board"}
+        do: {action: order, menu: reinforcements, recipient: Beta, duration: 15, stop: Beta called}
+      - when: {kind: objective, action: order, status: complete}
+        do: {action: engage, target: Durga 1, duration: 100, stop: first bomber intercepted}
+      - when: {kind: objective, action: engage, status: blocked}
+        do: {action: engage, target: Durga 3, duration: 100, stop: remaining bomber intercepted}
+      - when: {kind: objective, action: engage, status: blocked}
+        do: {action: escort, target: Escort 1, duration: 145, stop: Bell jumps}
+      - when: {kind: radio, text__contains: "Recover to Kestrel"}
+        do: {action: jump, duration: 20, stop: cleared for recovery}
+    checks:
+      - name: Bell's native scan is confirmed.
+        source: mission_flow.events.Bell read
+        after: {kind: sortie_started}
+        expect: {kind: inspection, target__contains: Bell, cargo_read: true}
+      - name: Beta responds to the reinforcement selection.
+        source: mission_flow.events.Beta on station
+        after: {kind: menu_selection, menu: reinforcements, label: Beta}
+        expect: {kind: reinforcement_arrived, recipient: Beta}
+      - name: Bell reaches recovery and the primary goal completes.
+        source: mission_flow.goals.Recover Bell
+        after: {kind: sortie_started}
+        expect: {kind: goal, name: Recover Bell, phase: debrief, status: complete}
+    campaign_checks:
+      - name: Recovering Bell opens mission two.
+        source: The_Sounding_Line.fcif missions[0].success_event
+        after: {kind: goal, name: Recover Bell, phase: debrief, status: complete}
+        expect: {kind: handoff, mission: sounding_02, campaign: true}

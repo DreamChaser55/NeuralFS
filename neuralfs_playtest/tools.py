@@ -9,9 +9,10 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 
-from .protocol import ACTIONS, atomic_write, cache, observe, records, save_json, submit
-from .runner import digest, load_yaml
+from .protocol import ACTIONS, MENUS, atomic_write, cache, observe, records, save_json, submit
+from .runner import check_setup, digest, load_yaml
 
 STRING = {"type": "string"}
 
@@ -24,18 +25,27 @@ def tool(name, description, properties=None, required=()):
 
 START = tool("start_run", "Start a live FSO flight using the user's mission and case. Receive only the pilot assignment.",
              {"mission": STRING, "case": STRING, "campaign": STRING}, ["mission", "case"])
+CAMPAIGN = tool("start_campaign", "Start a live campaign at its first briefing or at a verified saved briefing.",
+                {"campaign": STRING, "resume_run": STRING}, ["campaign"])
+ATTACH = tool("attach_run", "Reconnect to a workspace playtest by its run directory name.", {"run": STRING}, ["run"])
+CHECK = tool("check_setup", "Check the configured FSO binary, retail data and mods before flying.")
 OBS = tool("read_observation", "Read briefing, radio, cockpit information and objective receipts after a cursor.",
            {"after": {"type": "integer", "minimum": 0}, "wait": {"type": "integer", "minimum": 0, "maximum": 25},
             "events_only": {"type": "boolean", "description": "Wait for a cue or receipt between cockpit samples."}})
-ACT = tool("submit_objective", "Respond to a specific observed cue. Steer to a chart marker, escort a displayed escort, "
-           "engage a HUD-acquired hostile, issue a comm-menu order, hold or jump.",
+ACT = tool("submit_objective", "Issue a bounded objective from the active briefing or cockpit observation.",
            {"observation": {"type": "integer"}, "action": {"type": "string", "enum": sorted(ACTIONS)},
             "target": STRING, "recipient": STRING, "order": STRING, "duration": {"type": "number"},
+            "menu": {"type": "string", "enum": list(MENUS)},
+            "selector": {"type": "string", "enum": ["named", "reticle", "bomb"]},
+            "bank": {"type": "string", "enum": ["primary", "secondary"]}, "weapon": STRING,
+            "fire": {"type": "string", "enum": ["primary", "secondary", "both"]},
+            "standoff_m": {"type": "number"}, "match_speed": {"type": "boolean"},
+            "threat": {"type": "string", "enum": ["bomb", "asteroid"]},
             "stop": STRING, "until_radio": STRING}, ["observation", "action", "stop"])
 REVIEW = tool("review_run", "Read post-flight assertions, engine evidence and the failed source condition.")
 SOURCE = tool("read_source", "Read a section of the authored or generated file used in the completed flight.",
               {"source": {"type": "string", "enum": ["mission", "campaign", "generated_mission", "generated_campaign"]},
-               "find": STRING, "line": {"type": "integer", "minimum": 1},
+               "mission": STRING, "find": STRING, "line": {"type": "integer", "minimum": 1},
                "count": {"type": "integer", "minimum": 1, "maximum": 100}}, ["source"])
 TRIAL = tool("test_repair", "Test an exact replacement in a disposable FSIF or FCIF copy and replay the failing case.",
              {"old": STRING, "new": STRING, "source": {"type": "string", "enum": ["mission", "campaign"]}}, ["old", "new"])
@@ -43,6 +53,7 @@ ADJACENT = tool("verify_adjacent_case", "Fly another case against the same candi
                 {"case": STRING}, ["case"])
 APPLY = tool("apply_verified_repair", "Apply the verified source change only when the author explicitly authorized this repair.",
              {"authorized": {"type": "boolean"}}, ["authorized"])
+BEFORE = [START, CAMPAIGN, ATTACH, CHECK]
 
 
 def workspace_file(root, name, suffix):
@@ -52,11 +63,26 @@ def workspace_file(root, name, suffix):
     return path
 
 
+def mission_file(result, mission=None):
+    files = result["files"]
+    sorties = result.get("sorties") or [{}]
+    candidates = [mission] if mission else [(result.get("first_unmet") or {}).get("mission"), sorties[-1].get("mission")]
+    for candidate in filter(None, candidates):
+        stem = Path(candidate).stem.casefold()
+        for name, file in files.items():
+            if Path(name).stem.casefold() == stem:
+                return name, file
+    if mission:
+        raise ValueError(f"{mission} was not staged for this flight")
+    return next(iter(files.items()))
+
+
 def evidence(run):
     result = json.loads((run / "result.json").read_text(encoding="utf-8"))
     rows, _ = records(cache(run) / "trace.jsonl")
     kinds = {"message_state", "order_issued", "assigned_order", "warp_request", "goal", "event", "departure_state",
-             "stage", "debrief", "pilot_lost", "case_timeout", "handoff", "selectable_ship", "error"}
+             "stage", "debrief", "pilot_lost", "case_timeout", "handoff", "selectable_ship", "error",
+             "mission_debrief", "campaign_terminal", "inspection", "warp_started", "warp_departed", "support_docked"}
     result["evidence"] = [r for r in rows if r["kind"] in kinds][-65:]
     control_kinds = ("target_readback", "primary_fire", "secondary_fire", "weapon_hit", "order_issued", "assigned_order")
     result["control_evidence"] = {kind: next(r for r in rows if r["kind"] == kind)
@@ -65,7 +91,7 @@ def evidence(run):
     first = result.get("first_unmet") or {}
     source = first.get("source", "")
     if result.get("files") and source:
-        file = next(iter(result["files"].values()))
+        _, file = mission_file(result)
         authored = Path(file["source"])
         if authored.is_file() and digest(authored) == file["sha256"]:
             flow = load_yaml(authored).get("mission_flow", {})
@@ -96,13 +122,16 @@ class FlightTools:
 
     def available(self):
         if self.run is None:
-            return [START]
+            return BEFORE
         if self.process and self.process.poll() is not None and not (self.run / "result.json").exists():
             self.run.mkdir(parents=True, exist_ok=True)
             save_json(self.run / "result.json", {"status": "runner error",
                       "reason": f"The playtest process exited before producing a report (code {self.process.returncode})"})
         if (self.run / "result.json").exists():
-            tools = [START, REVIEW, SOURCE, TRIAL]
+            report = json.loads((self.run / "result.json").read_text(encoding="utf-8"))
+            tools = [*BEFORE, REVIEW, SOURCE]
+            if report.get("mode") != "playthrough":
+                tools.append(TRIAL)
             if self.trial:
                 tools.extend([ADJACENT, APPLY])
             return tools
@@ -113,12 +142,21 @@ class FlightTools:
             return [OBS]
         return [OBS, ACT]
 
-    def launch(self, args):
+    def workspace_run(self, name):
+        root = (self.root / ".neuralfs-playtests").resolve()
+        run = (root / name).resolve(strict=True)
+        if not root.is_relative_to(self.root) or Path(name).name != name or run.parent != root or not run.is_dir():
+            raise ValueError("Select a run directory name from this workspace's .neuralfs-playtests")
+        return run
+
+    def launch(self, args, command="run"):
         directory = self.root / ".neuralfs-playtests" / uuid.uuid4().hex
-        cmd = [sys.executable, "-m", "neuralfs_playtest", "run", *map(str, args), "--output", str(directory)]
+        cmd = [sys.executable, "-m", "neuralfs_playtest", command, *map(str, args), "--output", str(directory)]
         self.process = subprocess.Popen(cmd, cwd=self.root, stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                     creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                                    | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)),
+                     start_new_session=os.name != "nt")
         self.run = directory
         return {"run": self.run.name}
 
@@ -163,7 +201,8 @@ class FlightTools:
     def call(self, name, args):
         available = {t["name"]: t["inputSchema"] for t in self.available()}
         if name == "read_observation" and "review_run" in available:
-            return {"state": "finished", "available": ["review_run"]}
+            view = observe(self.run, args.get("after", 0)) if (self.run / "assignment.json").is_file() else {}
+            return {**view, "state": "finished", "phase": "finished", "available": ["review_run"]}
         if name not in available:
             raise ValueError("This tool is unavailable in the current flight phase")
         schema = available[name]
@@ -177,6 +216,21 @@ class FlightTools:
             response = self.launch(flags)
             self.trial = None
             return response
+        if name == "start_campaign":
+            campaign = workspace_file(self.root, args["campaign"], ".fcif")
+            flags = [campaign]
+            if "resume_run" in args:
+                flags.extend(["--resume-run", self.workspace_run(args["resume_run"])])
+            response = self.launch(flags, "playthrough")
+            self.trial = None
+            return response
+        if name == "attach_run":
+            self.run = self.workspace_run(args["run"])
+            self.process, self.trial = None, None
+            view = self.call("read_observation", {})
+            return {"run": self.run.name, **view}
+        if name == "check_setup":
+            return check_setup(SimpleNamespace(profile="fsport25", binary=None, fs2_root=None))
         if name == "read_observation":
             deadline = time.monotonic() + min(25, max(0, args.get("wait", 0)))
             after = args.get("after", 0)
@@ -184,7 +238,7 @@ class FlightTools:
                 ready = (self.run / "assignment.json").exists()
                 payload = observe(self.run, after) if ready else {"state": "starting", "cursor": 0}
                 if (self.run / "result.json").exists():
-                    return {"state": "finished", "cursor": payload["cursor"]}
+                    return {**payload, "state": "finished", "phase": "finished"}
                 if self.process and self.process.poll() is not None:
                     raise RuntimeError("The playtest process exited before producing a report")
                 updated = payload.get("events") if args.get("events_only") else payload["cursor"] > after
@@ -210,7 +264,7 @@ class FlightTools:
             else:
                 if not result.get("files"):
                     raise ValueError("This flight has no staged mission file")
-                name, file = next(iter(result["files"].items()))
+                name, file = mission_file(result, args.get("mission"))
                 path = Path(file["source"])
                 staged = cache(self.run).parent / "missions" / Path(name).with_suffix(".fs2").name
             path = staged if generated else path
@@ -289,7 +343,7 @@ def serve_stdio(run=None, instream=None, outstream=None, *, static_catalog=False
             elif method == "ping":
                 answer = {}
             elif method == "tools/list":
-                catalog = [START, OBS, ACT, REVIEW, SOURCE, TRIAL, ADJACENT, APPLY] if static_catalog else api.available()
+                catalog = [*BEFORE, OBS, ACT, REVIEW, SOURCE, TRIAL, ADJACENT, APPLY] if static_catalog else api.available()
                 answer = {"tools": catalog}
             elif method == "tools/call":
                 try:

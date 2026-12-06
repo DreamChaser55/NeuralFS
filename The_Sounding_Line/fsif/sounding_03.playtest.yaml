@@ -29,7 +29,7 @@ cases:
     checks:
       - name: The rally ends with clearance to return.
         source: mission_flow.events.Flight release
-        after: {kind: objective, action: withdraw, status: received}
+        after: {kind: cockpit, markers.Lee Float__lte: 500}
         expect: {kind: radio, text__contains: "I have the passage from here"}
         on_miss: inconclusive
       - name: The sortie succeeds after the rally and clearance.

@@ -4,13 +4,27 @@ The Runtime Playtesting Agent flies a single-player FSO client through Lua. The 
 
 ## Configure the game
 
-Install NeuralFS in the Python environment used by the editor with `python -m pip install -e .`. For the tested Windows Knossos installation, set `NEURALFS_KNOSSOS` to the library directory containing `FS2` and `bin` before starting the editor. The `fsport25` profile locates FSO 25.0.0 FastDebug there and loads FSPort MediaVPs 4.7.2, FSPort 3.7.3, MVPS 4.7.3 and MjnMHs 1.7.3 in that order. The client needs a working graphics context. Use `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT` to supply explicit paths, or pass `--binary` and `--fs2-root` to a terminal run. A custom `--profile` YAML takes `binary`, `fs2_root` and an ordered `mods` list of directories under the game root.
+Install NeuralFS in the Python environment used by the editor with `python -m pip install -e .`. Run `neuralfs-playtest doctor` or call `check_setup` in the editor to verify the binary, retail VPs and ordered mods before flying. The `fsport25` profile uses FSO 25.0.0 FastDebug with FSPort MediaVPs 4.7.2, FSPort 3.7.3, MVPS 4.7.3 and MjnMHs 1.7.3 in that order.
+
+On Windows the runner can read the Knossos.NET library path from its settings. Set `NEURALFS_KNOSSOS` to a specific library containing `FS2` and `bin` to override discovery. A custom `--profile` YAML takes `binary`, `fs2_root` and an ordered `mods` list. Paths from `--binary` and `--fs2-root` take precedence, followed by profile fields, the `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT` environment variables, and library discovery. FSO also needs a working graphics context. For a process startup failure, check the native error in `result.json` and the run's `process.log`.
 
 ## Fly from the editor
 
 Select **Runtime Playtesting Agent** in Zoo Code or OpenCode, or invoke `$neuralfs` in Codex. In a fresh chat, give it a mission path and case such as `Vega_Requiem/fsif/Mission_1_1.fsif` and `return-to-marker`. Add `Vega_Requiem/Vega_Requiem.fcif` to test campaign advancement. The project config starts the local MCP server with `python -m neuralfs_playtest tools`. Zoo Code and Codex use its static tool catalog. The server checks the flight phase on every call. [Codex setup and example flight](<User manuals/Using NeuralFS with Codex.md#fly-a-runtime-case>)
 
 The writer prepares the scenario from the approved design and hands off the mission path and case name. The agent calls `start_run`, then `read_observation` and `submit_objective`. The two in-flight tools expose briefed goals and markers, conservative radar returns, selected-target range, own hull and ammunition, radio messages and comm-menu choices. A partial return carries no identity. The pilot receives the visible directive-line count on FSO 25.0.0. Internal event directive strings can describe future events and belong to post-flight diagnosis. A closed or disabled comm choice produces a blocked receipt. After flight, `review_run` supplies identified ships, AI orders, goals, eligible debrief stages and source evidence. [Pilot tool reference](playtest-cockpit.md)
+
+## Fly a complete campaign
+
+Give a fresh pilot chat the FCIF path and ask it to fly through the ending. The pilot calls `start_campaign` with that path. The campaign runner uses the authored FCIF and FSIF files and checks each native debrief, next briefing and final ending. At every briefing, wait for `launch_ready` and use the `briefing_id` as the observation for a `launch` objective.
+
+```sh
+neuralfs-playtest playthrough The_Sounding_Line/The_Sounding_Line.fcif
+neuralfs-playtest tools --run .neuralfs-playtests/RUN
+neuralfs-playtest playthrough The_Sounding_Line/The_Sounding_Line.fcif --resume-run .neuralfs-playtests/RUN
+```
+
+In the editor, call `attach_run` with the run directory name to reconnect to a running game. Use the last observation cursor with `read_observation` to catch up on radio and receipts. Reconnect uses the live process. Resume copies the isolated pilot from the most recent verified checkpoint into a new run directory and validates the source and converted mission revisions. The report lists each attempt, successful primary debrief, actual handoff and any checkpoint used.
 
 ## Repeat a case from the terminal
 
@@ -27,7 +41,7 @@ Each run keeps `result.json`, decisions, converter output, native log, generated
 
 ## Author a scenario
 
-Place `NAME.playtest.yaml` beside `NAME.fsif`, or supply `--scenario`. List charted markers and named cases. The pilot can navigate to a sensor-visible nav buoy when its label appears as a navigation icon on a delivered briefing stage that names it. Set `sample_seconds` to change the cockpit sampling interval (0.1–5 mission seconds, default 0.5). `watch_events` lists authored events whose status changes go into the verifier trace. Each case defines the pilot assignment, a mission-time limit and checks. The scripted policy uses an ordered list of `when` conditions on cockpit observations and `do` objectives. A later cue, such as a retreat order, can preempt an unfinished maneuver. Conditions match fields exactly and also support `__contains`, `__gte` and `__lte`. A live agent receives the assignment. Rules, checks and diagnostic records stay with the verifier. [Strange Fires scenarios](../Vega_Requiem/fsif/Mission_1_1.playtest.yaml)
+Place `NAME.playtest.yaml` beside `NAME.fsif`, or supply `--scenario`. List charted markers and named cases. The pilot can navigate to a sensor-visible nav buoy when its label appears as a navigation icon on a delivered briefing stage that names it. Set `sample_seconds` to change the cockpit sampling interval (0.1–5 mission seconds, default 0.5). `watch_events` lists authored events whose status changes go into the verifier trace. Each case defines the pilot assignment, a mission-time limit and checks. The scripted policy uses an ordered list of `when` conditions on cockpit observations and `do` objectives. A later cue, such as a retreat order, can preempt an unfinished maneuver. Conditions match fields exactly and support `__contains`, `__gte` and `__lte`. Use dotted paths for nested values, such as `markers.Still Float__lte`. A live agent receives the assignment. Rules, checks and diagnostic records stay with the verifier. [Strange Fires scenarios](../Vega_Requiem/fsif/Mission_1_1.playtest.yaml)
 
 An assertion names its source and specifies an `after` precondition and either `expect` or `forbid`. Optional `within` bounds mission seconds from the precondition. `unless_seen` excludes an already-exercised branch. An unmet precondition is inconclusive. The runner snapshots the scenario in each run directory so replays can check the same expectations. Use `on_miss: inconclusive` for a pilot capability or reachability check. Campaign-specific checks can assert the next mission and ship availability. Debrief eligibility probes evaluate only recognized read-only expressions. An uninspected stage makes an otherwise unproven absence assertion inconclusive. Tests of rendered text, audio or perceived difficulty need additional observation.
 

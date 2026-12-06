@@ -1,0 +1,93 @@
+fsif_version: "1.0"
+mission_info:
+  name: Cockpit control range
+  author: NeuralFS
+  description: Inspect the moving courier, request support, and identify the range target.
+  flags: [no_builtin_msgs, no_traitor]
+environment:
+  ambient_light_level: [30, 30, 30]
+  suns:
+    - {texture: SunVega, angles: [0.1, 2.45], scale: 1.15}
+player_setup:
+  start_ship: Alpha 1
+entities:
+  ship_templates:
+    player:
+      class: GTF Apollo
+      team: Friendly
+      flags: [force-shields-on]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [MX-50, Interceptor]
+        secondary_ammo_counts: [25, 50]
+  wings:
+    - name: Alpha
+      template: player
+      count: 1
+      position: [0, 0, -250]
+  ships:
+    - name: Range Courier
+      class: GTSC Faustus
+      team: Friendly
+      position: [0, 0, 450]
+      orientation: "Courier Course:1"
+      flags: [escort, scannable, invulnerable, no-dynamic]
+      escort_list_priority: 90
+      initial_orders: |
+        ( ai-waypoints-once "Courier Course" 89 )
+    - name: Range Tender
+      class: GTSC Faustus
+      team: Hostile
+      position: [650, 200, 1250]
+      flags: [invulnerable, no-dynamic]
+      initial_orders: |
+        ( ai-play-dead 89 )
+  waypoints:
+    Courier Course: [[0, 0, 2500]]
+mission_flow:
+  briefing:
+    stages:
+      - text: "Scan Range Courier while it moves. Ask for support, then target the navigation subsystem of Range Tender. Use Interceptor for the incoming range threat. Test your warp drive before repairs and recover when cleared."
+  messages:
+    - {name: Drive test, text: "Range Control. Your drive is inhibited for the input test."}
+    - {name: Incoming, text: "Range Control. Incoming practice bomb on your HUD."}
+    - {name: Recovery, text: "Range Control. The warp drive is online. You are clear to jump."}
+  events:
+    - name: Courier cruise
+      formula: |
+        ( when ( true ) ( cap-waypoint-speed "Range Courier" 12 ) )
+    - name: Drive inhibited
+      formula: |
+        ( when ( has-time-elapsed 2 )
+          ( set-subspace-drive ( false ) "Alpha 1" )
+          ( send-message "#Command" "High" "Drive test" ) )
+    - name: Courier scanned
+      hud_directive_text: Scan Range Courier
+      formula: |
+        ( when ( is-cargo-known-delay 0 "Range Courier" ) ( do-nothing ) )
+    - name: Range threat
+      formula: |
+        ( when ( has-time-elapsed 45 )
+          ( weapon-create "Range Tender" "Harbinger#Shivan" 80 0 1650 0 0 180 "Alpha 1" )
+          ( send-message "#Command" "High" "Incoming" ) )
+    - name: Drive restored
+      formula: |
+        ( when ( has-time-elapsed 70 )
+          ( set-subspace-drive ( true ) "Alpha 1" )
+          ( send-message "#Command" "High" "Recovery" ) )
+  goals:
+    - name: Read the courier
+      type: Primary
+      objective_text: Scan Range Courier.
+      formula: |
+        ( is-cargo-known-delay 0 "Range Courier" )
+  debriefing:
+    stages:
+      - text: Range Courier's scan was confirmed.
+        recommendation: Review the cockpit receipts for the remaining controls.
+        display_condition: |
+          ( is-event-true-delay "Courier scanned" 0 )
+      - text: Range Courier's scan was incomplete.
+        recommendation: Select the courier and stay aligned through the scan.
+        display_condition: |
+          ( not ( is-event-true-delay "Courier scanned" 0 ) )

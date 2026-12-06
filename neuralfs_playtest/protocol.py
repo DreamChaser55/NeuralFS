@@ -9,7 +9,12 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-ACTIONS = {"approach", "escort", "engage", "order", "withdraw", "jump", "hold"}
+LEGACY_ACTIONS = {"approach", "escort", "engage", "order", "withdraw", "jump", "hold"}
+ACTIONS = LEGACY_ACTIONS | {"launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
+MENUS = ("ships", "wings", "reinforcements", "support")
+OPTION_FIELDS = ("menu", "selector", "bank", "weapon", "fire", "standoff_m", "match_speed", "threat")
+DECISION_FIELDS = ("action", "target", "recipient", "order", "duration", "stop", "until_radio", *OPTION_FIELDS)
+PHASES = {"briefing_ready": "briefing", "sortie_started": "flight", "mission_debrief": "debrief", "ended": "finished"}
 EXIT_CODES = {"passed": 0, "mission assertion failed": 1, "runner error": 2, "inconclusive": 3}
 
 
@@ -44,10 +49,18 @@ def save_json(path, value):
 
 def records(path, offset=0):
     """Only hand complete records to callers. Lua may be appending the last line."""
-    if not path.exists():
-        return [], offset
+    for attempt in range(5):
+        try:
+            stream = path.open("rb")
+            break
+        except FileNotFoundError:
+            return [], offset
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(0.015)
     result = []
-    with path.open("rb") as stream:
+    with stream:
         stream.seek(offset)
         for line in stream:
             if not line.endswith(b"\n"):
@@ -60,7 +73,12 @@ def records(path, offset=0):
 def matches(record, condition):
     for key, wanted in condition.items():
         field, _, operator = key.partition("__")
-        actual = record.get(field)
+        if field in record:
+            actual = record[field]
+        else:
+            actual = record
+            for part in field.split("."):
+                actual = actual.get(part) if isinstance(actual, dict) else None
         if operator == "contains":
             if not isinstance(actual, str) or str(wanted).casefold() not in actual.casefold():
                 return False
@@ -99,36 +117,93 @@ def observe(run, after=0):
     public, _ = records(cache(run) / "cockpit.jsonl")
     setup = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
     events = [entry for entry in public if entry["id"] > after]
-    latest = next((p for p in reversed(public) if p["kind"] == "cockpit"), {})
+    phase = flight_phase(public)
+    latest = next((p for p in reversed(public) if p["kind"] == "cockpit"
+                   and p.get("attempt") == phase.get("attempt")), {}) if phase["phase"] == "flight" else {}
     # Keep radio messages and objective responses even between many samples.
     return {"assignment": setup, "cockpit": latest,
             "events": [p for p in events if p["kind"] != "cockpit"],
-            "cursor": public[-1]["id"] if public else 0}
+            "cursor": public[-1]["id"] if public else 0,
+            "last_receipt": next((p for p in reversed(public) if p["kind"] == "objective"), None),
+            **phase, "launch_ready": briefing_authorized(run, phase)}
+
+
+def flight_phase(public):
+    for row in reversed(public):
+        kind = row["kind"]
+        if kind in PHASES or kind == "cockpit":
+            phase = {"phase": PHASES.get(kind, "flight"), "mission": row.get("mission"),
+                     "attempt": row.get("attempt")}
+            if kind == "briefing_ready":
+                phase["briefing_id"] = row["id"]
+            return phase
+    return {"phase": "starting"}
+
+
+def briefing_authorized(run, phase):
+    if phase["phase"] != "briefing":
+        return False
+    path = run / "briefing.json"
+    try:
+        gate = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, PermissionError):
+        return False
+    return gate.get("attempt") == phase.get("attempt") and gate.get("observation") == phase["briefing_id"]
+
+
+def validate_options(action, target, recipient, order, options):
+    choices = {"menu": MENUS, "selector": ("named", "reticle", "bomb"), "bank": ("primary", "secondary"),
+               "fire": ("primary", "secondary", "both"), "threat": ("bomb", "asteroid")}
+    fields = {"order": {"menu"}, "acquire": {"selector"}, "select_bank": {"bank", "weapon"},
+              "engage": {"fire"}, "escort": {"standoff_m", "match_speed"}, "intercept": {"threat", "fire"}}
+    for key, value in options.items():
+        if key not in fields.get(action, ()) or (key in choices and value not in choices[key]):
+            raise ValueError(f"Invalid {key} for {action}")
+    if "match_speed" in options and not isinstance(options["match_speed"], bool):
+        raise ValueError("match_speed must be a boolean")
+    if "standoff_m" in options:
+        distance = options["standoff_m"]
+        if type(distance) not in (int, float) or not 50 <= distance <= 3000:
+            raise ValueError("standoff_m must be between 50 and 3000 meters")
+    if action == "order":
+        menu = options.get("menu", "ships")
+        if ((menu in ("ships", "wings") and not (recipient and order))
+                or (menu == "reinforcements" and not recipient)
+                or (menu == "support" and not order)):
+            raise ValueError("Supply the recipient or command shown in the selected comm menu")
+    if (action in ("approach", "withdraw", "escort", "inspect", "select_subsystem")
+            or action == "acquire" and options.get("selector", "named") == "named") and not target:
+        raise ValueError("Supply an observed destination, contact, or subsystem")
+    if action == "select_bank" and not (options.get("bank") and options.get("weapon")):
+        raise ValueError("Select a primary or secondary bank and a displayed weapon")
+    if action == "intercept" and not options.get("threat"):
+        raise ValueError("Select a bomb or asteroid threat")
 
 
 def submit(run, observation, action, target="", recipient="", order="", duration=60,
-           stop="objective reached", until_radio="", trigger=None):
+           stop="objective reached", until_radio="", trigger=None, **options):
     assignment = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
     if trigger is None and assignment.get("policy", "live") != "live":
         raise ValueError("This flight is running a recorded or scripted policy")
     if (action not in ACTIONS or isinstance(duration, bool) or not isinstance(duration, (int, float))
         or not math.isfinite(duration) or not 1 <= duration <= 600):
         raise ValueError("Invalid objective or duration (1–600 mission seconds)")
-    for value in (target, recipient, order, stop, until_radio):
+    for value in (target, recipient, order, stop, until_radio, options.get("weapon", "")):
         if not isinstance(value, str) or len(value) > 250 or any(ord(c) < 32 for c in value):
             raise ValueError("Objective arguments must be short, single-line text")
     if not stop.strip():
         raise ValueError("Specify a stop condition")
-    if action == "order" and (not recipient or not order):
-        raise ValueError("A wingman order requires a recipient and a comm-menu order")
+    validate_options(action, target, recipient, order, options)
+    modern = assignment.get("wire_version") == 2
+    if not modern and (action not in LEGACY_ACTIONS or options):
+        raise ValueError("This run predates the new cockpit controls")
     public, _ = records(cache(run) / "cockpit.jsonl")
     cue = next((row for row in reversed(public) if row["id"] == observation), None)
     if not cue or (run / "result.json").exists() or any(p["kind"] == "ended" for p in public):
         raise ValueError("The observation does not belong to an active flight")
-    if public[-1]["time"] >= cue["time"] + duration:
-        raise ValueError("This objective has already expired")
-    if action in ("approach", "withdraw", "escort") and not target:
-        raise ValueError("A navigation objective requires an observed destination")
+    phase = flight_phase(public)
+    if cue.get("attempt") != phase.get("attempt"):
+        raise ValueError("The observation is from a previous sortie")
     # Use one exclusive file per triggering observation. Lua supplies the final
     # freshness check when multiple replies arrive between gameplay frames.
     directory = run / "decisions"
@@ -136,21 +211,37 @@ def submit(run, observation, action, target="", recipient="", order="", duration
     decision = {"run": cue["run"], "id": observation, "action": action, "target": target,
                 "recipient": recipient, "order": order, "duration": duration,
                 "stop": stop, "until_radio": until_radio, "expires": round(cue["time"] + duration, 3),
-                "when": trigger or replay_cue(cue)}
+                "when": trigger or replay_cue(cue), **options}
+    if modern:
+        decision["attempt"] = cue.get("attempt", 0)
     with publish_lock(directory):
+        if slot.exists():
+            saved = json.loads(slot.read_text(encoding="utf-8"))
+            if saved != decision:
+                raise ValueError("This observation already has a different decision")
+            if any(row["kind"] == "objective" and row.get("decision") == observation for row in public):
+                return saved
+        if action == "launch":
+            if phase.get("briefing_id") != observation or not briefing_authorized(run, phase):
+                raise BlockingIOError("Wait for the current briefing checkpoint before launching")
+        elif modern and phase["phase"] != "flight":
+            raise ValueError("This objective requires an active cockpit")
+        if public[-1]["time"] >= cue["time"] + duration:
+            raise ValueError("This objective has already expired")
         previous = max((int(p.stem) for p in directory.glob("*.json") if p.stem.isdigit()), default=0)
         if previous > observation:
             raise ValueError("A later observation already has a decision")
-        if previous and previous < observation and not any(
+        if action != "launch" and previous and previous < observation and not any(
                 row["kind"] == "objective" and row.get("decision") == previous and row.get("status") == "received"
                 for row in public):
             raise BlockingIOError("The previous objective is awaiting its receipt. Retry after the next cockpit update")
-        if slot.exists():
-            if json.loads(slot.read_text(encoding="utf-8")) != decision:
-                raise ValueError("This observation already has a different decision")
-        else:
+        if not slot.exists():
             save_json(slot, decision)
         wire = [cue["run"], observation, action, target, recipient, order, decision["expires"], stop, until_radio]
+        if modern:
+            wire.extend([2, decision["attempt"]])
+            wire.extend(f"{key}={str(options[key]).lower() if isinstance(options[key], bool) else options[key]}"
+                        for key in OPTION_FIELDS if key in options)
         atomic_write(cache(run) / "objective.txt", "\n".join(map(str, wire)) + "\n")
     return decision
 
@@ -177,7 +268,7 @@ def replay_rules(directory):
     if not decisions:
         raise ValueError("The replay contains no decisions")
     return [{"when": d["when"], "do": {k: d[k] for k in
-             ("action", "target", "recipient", "order", "duration", "stop", "until_radio") if k in d}} for d in decisions]
+             DECISION_FIELDS if k in d}} for d in decisions]
 
 
 def evaluate(checks, trace):
@@ -204,6 +295,7 @@ def evaluate(checks, trace):
                 success = (evidence is None) if forbidden else (evidence is not None)
                 status = "passed" if success else check.get("on_miss", "mission assertion failed")
         results.append({"name": check["name"], "status": status, "source": check["source"],
+                        "after": check.get("after", {}),
                         "precondition": trace[start] if start is not None else None,
                         "forbid" if "forbid" in check else "expect": check.get("forbid", check.get("expect")),
                         "observed": evidence or actual})

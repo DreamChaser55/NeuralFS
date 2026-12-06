@@ -23,8 +23,8 @@ cases:
     checks:
       - name: A pilot on the float receives the departure fix.
         source: mission_flow.events.Transit witnessed
-        after: {kind: objective, action: approach, status: complete}
-        expect: {kind: radio, text__contains: "Mark that hole Needle"}
+        after: {kind: cockpit, markers.Still Float__lte: 600}
+        expect: {kind: message_state, text__contains: "Mark that hole Needle", markers.Still Float__lte: 1000}
         within: 125
       - name: A departure fix alone leaves the watch incomplete.
         source: mission_flow.debriefing (AWOL)

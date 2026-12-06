@@ -5,6 +5,8 @@ local charted, escorts, lastGoals = {}, {}, {}
 local lastEvents = {}
 local started, booted, atDebrief, tip, ended, quit = false, false, false, false, false, false
 local nextTarget, nextShot, menuDue, selected, issued, lastView = 0, 0, 0, nil, nil, nil
+local attempt, briefingGate, warp, supportRequested = 0, nil, nil, false
+local reinforcing = {}
 local fired = {}
 local goalNames = {[0]="failed", [1]="complete", [2]="incomplete"}
 local objectTag = {}
@@ -37,6 +39,7 @@ local function record(kind, fields, public)
     if quit then return end
     local r = fields or {}
     r.kind, r.time, r.run = kind, math.floor(clock * 100 + 0.5) / 100, cfg.run
+    r.mission, r.attempt = mission, attempt
     if public then seq = seq + 1; r.id = seq end
     local line = json(r)
     append("trace.jsonl", line)
@@ -56,8 +59,21 @@ local function finish(reason)
     post("GS_EVENT_QUIT_GAME")
 end
 
+local function breed(h)
+    return h and h:isValid() and h:getBreedName() or ""
+end
+
 local function shipName(h)
-    return h and h:isValid() and h.Name or ""
+    local kind = breed(h)
+    return (kind == "Ship" or kind == "Wing") and h.Name or ""
+end
+
+local function displayName(h)
+    local kind = breed(h)
+    if kind == "Ship" or kind == "Wing" then return h:getDisplayString() end
+    if kind == "Weapon" then return tostring(h.Class) end
+    if kind == "Asteroid" then return "Asteroid" end
+    return ""
 end
 
 local function selfShip()
@@ -88,10 +104,71 @@ end
 
 local function availableTarget(ship)
     local other = ship.Target
-    if other and other:isValid() and other:getBreedName() == "Ship" and other:checkVisibility(ship) == 2 then
+    if breed(other) == "Ship" and other:checkVisibility(ship) == 2 then
         return other
     end
     return nil
+end
+
+local function threatTarget(ship, threat)
+    local other = ship.Target
+    local kind = breed(other)
+    if (threat == "asteroid" and kind == "Asteroid")
+            or (threat == "bomb" and kind == "Weapon" and other.Class.Bomb and ship.Team:attacks(other.Team)) then
+        return other
+    end
+    return nil
+end
+
+local function mentions(label, name)
+    return (" " .. label:lower() .. " "):find(" " .. name:lower() .. " ", 1, true) ~= nil
+end
+
+local function matchesContact(other, name)
+    return name == "" or name == "selected hostile" or name == "selected contact" or escorts[name] == other
+        or mentions(displayName(other), name)
+end
+
+local function cargoRead(other)
+    local name = shipName(other)
+    return name ~= "" and not name:find('"', 1, true)
+        and mn.evaluateSEXP('( is-cargo-known-delay 0 "' .. name .. '" )') or false
+end
+
+local function acquireContact(ship, wanted, hostile)
+    local target = availableTarget(ship)
+    if target and (not hostile or ship.Team:attacks(target.Team)) and matchesContact(target, wanted) then
+        return target
+    end
+    if clock >= nextTarget then
+        local closest = hostile and (wanted == "" or wanted == "selected hostile")
+        send(closest and "TARGET_NEXT_CLOSEST_HOSTILE" or "TARGET_NEXT")
+        nextTarget = clock + (closest and 0.8 or 0.35)
+    end
+    return nil
+end
+
+local function primaryView()
+    local items = {}
+    for i = 1, #mn.Goals do
+        local g = mn.Goals[i]
+        if g.isGoalValid and g.Type == "primary" then
+            items[#items+1] = {name=g.Name, text=g.Message, status=goalNames[g.isGoalSatisfied] or "unknown"}
+        end
+    end
+    return items
+end
+
+local function hullPercent(ship)
+    return math.max(0, math.floor(100 * ship.HitpointsLeft / math.max(1, ship.Class.HitpointsMax) + 0.5))
+end
+
+local function bankView(banks)
+    local out = {}
+    for i = 1, #banks do
+        out[i] = {weapon=tostring(banks[i].WeaponClass), armed=banks[i].Armed}
+    end
+    return out
 end
 
 local function description(ship, other)
@@ -100,14 +177,18 @@ local function description(ship, other)
 end
 
 local function glance(ship)
-    local target = availableTarget(ship)
-    local markers, escortList = setmetatable({}, objectTag), {}
+    local hud = hu.HUDDrawn and not hu.HUDDisabledExceptMessages
+    local targetHUD = hud and hu.getHUDConfigShowStatus("Target monitor")
+    local target = targetHUD and availableTarget(ship) or nil
+    local threat = targetHUD and (threatTarget(ship, "bomb") or threatTarget(ship, "asteroid")) or nil
+    local monitored = target or threat
+    local sub = target and ship.TargetSubsystem
+    local markers, escortList, escortStatus = setmetatable({}, objectTag), {}, {}
     for name in pairs(charted) do
         local marker = chartPosition(ship, name)
         if marker then markers[name] = math.floor(ship.Position:getDistance(marker.Position)) end
     end
     escorts = {}
-    local hud = hu.HUDDrawn and not hu.HUDDisabledExceptMessages
     local escortCount = hud and hu.getHUDConfigShowStatus("Escort list") and #mn.EscortShips or 0
     for i = 1, escortCount do
         local other = mn.EscortShips[i]
@@ -115,6 +196,7 @@ local function glance(ship)
             local label = "Escort " .. i
             escorts[label] = other
             escortList[#escortList+1] = label
+            escortStatus[#escortStatus+1] = {label=label, name=displayName(other), hull=hullPercent(other)}
         end
     end
     local partial, hostiles = 0, 0
@@ -131,10 +213,20 @@ local function glance(ship)
     end
     local ammo = {}
     for i = 1, #ship.SecondaryBanks do ammo[i] = ship.SecondaryBanks[i].AmmoLeft end
+    local current = monitored and {name=displayName(monitored), kind=breed(monitored)} or nil
+    if target then
+        current.cargo_read = cargoRead(target)
+        current.speed = target.Physics.Velocity:getMagnitude()
+    end
+    if current and sub and sub:isValid() then
+        current.subsystem = {name=sub.NameOnHUD, destroyed=sub.HitpointsLeft <= 0}
+    end
     return {action=action and action.verb or "idle", target=description(ship, target),
-            target_range=target and math.floor(ship.Position:getDistance(target.Position)) or -1,
+            target_range=monitored and math.floor(ship.Position:getDistance(monitored.Position)) or -1,
+            selected_target=current, escort_status=escortStatus, primary=primaryView(),
             markers=markers, escorts=escortList, hostiles=hostiles, partial_returns=partial,
-            hull=math.max(0, math.floor(100 * ship.HitpointsLeft / math.max(1, ship.Class.HitpointsMax) + 0.5)),
+            hull=hullPercent(ship), speed=ship.Physics.Velocity:getMagnitude(),
+            banks={primary=bankView(ship.PrimaryBanks), secondary=bankView(ship.SecondaryBanks)},
             directive_lines=hu.getDirectiveLines(), secondary_ammo=ammo}
 end
 
@@ -172,7 +264,7 @@ local function watchEvents()
     end
 end
 
-local function startObjective(ship)
+local function readDecision()
     local f = cf.openFile("objective.txt", "r", "data/cache")
     if not f:isValid() then return end
     local content = f:read("*a") or ""
@@ -180,13 +272,27 @@ local function startObjective(ship)
     local lines = {}
     for line in content:gmatch("([^\n]*)\n") do lines[#lines+1] = line:gsub("\r$", "") end
     local id, expiry = tonumber(lines[2]), tonumber(lines[7])
-    if (#lines ~= 8 and #lines ~= 9) or lines[1] ~= cfg.run or not id or not expiry or id <= decision or id > seq then return end
+    if lines[1] ~= cfg.run or not id or not expiry or id <= decision or id > seq then return end
+    local options = {}
+    if lines[10] == "2" then
+        if tonumber(lines[11]) ~= attempt then return end
+        for i = 12, #lines do
+            local key, value = lines[i]:match("^(%a[%w_]*)=(.*)$")
+            if not key then return end
+            options[key] = value
+        end
+    elseif #lines ~= 8 and #lines ~= 9 then return end
+    return {verb=lines[3], target=lines[4], recipient=lines[5], order=lines[6], expires=expiry,
+            step=1, stop=lines[8], untilRadio=lines[9] or "", options=options}, id
+end
+
+local function startObjective(ship)
+    local nextAction, id = readDecision()
+    if not nextAction then return end
     if action then respond("interrupted", "new objective") end
-    decision = id
-    action = {verb=lines[3], target=lines[4], recipient=lines[5], order=lines[6], expires=expiry,
-              step=1, stop=lines[8], untilRadio=lines[9] or ""}
+    decision, action = id, nextAction
     record("objective", {action=action.verb, decision=id, status="received", stop=action.stop}, true)
-    if clock >= expiry then respond("timeout", "expired before receipt"); return end
+    if clock >= action.expires then respond("timeout", "expired before receipt"); return end
     if action.verb == "approach" or action.verb == "withdraw" then
         action.handle = chartPosition(ship, action.target)
         if not action.handle then respond("blocked", "destination unavailable") end
@@ -194,18 +300,25 @@ local function startObjective(ship)
         action.handle = escorts[action.target]
         if not action.handle then respond("blocked", "escort unavailable") end
     elseif action.verb == "order" then
-        action.handle = availableTarget(ship)
+        action.menu = action.options.menu or "ships"
+        action.handle = (action.menu == "ships" or action.menu == "wings") and availableTarget(ship) or nil
         if action.order:lower():find("my target", 1, true) and not action.handle then
             respond("blocked", "target unavailable"); return
         end
         send("SQUADMSG_MENU")
         menuDue = clock + 0.18
-    elseif action.verb == "engage" then
+    elseif action.verb == "engage" or action.verb == "inspect" or action.verb == "acquire"
+            or action.verb == "select_subsystem" or action.verb == "select_bank" or action.verb == "intercept" then
         selected = nil
         fired = {}
-        nextTarget = clock
+        nextTarget, nextShot = clock, clock
+        if action.verb == "select_subsystem" then
+            action.handle = availableTarget(ship)
+            if not action.handle then respond("blocked", "select a ship first") end
+        end
     elseif action.verb == "jump" then
-        record("warp_request", {markers=glance(ship).markers})
+        warp = {decision=id}
+        record("warp_request", {decision=id, markers=glance(ship).markers})
         goals("warp request", true)
         send("END_MISSION")
         respond("sent", "warp requested")
@@ -214,8 +327,8 @@ local function startObjective(ship)
     end
 end
 
-local function steer(ship, destination, stopAt)
-    local delta = destination.Position - ship.Position
+local function steer(ship, destination, stopAt, aim)
+    local delta = (aim or destination.Position) - ship.Position
     local distance = delta:getMagnitude()
     if distance < stopAt then return true, distance, 1 end
     local offset = ship.Orientation:rotateVector(delta:getNormalized())
@@ -234,9 +347,13 @@ local function commandWingman(ship)
     if action.handle and action.handle ~= availableTarget(ship) then
         respond("blocked", "selected target changed"); return
     end
-    local names, chosen = {}, nil
-    local want = ({"ships", action.recipient:lower(), action.order:lower()})[action.step]
+    local group = action.menu
+    local path = {group, action.recipient:lower(), action.order:lower()}
+    if group == "support" then path = {action.order:lower()}
+    elseif group == "reinforcements" then path[3] = nil end
+    local want = path[action.step]
     if not want then return end
+    local names, chosen = {}, nil
     for i = 1, #mn.CommItems do
         local item = mn.CommItems[i]
         if item:isValid() then
@@ -246,61 +363,191 @@ local function commandWingman(ship)
         end
     end
     record("comm_menu", {choices=names}, true)
-    if not chosen then
-        respond("blocked", "menu choice unavailable: " .. want)
-    else
-        local label = chosen.Name
-        if chosen:selectItem() then
-            record("menu_selection", {label=label}, true)
-            if action then action.step = action.step + 1 end
-        else respond("blocked", "menu selection refused") end
+    if not chosen then respond("blocked", "menu choice unavailable: " .. want); return end
+    local label, final = chosen.Name, action.step == #path
+    if not chosen:selectItem() then respond("blocked", "menu selection refused"); return end
+    record("menu_selection", {label=label, menu=group}, true)
+    if final and group == "reinforcements" then
+        reinforcing[label:lower()] = label
+        respond("complete", "reinforcement selected")
+    elseif final and group == "support" then
+        supportRequested = want ~= "abort rearm"
+        respond("complete", "support command selected")
+    elseif action then
+        action.step = action.step + 1
     end
     menuDue = clock + 0.25
 end
+
+local function fireAt(ship, target, aim)
+    local _, range, alignment = steer(ship, target, 1, aim)
+    if clock < nextShot or alignment <= 0.96 then return end
+    if action.options.fire ~= "secondary" then
+        for i = 1, #ship.PrimaryBanks do
+            local bank = ship.PrimaryBanks[i]
+            if bank.Armed and range <= math.min(1800, bank.WeaponClass.Range) then ship:firePrimary(); break end
+        end
+    end
+    if action.options.fire ~= "primary" then
+        for i = 1, #ship.SecondaryBanks do
+            local bank = ship.SecondaryBanks[i]
+            if bank.Armed and bank.AmmoLeft > 0 and range <= math.min(1800, bank.WeaponClass.Range) then
+                ship:fireSecondary(); break
+            end
+        end
+    end
+    nextShot = clock + 0.3
+end
+
+local function navigate(ship)
+    local other = action.handle
+    local escort = action.verb == "escort"
+    if not other:isValid() or other:checkVisibility(ship) ~= 2 or (escort and escorts[action.target] ~= other) then
+        respond("blocked", "contact lost"); return
+    end
+    local standoff = tonumber(action.options.standoff_m) or 450
+    local matching = escort and action.options.match_speed == "true"
+    local arrived, range, alignment = steer(ship, other, matching and 1 or (escort and standoff or 240))
+    if matching and alignment > 0.55 then
+        local direction = (other.Position - ship.Position):getNormalized()
+        local speed = other.Physics.Velocity
+        local closing = speed.x * direction.x + speed.y * direction.y + speed.z * direction.z
+        local cruise = (closing + (range - standoff) * 0.35) / math.max(1, ship.Physics.VelocityMax.z)
+        ba.getControlInfo().ForwardCruise = math.max(0, math.min(1, cruise))
+    end
+    if arrived and not escort then respond("complete", "marker reached") end
+end
+
+local function acquireBomb(ship)
+    local target = threatTarget(ship, "bomb")
+    if not target and clock >= nextTarget then
+        if (action.cycles or 0) >= 5 then respond("blocked", "no eligible bomb target"); return nil end
+        send("TARGET_NEXT_BOMB")
+        action.cycles = (action.cycles or 0) + 1
+        nextTarget = clock + 0.35
+    end
+    return target
+end
+
+local function targetOrInspect(ship)
+    local target
+    local selector = action.options.selector
+    if selector == "reticle" then
+        if action.step == 1 then
+            send("TARGET_SHIP_IN_RETICLE")
+            action.step, nextTarget = 2, clock + 0.2
+            return
+        end
+        if clock < nextTarget then return end
+        target = availableTarget(ship) or threatTarget(ship, "asteroid") or threatTarget(ship, "bomb")
+        if not target then respond("blocked", "no eligible reticle target"); return end
+    elseif selector == "bomb" then
+        target = acquireBomb(ship)
+    else
+        target = acquireContact(ship, action.target, false)
+    end
+    if not target then return end
+    if action.verb == "acquire" then
+        record("target_selected", {name=displayName(target), target_kind=breed(target)}, true)
+        respond("complete", "target acquired")
+    elseif cargoRead(target) then
+        record("inspection", {target=displayName(target), cargo_read=true,
+                              target_speed=target.Physics.Velocity:getMagnitude()}, true)
+        respond("complete", "cargo displayed on the HUD")
+    else
+        local _, range, alignment = steer(ship, target, 1)
+        local standoff = math.max(105, target.Radius + 57)
+        local ci = ba.getControlInfo()
+        if range <= standoff then ci.ForwardCruise = 0
+        elseif range < standoff + 350 and alignment > 0.55 then
+            ci.ForwardCruise = math.min(0.65, (range - standoff) / 260 + 0.07)
+        end
+    end
+end
+
+local function selectSubsystem(ship)
+    if availableTarget(ship) ~= action.handle then respond("blocked", "selected ship changed"); return end
+    local subsystem = ship.TargetSubsystem
+    if subsystem and subsystem:isValid() and mentions(subsystem.NameOnHUD, action.target) then
+        record("subsystem_selected", {target=displayName(action.handle), name=subsystem.NameOnHUD}, true)
+        respond("complete", "subsystem selected")
+    elseif clock >= nextTarget then
+        send("TARGET_NEXT_SUBOBJECT")
+        nextTarget = clock + 0.3
+    end
+end
+
+local function selectBank(ship)
+    local primary = action.options.bank == "primary"
+    local banks = primary and ship.PrimaryBanks or ship.SecondaryBanks
+    local weapon, available = action.options.weapon:lower(), false
+    for i = 1, #banks do
+        local bank = banks[i]
+        if tostring(bank.WeaponClass):lower() == weapon or bank.WeaponClass.Name:lower() == weapon then
+            available = true
+            if bank.Armed then
+                record("bank_selected", {bank=action.options.bank, weapon=tostring(bank.WeaponClass)}, true)
+                respond("complete", "weapon bank armed")
+                return
+            end
+        end
+    end
+    if not available then respond("blocked", "weapon unavailable on this ship")
+    elseif clock >= nextTarget then
+        send(primary and "CYCLE_NEXT_PRIMARY" or "CYCLE_SECONDARY")
+        nextTarget = clock + 0.3
+    end
+end
+
+local function intercept(ship)
+    local threat = action.options.threat
+    local target = threatTarget(ship, threat)
+    if selected and selected ~= target then respond("blocked", "threat no longer selected"); return end
+    if not target then
+        if threat == "asteroid" then respond("blocked", "no HUD-acquired asteroid")
+        else acquireBomb(ship) end
+        return
+    end
+    if not selected then
+        selected = target
+        record("threat_acquired", {name=displayName(target), threat=threat}, true)
+    end
+    fireAt(ship, target)
+end
+
+local function engage(ship)
+    local target = selected and availableTarget(ship) or acquireContact(ship, action.target, true)
+    if selected and selected ~= target then respond("blocked", "target changed"); return end
+    if not target or not ship.Team:attacks(target.Team) then return end
+    if not selected then
+        selected = target
+        local subsystem = ship.TargetSubsystem
+        if subsystem and subsystem:isValid() then action.subsystem = subsystem end
+        record("acquired", {target="selected hostile"}, true)
+        record("target_readback", {target=shipName(target)})
+    end
+    local subsystem = action.subsystem
+    if subsystem and not subsystem:isValid() then respond("blocked", "subsystem lost"); return end
+    if subsystem and subsystem.HitpointsLeft <= 0 then
+        record("subsystem_destroyed", {target=displayName(target), name=subsystem.NameOnHUD}, true)
+        respond("complete", "subsystem destroyed"); return
+    end
+    fireAt(ship, target, subsystem and subsystem.WorldPosition or nil)
+end
+
+local handlers = {
+    approach=navigate, withdraw=navigate, escort=navigate, order=commandWingman,
+    acquire=targetOrInspect, inspect=targetOrInspect, select_subsystem=selectSubsystem,
+    select_bank=selectBank, intercept=intercept, engage=engage
+}
 
 local function fly(ship)
     local ci = ba.getControlInfo()
     ci.Heading, ci.Pitch, ci.Bank, ci.Forward, ci.ForwardCruise = 0, 0, 0, 0, 0
     if not action then return end
     if clock >= action.expires then respond("timeout", "objective deadline"); return end
-    if action.verb == "approach" or action.verb == "withdraw" or action.verb == "escort" then
-        local other = action.handle
-        if not other:isValid() or other:checkVisibility(ship) ~= 2
-                or (action.verb == "escort" and escorts[action.target] ~= other) then
-            respond("blocked", "contact lost"); return
-        end
-        local arrived = steer(ship, other, action.verb == "escort" and 450 or 240)
-        if arrived and action.verb ~= "escort" then respond("complete", "marker reached") end
-    elseif action.verb == "order" then
-        commandWingman(ship)
-    elseif action.verb == "engage" then
-        local target = availableTarget(ship)
-        if not target or not ship.Team:attacks(target.Team) then
-            if selected then respond("blocked", "target lost"); return end
-            if clock >= nextTarget then send("TARGET_NEXT_CLOSEST_HOSTILE"); nextTarget = clock + 0.8 end
-            return
-        end
-        if selected and selected ~= target then respond("blocked", "target changed"); return end
-        if not selected then
-            selected = target
-            record("acquired", {target="selected hostile"}, true)
-            record("target_readback", {target=shipName(target)})
-        end
-        local _, range, alignment = steer(ship, target, 1)
-        if clock >= nextShot and alignment > 0.96 then
-            for i = 1, #ship.PrimaryBanks do
-                local bank = ship.PrimaryBanks[i]
-                if bank.Armed and range <= math.min(1800, bank.WeaponClass.Range) then ship:firePrimary(); break end
-            end
-            for i = 1, #ship.SecondaryBanks do
-                local bank = ship.SecondaryBanks[i]
-                if bank.Armed and bank.AmmoLeft > 0 and range <= math.min(1800, bank.WeaponClass.Range) then
-                    ship:fireSecondary(); break
-                end
-            end
-            nextShot = clock + 0.3
-        end
-    end
+    local handler = handlers[action.verb]
+    if handler then handler(ship) end
 end
 
 engine.addHook("On Message Received", function()
@@ -312,14 +559,30 @@ engine.addHook("On Message Received", function()
         record("message_id", {name=hv.Name})
         local ship = selfShip()
         if ship:isValid() then
-            record("message_state", {name=hv.Name, markers=glance(ship).markers})
+            record("message_state", {name=hv.Name, text=hv.Message, markers=glance(ship).markers})
             goals("radio", true)
         end
     end
 end)
 for hook, kind in pairs({["On Ship Arrive"]="arrival", ["On Ship Depart"]="departure", ["On Ship Death"]="death"}) do
     local event = kind
-    engine.addHook(hook, function() record(event, {name=shipName(hv.Ship)}) end)
+    engine.addHook(hook, function()
+        local other = hv.Ship
+        local name = shipName(other)
+        record(event, {name=name})
+        if event == "arrival" and breed(other) == "Ship" then
+            local ship = selfShip()
+            for key, label in pairs(reinforcing) do
+                if mentions(displayName(other), label) or mentions(name, label) then
+                    record("reinforcement_arrived", {recipient=label},
+                           ship:isValid() and other:checkVisibility(ship) == 2)
+                    reinforcing[key] = nil
+                end
+            end
+        elseif event == "departure" and warp and name == cfg.player[mission] then
+            record("warp_departed", {decision=warp.decision}, true)
+        end
+    end)
 end
 for hook, kind in pairs({["On Primary Fire"]="primary_fire", ["On Secondary Fire"]="secondary_fire"}) do
     local event = kind
@@ -365,7 +628,7 @@ engine.addHook("On Dialog Close", function() tip = false end)
 
 local function verifyOrder()
     if not issued then return end
-    if clock - issued.time > 4 or not issued.ship:isValid() then issued = nil; return end
+    if clock - issued.time > 4 or breed(issued.ship) ~= "Ship" then issued = nil; return end
     for i = 1, #issued.ship.Orders do
         local order = issued.ship.Orders[i]
         local orderType = tostring(order:getType())
@@ -390,6 +653,15 @@ local function gameplay()
         ba.setButtonControlMode(LUA_ADDITIVE_BUTTON_CONTROL)
         if cfg.speed ~= 1 then mn.runSEXP("( set-time-compression " .. cfg.speed * 100 .. " )") end
         loadout(ship)
+        record("sortie_started", {campaign=mn.isInCampaign()}, true)
+    end
+    if warp and not warp.started and ship:isDepartingWarp() then
+        warp.started = true
+        record("warp_started", {decision=warp.decision}, true)
+    end
+    if supportRequested and ship:isDocked() then
+        supportRequested = false
+        record("support_docked", {}, true)
     end
     if clock >= sample then
         lastView = glance(ship)
@@ -407,9 +679,24 @@ local function gameplay()
     end
 end
 
+local function commitBriefing()
+    local result = tostring(ui.Briefing.commitToMission())
+    if result ~= "COMMIT_SUCCESS" then finish("Briefing commit failed: " .. result) end
+end
+
+local function launchFromBriefing()
+    if not briefingGate then return end
+    local nextAction, id = readDecision()
+    if not nextAction or id ~= briefingGate or nextAction.verb ~= "launch" then return end
+    briefingGate, decision = nil, id
+    record("objective", {action="launch", decision=id, status="received", stop=nextAction.stop}, true)
+    commitBriefing()
+    if not quit then record("objective", {action="launch", decision=id, status="complete"}, true) end
+end
+
 local function atBriefing()
     mission = mn.getMissionFilename():lower():gsub("%.fs2$", "")
-    if atDebrief or cfg.resume then
+    if not cfg.playthrough and (atDebrief or cfg.resume) then
         local pool, playerSlot = setmetatable({}, objectTag), ui.ShipWepSelect.Loadout_Ships[1].ShipClassIndex
         for i = 1, #tb.ShipClasses do
             local sc = tb.ShipClasses[i]
@@ -426,11 +713,19 @@ local function atBriefing()
         finish()
         return
     end
+    attempt = attempt + 1
+    clock, sample, poll, decision = 0, -1, -1, seq
+    charted, escorts, lastGoals, lastEvents = {}, {}, {}, {}
+    action, selected, issued, lastView = nil, nil, nil, nil
+    started, atDebrief, pulseFrame = false, false, false
+    nextTarget, nextShot, menuDue = 0, 0, 0
+    warp, supportRequested, fired, reinforcing = nil, false, {}, {}
     local brief = ui.Briefing.getBriefing()
     for i = 1, #brief do
         local txt = brief[i].Text
-        record("briefing", {text=txt}, true)
-        for _, name in ipairs((cfg.charts[mission] or {})[txt] or {}) do charted[name] = true end
+        local markers = (cfg.charts[mission] or {})[txt] or {}
+        record("briefing", {text=txt, markers=markers}, true)
+        for _, name in ipairs(markers) do charted[name] = true end
     end
     for i = 1, #ui.Briefing.Objectives do
         local goal = ui.Briefing.Objectives[i]
@@ -438,8 +733,10 @@ local function atBriefing()
             record("briefed_goal", {text=goal.Message, type=goal.Type}, true)
         end
     end
-    local result = tostring(ui.Briefing.commitToMission())
-    if result ~= "COMMIT_SUCCESS" then finish("Briefing commit failed: " .. result) end
+    if cfg.playthrough then
+        record("briefing_ready", {campaign=mn.isInCampaign()}, true)
+        briefingGate = seq
+    else commitBriefing() end
 end
 
 -- acceptMission/replayMission close the scripting debrief themselves. Own its
@@ -467,11 +764,18 @@ local function debrief()
             record("uninspected_stage", {index=i})
         end
     end
-    record("debrief", {campaign=mn.isInCampaign(), must_replay=ui.Debriefing.mustReplay()})
-    record("ended", {}, true)
-    ended = true
+    local mustReplay = ui.Debriefing.mustReplay()
+    if warp then record("warp_debrief", {decision=warp.decision}, true) end
+    if cfg.playthrough then
+        record("mission_debrief", {campaign=mn.isInCampaign(), must_replay=mustReplay, primary=primaryView()}, true)
+        started = false
+    else
+        record("debrief", {campaign=mn.isInCampaign(), must_replay=mustReplay})
+        record("ended", {}, true)
+        ended = true
+    end
     if cfg.campaign then
-        if ui.Debriefing.mustReplay() then ui.Debriefing.replayMission(true)
+        if mustReplay then ui.Debriefing.replayMission(true)
         else ui.Debriefing.acceptMission(true) end
     else finish() end
 end
@@ -491,11 +795,15 @@ engine.addHook("On Frame", function()
         elseif s == "GS_STATE_MAIN_MENU" and cfg.campaign and not booted then
             booted = true
             post("GS_EVENT_NEW_CAMPAIGN")
+        elseif cfg.playthrough and ((s == "GS_STATE_MAIN_MENU" and atDebrief) or s == "GS_STATE_END_OF_CAMPAIGN") then
+            record("campaign_terminal", {state=s}, true)
+            finish()
         elseif s == "GS_STATE_FICTION_VIEWER" then
             post("GS_EVENT_START_BRIEFING")
         elseif s == "GS_STATE_CMD_BRIEF" then post("GS_EVENT_START_BRIEFING")
         elseif s == "GS_STATE_BRIEFING" then atBriefing()
         elseif s == "GS_STATE_DEBRIEF" then debrief() end
     end
-    if s == "GS_STATE_GAME_PLAY" then gameplay() end
+    if s == "GS_STATE_GAME_PLAY" then gameplay()
+    elseif s == "GS_STATE_BRIEFING" then launchFromBriefing() end
 end, {}, function() return cfg.campaign and ba.getCurrentGameState().Name == "GS_STATE_DEBRIEF" end)

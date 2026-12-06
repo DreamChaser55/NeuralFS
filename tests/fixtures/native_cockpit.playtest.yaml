@@ -1,0 +1,67 @@
+watch_events: [Drive restored]
+cases:
+  controls:
+    assignment: Test the damaged drive, scan the moving courier, select the tender's navigation subsystem and Interceptor bank, then intercept the practice bomb and recover on clearance.
+    mission_timeout: 125
+    rules:
+      - when: {kind: radio, text__contains: "drive is inhibited"}
+        do: {action: jump, duration: 10, stop: test inhibited drive}
+      - when: {kind: objective, action: jump, status: sent}
+        do: {action: inspect, target: Range Courier, duration: 35, stop: moving courier scanned}
+      - when: {kind: objective, action: inspect, status: complete}
+        do: {action: order, menu: support, order: Rearm/Repair Subsys, duration: 10, stop: support requested}
+      - when: {kind: objective, action: order, status: complete}
+        do: {action: acquire, target: Range Tender, duration: 10, stop: tender acquired}
+      - when: {kind: objective, action: acquire, status: complete}
+        do: {action: select_subsystem, target: navigation, duration: 10, stop: navigation selected}
+      - when: {kind: objective, action: select_subsystem, status: complete}
+        do: {action: select_bank, bank: secondary, weapon: Interceptor, duration: 10, stop: Interceptor armed}
+      - when: {kind: objective, action: select_bank, status: complete}
+        do: {action: escort, target: Escort 1, match_speed: true, standoff_m: 240, duration: 7, stop: courier speed matched}
+      - when: {kind: radio, text__contains: "Incoming practice bomb"}
+        do: {action: intercept, threat: bomb, fire: primary, duration: 21, stop: practice bomb intercepted}
+      - when: {kind: radio, text__contains: "clear to jump"}
+        do: {action: jump, duration: 20, stop: recovery cleared}
+    checks:
+      - name: The inhibited drive does not depart on the first request.
+        source: mission_flow.events.Drive inhibited
+        after: {kind: warp_request}
+        forbid: {kind: warp_started}
+        within: 5
+      - name: FSO confirms the scan while the courier is moving.
+        source: mission_flow.goals.Read the courier
+        after: {kind: sortie_started}
+        expect: {kind: inspection, target: Range Courier, target_speed__gte: 4}
+      - name: The enabled support command was selected.
+        source: native support menu
+        after: {kind: inspection}
+        expect: {kind: menu_selection, menu: support, label: Rearm/Repair Subsys}
+      - name: The selected subsystem is visible on the HUD.
+        source: native target monitor
+        after: {kind: target_selected, name: Range Tender}
+        expect: {kind: subsystem_selected, name__contains: navigation}
+      - name: The requested secondary bank is armed.
+        source: entities.ship_templates.player.weapons
+        after: {kind: subsystem_selected}
+        expect: {kind: bank_selected, bank: secondary, weapon: Interceptor}
+      - name: Speed matching closes on the moving courier.
+        source: native escort flight controls
+        after: {kind: objective, action: escort, status: received}
+        expect: {kind: cockpit, action: escort, speed__gte: 5}
+        within: 7
+      - name: Native bomb targeting acquires the incoming practice bomb.
+        source: mission_flow.events.Range threat
+        after: {kind: radio, text__contains: Incoming practice bomb}
+        expect: {kind: threat_acquired, threat: bomb}
+      - name: The primary bank fires after threat acquisition.
+        source: native player fire
+        after: {kind: threat_acquired, threat: bomb}
+        expect: {kind: primary_fire}
+      - name: Primary-only interception preserves secondary ammunition.
+        source: native player fire
+        after: {kind: threat_acquired, threat: bomb}
+        forbid: {kind: secondary_fire}
+      - name: The cleared warp reaches debrief after the drive is restored.
+        source: mission_flow.events.Drive restored
+        after: {kind: radio, text__contains: clear to jump}
+        expect: {kind: warp_debrief}

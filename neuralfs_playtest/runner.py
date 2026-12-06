@@ -14,10 +14,12 @@ from pathlib import Path
 
 import yaml
 
+from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
 from .protocol import EXIT_CODES, cache, evaluate, matches, records, replay_rules, save_json, submit
 
 ASSETS = Path(__file__).parent
 PROFILE_MODS = ["fsport-mediavps-4.7.2", "fsport-3.7.3", "MVPS-4.7.3", "MjnMHs-1.7.3"]
+RETAIL_FILES = {"root_fs2.vp", "smarty_fs2.vp", "sparky_fs2.vp", "stu_fs2.vp"}
 READ_ONLY = {"and", "or", "not", "true", "false", "=", ">", "<", "has-arrived-delay",
              "has-departed-delay", "is-destroyed-delay", "is-goal-true", "is-goal-false",
              "is-goal-incomplete", "is-event-true-delay", "is-event-false-delay",
@@ -38,7 +40,7 @@ def briefing_markers(mission, allowed):
         text = stage.get("text", "")
         labels = [icon["label"] for icon in stage.get("icons", [])
                   if icon.get("icon_type", "").lower() in ("waypoint", "jump node")
-                  and icon.get("label") in allowed and icon["label"] in text]
+                  and (allowed is None or icon.get("label") in allowed) and icon["label"] in text]
         if labels:
             chart[text] = labels
     return chart
@@ -60,12 +62,30 @@ def lua_literal(value):
     return json.dumps(value, allow_nan=False)
 
 
+def knossos_library():
+    explicit = os.environ.get("NEURALFS_KNOSSOS")
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    current = Path.cwd()
+    appdata = os.environ.get("APPDATA")
+    if os.name == "nt" and appdata and not ((current / "bin").is_dir() and (current / "FS2").is_dir()):
+        settings = Path(appdata) / "KnossosNET" / "settings.json"
+        try:
+            data = json.loads(settings.read_text(encoding="utf-8-sig"))
+            base = data.get("base_path") if isinstance(data, dict) else None
+            if isinstance(base, str) and base and Path(base).is_absolute():
+                return Path(base).resolve()
+        except (OSError, ValueError):
+            pass
+    return current
+
+
 def profile_paths(opts):
     if opts.profile == "fsport25":
         cfg = {"mods": PROFILE_MODS}
     else:
         cfg = load_yaml(Path(opts.profile).resolve())
-    library = Path(os.environ.get("NEURALFS_KNOSSOS", ".")).expanduser().resolve()
+    library = knossos_library()
     root = Path(opts.fs2_root or cfg.get("fs2_root") or os.environ.get("NEURALFS_FS2_ROOT")
                 or library / "FS2").expanduser().resolve()
     executable = opts.binary or cfg.get("binary") or os.environ.get("NEURALFS_FSO_BINARY")
@@ -76,11 +96,22 @@ def profile_paths(opts):
     binary = Path(executable).expanduser().resolve()
     if not binary.is_file() or not root.is_dir():
         raise ValueError("Configure the FSO binary and FS2 data root using --binary and --fs2-root or NEURALFS_KNOSSOS")
-    mods = cfg["mods"]
+    missing = RETAIL_FILES - {p.name.casefold() for p in root.iterdir() if p.is_file()}
+    if missing:
+        raise ValueError(f"Missing retail FS2 data under {root}: {', '.join(sorted(missing))}")
+    mods = cfg.get("mods")
     if not isinstance(mods, list) or not all(isinstance(m, str) and m and
-            Path(m).name == m and "," not in m and (root / m).is_dir() for m in mods):
+            Path(m).name == m and m not in (".", "..") and "," not in m and (root / m).is_dir() for m in mods):
         raise ValueError(f"Missing or invalid ordered mod dependencies under {root}: {mods}")
     return binary, root, mods
+
+
+def check_setup(opts):
+    try:
+        binary, root, mods = profile_paths(opts)
+    except (OSError, ValueError, TypeError, yaml.YAMLError) as exc:
+        return {"ready": False, "profile": opts.profile, "reason": str(exc)}
+    return {"ready": True, "profile": opts.profile, "binary": str(binary), "fs2_root": str(root), "mods": mods}
 
 
 def convert(source, dest, log, validate_first=False):
@@ -118,9 +149,7 @@ def stage_assets(source, data, mission):
             shutil.copytree(folder, data / "voice", dirs_exist_ok=True)
 
 
-def setup_run(opts, run, info):
-    binary, root, mods = profile_paths(opts)
-    src = Path(opts.mission).resolve(strict=True)
+def case_policy(opts, run, src):
     saved_spec = Path(opts.replay) / "scenario.yaml" if opts.replay else None
     spec_file = Path(opts.scenario).resolve() if opts.scenario else (
         saved_spec.resolve() if saved_spec and saved_spec.is_file() else src.with_suffix(".playtest.yaml"))
@@ -160,6 +189,20 @@ def setup_run(opts, run, info):
             or not isinstance(check.get("expect", check.get("forbid")), dict)
             or check.get("on_miss", "mission assertion failed") not in ("mission assertion failed", "inconclusive")):
             raise ValueError("Each assertion needs a name, source, after, and one expected or forbidden condition")
+    return case, spec.get("markers", []), sample_seconds, watched, rules, checks, spec_file, snapshot
+
+
+def setup_run(opts, run, info):
+    binary, root, mods = profile_paths(opts)
+    playthrough = getattr(opts, "command", None) == "playthrough"
+    src = None if playthrough else Path(opts.mission).resolve(strict=True)
+    if playthrough:
+        case = {"assignment": "Fly the campaign in order. Complete the primary objectives and follow recovery orders.",
+                "mission_timeout": 1500}
+        markers, sample_seconds, watched, rules, checks = None, 0.5, [], [], []
+    else:
+        case, markers, sample_seconds, watched, rules, checks, spec_file, snapshot = case_policy(opts, run, src)
+        info.update(scenario=str(spec_file), scenario_sha256=digest(snapshot))
     data = cache(run).parent
     for folder in (data / "missions", data / "tables", cache(run), run / "decisions", run / "data"):
         folder.mkdir(parents=True, exist_ok=True)
@@ -175,10 +218,15 @@ def setup_run(opts, run, info):
         paths = []
         for slot in fcif["missions"]:
             name = Path(slot["filename"]).with_suffix(".fsif").name
-            possible = [src] if name.casefold() == src.name.casefold() else []
+            possible = [src] if src and name.casefold() == src.name.casefold() else []
             possible.extend([campaign.parent / "fsif" / name, campaign.parent / name])
             paths.append(next((p for p in possible if p.is_file()), possible[-1]))
-        if paths[0] != src:
+        if playthrough:
+            if not paths:
+                raise ValueError("A playthrough requires at least one campaign mission")
+            src = paths[0]
+            info["expected_missions"] = [p.stem.lower() for p in paths]
+        elif paths[0] != src:
             raise ValueError("A fresh campaign case must start with its first mission")
         validation_source = authored_campaign
         if opts.variant or opts.campaign_variant:
@@ -198,7 +246,7 @@ def setup_run(opts, run, info):
         parsed = load_yaml(authored)
         key = path.stem.lower()
         player_ship[key] = parsed["player_setup"]["start_ship"]
-        charts[key] = briefing_markers(parsed, spec.get("markers", []))
+        charts[key] = briefing_markers(parsed, markers)
         stage_defs = parsed.get("mission_flow", {}).get("debriefing", {}).get("stages", [])
         stages[key] = [bool(ops) and all(op in READ_ONLY for op in ops) for ops in
                        (re.findall(r"\(\s*([^\s()]+)", str(s.get("display_condition", "( true )")))
@@ -210,7 +258,8 @@ def setup_run(opts, run, info):
     config = {"run": info["run"], "player": player_ship, "charts": charts,
               "safeStages": stages, "speed": opts.speed, "sampleSeconds": sample_seconds, "watch": watched,
               "limit": case.get("mission_timeout", 420), "campaign": bool(opts.campaign),
-              "resume": bool(opts.resume_run), "nextShip": case.get("next_ship", "")}
+              "resume": bool(opts.resume_run) and not playthrough, "playthrough": playthrough,
+              "nextShip": case.get("next_ship", "")}
     script = (ASSETS / "pilot.lua").read_text(encoding="utf-8")
     (data / "tables" / "neuralfs-sct.lua").write_text("local cfg = " + lua_literal(config) + "\n" + script,
                                                        encoding="utf-8")
@@ -223,7 +272,7 @@ def setup_run(opts, run, info):
         shutil.copy2(pilot, run / "initial-pilot.json")
         shutil.copy2(run / "initial-pilot.json", pilot_dir / "NfsPilot.json")
         info["pilot_template"] = str(pilot)
-    if opts.resume_run:
+    if opts.resume_run and not playthrough:
         prior = Path(opts.resume_run).resolve(strict=True)
         previous = json.loads((prior / "result.json").read_text(encoding="utf-8"))
         if previous.get("campaign", {}).get("generated") != info["campaign"]["generated"]:
@@ -233,10 +282,10 @@ def setup_run(opts, run, info):
             raise ValueError("The previous run has no saved campaign pilot")
         shutil.copytree(saves, run / "data" / "players")
         info["resumed_from"] = str(prior)
-    save_json(run / "assignment.json", {"run": info["run"], "assignment": case["assignment"],
+    save_json(run / "assignment.json", {"run": info["run"], "assignment": case["assignment"], "wire_version": 2,
                                        "policy": "replay" if opts.replay else opts.policy})
     info.update(mission=str(src), binary=str(binary), binary_sha256=digest(binary), mods=mods, fs2_root=str(root),
-                scenario=str(spec_file), scenario_sha256=digest(snapshot), speed=opts.speed)
+                speed=opts.speed)
     if opts.profile != "fsport25":
         info["profile"] = str(Path(opts.profile).resolve())
     if os.name == "nt":
@@ -255,7 +304,7 @@ def setup_run(opts, run, info):
     return [str(binary), *flags], root, rules, checks
 
 
-def supervise(opts, run, cmd, root, rules):
+def supervise(opts, run, cmd, root, rules, campaign=None):
     env = dict(os.environ, FSO_PREFERENCES_PATH=str(run))
     startup = None
     if os.name == "nt":
@@ -265,6 +314,7 @@ def supervise(opts, run, cmd, root, rules):
     start = progress = time.monotonic()
     pub_offset = trace_offset = log_offset = 0
     last_state = None
+    awaiting_launch = False
     remaining = list(rules)
     pending = []
     with (run / "process.log").open("wb") as out:
@@ -279,6 +329,12 @@ def supervise(opts, run, cmd, root, rules):
                     for row in trace:
                         if row["kind"] == "state":
                             last_state = row["name"]
+                        if campaign:
+                            campaign.feed(row)
+                            if row["kind"] == "briefing_ready":
+                                awaiting_launch = True
+                            elif row["kind"] == "objective" and row["action"] == "launch":
+                                awaiting_launch = False
                 error = next((r["reason"] for r in trace if r["kind"] == "error"), None)
                 if error:
                     raise RuntimeError(error)
@@ -294,7 +350,7 @@ def supervise(opts, run, cmd, root, rules):
                         raise RuntimeError(fatal.group().decode("utf-8", errors="replace"))
                 if now - start > opts.timeout:
                     raise RuntimeError(f"Wall-clock deadline exceeded in {last_state or 'startup'}")
-                if now - progress > opts.stall_timeout:
+                if now - progress > opts.stall_timeout and not (awaiting_launch and last_state == "GS_STATE_BRIEFING"):
                     reason = f"No Lua progress in {last_state}" if last_state else "No Lua startup heartbeat"
                     raise RuntimeError(reason)
                 public, pub_offset = records(cache(run) / "cockpit.jsonl", pub_offset)
@@ -311,6 +367,10 @@ def supervise(opts, run, cmd, root, rules):
                         del remaining[:remaining.index(rule) + 1]
                     pending.pop(0)
                 time.sleep(0.06)
+            if campaign:
+                tail, _ = records(cache(run) / "trace.jsonl", trace_offset)
+                for row in tail:
+                    campaign.feed(row)
             if proc.returncode:
                 raise RuntimeError(f"FSO exited with code {proc.returncode}")
         finally:
@@ -325,6 +385,7 @@ def supervise(opts, run, cmd, root, rules):
 
 
 def run_case(opts):
+    playthrough = getattr(opts, "command", None) == "playthrough"
     run_id = uuid.uuid4().hex
     run = Path(opts.output or Path(".neuralfs-playtests") / run_id).resolve()
     run.mkdir(parents=True, exist_ok=False)
@@ -332,10 +393,17 @@ def run_case(opts):
     policy = "replay" if opts.replay else opts.policy
     report = {"run": run_id, "case": opts.case, "policy": policy, "profile": opts.profile,
               "status": "runner error", "trace": "nfsplaytest/data/cache/trace.jsonl",
-              "native_log": "data/fs2_open.log"}
+              "native_log": "data/fs2_open.log", "process_log": "process.log"}
+    if playthrough:
+        report["mode"] = "playthrough"
+    campaign = None
     try:
         cmd, root, rules, checks = setup_run(opts, run, report)
-        remaining = supervise(opts, run, cmd, root, rules)
+        if playthrough:
+            order = report["expected_missions"]
+            checkpoint = restore_checkpoint(opts.resume_run, run, report, order) if opts.resume_run else None
+            campaign = CampaignProgress(run, report, order, checkpoint)
+        remaining = supervise(opts, run, cmd, root, rules, campaign)
         trace, _ = records(cache(run) / "trace.jsonl")
         errors = [r for r in trace if r["kind"] == "error"]
         if errors:
@@ -354,10 +422,25 @@ def run_case(opts):
         report["decisions"] = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((run / "decisions").glob("*.json"))]
         report["status"] = next((s for s in ("mission assertion failed", "inconclusive")
                                  if any(c["status"] == s for c in checks)), "passed")
-        report["first_unmet"] = next((c for c in checks if c["status"] == report["status"]), None) if report["status"] != "passed" else None
+        report["first_unmet"] = (
+            next((c for c in checks if c["status"] == report["status"]), None)
+            if report["status"] != "passed" else None
+        )
+        if campaign and not campaign.terminal:
+            report["status"] = "inconclusive"
+    except CampaignMismatch as exc:
+        report.update(status="mission assertion failed", reason=str(exc))
+    except KeyboardInterrupt:
+        report.update(status="inconclusive", reason="The playtest was stopped")
     except (OSError, KeyError, TypeError, ValueError, RuntimeError, subprocess.SubprocessError, yaml.YAMLError) as exc:
         report["reason"] = str(exc)
     finally:
+        if campaign:
+            report.update(campaign.summary())
+            if report["status"] == "inconclusive" and not report["first_unmet"]:
+                mission = (campaign.current or {}).get("mission")
+                report["first_unmet"] = {"name": "The campaign did not reach its native ending",
+                                         "source": "FreeSpace Open campaign sequence", "mission": mission}
         save_json(run / "result.json", report)
         # Remove only the runtime copies created in this uniquely owned directory.
         engine = run / "engine"
