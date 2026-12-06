@@ -1,0 +1,49 @@
+markers: [Key Float, High Float, Red Float, Blue Float]
+watch_events: [Arm Penny, Penny at Red, Lead at Red, Picket committed, Flight release]
+cases:
+  early-jump:
+    assignment: Hold at the launch point and make a normal local jump ten seconds into the diversion.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: Without confirmation at Blue, the carrier remains in Glass.
+        source: mission_flow.debriefing (AWOL)
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "no report from Alpha at Blue"}
+  high-route:
+    assignment: Key the probe at Key Float. Continue via High Float to Blue Float without firing. Make a normal jump when the real deck clears you.
+    mission_timeout: 185
+    rules:
+      - when: {kind: cockpit, action: idle}
+        do: {action: approach, target: Key Float, duration: 40, stop: probe keyed}
+      - when: {kind: radio, text__contains: "High Float is clear"}
+        do: {action: withdraw, target: High Float, duration: 75, stop: clear of the screen}
+      - when: {kind: objective, action: withdraw, status: complete}
+        do: {action: approach, target: Blue Float, duration: 75, stop: in range of Blue}
+      - when: {kind: radio, text__contains: "This time it's us"}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: The keyed probe transmits in the open.
+        source: mission_flow.events.Arm Penny
+        after: {kind: radio, text__contains: "Get the nose inside Key"}
+        expect: {kind: radio, text__contains: "Deck is open"}
+        within: 40
+      - name: Both observations precede the picket commitment call.
+        source: mission_flow.events.Picket committed
+        after: {kind: radio, text: "Deck is open."}
+        expect: {kind: radio, text__contains: "Three contacts are out on the side road"}
+        within: 100
+      - name: A normal jump on clearance records the successful diversion.
+        source: mission_flow.goals.Clear the outbound road
+        after: {kind: warp_request}
+        expect: {kind: goal, name: Clear the outbound road, phase: debrief, status: complete}
+      - name: Penny is transmitting when the high route completes.
+        source: mission_flow.goals.Keep Penny on air
+        after: {kind: warp_request}
+        expect: {kind: goal, name: Keep Penny on air, phase: debrief, status: complete}
+      - name: The high route clears the picket's amber envelope.
+        source: mission_flow.goals.Remain outside amber
+        after: {kind: warp_request}
+        expect: {kind: goal, name: Remain outside amber, phase: debrief, status: complete}

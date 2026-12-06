@@ -1,0 +1,431 @@
+fsif_version: "1.0"
+
+mission_info:
+  name: The Lead Boat
+  author: The Sounding Line
+  description: "11 March 2335, 09:30. Cover the survey and trial passage through the stone belt in Glass."
+  flags: [no_builtin_msgs, no_traitor]
+  disallow_support_ships: true
+
+environment:
+  ambient_light_level: [23, 24, 27]
+  suns:
+    - {texture: SunWhite, angles: [0.42, 0.9], scale: 0.95}
+  background_bitmaps:
+    - {texture: neb13, angles: [0.2, 0.60, 2.45], scale: {x: 4.0, y: 1.0}}
+  asteroid_field:
+    object_type: asteroid
+    behavior: active
+    num_objects: 12
+    average_speed: 22
+    bounds:
+      min: [-1100, -580, 280]
+      max: [390, 870, 1940]
+    object_variants: [Brown]
+    target_ships: [GTSC Bell]
+
+player_setup:
+  start_ship: Alpha 1
+  additional_ship_choices:
+    - {class: GTF Valkyrie, count: 3}
+
+entities:
+  ship_templates:
+    survey_apollo:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 28
+      flags: [force-shields-on]
+      weapons:
+        primary: [Flail, Avenger]
+        secondary: [Interceptor, MX-50]
+    survey_buoy:
+      class: Terran NavBuoy
+      team: Friendly
+      flags: [invulnerable, protect-ship]
+      initial_speed_percent: 0
+
+  ships:
+    - name: GTSC Bell
+      class: GTSC Faustus
+      team: Friendly
+      position: [0, 0, 0]
+      orientation: "Near Leg:1"
+      initial_hull_percent: 94
+      initial_speed_percent: 0
+      flags: [escort, no-dynamic, no-disabled-self-destruct]
+      escort_list_priority: 90
+      initial_orders: |
+        ( ai-play-dead 89 )
+      departure_cue: |
+        ( and ( is-event-true-delay "Flight release" 0 )
+          ( not ( is-disabled-delay 0 "GTSC Bell" ) ) )
+    - name: GTC Flint
+      class: GTC Fenris
+      team: Friendly
+      position: [3150, -650, -250]
+      orientation: "Trial Leg:1"
+      initial_speed_percent: 0
+      flags: [escort, no-dynamic, no-disabled-self-destruct]
+      escort_list_priority: 80
+      initial_orders: |
+        ( ai-play-dead 89 )
+      departure_cue: |
+        ( and ( is-event-true-delay "Flint at throat" 0 )
+          ( not ( is-event-true-delay "Trial disabled" 0 ) )
+          ( not ( is-event-true-delay "Bell lost" 0 ) ) )
+    - {name: Near Gauge, template: survey_buoy, position: [-220, 70, 444]}
+    - {name: Far Gauge, template: survey_buoy, position: [-135, 475, 1782]}
+    - {name: Offset, template: survey_buoy, position: [-135, 1125, 1782]}
+
+  wings:
+    - name: Alpha
+      template: survey_apollo
+      count: 3
+      position: [580, 480, 290]
+      orientation: [-0.447, 0, 0.894, -0.532, 0.804, -0.266, -0.719, -0.594, -0.359]
+      initial_orders: |
+        ( ai-guard "GTSC Bell" 80 )
+
+  waypoints:
+    Near Leg: [[65, 30, 444]]
+    Far Leg: [[150, 430, 1782]]
+    Clear Belt: [[200, 515, 2084]]
+    Trial Leg: [[4330, -570, -60]]
+  jump_nodes:
+    - {name: Outbound Passage, position: [4380, -570, -50]}
+
+mission_flow:
+  fiction_viewer: sounding_04_story.txt
+  command_briefing:
+    stages:
+      - voice_name: Kore
+        text: >-
+          Three ships reported to me after $y Needle. We know one clock made the trip from an Adhara workshop to the yard in Silt.
+          A box can change hands several times on one trip. Before I put a destroyer in another hole I want somebody
+          to tell me what sky we'll see coming out.
+      - voice_name: Schedar
+        text: >-
+          $f Flint will sound the passage. I've got a cruiser with a working drive, a navigator who wants the job,
+          and an empty space for a port officer's signature. I'll bring you the name of the place where we come out.
+      - voice_name: Kore
+        text: Permission granted. The rest of us will wait here.
+  briefing:
+    stages:
+      - voice_name: Gacrux
+        text: >-
+          At 06:12 a freight ship came out beyond this shelf. Our two listening floats both caught its arrival.
+          Their clocks ran on the same wire until we put them out. $f Bell has to visit each with the short-range reader
+          to recover the bearings. Form up within six hundred meters of my bow to start.
+        icons:
+          - {icon_type: Science Cruiser, team: Friendly, display_class: GTSC Faustus, label: GTSC Bell, highlighted: true, map_position: [0, -350]}
+          - {icon_type: Player Fighter Wing, team: Friendly, display_class: GTF Apollo, label: Alpha, map_position: [740, 290]}
+          - {icon_type: Waypoint, team: Friendly, label: Near Gauge, map_position: [-220, 444]}
+          - {icon_type: Waypoint, team: Friendly, label: Far Gauge, map_position: [-135, 1782]}
+      - voice_name: Gacrux
+        text: >-
+          Keep the big stones off us while we take the readings. There's an independent check at $y Offset
+          you can take during the second stop. $f Flint will move on the finished plot. Stay with us until she jumps.
+        icons:
+          - {icon_type: Asteroid Field, team: Unknown, label: Stone belt, map_position: [-970, 960]}
+          - {icon_type: Waypoint, team: Friendly, label: Far Gauge, map_position: [-135, 1782]}
+          - {icon_type: Waypoint, team: Friendly, label: Offset, highlighted: true, map_position: [-600, 2225]}
+          - {icon_type: Cruiser, team: Friendly, display_class: GTC Fenris, label: GTC Flint, map_position: [3150, -250]}
+          - {icon_type: Jump Node, team: Unknown, label: Outbound Passage, map_position: [4380, -50]}
+
+  events:
+    - name: Opening sounding
+      formula: |
+        ( when ( true )
+          ( toggle-asteroid-field ( false ) )
+          ( add-remove-hotkey ( true ) 0 "GTSC Bell" )
+          ( add-remove-hotkey ( true ) 1 "Near Gauge" "Far Gauge" )
+          ( add-remove-hotkey ( true ) 2 "Offset" )
+          ( add-remove-hotkey ( true ) 3 "GTC Flint" )
+          ( when ( is-in-mission "GTSC Bell" )
+            ( send-message "GTSC Bell" "High" "Prepare Near" ) )
+        )
+    - name: Bell lost
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "GTSC Bell" )
+            ( not ( or ( is-event-true-delay "Flight release" 0 )
+              ( is-event-true-delay "Flint lost" 0 )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( send-message "#Command" "High" "Lose Bell" )
+        )
+    - name: Flint lost
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "GTC Flint" )
+            ( not ( is-destroyed-delay 0 "GTSC Bell" ) )
+            ( not ( or ( is-event-true-delay "Flight release" 0 )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( send-message "#Command" "High" "Lose Flint" )
+        )
+    - name: Trial disabled
+      formula: |
+        ( when
+          ( and
+            ( not ( or ( is-event-true-delay "Flight release" 0 )
+              ( is-destroyed-delay 0 "GTSC Bell" )
+              ( is-destroyed-delay 0 "GTC Flint" ) ) )
+            ( or
+              ( and ( not ( is-event-true-delay "Plot delivered" 0 ) )
+                ( is-in-mission "GTSC Bell" ) ( is-disabled-delay 0 "GTSC Bell" ) )
+              ( and ( is-in-mission "GTC Flint" )
+                ( or ( is-disabled-delay 0 "GTC Flint" )
+                  ( is-subsystem-destroyed-delay "GTC Flint" "navigation" 0 ) ) ) ) )
+          ( send-message "#Command" "High" "Trial stopped" )
+        )
+    - name: Survey starts
+      hud_directive_text: Form up within 600 m of Bell
+      formula: |
+        ( when
+          ( and ( is-in-mission "GTSC Bell" )
+            ( not ( is-destroyed-delay 0 "GTSC Bell" ) )
+            ( not ( is-disabled-delay 0 "GTSC Bell" ) )
+            ( <= ( distance-to-center "Alpha 1" "GTSC Bell" ) 600 ) )
+          ( clear-goals "GTSC Bell" )
+          ( cap-waypoint-speed "GTSC Bell" 18 )
+          ( add-goal "GTSC Bell" ( ai-waypoints-once "Near Leg" 89 ) )
+          ( toggle-asteroid-field ( true ) )
+        )
+    - name: Formation reminder
+      formula: |
+        ( when
+          ( and ( has-time-elapsed 35 )
+            ( is-in-mission "GTSC Bell" )
+            ( not ( or ( is-event-true-delay "Survey starts" 0 )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Come alongside" )
+        )
+    - name: Rock warning
+      formula: |
+        ( when
+          ( and ( is-event-true-delay "Survey starts" 12 )
+            ( is-in-mission "GTSC Bell" )
+            ( not ( or ( is-destroyed-delay 0 "GTSC Bell" )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( send-message "GTSC Bell" "Normal" "Watch the upper plate" )
+        )
+    - name: Near reading
+      formula: |
+        ( when
+          ( and ( are-waypoints-done-delay "GTSC Bell" "Near Leg" 0 )
+            ( is-in-mission "GTSC Bell" ) )
+          ( clear-goals "GTSC Bell" )
+          ( add-goal "GTSC Bell" ( ai-play-dead 89 ) )
+        )
+    - name: Start Far leg
+      formula: |
+        ( when
+          ( and ( is-event-true-delay "Near reading" 15 )
+            ( is-in-mission "GTSC Bell" )
+            ( not ( or ( is-destroyed-delay 0 "GTSC Bell" )
+              ( is-destroyed-delay 0 "GTC Flint" )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( clear-goals "GTSC Bell" )
+          ( add-goal "GTSC Bell" ( ai-waypoints-once "Far Leg" 89 ) )
+          ( send-message "GTSC Bell" "High" "First trace" )
+        )
+    - name: Bell plate warning
+      formula: |
+        ( when
+          ( and ( is-event-true-delay "Survey starts" 0 )
+            ( is-in-mission "GTSC Bell" )
+            ( < ( hits-left "GTSC Bell" ) 82 )
+            ( not ( or ( is-destroyed-delay 0 "GTSC Bell" )
+              ( is-event-true-delay "Flight release" 0 )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Plating warning" )
+        )
+    - name: Far reading starts
+      hud_directive_text: Escort Bell to Far Gauge
+      formula: |
+        ( when
+          ( and ( are-waypoints-done-delay "GTSC Bell" "Far Leg" 0 )
+            ( is-in-mission "GTSC Bell" )
+            ( not ( is-destroyed-delay 0 "GTSC Bell" ) ) )
+          ( clear-goals "GTSC Bell" )
+          ( add-goal "GTSC Bell" ( ai-play-dead 89 ) )
+          ( send-message "GTSC Bell" "High" "Offset is open" )
+        )
+    - name: Offset reading
+      hud_directive_text: Optional - check Offset during the Far stop
+      formula: |
+        ( when
+          ( and ( are-waypoints-done-delay "GTSC Bell" "Far Leg" 0 )
+            ( not ( are-waypoints-done-delay "GTSC Bell" "Far Leg" 30 ) )
+            ( is-in-mission "GTSC Bell" )
+            ( not ( is-destroyed-delay 0 "GTSC Bell" ) )
+            ( <= ( distance-to-center "Alpha 1" "Offset" ) 400 ) )
+          ( send-message "#Command" "Normal" "Independent check" )
+        )
+    - name: Plot delivered
+      formula: |
+        ( when
+          ( and ( is-event-true-delay "Far reading starts" 30 )
+            ( is-in-mission "GTSC Bell" "GTC Flint" )
+            ( not ( or ( is-event-true-delay "Trial disabled" 0 )
+              ( is-destroyed-delay 0 "GTSC Bell" )
+              ( is-destroyed-delay 0 "GTC Flint" )
+              ( is-disabled-delay 0 "GTSC Bell" )
+              ( is-disabled-delay 0 "GTC Flint" )
+              ( is-subsystem-destroyed-delay "GTC Flint" "navigation" 0 ) ) ) )
+          ( clear-goals "GTSC Bell" "GTC Flint" )
+          ( add-goal "GTSC Bell" ( ai-waypoints-once "Clear Belt" 89 ) )
+          ( cap-waypoint-speed "GTC Flint" 18 )
+          ( add-goal "GTC Flint" ( ai-waypoints-once "Trial Leg" 89 ) )
+          ( send-message "GTC Flint" "High" "Flint has the plot" )
+        )
+    # Keep an explicit target outside the field so the engine cannot fall back
+    # to picking Bell again. Rocks already on the way retain their trajectories.
+    - name: Bell clears the belt
+      formula: |
+        ( when ( are-waypoints-done-delay "GTSC Bell" "Clear Belt" 0 )
+          ( config-field-targets ( true ) "GTC Flint" )
+          ( config-field-targets ( false ) "GTSC Bell" )
+        )
+    - name: Flint at throat
+      formula: |
+        ( when
+          ( and ( are-waypoints-done-delay "GTC Flint" "Trial Leg" 0 )
+            ( is-in-mission "GTC Flint" )
+            ( not ( or ( is-disabled-delay 0 "GTC Flint" )
+              ( is-subsystem-destroyed-delay "GTC Flint" "navigation" 0 )
+              ( is-destroyed-delay 0 "GTSC Bell" )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( do-nothing )
+        )
+    - name: Flint passage
+      hud_directive_text: Cover Flint's passage
+      formula: |
+        ( when ( has-departed-delay 0 "GTC Flint" ) ( do-nothing ) )
+    - name: Bell serviceable
+      formula: |
+        ( when
+          ( and ( has-departed-delay 0 "GTC Flint" )
+            ( is-in-mission "GTSC Bell" )
+            ( not ( is-event-true-delay "Flight release" 0 ) )
+            ( >= ( hits-left "GTSC Bell" ) 75 ) )
+          ( do-nothing )
+        )
+    - name: Flight release
+      formula: |
+        ( when
+          ( and ( has-departed-delay 0 "GTC Flint" )
+            ( is-event-true-delay "Plot delivered" 0 )
+            ( is-in-mission "GTSC Bell" )
+            ( not ( or ( is-destroyed-delay 0 "GTSC Bell" )
+              ( is-event-true-delay "Trial disabled" 0 ) ) ) )
+          ( protect-ship "GTSC Bell" )
+          ( ship-invulnerable "GTSC Bell" )
+        )
+    - name: Outbound logged
+      formula: |
+        ( when ( is-event-true-delay "Flight release" 2 )
+          ( send-message "#Command" "High" "Log Flint" )
+        )
+    - name: Recover wingmen
+      formula: |
+        ( when
+          ( or ( is-event-true-delay "Flight release" 0 )
+            ( is-event-true-delay "Bell lost" 0 )
+            ( is-event-true-delay "Flint lost" 0 )
+            ( is-event-true-delay "Trial disabled" 0 ) )
+          ( clear-goals "Alpha 2" "Alpha 3" )
+          ( add-goal "Alpha 2" ( ai-warp-out 89 ) )
+          ( add-goal "Alpha 3" ( ai-warp-out 89 ) )
+        )
+
+  goals:
+    - name: Trial passage
+      type: Primary
+      objective_text: Cover both of Bell's readings and confirm Flint's passage with Bell still afloat.
+      formula: |
+        ( is-event-true-delay "Flight release" 0 )
+    - name: Bell at 75 percent
+      type: Secondary
+      objective_text: Keep Bell at or above 75 percent hull until Flint departs.
+      formula: |
+        ( and ( is-event-true-delay "Flight release" 0 )
+          ( is-event-true-delay "Bell serviceable" 0 ) )
+    - name: Independent bearing
+      type: Bonus
+      objective_text: Pass within 400 meters of Offset during Bell's Far reading and keep Bell serviceable.
+      formula: |
+        ( and ( is-event-true-delay "Flight release" 0 )
+          ( is-event-true-delay "Bell serviceable" 0 )
+          ( is-event-true-delay "Offset reading" 0 ) )
+
+  messages:
+    - {name: Prepare Near, voice_name: Gacrux, text: "Near Gauge is the one above our bow. Wave a wing at me when you're ready."}
+    - {name: Come alongside, voice_name: Erinome, text: "Bell is holding for Alpha. Close within six hundred meters to start the sounding."}
+    - {name: Watch the upper plate, voice_name: Gacrux, text: "Watch for stone on the upper plate. Use your incoming rock brackets."}
+    - {name: First trace, voice_name: Gacrux, text: "First trace is on paper. Twelve degrees down from this float. I need the other end."}
+    - {name: Plating warning, voice_name: Erinome, text: "Upper plating's shedding. Cover the space in front of her bow."}
+    - {name: Offset is open, voice_name: Gacrux, text: "Second reader is turning. Offset is open to you now. You've got thirty seconds."}
+    - {name: Independent check, voice_name: Erinome, text: "Independent check agrees to one division."}
+    - {name: Flint has the plot, voice_name: Schedar, text: "I've got where to put the bow. Bell, I'll bring you the other half of your chart."}
+    - {name: Log Flint, voice_name: Kore, text: "Log one ship outbound. Bring the section in. Jump when ready."}
+    - {name: Lose Bell, voice_name: Kore, text: "We've lost Bell. Hold the movement order. Recover Alpha."}
+    - {name: Lose Flint, voice_name: Kore, text: "Strike Flint from the sailing order. All remaining ships hold here. Alpha, recover."}
+    - {name: Trial stopped, voice_name: Kore, text: "Take the trial off the sailing board. Send the machine shop out to the disabled ship. Alpha, recover."}
+
+  debriefing:
+    stages:
+      - voice_name: Kore
+        display_condition: |
+          ( and ( is-event-true-delay "Flight release" 0 )
+            ( is-event-true-delay "Bell serviceable" 0 )
+            ( is-event-true-delay "Offset reading" 0 ) )
+        text: >-
+          Flint went in on the line you checked. Two instruments and your fighter agree on the point of entry.
+          Bell is ready for another watch. The return column beside Flint's name is still empty.
+      - voice_name: Kore
+        display_condition: |
+          ( and ( is-event-true-delay "Flight release" 0 )
+            ( is-event-true-delay "Bell serviceable" 0 )
+            ( not ( is-event-true-delay "Offset reading" 0 ) ) )
+        text: >-
+          Orr took Flint through on Bell's two bearings. The survey crew has stepped down from action stations.
+          Kestrel will maintain a silent watch on the approach.
+      - voice_name: Kore
+        display_condition: |
+          ( and ( is-event-true-delay "Flight release" 0 )
+            ( not ( is-event-true-delay "Bell serviceable" 0 ) ) )
+        text: >-
+          Flint made the passage. Bell's upper plates took a beating, and the repair party has asked for another shift.
+          Her two bearings were safely aboard Flint before the cruiser went.
+      - voice_name: Kore
+        display_condition: |
+          ( is-event-true-delay "Bell lost" 0 )
+        text: Bell was lost on survey duty. The fleet cannot complete this sounding.
+        recommendation: Target incoming rocks as soon as the engine marks them as a threat to Bell.
+      - voice_name: Kore
+        display_condition: |
+          ( is-event-true-delay "Flint lost" 0 )
+        text: We no longer have a lead boat to make or verify the passage. The group is holding in Glass.
+      - voice_name: Kore
+        display_condition: |
+          ( is-event-true-delay "Trial disabled" 0 )
+        text: >-
+          One of our survey tracks ends in clear space. We've taken the sounding off the sailing board
+          until the engineers can put both ships under way.
+      - voice_name: Kore
+        display_condition: |
+          ( not ( or ( is-event-true-delay "Flight release" 0 )
+            ( is-event-true-delay "Bell lost" 0 )
+            ( is-event-true-delay "Flint lost" 0 )
+            ( is-event-true-delay "Trial disabled" 0 ) ) )
+        text: >-
+          The station log shows Alpha left during an open sounding. Survey cover lasts until the lead boat has crossed
+          and the captain has accounted for Bell.
+        recommendation: Stay with the survey until you have a confirmed passage and recall order.
+
+audio:
+  mission_music: "FS1-4: Worlds Apart"
+  briefing_music: Brief1
+  tts_provider: google

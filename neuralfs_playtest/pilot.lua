@@ -88,7 +88,7 @@ end
 
 local function availableTarget(ship)
     local other = ship.Target
-    if other and other:isValid() and other.checkVisibility and other:checkVisibility(ship) == 2 then
+    if other and other:isValid() and other:getBreedName() == "Ship" and other:checkVisibility(ship) == 2 then
         return other
     end
     return nil

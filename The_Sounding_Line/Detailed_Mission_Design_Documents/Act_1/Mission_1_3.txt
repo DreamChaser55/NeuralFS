@@ -1,0 +1,131 @@
+THE TOLL
+Act I, sortie 3 | 10 March 2335, 16:40 | Silt
+
+THE SORTIE
+
+Two little guns command a road wide enough for a destroyer. For the first
+time Calder gives Alpha permission to reveal the fleet's presence. The
+player has a short, violent job and a good reason to break away while the
+enemy still has ships in the sky. Open directly on mission briefing.
+
+MISSION BRIEFING | CAPTAIN CALDER
+
+1. Map | Two sentry icons above and below Needle, a shaded approach well to
+one side.
+"Our bow will spend two minutes crossing the barrels of these guns. We can't
+turn aside once we're in the cut. I'll take the group through as soon as I
+have you back aboard. Take both guns off their posts."
+
+2. Map | Alpha on the outside of Upper, Lee Float on the flank of Lower.
+"The instant one gun goes, expect their off-watch section. Ninety-five
+seconds is our best estimate of a clean opening. Take either gun first. Lee
+is your rally when both are down. You have permission to leave their
+fighters looking for you."
+
+FIELD, ASSETS AND ORDERS
+
+Needle in normal space. Orange sun and ochre dust as in the roadstead. Place
+Upper Gun and Lower Gun, both SSG Tridents, on oblique approaches straddling
+the normal-space entrance. Separate their centers by 3.1 km, with 0.9 km of
+vertical difference. Alpha starts 2.2 km from Upper, outside the pair, with
+both visible at different heights through the glass. Lee Float, a passive
+Terran NavBuoy, is 2.4 km outward from Lower on the safe flank. It is a
+navigation fixture. Keep it through the action. The carrier, cruiser and
+science ship wait outside the tactical area. There is no targetable traffic
+in the mouth of the node.
+
+Alpha | 3 shielded fighters, one wave, strike the two sentries. Default GTF
+Hercules, Avenger and Prometheus, Interceptor and Hornet. Apollo and
+Valkyrie are also cleared. All three can take the two guns and either
+missile, subject to their own bank count. This is the first deck release of
+Hercules, Prometheus and Hornet. Assign Alpha 2 and 3 to the player's
+current sentry until retasked.
+Kali | 3 SF Scorpions with stock guns and missiles, one relief wave. Both
+Tridents have stock turrets. Peak nine ships and objects. No reinforcement
+or support in the approach. Sato and Calder transmit from the waiting
+carrier.
+
+DIRECTIVES AND RELEASE
+
+Primary | "Destroy Upper Gun", "Destroy Lower Gun", then "Rally at Lee".
+Release when both guns are gone and Alpha 1 is within 500 m of Lee Float.
+Secondary | "Clear both posts within 95 seconds of first kill".
+Bonus | Also have Alpha 2 and Alpha 3 alive at release. The gun interval
+belongs only to the secondary. A late clear advances. On any advance release
+Flail for the next sortie.
+
+FLIGHT AND RADIO
+
+1. At launch Sato calls, "Upper is just over the lip. Roll right a little.
+You'll see Lower underneath it, against the dust." Put both guns on the HUD.
+They open fire only inside their actual stock envelopes. Their combined fire
+is avoidable on the outside route.
+
+2. At the first sentry's destruction, latch which gun remains, start the
+95-second interval and bring Kali in 6.6 km beyond the surviving post,
+angled down and well clear of the node. If Upper fell, Sato calls, "Upper's
+out. Lower is under your left foot." If Lower fell first, she calls,
+"Lower's out. Upper is high on the far lip." Calder says, "Relief flight at
+the edge. Finish your cut." Give Kali an intercept order on Alpha. It can
+fight from the time it reaches weapons range.
+
+3. If one gun remains at 70 seconds, Sato calls, "Twenty-five seconds left
+on the clear approach estimate." At 95 seconds expire the secondary only. If
+the second gun subsequently falls, Calder says, "That's two. Let me worry
+about their patrol. Get to Lee." On a timely clear she calls, "Both posts
+down. Lee Float, then bring them home." In a simultaneous kill, record both
+and a zero interval, skip the relief arrival and go to Lee.
+
+4. On arrival of Alpha 1 at Lee with both posts down, freeze the wing
+roster, then give surviving wingmen local recovery orders. Sato calls, "Lee
+has your leader. Flight deck is holding for the section." Calder says,
+"Recover. I have the passage from here." The player's authorized local jump
+is to Kestrel's recovery sector. The group drives to the open throat and
+crosses with its fighters aboard between sorties.
+
+5. A pilot trying the node itself gets a correction while still in normal
+space. Sato calls, "That's a capital-ship crossing. Your ride is at Lee."
+Entering the node volume with a fighter supplies no intersystem travel and
+no forced failure. Once the guns and rally are recorded, pursuing fighters
+and their kill count have no bearing on the result.
+
+DEBRIEF | ONE RESULT
+
+Primary, timely clear and intact section
+"The camera on Flint's bow shows two empty posts. Your whole section was on
+deck before we put the nose in. We came out around a white star. Bell has
+taken to calling it Glass on account of the long bright shelf across it."
+
+Primary and timely clear
+"We had room to recover the returning fighters and put all three ships
+through Needle. There are blank spaces on your section board. The next watch
+will muster by name."
+
+Primary only
+"The extra turn cost us our clean schedule. Kestrel waited for the section
+and took the passage on the next gap. All three hulls reported in under a
+white star with a belt of stone."
+
+Early withdrawal with a gun still active
+"A sentry was still bearing on the mouth when you left. Kestrel held the
+fleet in Silt. We need the whole approach clear." This is the
+unresolved/AWOL result for zero or one gun removed.
+
+Early withdrawal with both guns down and no rally
+"The approach was clear. Your section never checked in at Lee, so Flight
+Deck kept the crossing on hold. Report to the marker before leaving the
+sector."
+
+QA AND TIMING
+
+There is no separate terminal combat loss with a surviving player. Every
+living departure fits one of the five cases above. A destroyed player gets
+the normal fighter-loss retry. Clearing the posts in reverse order, wingman
+kills, simultaneous kills, expired secondary and an early visit to Lee all
+work. Check current proximity again once both posts are down. At 50 m/s a
+Hercules covers 3.1 km in 62 seconds before allowing for gun range. Starting
+a second run from the outer side still leaves time to line up during the
+95-second secondary. A Scorpion at 70 m/s needs roughly 73 seconds from 6.6
+km to 1.5 km. Test a slow pass and loss of both wingmen on Insane. The
+primary remains achievable by taking a wide turn or disengaging at Lee. Both
+speaking officers are off the combat map.

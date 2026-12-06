@@ -1,0 +1,307 @@
+fsif_version: "1.0"
+
+mission_info:
+  name: The Toll
+  author: The Sounding Line
+  description: "10 March 2335, 16:40. Clear the two sentries guarding Needle in Silt."
+  flags: [no_builtin_msgs, no_traitor]
+  disallow_support_ships: true
+
+environment:
+  ambient_light_level: [30, 22, 16]
+  suns:
+    - {texture: SunGold, angles: [0.09, 2.45], scale: 1.05}
+  background_bitmaps:
+    - {texture: neb02, angles: [0.18, 0.30, 0.38], scale: {x: 4.0, y: 1.2}}
+
+player_setup:
+  start_ship: Alpha 1
+  additional_ship_choices:
+    - {class: GTF Apollo, count: 3}
+    - {class: GTF Valkyrie, count: 3}
+
+entities:
+  ship_templates:
+    hercules:
+      class: GTF Hercules
+      team: Friendly
+      ai_class: Lieutenant
+      flags: [force-shields-on]
+      initial_speed_percent: 60
+      weapons:
+        primary: [Avenger, Prometheus]
+        secondary: [Interceptor, Hornet]
+    sentry:
+      class: SSG Trident
+      team: Hostile
+      initial_speed_percent: 0
+    scorpion:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 85
+      flags: [force-shields-on]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: ["MX-50#Shivan"]
+
+  ships:
+    - {name: Upper Gun, template: sentry, position: [0, 450, 0], orientation: Needle}
+    - {name: Lower Gun, template: sentry, position: [2700, -450, 1240], orientation: Needle}
+    - name: Lee Float
+      class: Terran NavBuoy
+      team: Friendly
+      position: [4970, -730, 1960]
+      flags: [invulnerable, protect-ship]
+      initial_speed_percent: 0
+
+  wings:
+    - name: Alpha
+      template: hercules
+      count: 3
+      position: [-350, 1050, -2080]
+      orientation: [0.921, 0, -0.391, 0.088, 0.974, 0.207, 0.381, -0.225, 0.897]
+      initial_orders: |
+        ( ai-guard "Alpha 1" 70 )
+    - name: Kali
+      template: scorpion
+      count: 3
+      member_spacing: 100
+      position: [4017, -900, -5200]
+      orientation: [0.917, 0, 0.399, 0.061, 0.988, -0.141, -0.394, 0.154, 0.906]
+      arrival_cue: |
+        ( or ( is-event-true-delay "Upper fell first" 0 )
+          ( is-event-true-delay "Lower fell first" 0 ) )
+      initial_orders: |
+        ( ai-chase-wing "Alpha" 89 )
+
+  jump_nodes:
+    - {name: Needle, position: [1375, 0, 620]}
+  waypoints:
+    Needle Mouth: [[1375, 0, 620]]
+
+mission_flow:
+  briefing:
+    stages:
+      - voice_name: Kore
+        text: >-
+          Our bow will spend two minutes crossing the barrels of $h{ these guns. $}
+          We can't turn aside once we're in the cut. I'll take the group through as soon as I have you back aboard.
+          Take both guns off their posts.
+        icons:
+          - {icon_type: Sentry Gun, team: Hostile, display_class: SSG Trident, label: Upper Gun, map_position: [0, 0]}
+          - {icon_type: Sentry Gun, team: Hostile, display_class: SSG Trident, label: Lower Gun, map_position: [2700, 1240]}
+          - {icon_type: Jump Node, team: Unknown, label: Needle, highlighted: true, map_position: [1375, 620]}
+      - voice_name: Kore
+        text: >-
+          The instant one gun goes, expect their off-watch section. Ninety-five seconds is our best estimate of a clean opening.
+          Take either gun first. $y{ Lee Float $} is your rally when both are down.
+          You have permission to leave their fighters looking for you.
+        icons:
+          - {icon_type: Player Fighter Wing, team: Friendly, display_class: GTF Hercules, label: Alpha, map_position: [-350, -2080]}
+          - {icon_type: Sentry Gun, team: Hostile, display_class: SSG Trident, label: Upper Gun, map_position: [0, 0]}
+          - {icon_type: Sentry Gun, team: Hostile, display_class: SSG Trident, label: Lower Gun, map_position: [2700, 1240]}
+          - {icon_type: Waypoint, team: Friendly, label: Lee Float, highlighted: true, map_position: [4970, 1960]}
+
+  events:
+    - name: Show the cuts
+      formula: |
+        ( when ( true )
+          ( add-remove-hotkey ( true ) 0 "Upper Gun" )
+          ( add-remove-hotkey ( true ) 1 "Lower Gun" )
+          ( add-remove-hotkey ( true ) 2 "Lee Float" )
+          ( send-message "#Command" "High" "Two posts" )
+        )
+    - name: Start on Upper
+      formula: |
+        ( when
+          ( and ( targeted "Upper Gun" )
+            ( not ( is-event-true-delay "Start on Lower" 0 ) )
+            ( not ( or ( is-destroyed-delay 0 "Upper Gun" )
+              ( is-destroyed-delay 0 "Lower Gun" ) ) ) )
+          ( add-goal "Alpha 2" ( ai-chase "Upper Gun" 82 ) )
+          ( add-goal "Alpha 3" ( ai-chase "Upper Gun" 82 ) )
+        )
+    - name: Start on Lower
+      formula: |
+        ( when
+          ( and ( targeted "Lower Gun" )
+            ( not ( is-event-true-delay "Start on Upper" 0 ) )
+            ( not ( or ( is-destroyed-delay 0 "Upper Gun" )
+              ( is-destroyed-delay 0 "Lower Gun" ) ) ) )
+          ( add-goal "Alpha 2" ( ai-chase "Lower Gun" 82 ) )
+          ( add-goal "Alpha 3" ( ai-chase "Lower Gun" 82 ) )
+        )
+    - name: Upper fell first
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "Upper Gun" )
+            ( not ( is-destroyed-delay 0 "Lower Gun" ) ) )
+          ( add-goal "Alpha 2" ( ai-chase "Lower Gun" 84 ) )
+          ( add-goal "Alpha 3" ( ai-chase "Lower Gun" 84 ) )
+          ( send-message-list "#Command" "High" "Upper out" 0
+            "#Command" "Normal" "Relief flight" 2800 )
+        )
+    - name: Lower fell first
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "Lower Gun" )
+            ( not ( is-destroyed-delay 0 "Upper Gun" ) ) )
+          ( add-goal "Alpha 2" ( ai-chase "Upper Gun" 84 ) )
+          ( add-goal "Alpha 3" ( ai-chase "Upper Gun" 84 ) )
+          ( send-message-list "#Command" "High" "Lower out" 0
+            "#Command" "Normal" "Relief flight" 2800 )
+        )
+    - name: Twenty-five seconds left
+      formula: |
+        ( when
+          ( or ( and ( is-destroyed-delay 70 "Upper Gun" )
+                ( not ( is-destroyed-delay 0 "Lower Gun" ) ) )
+            ( and ( is-destroyed-delay 70 "Lower Gun" )
+                ( not ( is-destroyed-delay 0 "Upper Gun" ) ) ) )
+          ( send-message "#Command" "Normal" "Approach clock" )
+        )
+    - name: Approach window expired
+      formula: |
+        ( when
+          ( or ( and ( is-destroyed-delay 95 "Upper Gun" )
+                ( not ( is-destroyed-delay 0 "Lower Gun" ) ) )
+            ( and ( is-destroyed-delay 95 "Lower Gun" )
+                ( not ( is-destroyed-delay 0 "Upper Gun" ) ) ) )
+          ( do-nothing )
+        )
+    - name: Upper destroyed
+      hud_directive_text: Destroy Upper Gun
+      formula: |
+        ( when ( is-destroyed-delay 0 "Upper Gun" ) ( do-nothing ) )
+    - name: Lower destroyed
+      hud_directive_text: Destroy Lower Gun
+      formula: |
+        ( when ( is-destroyed-delay 0 "Lower Gun" ) ( do-nothing ) )
+    - name: Timely cut
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "Upper Gun" "Lower Gun" )
+            ( not ( is-event-true-delay "Approach window expired" 0 ) )
+            ( <= ( abs ( - ( time-ship-destroyed "Upper Gun" )
+                ( time-ship-destroyed "Lower Gun" ) ) ) 95 ) )
+          ( send-message "#Command" "High" "Clean approach" )
+        )
+    - name: Late cut
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "Upper Gun" "Lower Gun" )
+            ( or ( is-event-true-delay "Approach window expired" 0 )
+              ( > ( abs ( - ( time-ship-destroyed "Upper Gun" )
+                  ( time-ship-destroyed "Lower Gun" ) ) ) 95 ) ) )
+          ( send-message "#Command" "High" "Late approach" )
+        )
+    - name: Correction at Needle
+      formula: |
+        ( when
+          ( and ( <= ( distance-to-center "Alpha 1" "Needle Mouth:1" ) 660 )
+            ( not ( is-event-true-delay "Flight release" 0 ) ) )
+          ( send-message "#Command" "Normal" "Ride is at Lee" )
+        )
+    - name: Section at Lee
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "Upper Gun" "Lower Gun" )
+            ( <= ( distance-to-center "Alpha 1" "Lee Float" ) 500 )
+            ( not ( is-event-true-delay "Flight release" 0 ) )
+            ( not ( or ( is-destroyed-delay 0 "Alpha 2" )
+              ( is-destroyed-delay 0 "Alpha 3" ) ) )
+            ( or ( is-in-mission "Alpha 2" ) ( has-departed-delay 0 "Alpha 2" ) )
+            ( or ( is-in-mission "Alpha 3" ) ( has-departed-delay 0 "Alpha 3" ) ) )
+          ( do-nothing )
+        )
+    - name: Flight release
+      hud_directive_text: Rally at Lee Float after both guns are down
+      formula: |
+        ( when
+          ( and ( is-destroyed-delay 0 "Upper Gun" "Lower Gun" )
+            ( <= ( distance-to-center "Alpha 1" "Lee Float" ) 500 ) )
+          ( allow-weapon "Flail" )
+          ( clear-goals "Alpha 2" "Alpha 3" )
+          ( add-goal "Alpha 2" ( ai-warp-out 89 ) )
+          ( add-goal "Alpha 3" ( ai-warp-out 89 ) )
+          ( send-message-list "#Command" "High" "Lee check-in" 0
+            "#Command" "High" "Passage cleared" 2900 )
+        )
+
+  goals:
+    - name: Open Needle
+      type: Primary
+      objective_text: Destroy both Tridents and bring Alpha 1 within 500 meters of Lee Float.
+      formula: |
+        ( is-event-true-delay "Flight release" 0 )
+    - name: Clear approach window
+      type: Secondary
+      objective_text: Rally after clearing both posts within 95 seconds of the first kill.
+      formula: |
+        ( and ( is-event-true-delay "Flight release" 0 )
+          ( is-event-true-delay "Timely cut" 0 ) )
+    - name: Whole section home
+      type: Bonus
+      objective_text: Make the timely clear and keep Alpha 2 and Alpha 3 alive through the rally.
+      formula: |
+        ( and ( is-event-true-delay "Flight release" 0 )
+          ( is-event-true-delay "Timely cut" 0 )
+          ( is-event-true-delay "Section at Lee" 0 ) )
+
+  messages:
+    - {name: Two posts, voice_name: Erinome, text: "Alpha, Upper is just over the lip. Roll right a little. You'll see Lower underneath it, against the dust."}
+    - {name: Upper out, voice_name: Erinome, text: "Upper's out. Lower is under your left foot."}
+    - {name: Lower out, voice_name: Erinome, text: "Lower's out. Upper is high on the far lip."}
+    - {name: Relief flight, voice_name: Kore, text: "Relief flight at the edge. Finish your cut."}
+    - {name: Approach clock, voice_name: Erinome, text: "Twenty-five seconds left on the clear approach estimate."}
+    - {name: Clean approach, voice_name: Kore, text: "Both posts down. Lee Float, then bring them home."}
+    - {name: Late approach, voice_name: Kore, text: "That's two. Let me worry about their patrol. Get to Lee."}
+    - {name: Ride is at Lee, voice_name: Erinome, text: "That's a capital-ship crossing. Your ride is at Lee."}
+    - {name: Lee check-in, voice_name: Erinome, text: "Lee has your leader. Flight deck is holding for the section."}
+    - {name: Passage cleared, voice_name: Kore, text: "Recover. I have the passage from here. Jump when ready."}
+
+  debriefing:
+    stages:
+      - voice_name: Kore
+        display_condition: |
+          ( and ( is-event-true-delay "Flight release" 0 )
+            ( is-event-true-delay "Timely cut" 0 )
+            ( is-event-true-delay "Section at Lee" 0 ) )
+        text: >-
+          The camera on Flint's bow shows two empty posts. Your whole section was on deck before we put the nose in.
+          We came out around a white star. Bell has taken to calling it Glass on account of the long bright shelf across it.
+      - voice_name: Kore
+        display_condition: |
+          ( and ( is-event-true-delay "Flight release" 0 )
+            ( is-event-true-delay "Timely cut" 0 )
+            ( not ( is-event-true-delay "Section at Lee" 0 ) ) )
+        text: >-
+          We had room to recover the returning fighters and put all three ships through Needle.
+          There are blank spaces on your section board. The next watch will muster by name.
+      - voice_name: Kore
+        display_condition: |
+          ( and ( is-event-true-delay "Flight release" 0 )
+            ( not ( is-event-true-delay "Timely cut" 0 ) ) )
+        text: >-
+          The extra turn cost us our clean schedule. Kestrel waited for the section and took the passage on the next gap.
+          All three hulls reported in under a white star with a belt of stone.
+      - voice_name: Kore
+        display_condition: |
+          ( and ( not ( is-event-true-delay "Flight release" 0 ) )
+            ( not ( is-destroyed-delay 0 "Upper Gun" "Lower Gun" ) ) )
+        text: A sentry was still bearing on the mouth when you left. Kestrel held the fleet in Silt. We need the whole approach clear.
+        recommendation: Remove both sentries before returning to Lee.
+      - voice_name: Kore
+        display_condition: |
+          ( and ( not ( is-event-true-delay "Flight release" 0 ) )
+            ( is-destroyed-delay 0 "Upper Gun" "Lower Gun" ) )
+        text: >-
+          The approach was clear. Your section never checked in at Lee, so Flight Deck kept the crossing on hold.
+          Report to the marker before leaving the sector.
+        recommendation: Pass within 500 meters of Lee Float after both guns are down.
+
+audio:
+  mission_music: "FS1-8: Strike"
+  briefing_music: Brief1
+  tts_provider: google

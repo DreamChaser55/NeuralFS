@@ -51,6 +51,9 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 ## Navigation Buoys (no prefix)
 - Terran NavBuoy
 
+## Probes (no prefix)
+- Terran Probe
+
 ## Sentry Guns (prefix GTSG)
 - GTSG Watchdog
 - GTSG Cerberus

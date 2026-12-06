@@ -1,0 +1,38 @@
+markers: [Lee Float]
+watch_events: [Upper destroyed, Lower destroyed, Timely cut, Flight release]
+cases:
+  early-jump:
+    assignment: Make a normal local jump ten seconds into the strike, while both gun posts are still active.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: Leaving the posts active yields the incomplete cut account.
+        source: mission_flow.debriefing (sentry still active)
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "A sentry was still bearing on the mouth"}
+  clear-and-rally:
+    assignment: Destroy both gun posts. Head to Lee Float when Control reports the cut is clear. Jump on the recall order.
+    mission_timeout: 250
+    rules:
+      - when: {kind: cockpit, action: idle}
+        do: {action: engage, duration: 145, stop: first gun reported out}
+      - when: {kind: radio, text__contains: "'s out."}
+        do: {action: engage, duration: 110, stop: both posts reported down}
+      - when: {kind: radio, text__contains: "Both posts down"}
+        do: {action: withdraw, target: Lee Float, duration: 105, stop: rally confirmed}
+      - when: {kind: radio, text__contains: "Get to Lee"}
+        do: {action: withdraw, target: Lee Float, duration: 105, stop: rally confirmed}
+      - when: {kind: radio, text__contains: "I have the passage from here"}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: The rally ends with clearance to return.
+        source: mission_flow.events.Flight release
+        after: {kind: objective, action: withdraw, status: received}
+        expect: {kind: radio, text__contains: "I have the passage from here"}
+        on_miss: inconclusive
+      - name: The sortie succeeds after the rally and clearance.
+        source: mission_flow.goals.Open Needle
+        after: {kind: warp_request}
+        expect: {kind: goal, name: Open Needle, phase: debrief, status: complete}

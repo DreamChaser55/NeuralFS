@@ -1,0 +1,19 @@
+markers: [White Float]
+watch_events: [Bell read, At White, Flight release]
+cases:
+  early-jump:
+    assignment: Hold near Alpha's launch point and make a normal local jump ten seconds into the recovery watch.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: The early withdrawal is reported as an unfinished recovery.
+        source: mission_flow.debriefing (AWOL)
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "Bell was still on the board"}
+    campaign_checks:
+      - name: An unfinished recovery opens the first briefing again.
+        source: The_Sounding_Line.fcif missions[0].success_event
+        after: {kind: debrief, campaign: true}
+        expect: {kind: handoff, mission: sounding_01, campaign: true}

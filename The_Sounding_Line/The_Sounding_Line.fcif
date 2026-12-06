@@ -1,0 +1,28 @@
+fcif_version: "1.0"
+
+campaign:
+  name: The Sounding Line
+  description: |
+    8 March 2335. The Mirfak node closes behind the destroyer Kestrel during a rescue.
+    Three Terran ships are stranded in a Shivan freight district. A familiar navigation signal
+    offers a lead, but someone has to prove where the road goes before the fleet can take it.
+
+    Fly as Alpha 1 of the 61st Survey Escort through six sorties during the Great War.
+
+starting_loadout:
+  ships: [GTF Apollo]
+  weapons: [Avenger, MX-50, Interceptor]
+
+missions:
+  - filename: sounding_01.fs2
+    success_event: Flight release
+  - filename: sounding_02.fs2
+    success_event: Flight release
+  - filename: sounding_03.fs2
+    success_event: Flight release
+  - filename: sounding_04.fs2
+    success_event: Flight release
+  - filename: sounding_05.fs2
+    success_event: Flight release
+  - filename: sounding_06.fs2
+    success_event: Flight release

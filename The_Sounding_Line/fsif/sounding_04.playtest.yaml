@@ -1,0 +1,32 @@
+markers: [Near Gauge, Far Gauge, Offset]
+watch_events: [Survey starts, Near reading, Far reading starts, Plot delivered, Flight release]
+cases:
+  early-jump:
+    assignment: Hold at the launch point and make a normal local jump ten seconds into the sounding.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: The station log records an open sounding if Alpha leaves early.
+        source: mission_flow.debriefing (AWOL)
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "Alpha left during an open sounding"}
+  first-bearing:
+    assignment: Form up close to the science ship on your escort list. Hold near her until Venn reports the first trace, then make a local jump before the second reading.
+    mission_timeout: 105
+    rules:
+      - when: {kind: cockpit, action: idle}
+        do: {action: escort, target: Escort 1, duration: 80, stop: first bearing reported}
+      - when: {kind: radio, text__contains: "First trace is on paper"}
+        do: {action: jump, stop: warp initiated}
+    checks:
+      - name: Bell takes a bearing after Alpha joins her.
+        source: mission_flow.events.Start Far leg
+        after: {kind: radio, text__contains: "Wave a wing at me"}
+        expect: {kind: radio, text__contains: "First trace is on paper"}
+        on_miss: inconclusive
+      - name: Only the first bearing still leaves the sounding open.
+        source: mission_flow.debriefing (AWOL)
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "Alpha left during an open sounding"}

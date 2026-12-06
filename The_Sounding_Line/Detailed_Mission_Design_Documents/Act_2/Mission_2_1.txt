@@ -1,0 +1,158 @@
+THE LEAD BOAT
+Act II, sortie 4 | 11 March 2335, 09:30 | Glass
+
+THE SORTIE
+
+Spend a watch with the people who make a point on a chart. The danger is
+stone. The payoff is a Fenris cruiser disappearing into an opening the
+player has helped to measure. Nobody on this side can see where she went.
+Play Mission_2_1_story.txt, then the act command briefing.
+
+COMMAND BRIEFING | CALDER AND ORR
+
+1. Calder says, "Three ships reported to me after Needle. We know one clock
+made the trip from an Adhara workshop to the yard in Silt. A box can change
+hands several times on one trip. Before I put a destroyer in another hole I
+want somebody to tell me what sky we'll see coming out."
+
+2. Orr says, "Flint will sound the passage. I've got a cruiser with a
+working drive, a navigator who wants the job, and an empty space for a port
+officer's signature. I'll bring you the name of the place where we come
+out." Calder says, "Permission granted. The rest of us will wait here."
+
+MISSION BRIEFING | MIRA VENN
+
+1. Map | Two instrument floats along the belt, Bell moving between them.
+"At 06:12 a freight ship came out beyond this shelf. Our two listening
+floats both caught its arrival. Their clocks ran on the same wire until we
+put them out. Bell has to visit each with the short-range reader to recover
+the bearings. Form up off my bow to start."
+
+2. Map | Alpha screening Bell, Offset beside Far Gauge, Flint clear of the
+belt.
+"Keep the big stones off us while we take the readings. There's an
+independent check at Offset you can take during the second stop. Flint will
+move on the finished plot. Stay with us until she jumps."
+
+FIELD, ASSETS AND ORDERS
+
+A cold white sun above a diagonal band of stone, black space beyond.
+Playable volume about 8 km across. Use a sparse active asteroid field around
+Bell's survey track. Set Bell as its sole harassment target. Leave Flint's
+approach, the node sphere and Alpha's entry outside rock spawn volumes. The
+pilot can target approaching rocks directly.
+
+Alpha | 3 shielded fighters, one wave, screen Bell. Default GTF Apollo,
+Flail with Avenger and Interceptor/MX-50. Valkyrie is the other cleared
+hull, with Avengers and Interceptor. This is the first Flail issue, for the
+Apollo. One fixed-rate rock field is the threat. No hostile wings,
+reinforcements or support ships. Wingmen form on the player and cover the
+survey ship. Size the field for a player who shoots rocks without AI
+assistance. Guns are sufficient throughout.
+
+GTSC Bell | Faustus, 94 percent hull after three days of yard work alongside
+Kestrel, 18 m/s on the survey track.
+GTC Flint | Fenris, holding in clear space 1.2 km from its eventual
+crossing, nose along the approximate approach.
+Near Gauge, Far Gauge and Offset | three fixed Terran NavBuoys. Separate the
+first two by 1.4 km including 0.4 km of height. Offset lies 0.65 km above
+Far on the clear side. Alpha starts 0.8 km ahead and above Bell, turned to
+see her bow and Near. Peak eight ships and fixtures, plus a small field of
+roughly 12 active rocks. Keep the two gauge stops and Bell's stopping
+distance physically clear of the fixtures.
+
+DIRECTIVES AND RELEASE
+
+Primary | "Cover Bell's two readings", then "Cover Flint's passage". Both
+readings must complete, Bell must stay alive and Flint must actually depart
+at the measured node.
+Secondary | "Keep Bell at 75% hull".
+Bonus | Also bring Alpha 1 within 400 m of Offset during the second reading.
+The optional reading belongs to the player. The mandatory readings are the
+work of the ship the player is covering.
+
+FLIGHT AND RADIO
+
+1. At entry Venn calls, "Near Gauge is the one above our bow. Wave a wing at
+me when you're ready." Once Alpha 1 closes within 600 m of Bell, she begins
+the 0.45 km leg to Near and the field starts harassing her. Until then hold
+her in the clear, with a reminder from Sato at 35 seconds. At the first
+actual inbound-rock warning, Venn reports, "Stone on the upper plate. You
+can have that one." Use the engine's asteroid warnings and targeting cues.
+Leave space between the first two threats.
+
+2. At Near, Bell holds for 15 seconds. Venn reports, "First trace is on
+paper. Twelve degrees down from this float. I need the other end." She
+proceeds to Far. If Bell falls below 82 percent, Sato reads from her
+telemetry. "Upper plating's shedding. Cover the space in front of her bow."
+
+3. During the 30-second stop at Far, light the Offset directive. Venn
+reports, "Second reader is turning. Offset is open to you now." On the
+optional close pass Sato reads it back, "Independent check agrees to one
+division." Close the optional interval when the second reading ends. Bell
+transmits both stored bearings directly to Flint and moves 0.3 km out of the
+belt. Stop generating targeted rocks when she clears the field. Existing
+rocks continue on their trajectories.
+
+4. On receipt of the plot, Orr says, "I've got where to put the bow. Bell,
+I'll bring you the other half of your chart." Flint advances 1.2 km at 18
+m/s through an unobstructed approach. On actual departure at the node, with
+Bell alive, release the player and freeze the hull check. After a short beat
+of blank radio, Calder orders, "Log one ship outbound. Bring the section
+in." Orr's channel falls silent on crossing.
+
+5. On the loss of either required ship before release, terminate the attempt
+and clear Alpha to withdraw. If Bell is lost, Calder orders, "We've lost
+Bell. Hold the movement order. Recover Alpha." If Flint is lost, Calder
+orders, "Strike Flint from the sailing order. All remaining ships hold
+here." If Venn or Orr cannot speak at a scheduled cue, suppress the line and
+let Control give the outstanding directive or loss order. Loss of Bell's
+propulsion before the second reading, or loss of Flint's engine or
+navigation before transit, aborts the trial even if both hulls survive.
+Calder recalls the flight and assigns the machine shop to the disabled ship.
+
+DEBRIEF | ONE RESULT
+
+Primary, serviceable Bell and independent reading
+"Flint went in on the line you checked. Two instruments and your fighter
+agree on the point of entry. Bell is ready for another watch. The return
+column beside Flint's name is still empty."
+
+Primary and serviceable Bell
+"Orr took Flint through on Bell's two bearings. The survey crew has stepped
+down from action stations. Kestrel will maintain a silent watch on the
+approach."
+
+Primary only
+"Flint made the passage. Bell's upper plates took a beating, and the repair
+party has asked for another shift. Her two bearings were safely aboard Flint
+before the cruiser went."
+
+Failure if Bell is lost first, including a simultaneous hull loss
+"Bell was lost on survey duty. The fleet cannot complete this sounding."
+
+Failure if Flint is lost first
+"We no longer have a lead boat to make or verify the passage. The group is
+holding in Glass."
+
+Failure with a disabled ship blocking the trial
+"One of our survey tracks ends in clear space. We've taken the sounding off
+the sailing board until the engineers can put both ships under way."
+
+AWOL, neither failure nor confirmed passage
+"The station log shows Alpha left during an open sounding. Survey cover
+lasts until the lead boat has crossed and the captain has accounted for
+Bell."
+
+QA AND TIMING
+
+Bell takes about 25 seconds to cover her first 0.45 km and 78 seconds to run
+between gauges. Give at least 15 seconds of useful visual warning on the
+first threatening rock. Tune the sparse field so one missed rock on Insane
+can cost the secondary without making a fresh Bell unrecoverable. Flint's
+run lasts about 67 seconds, allowing the danger to subside and the player to
+watch the crossing. An Apollo needs about 11 seconds to cover 0.65 km to
+Offset. A previous visit counts only if the player is still in range during
+the second stop. Missing Offset cannot stall Flint. Freeze results on the
+verified departure, never on a clock that merely assumes a slow ship has
+arrived. Player death uses normal retry.
