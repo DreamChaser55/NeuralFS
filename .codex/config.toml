@@ -1,0 +1,8 @@
+# Start Codex at the checkout root so the server can resolve mission paths.
+[mcp_servers.neuralfs]
+command = "python"
+args = ["-m", "neuralfs_playtest", "tools", "--static-catalog"]
+env_vars = ["NEURALFS_KNOSSOS", "NEURALFS_FSO_BINARY", "NEURALFS_FS2_ROOT"]
+
+[mcp_servers.neuralfs.tools.apply_verified_repair]
+approval_mode = "prompt"

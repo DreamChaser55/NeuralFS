@@ -4,9 +4,11 @@
   <img src="neuralfslogo.png" alt="NeuralFS Logo" />
 </p>
 
-NeuralFS is an agentic AI framework that can create fully playable original campaigns for the FreeSpace Open (FSO) engine from text descriptions. It consists of four AI agents (LLMs with tool calling and custom system prompts) and specialized Python conversion and validation scripts. NeuralFS supports two agentic AI engines:
+NeuralFS is an agentic AI framework that can create fully playable original campaigns for the FreeSpace Open (FSO) engine from text descriptions. It consists of four AI agents (LLMs with tool calling and custom system prompts) and specialized Python conversion and validation scripts. NeuralFS supports three agentic AI engines.
+
 - Visual Studio Code (using the Zoo Code extension)
 - OpenCode
+- Codex (using the repository skill `$neuralfs`)
 
 ## Main Components
 
@@ -62,6 +64,7 @@ For details, see `FCIF_to_FC2_Converter/README.md`.
 - One of these agentic AI engines:
   - Visual Studio Code with Zoo Code extension
   - OpenCode
+  - Codex with the NeuralFS checkout open
 - PyYAML
 - pydantic>=2.0
 
@@ -84,9 +87,11 @@ See `developer_setup.md` for virtual environment setup, dependency installation,
 
 ## Manuals for human users
 
-Read the manual for your chosen agentic AI engine:
-- `Documentation/User manuals/Using NeuralFS with VS Code.md`
-- `Documentation/User manuals/Using NeuralFS with OpenCode.md`
+Read the manual for your chosen agentic AI engine.
+
+- [Using NeuralFS with VS Code](<Documentation/User manuals/Using NeuralFS with VS Code.md>)
+- [Using NeuralFS with OpenCode](<Documentation/User manuals/Using NeuralFS with OpenCode.md>)
+- [Using NeuralFS with Codex](<Documentation/User manuals/Using NeuralFS with Codex.md>)
 
 ## Limitations
 - Currently, only FreeSpace Port (FS1 mod for FSO) is supported.

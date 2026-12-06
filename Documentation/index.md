@@ -77,8 +77,10 @@ See `../developer_setup.md` for virtual environment setup, dependency installati
 - Text styling guide (for command briefings, mission briefings, debriefings, and the fiction viewer): ./FSO and fs2 format/text_styling_guide.txt
 
 ## User Manuals (for humans)
+
 - ./User manuals/Using NeuralFS with VS Code.md
 - ./User manuals/Using NeuralFS with OpenCode.md
+- [Using NeuralFS with Codex](<User manuals/Using NeuralFS with Codex.md>)
 
 ## Voice Names
 - Google voices:

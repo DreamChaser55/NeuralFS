@@ -18,6 +18,7 @@ elevenlabs-tts = ["elevenlabs"]
 inworld-tts = ["requests"]
 dev = [
     "pytest",
+    "tomli; python_version < '3.11'",
 ]
 
 [project.scripts]

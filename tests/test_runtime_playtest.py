@@ -6,6 +6,11 @@ from pathlib import Path
 
 import pytest
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.9 and 3.10
+    import tomli as tomllib
+
 from neuralfs_playtest.__main__ import main
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
 from neuralfs_playtest.runner import briefing_markers, digest
@@ -153,6 +158,15 @@ def test_mcp_transport_and_editor_permissions(flight):
     assert role["permission"]["*"] == "deny"
     assert role["mode"] == "all"
     assert "{file:./Documentation/agent-self-criticism-guide.md}" not in role["prompt"]
+
+
+def test_codex_playtest_server_configuration():
+    with (ROOT / ".codex/config.toml").open("rb") as config:
+        server = tomllib.load(config)["mcp_servers"]["neuralfs"]
+    assert server["command"] == "python"
+    assert server["args"] == ["-m", "neuralfs_playtest", "tools", "--static-catalog"]
+    assert set(server["env_vars"]) == {"NEURALFS_KNOSSOS", "NEURALFS_FSO_BINARY", "NEURALFS_FS2_ROOT"}
+    assert server["tools"]["apply_verified_repair"]["approval_mode"] == "prompt"
 
 
 def test_missing_installation_reports_runner_error(tmp_path):
