@@ -20,7 +20,7 @@ See `../developer_setup.md` for virtual environment setup, dependency installati
 ## AI Agent Workflow & Self-Criticism
 
 - [Runtime playtesting setup and replay](runtime-playtesting.md)
-- [Runtime playtesting design and acceptance cases](runtime-playtesting-plan.md)
+- [Strange Fires playtest cases](../Vega_Requiem/fsif/Mission_1_1.playtest.yaml)
 
 - Agent Self-Criticism Guide: ./agent-self-criticism-guide.md
   - Shared iterative self-criticism protocol, defect triage rubric (Critical / Major / Minor), stage & gate checklists, 5-path mental playtest, and worked anti-pattern checks for the three authoring agents

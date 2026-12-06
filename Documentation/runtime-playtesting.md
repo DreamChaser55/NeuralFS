@@ -39,4 +39,4 @@ Match the first unmet assertion to its cue, decision, input and engine response 
 neuralfs-playtest run PATH/NAME.fsif --case CASE --variant PATH/candidate.fsif --replay ORIGINAL_RUN
 ```
 
-Rerun adjacent cases with the same candidate and setup. The source mission keeps its in-game filename. A campaign candidate uses `--campaign-variant` together with `--campaign`. A campaign run continues through debrief to the next briefing, recording the equipped ship, unlock and spare pool. Add `--resume-run COMPLETED_RUN` to the same campaign command to reopen an independent copy of the saved pilot and check that loadout again. [Design and acceptance cases](runtime-playtesting-plan.md)
+Rerun adjacent cases with the same candidate and setup. The source mission keeps its in-game filename. A campaign candidate uses `--campaign-variant` together with `--campaign`. A campaign run continues through debrief to the next briefing, recording the equipped ship, unlock and spare pool. Add `--resume-run COMPLETED_RUN` to the same campaign command to reopen an independent copy of the saved pilot and check that loadout again.
