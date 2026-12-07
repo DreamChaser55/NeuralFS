@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from typing import List, Dict, Any, Literal, Optional, Union
-from pydantic import BaseModel, Field, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
 from common import fs_data
 
 # --- Constants ---
@@ -274,7 +274,7 @@ class NebulaInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     enabled: Optional[bool] = None
     pattern: Optional[str] = None
-    sensor_range: Optional[float] = None
+    sensor_range: Optional[FiniteFloat] = None
     storm: Optional[str] = None
     cloud_sprites: Optional[List[str]] = None
 
@@ -282,8 +282,8 @@ class NebulaInput(BaseModel):
 class BoundsInput(BaseModel):
     """Authored bounding box for asteroid fields. Loader converts to min_vec/max_vec."""
     model_config = ConfigDict(extra='forbid')
-    min: Optional[List[float]] = None
-    max: Optional[List[float]] = None
+    min: Optional[List[FiniteFloat]] = None
+    max: Optional[List[FiniteFloat]] = None
 
 
 class AsteroidFieldInput(BaseModel):
@@ -296,7 +296,7 @@ class AsteroidFieldInput(BaseModel):
     object_type: Optional[str] = None
     behavior: Optional[str] = None
     num_objects: Optional[int] = None
-    average_speed: Optional[float] = None
+    average_speed: Optional[FiniteFloat] = None
     bounds: Optional[BoundsInput] = None
     object_variants: Optional[List[str]] = None
     target_ships: Optional[List[str]] = None
@@ -391,8 +391,8 @@ class ShipInput(BaseModel):
     template: Optional[str] = None
     ship_class: Optional[str] = Field(None, alias='class')
     team: Optional[str] = None
-    position: Optional[List[float]] = None
-    orientation: Optional[Union[str, List[float]]] = None
+    position: Optional[List[FiniteFloat]] = None
+    orientation: Optional[Union[str, List[FiniteFloat]]] = None
     ai_class: Optional[str] = None
     cargo: Optional[str] = None
     initial_speed_percent: Optional[int] = None
@@ -442,13 +442,13 @@ class WingInput(BaseModel):
     name: str
     template: str
     count: int
-    position: Optional[List[float]] = None
-    orientation: Optional[Union[str, List[float]]] = None
+    position: Optional[List[FiniteFloat]] = None
+    orientation: Optional[Union[str, List[FiniteFloat]]] = None
     wave_count: Optional[int] = None
     next_wave_threshold: Optional[int] = None
     next_wave_delay_min: Optional[int] = None
     next_wave_delay_max: Optional[int] = None
-    member_spacing: Optional[float] = None
+    member_spacing: Optional[FiniteFloat] = None
     arrival_method: Optional[str] = None
     arrival_anchor: Optional[str] = None
     arrival_distance: Optional[int] = None
@@ -480,7 +480,7 @@ class JumpNodeInput(BaseModel):
     """Raw FSIF jump node entry; name and world-space position as authored."""
     model_config = ConfigDict(extra='forbid')
     name: str
-    position: List[float]
+    position: List[FiniteFloat]
 
 
 class ReinforcementWingInput(BaseModel):
@@ -558,7 +558,7 @@ class BriefingIconInput(BaseModel):
     team: str
     # Authors write [x, z] (2 elements). Normalization to [x, 0.0, z] is done
     # by the runtime BriefingIcon validator, not here.
-    map_position: Optional[List[float]] = None
+    map_position: Optional[List[FiniteFloat]] = None
     label: Optional[str] = None
     display_class: Optional[str] = None
     highlighted: Optional[bool] = None
@@ -685,8 +685,8 @@ class Sun(BaseModel):
     """Runtime background sun; angles normalized to ``[pitch, heading]`` (bank omitted; suns are rotationally symmetric)."""
     model_config = ConfigDict(extra='forbid')
     texture: str
-    angles: List[float]
-    scale: float = 1.0
+    angles: List[FiniteFloat]
+    scale: FiniteFloat = 1.0
 
     @field_validator('angles', mode='before')
     @classmethod
@@ -696,8 +696,8 @@ class Sun(BaseModel):
 class XYFloat(BaseModel):
     """Helper model for a 2D float scale value (used by ``BackgroundBitmap.scale`` when x/y differ)."""
     model_config = ConfigDict(extra='forbid')
-    x: float
-    y: float
+    x: FiniteFloat
+    y: FiniteFloat
 
 class XYInt(BaseModel):
     """Helper model for a 2D integer dimension pair."""
@@ -709,8 +709,8 @@ class BackgroundBitmap(BaseModel):
     """Runtime background bitmap; angles normalized to ``[pitch, bank, heading]`` in radians."""
     model_config = ConfigDict(extra='forbid')
     texture: str
-    angles: List[float]
-    scale: Union[float, XYFloat] = 1.0
+    angles: List[FiniteFloat]
+    scale: Union[FiniteFloat, XYFloat] = 1.0
     
     @field_validator('angles', mode='before')
     @classmethod
@@ -721,7 +721,7 @@ class Nebula(BaseModel):
     """Runtime normalized nebula settings; defaults applied by loader when fields are absent."""
     model_config = ConfigDict(extra='forbid')
     enabled: bool = False
-    sensor_range: float = Field(default=3000.0)
+    sensor_range: FiniteFloat = Field(default=3000.0)
     storm: str = 'none'
     pattern: Optional[str] = None
     cloud_sprites: List[str] = Field(default_factory=list)
@@ -746,9 +746,9 @@ class AsteroidField(BaseModel):
         # Default is asteroid variants; mission_loader overrides per object_type.
         default_factory=lambda: list(fs_data.ASTEROID_FIELD_VARIANTS)
     )
-    average_speed: float = 20.0
-    min_vec: List[float] = Field(default_factory=lambda: [-1000.0, -1000.0, -1000.0])
-    max_vec: List[float] = Field(default_factory=lambda: [1000.0, 1000.0, 1000.0])
+    average_speed: FiniteFloat = 20.0
+    min_vec: List[FiniteFloat] = Field(default_factory=lambda: [-1000.0, -1000.0, -1000.0])
+    max_vec: List[FiniteFloat] = Field(default_factory=lambda: [1000.0, 1000.0, 1000.0])
     target_ships: List[str] = Field(default_factory=list)
 
     @field_validator('min_vec', 'max_vec', mode='before')
@@ -831,7 +831,7 @@ class BriefingIcon(BaseModel):
     type_id: int
     icon_type: str = Field(...)
     team: Literal['Friendly', 'Hostile', 'Unknown']
-    map_position: List[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    map_position: List[FiniteFloat] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
     label: str = ''
     highlighted: bool = False
     display_class: str = Field("Terran NavBuoy")
@@ -868,8 +868,8 @@ class BriefingStage(BaseModel):
     voice_filename: Optional[str] = Field(default=None, exclude=True)
     
     # Internal fields (calculated by loader, not authored in FSIF)
-    camera_pos: Optional[List[float]] = Field(default=None, exclude=True, repr=False)
-    camera_orient: Optional[List[float]] = Field(default=None, exclude=True, repr=False)
+    camera_pos: Optional[List[FiniteFloat]] = Field(default=None, exclude=True, repr=False)
+    camera_orient: Optional[List[FiniteFloat]] = Field(default=None, exclude=True, repr=False)
     
     camera_time: int = Field(500, ge=0)
     icons: List[BriefingIcon] = Field(default_factory=list)
@@ -938,7 +938,7 @@ class JumpNode(BaseModel):
     """Runtime jump node with validated world-space position vector."""
     model_config = ConfigDict(extra='forbid')
     name: str
-    position: List[float]
+    position: List[FiniteFloat]
 
     @field_validator('position', mode='before')
     @classmethod
@@ -956,8 +956,8 @@ class Ship(BaseModel):
     name: str
     ship_class: str = Field(..., alias='class') # Required field
     team: Literal['Friendly', 'Hostile', 'Unknown']
-    position: List[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
-    orientation: List[float] = Field(default_factory=lambda: [
+    position: List[FiniteFloat] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    orientation: List[FiniteFloat] = Field(default_factory=lambda: [
         1.0, 0.0, 0.0,
         0.0, 1.0, 0.0,
         0.0, 0.0, 1.0
@@ -1062,11 +1062,11 @@ class Wing(BaseModel):
     initial_orders: Optional[str] = Field(None)
 
     # Wing centroid position
-    position: Optional[List[float]] = None
-    member_spacing: float = Field(50.0, gt=0)
+    position: Optional[List[FiniteFloat]] = None
+    member_spacing: FiniteFloat = Field(50.0, gt=0)
 
     # Shared orientation for all wing members (None = identity default on each Ship)
-    orientation: Optional[List[float]] = None
+    orientation: Optional[List[FiniteFloat]] = None
 
     # Internal: set by the loader when orientation was authored as a target name
     # ("face this object"). Wing members also receive individual orientation_target
@@ -1137,7 +1137,7 @@ class Mission(BaseModel):
     ships: List[Ship] = Field(default_factory=list)
     wings: List[Wing] = Field(default_factory=list)
     
-    waypoints: Dict[str, List[List[float]]] = Field(default_factory=dict)
+    waypoints: Dict[str, List[List[FiniteFloat]]] = Field(default_factory=dict)
     events: List[Event] = Field(default_factory=list)
     goals: List[Goal] = Field(default_factory=list)
     messages: List[Message] = Field(default_factory=list)

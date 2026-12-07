@@ -14,7 +14,7 @@ except ModuleNotFoundError:  # Python 3.9 and 3.10
 from neuralfs_playtest.__main__ import main
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
 from neuralfs_playtest.runner import briefing_markers, digest
-from neuralfs_playtest.tools import FlightTools, serve_stdio
+from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
 
 ROOT = Path(__file__).resolve().parents[1]
 MISSION = ROOT / "Vega_Requiem/fsif/Mission_1_1.fsif"
@@ -177,12 +177,82 @@ def test_missing_installation_reports_runner_error(tmp_path):
     assert "FSO binary" in json.loads((out / "result.json").read_text())["reason"]
 
 
+@pytest.mark.parametrize("window", ["-1", ".nan", ".inf", '"5"', "true"])
+def test_invalid_assertion_window_is_rejected_before_launch(tmp_path, monkeypatch, window):
+    scenario = tmp_path / "window.playtest.yaml"
+    scenario.write_text(f"""\
+cases:
+  window:
+    assignment: Hold position.
+    checks:
+      - name: No premature warp
+        source: trace
+        after: {{kind: objective}}
+        forbid: {{kind: warp}}
+        within: {window}
+""", encoding="utf-8")
+    monkeypatch.setattr("neuralfs_playtest.runner.profile_paths", lambda _opts: (None, tmp_path, []))
+    out = tmp_path / "run"
+    assert main(["run", str(MISSION), "--case", "window", "--scenario", str(scenario), "--output", str(out)]) == 2
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert "Assertion 'No premature warp' needs a finite, non-negative number" in result["reason"]
+    assert not (out / "process.log").exists()
+
+
 def test_only_navigation_icons_on_delivered_stages_qualify_as_markers():
     stage = {"text": "Follow Blue to Nav Bravo.", "icons": [
         {"icon_type": "Waypoint", "label": "Nav Bravo"},
-        {"icon_type": "Fighter", "label": "Blue"}, {"icon_type": "Waypoint", "label": "Undisclosed"}]}
+        {"icon_type": "Fighter", "label": "Blue"}, {"icon_type": "Waypoint", "label": "Undisclosed"},
+        {"icon_type": "Waypoint"}, {"icon_type": "Jump Node", "label": ""}]}
     mission = {"mission_flow": {"briefing": {"stages": [stage]}}}
     assert briefing_markers(mission, ["Blue", "Nav Bravo", "Undisclosed"]) == {stage["text"]: ["Nav Bravo"]}
+    assert briefing_markers(mission, None) == {stage["text"]: ["Nav Bravo"]}
+
+
+@pytest.mark.parametrize("briefing", [
+    "  briefing: null\n",
+    "  briefing:\n    stages: null\n",
+    "  briefing:\n    stages:\n      - text: Navigation\n        icons: null\n",
+])
+def test_playtest_stages_null_mission_collections(tmp_path, monkeypatch, briefing):
+    source = tmp_path / "nullable.fsif"
+    demo = ROOT / "tests/fixtures/native_cockpit.fsif"
+    setup, _, _ = demo.read_text(encoding="utf-8").partition("mission_flow:\n")
+    source.write_text(setup + "mission_flow:\n" + briefing + "  debriefing: null\n", encoding="utf-8")
+    scenario = source.with_suffix(".playtest.yaml")
+    scenario.write_text("""\
+cases:
+  nullable:
+    assignment: Complete the mission.
+    checks:
+      - name: Reach debriefing
+        source: mission_flow.debriefing
+        after: {kind: debrief}
+        expect: {kind: debrief}
+""", encoding="utf-8")
+    binary = tmp_path / "fso.exe"
+    binary.touch()
+    monkeypatch.setattr("neuralfs_playtest.runner.profile_paths", lambda _opts: (binary, tmp_path, []))
+
+    def finish_flight(_opts, run, _command, _root, _rules, _campaign):
+        trace = cache(run) / "trace.jsonl"
+        emit(trace, {"kind": "debrief", "time": 1})
+        emit(trace, {"kind": "finished", "time": 1})
+        return []
+
+    monkeypatch.setattr("neuralfs_playtest.runner.supervise", finish_flight)
+    out = tmp_path / "run"
+    assert main(["run", str(source), "--case", "nullable", "--output", str(out)]) == 0
+    assert (cache(out).parent / "missions" / "nullable.fs2").is_file()
+
+
+@pytest.mark.parametrize("failed_source", ["mission_flow.debriefing", "mission_flow.events"])
+def test_review_handles_null_mission_sections(flight, failed_source):
+    source = flight / "mission.fsif"
+    source.write_text("mission_flow: {debriefing: null, events: null, goals: null}\n", encoding="utf-8")
+    save_json(flight / "result.json", {"first_unmet": {"source": failed_source},
+                                      "files": {source.name: {"source": str(source), "sha256": digest(source)}}})
+    assert evidence(flight)["source_excerpt"] == []
 
 
 def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monkeypatch):

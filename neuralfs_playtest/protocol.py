@@ -8,6 +8,7 @@ import tempfile
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from sys import float_info
 
 LEGACY_ACTIONS = {"approach", "escort", "engage", "order", "withdraw", "jump", "hold"}
 ACTIONS = LEGACY_ACTIONS | {"launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
@@ -271,17 +272,24 @@ def replay_rules(directory):
              DECISION_FIELDS if k in d}} for d in decisions]
 
 
+def assertion_window(check):
+    window = check.get("within")
+    if window is not None and (type(window) not in (int, float) or not 0 <= window <= float_info.max):
+        raise ValueError(f"Assertion {check['name']!r} needs a finite, non-negative number of seconds for 'within'")
+    return window
+
+
 def evaluate(checks, trace):
     results = []
     terminal = any(r["kind"] == "debrief" for r in trace)
     for check in checks:
+        window = assertion_window(check)
         start = next((i for i, r in enumerate(trace) if matches(r, check.get("after", {}))), None)
         if start is not None and check.get("unless_seen") and any(matches(r, check["unless_seen"]) for r in trace[:start]):
             start = None
         status, evidence, actual = "inconclusive", None, None
         if start is not None:
             pre = trace[start]
-            window = check.get("within")
             end_time = pre["time"] + window if window is not None else float("inf")
             scope = [r for r in trace[start:] if pre["time"] <= r["time"] <= end_time]
             forbidden = "forbid" in check

@@ -12,7 +12,8 @@ DEMO = Path(__file__).resolve().parents[1] / "campaigns/Demo_campaigns/fsif/demo
 CAMPAIGN = """fcif_version: "1.0"
 campaign: {name: Test, description: Test}
 starting_loadout: {ships: [], weapons: []}
-missions: [{filename: example.fs2}]
+missions:
+  - filename: example.fs2
 """
 
 
@@ -59,6 +60,29 @@ def test_interrupted_writer_preserves_previous_output(conversion, tmp_path):
         failing_write.assert_called_once()
     assert destination.read_bytes() == b"previous output"
     assert {p.name for p in tmp_path.iterdir()} == {source.name, destination.name}
+
+
+@pytest.mark.parametrize("filename", ["example.fs2", "Example.FS2"])
+def test_campaign_rejects_repeated_mission_filenames(tmp_path, caplog, filename):
+    source = tmp_path / "duplicate.fcif"
+    source.write_text(CAMPAIGN + f"  - filename: {filename}\n", encoding="utf-8")
+    assert not fcif_to_fc2.process_campaign(source, validate_only=True)
+    assert not fcif_to_fc2.process_campaign(source)
+    assert f"Duplicate campaign mission filename '{filename}'" in caplog.text
+    assert not source.with_suffix(".fc2").exists()
+
+
+@pytest.mark.parametrize("value", [".nan", ".inf", "-.inf", '"Infinity"'])
+def test_mission_rejects_nonfinite_coordinates(tmp_path, caplog, value):
+    source = tmp_path / "coordinates.fsif"
+    text = DEMO.read_text(encoding="utf-8").replace(
+        "position: [0.0, 0.0, 0.0]", f"position: [{value}, 0.0, 0.0]"
+    )
+    source.write_text(text, encoding="utf-8")
+    assert not fsif_to_fs2.process_mission(source)
+    assert "entities.wings.0.position.0" in caplog.text
+    assert "finite number" in caplog.text
+    assert not source.with_suffix(".fs2").exists()
 
 
 def test_weapon_banks_and_damage_belong_to_separate_subsystems(tmp_path):

@@ -108,4 +108,5 @@ Read the manual for your chosen agentic AI engine.
 - `missions/Demo_missions/` — Demo missions (FSIF feature showcase).
 
 ## Example campaigns
-- `campaigns/Demo_campaigns/` — Demo campaign (FCIF feature showcase).
+- The [FCIF feature showcase](campaigns/Demo_campaigns/campaign_demo.fcif) is an authoring reference with two placeholder mission entries.
+- [The Sounding Line](The_Sounding_Line/) and [Vega Requiem](Vega_Requiem/) include FSIF sources for every campaign mission.

@@ -50,7 +50,7 @@ Important: any ship or weapon used in the campaign must be either listed here or
 **Campaign-wide player loadout constraint**: The converter checks every mission in sequence to ensure that all player-usable ships and weapons are either in `starting_loadout` or granted by `allow-ship`/`allow-weapon` SEXPs in a previous mission. The check covers all Friendly Alpha, Beta, and Gamma wings (the only three wings shown on the FSO loadout screen) and their weapons, plus `additional_ship_choices` and `additional_weapons` from `player_setup`. The FCIF converter verifies this automatically: it infers the `.fsif` path for each mission from its filename, attempts to parse it, tracks the granted items, and aborts with a fatal error if any ship class or weapon is used by the player without being unlocked. If the inferred `.fsif` file is missing, unreadable, or does not parse as a YAML mapping, the converter emits a warning and skips the loadout check for that mission — the check is only fatal when a mission's FSIF is actually loaded and a violation is found.
 
 ### Missions Section
-An ordered list of missions. The order of entries determines campaign progression.
+An ordered list of missions. The order of entries determines campaign progression. Each mission filename must be unique within the campaign, regardless of case.
 
 - **filename**: The bare `.fs2` filename of the mission file (e.g., `m01.fs2`). **Must end with the `.fs2` extension**, **must not contain any path separators** (`/` or `\`), and **must not contain double quotes** (`"`). Only the plain filename is allowed — no directory components. For example: writing `fsif/missionname.fs2` instead of just `missionname.fs2` is a mistake. The converter enforces all three constraints as a fatal error.
 

@@ -34,10 +34,17 @@ pip install -e ".[dev,google-tts,elevenlabs-tts,inworld-tts]"
 python -m pytest
 ```
 
-The default run includes the converters, advanced SEXP validator, waypoint checks, fiction viewer, common utilities, and agent prompts. To run the installed mission CLI from another directory, use `fsif-convert <mission.fsif> --validate-only`.
+The default run includes the converters, advanced SEXP validator, waypoint checks, fiction viewer, common utilities, agent prompts, and playtest runner. To run the installed mission CLI from another directory, use `fsif-convert <mission.fsif> --validate-only`.
+
+The native FreeSpace Open tests are opt-in. Follow the [runtime setup](Documentation/runtime-playtesting.md), then run `python -m neuralfs_playtest doctor` to check the installation. Set `NEURALFS_RUN_FSO_TESTS=1` to enable the native tests. To run one smoke test in PowerShell:
+
+```powershell
+$env:NEURALFS_RUN_FSO_TESTS = '1'
+python -m pytest tests/test_runtime_playtest.py::test_strange_fires_in_real_game
+```
 
 ## 4. Run a Python syntax check
 
 ```bash
-python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter
+python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter neuralfs_playtest
 ```

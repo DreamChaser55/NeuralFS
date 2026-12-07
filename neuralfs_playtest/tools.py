@@ -96,10 +96,11 @@ def evidence(run):
         if authored.is_file() and digest(authored) == file["sha256"]:
             flow = load_yaml(authored).get("mission_flow", {})
             if "debriefing" in source:
-                result["source_excerpt"] = flow.get("debriefing", {}).get("stages", [])
+                debriefing = flow.get("debriefing") or {}
+                result["source_excerpt"] = debriefing.get("stages") or []
             else:
                 result["source_excerpt"] = [entry for group in ("events", "goals")
-                                            for entry in flow.get(group, []) if entry["name"] in source]
+                                            for entry in (flow.get(group) or []) if entry["name"] in source]
     return result
 
 

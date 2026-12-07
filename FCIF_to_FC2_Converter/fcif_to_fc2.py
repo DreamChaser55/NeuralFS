@@ -236,6 +236,20 @@ class FCIF(BaseModel):
     starting_loadout: StartingLoadout
     missions: List[CampaignMission]
 
+    @field_validator('missions')
+    @classmethod
+    def validate_unique_missions(cls, missions: List[CampaignMission]) -> List[CampaignMission]:
+        seen = set()
+        for mission in missions:
+            name = mission.filename.casefold()
+            if name in seen:
+                raise ValueError(
+                    f"Duplicate campaign mission filename '{mission.filename}'. "
+                    "Mission filenames must be unique regardless of case."
+                )
+            seen.add(name)
+        return missions
+
     @model_validator(mode='after')
     def check_version(self) -> 'FCIF':
         """Reject unsupported FCIF versions."""

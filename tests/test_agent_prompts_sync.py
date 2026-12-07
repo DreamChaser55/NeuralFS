@@ -1,7 +1,7 @@
 """Integrity tests for the Codex skill and parity tests for Zoo Code and OpenCode.
 
 Ensures that:
-- Codex role routes and reference links resolve within the checkout.
+- Codex role names match the routing table and reference links resolve within the checkout.
 - Zoo Code and OpenCode expose the expected four roles.
 - Every ``{file:./...}`` reference in ``opencode.json`` and every ``@/...`` file
   mention in ``VS Code prompts/*.txt`` resolves to an existing file on disk.
@@ -30,36 +30,38 @@ EXPECTED_AGENTS = {
     "single-fsif-mission-editing-agent",
     "runtime-playtesting-agent",
 }
+EXPECTED_CODEX_ROLES = {
+    "FreeSpace Creative Writing Agent",
+    "FSIF/FCIF Writing Agent",
+    "Single FSIF Mission Editing Agent",
+    "Runtime Playtesting Agent",
+}
 
 
 class CodexSkillTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         skill = CODEX_SKILL_PATH.read_text(encoding="utf-8")
-        introduction, *role_parts = re.split(r"^## ([a-z0-9-]+)\n", skill, flags=re.MULTILINE)
+        introduction, *role_parts = re.split(r"^## ([^\n]+)\n", skill, flags=re.MULTILINE)
         cls.codex_roles = list(zip(role_parts[::2], role_parts[1::2]))
         table_rows = [line for line in introduction.splitlines() if line.startswith("|")]
-        cls.codex_route_links = [row.split("|")[-2].strip() for row in table_rows[2:]]
+        cls.codex_route_names = [row.split("|")[-2].strip() for row in table_rows[2:]]
 
-    def test_codex_routes_link_to_each_inline_role_once(self):
-        role_slugs = [slug for slug, _ in self.codex_roles]
-        self.assertTrue(role_slugs, "The Codex skill has no inline roles")
-        self.assertEqual(len(role_slugs), len(set(role_slugs)), "Duplicate Codex role headings")
-        self.assertCountEqual(
-            self.codex_route_links,
-            [f"[`{slug}`](#{slug})" for slug in role_slugs],
-        )
+    def test_codex_routes_name_each_inline_role_once(self):
+        roles = [role for role, _ in self.codex_roles]
+        self.assertCountEqual(roles, EXPECTED_CODEX_ROLES)
+        self.assertCountEqual(self.codex_route_names, roles)
 
     def test_codex_role_links_resolve(self):
-        for slug, section in self.codex_roles:
-            with self.subTest(agent=slug):
+        for role, section in self.codex_roles:
+            with self.subTest(agent=role):
                 references = re.findall(r"\[[^\]\n]+\]\(<([^>\n]+)>\)", section)
-                self.assertTrue(references, f"{slug} is missing its reading links")
-                if slug == "runtime-playtesting-agent":
+                self.assertTrue(references, f"{role} is missing its reading links")
+                if role == "Runtime Playtesting Agent":
                     self.assertEqual(references, [f"../../../{COCKPIT_REL_PATH}"])
                 for reference in references:
                     target = CODEX_SKILL_PATH.parent / reference
-                    self.assertTrue(target.is_file(), f"{slug} references missing file: {reference}")
+                    self.assertTrue(target.is_file(), f"{role} references missing file: {reference}")
 
 
 class AgentPromptSyncTests(unittest.TestCase):

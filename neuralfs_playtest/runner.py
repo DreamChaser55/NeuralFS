@@ -15,7 +15,7 @@ from pathlib import Path
 import yaml
 
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
-from .protocol import EXIT_CODES, cache, evaluate, matches, records, replay_rules, save_json, submit
+from .protocol import EXIT_CODES, assertion_window, cache, evaluate, matches, records, replay_rules, save_json, submit
 
 ASSETS = Path(__file__).parent
 PROFILE_MODS = ["fsport-mediavps-4.7.2", "fsport-3.7.3", "MVPS-4.7.3", "MjnMHs-1.7.3"]
@@ -36,11 +36,15 @@ def load_yaml(path):
 def briefing_markers(mission, allowed):
     """Only mark navigation symbols on a stage whose text FSO actually delivers."""
     chart = {}
-    for stage in mission.get("mission_flow", {}).get("briefing", {}).get("stages", []):
-        text = stage.get("text", "")
-        labels = [icon["label"] for icon in stage.get("icons", [])
-                  if icon.get("icon_type", "").lower() in ("waypoint", "jump node")
-                  and (allowed is None or icon.get("label") in allowed) and icon["label"] in text]
+    briefing = mission.get("mission_flow", {}).get("briefing") or {}
+    for stage in briefing.get("stages") or []:
+        text = stage["text"]
+        labels = []
+        for icon in stage.get("icons") or []:
+            label = icon.get("label")
+            if (label and label in text and (allowed is None or label in allowed)
+                    and icon["icon_type"].lower() in ("waypoint", "jump node")):
+                labels.append(label)
         if labels:
             chart[text] = labels
     return chart
@@ -189,6 +193,7 @@ def case_policy(opts, run, src):
             or not isinstance(check.get("expect", check.get("forbid")), dict)
             or check.get("on_miss", "mission assertion failed") not in ("mission assertion failed", "inconclusive")):
             raise ValueError("Each assertion needs a name, source, after, and one expected or forbidden condition")
+        assertion_window(check)
     return case, spec.get("markers", []), sample_seconds, watched, rules, checks, spec_file, snapshot
 
 
@@ -243,16 +248,17 @@ def setup_run(opts, run, info):
     info["files"] = {}
     for path in paths:
         authored = Path(opts.variant).resolve(strict=True) if opts.variant and path == src else path
+        dest = data / "missions" / path.with_suffix(".fs2").name
+        convert(authored, dest, run / "converter.log", authored != path)
         parsed = load_yaml(authored)
         key = path.stem.lower()
         player_ship[key] = parsed["player_setup"]["start_ship"]
         charts[key] = briefing_markers(parsed, markers)
-        stage_defs = parsed.get("mission_flow", {}).get("debriefing", {}).get("stages", [])
+        debriefing = parsed["mission_flow"].get("debriefing") or {}
+        stage_defs = debriefing.get("stages") or []
         stages[key] = [bool(ops) and all(op in READ_ONLY for op in ops) for ops in
                        (re.findall(r"\(\s*([^\s()]+)", str(s.get("display_condition", "( true )")))
                         for s in stage_defs)]
-        dest = data / "missions" / path.with_suffix(".fs2").name
-        convert(authored, dest, run / "converter.log", authored != path)
         stage_assets(path, data, parsed)
         info["files"][path.name] = {"source": str(authored), "sha256": digest(authored), "generated": digest(dest)}
     config = {"run": info["run"], "player": player_ship, "charts": charts,
