@@ -1,7 +1,7 @@
 """Integrity tests for the Codex skill and parity tests for Zoo Code and OpenCode.
 
 Ensures that:
-- Codex role names match the routing table and reference links resolve within the checkout.
+- Codex routes target their workflows and reference links resolve within the checkout.
 - Zoo Code and OpenCode expose the expected four roles.
 - Every ``{file:./...}`` reference in ``opencode.json`` and every ``@/...`` file
   mention in ``VS Code prompts/*.txt`` resolves to an existing file on disk.
@@ -24,44 +24,63 @@ CODEX_SKILL_PATH = REPO_ROOT / ".agents" / "skills" / "neuralfs" / "SKILL.md"
 GUIDE_REL_PATH = "Documentation/agent-self-criticism-guide.md"
 COCKPIT_REL_PATH = "Documentation/playtest-cockpit.md"
 OPENCODE_INCLUDE = re.compile(r"\{file:\./([^}\n]+)\}")
+MARKDOWN_LINK = re.compile(r"\[([^\]\n]+)\]\((?:<([^>\n]+)>|([^)\s]+))\)")
 EXPECTED_AGENTS = {
     "freespace-creative-writing-agent",
     "fsif-fcif-writing-agent",
     "single-fsif-mission-editing-agent",
     "runtime-playtesting-agent",
 }
-EXPECTED_CODEX_ROLES = {
-    "FreeSpace Creative Writing Agent",
-    "FSIF/FCIF Writing Agent",
-    "Single FSIF Mission Editing Agent",
-    "Runtime Playtesting Agent",
+EXPECTED_CODEX_ROUTES = {
+    "FreeSpace Creative Writing Agent": "references/design.md",
+    "FSIF/FCIF Writing Agent": "references/campaign-writing.md",
+    "Single FSIF Mission Editing Agent": "references/standalone-editing.md",
+    "Runtime Playtesting Agent": "#runtime-playtesting-agent",
 }
+
+
+def markdown_links(markdown):
+    return [(label, delimited or bare) for label, delimited, bare in MARKDOWN_LINK.findall(markdown)]
 
 
 class CodexSkillTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        skill = CODEX_SKILL_PATH.read_text(encoding="utf-8")
-        introduction, *role_parts = re.split(r"^## ([^\n]+)\n", skill, flags=re.MULTILINE)
-        cls.codex_roles = list(zip(role_parts[::2], role_parts[1::2]))
-        table_rows = [line for line in introduction.splitlines() if line.startswith("|")]
-        cls.codex_route_names = [row.split("|")[-2].strip() for row in table_rows[2:]]
+        cls.skill = CODEX_SKILL_PATH.read_text(encoding="utf-8")
 
-    def test_codex_routes_name_each_inline_role_once(self):
-        roles = [role for role, _ in self.codex_roles]
-        self.assertCountEqual(roles, EXPECTED_CODEX_ROLES)
-        self.assertCountEqual(self.codex_route_names, roles)
+    def test_codex_routes_link_to_each_workflow_once(self):
+        introduction = self.skill.split("\n## ", maxsplit=1)[0]
+        table_rows = [line for line in introduction.splitlines() if line.startswith("|")][2:]
+        role_cells = [row.split("|")[-2] for row in table_rows]
+        self.assertEqual(len(role_cells), len(EXPECTED_CODEX_ROUTES))
+        self.assertCountEqual(markdown_links("\n".join(role_cells)), EXPECTED_CODEX_ROUTES.items())
 
-    def test_codex_role_links_resolve(self):
-        for role, section in self.codex_roles:
-            with self.subTest(agent=role):
-                references = re.findall(r"\[[^\]\n]+\]\(<([^>\n]+)>\)", section)
-                self.assertTrue(references, f"{role} is missing its reading links")
-                if role == "Runtime Playtesting Agent":
-                    self.assertEqual(references, [f"../../../{COCKPIT_REL_PATH}"])
-                for reference in references:
-                    target = CODEX_SKILL_PATH.parent / reference
-                    self.assertTrue(target.is_file(), f"{role} references missing file: {reference}")
+    def test_codex_skill_links_resolve(self):
+        references = CODEX_SKILL_PATH.parent / "references"
+        for source in [CODEX_SKILL_PATH, *sorted(references.glob("*.md"))]:
+            content = source.read_text(encoding="utf-8")
+            for _, link in markdown_links(content):
+                with self.subTest(source=source.name, link=link):
+                    path, _, fragment = link.partition("#")
+                    target = (source.parent / path).resolve() if path else source
+                    self.assertTrue(target.is_relative_to(REPO_ROOT), f"Link leaves checkout: {link}")
+                    self.assertTrue(target.is_file(), f"Missing file: {target}")
+                    if fragment:
+                        headings = re.findall(
+                            r"^#{1,6} (.+)$", target.read_text(encoding="utf-8"), flags=re.MULTILINE
+                        )
+                        anchors = [
+                            re.sub(r"[^\w -]", "", title).lower().replace(" ", "-")
+                            for title in headings
+                        ]
+                        self.assertIn(fragment, anchors)
+
+    def test_cockpit_guide_is_the_only_reading_before_flight_review(self):
+        _, _, pilot = self.skill.partition("\n## Runtime Playtesting Agent\n")
+        before_review, heading, _ = pilot.partition("\n### After flight\n")
+        self.assertTrue(heading, "Pilot instructions must distinguish flight from post-flight review")
+        targets = [(CODEX_SKILL_PATH.parent / link).resolve() for _, link in markdown_links(before_review)]
+        self.assertEqual(targets, [REPO_ROOT / COCKPIT_REL_PATH])
 
 
 class AgentPromptSyncTests(unittest.TestCase):
