@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import pytest
+import yaml
 
 try:
     import tomllib
@@ -314,3 +315,54 @@ def test_strange_fires_in_real_game(tmp_path):
     assert any(r["kind"] == "event" and r["name"] == "Alpha1Safe" for r in diagnostic)
     public, _ = records(cache(out) / "cockpit.jsonl")
     assert all(r["kind"] != "event" for r in public)
+
+
+@pytest.mark.skipif(os.environ.get("NEURALFS_RUN_FSO_TESTS") != "1", reason="requires the local FSO installation")
+@pytest.mark.parametrize(("jump_time", "available"), [(5, False), (30, True)], ids=["early", "late"])
+def test_conditional_campaign_grant_in_real_game(tmp_path, jump_time, available):
+    fixture = ROOT / "campaigns/Demo_campaigns/fsif/demo_m01.fsif"
+    text = fixture.read_text(encoding="utf-8")
+    sources = tmp_path / "fsif"
+    sources.mkdir()
+    first = sources / "unlock_first.fsif"
+    first.write_text(text.replace("mission_flow:\n", """\
+mission_flow:
+  events:
+    - name: Late grant
+      formula: |
+        ( when ( has-time-elapsed 25 ) ( allow-ship "GTF Valkyrie" ) )
+"""), encoding="utf-8")
+    (sources / "unlock_next.fsif").write_text(text.replace("entities:\n", """\
+  additional_ship_choices:
+    - {class: GTF Valkyrie, count: 1}
+entities:
+"""), encoding="utf-8")
+    campaign = tmp_path / "unlock_check.fcif"
+    campaign.write_text("""\
+fcif_version: "1.0"
+campaign: {name: Unlock Check, description: Verify a conditional grant.}
+starting_loadout:
+  ships: [GTF Apollo]
+  weapons: [ML-16 Laser, Avenger, MX-50]
+missions:
+  - {filename: unlock_first.fs2, success_goal: Complete Training}
+  - {filename: unlock_next.fs2, success_goal: Complete Training}
+""", encoding="utf-8")
+    case = {
+        "assignment": "Jump at the scheduled time.", "mission_timeout": 65, "next_ship": "GTF Valkyrie",
+        "rules": [{"when": {"kind": "cockpit", "time__gte": jump_time},
+                   "do": {"action": "jump", "stop": "warp initiated"}}],
+        "checks": [{"name": "Reach debriefing", "source": "mission_flow.goals",
+                    "after": {"kind": "warp_request"}, "expect": {"kind": "debrief"}}],
+        "campaign_checks": [{"name": "The next briefing has the expected unlock", "source": "Late grant",
+                             "after": {"kind": "handoff", "mission": "unlock_next"},
+                             "expect": {"kind": "selectable_ship", "name": "GTF Valkyrie",
+                                        "unlocked": available, "available": available}}],
+    }
+    first.with_suffix(".playtest.yaml").write_text(yaml.safe_dump({"cases": {"unlock": case}}), encoding="utf-8")
+    out = tmp_path / "flight"
+    code = main(["run", str(first), "--case", "unlock", "--campaign", str(campaign),
+                 "--speed", "4", "--output", str(out)])
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert code == 0, result.get("reason") or result.get("first_unmet")
+    assert "has only conditional grants" in (out / "converter.log").read_text(encoding="utf-8")

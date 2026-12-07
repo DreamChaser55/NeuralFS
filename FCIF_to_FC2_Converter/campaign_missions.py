@@ -7,9 +7,10 @@ from typing import Optional
 import yaml
 from pydantic import BaseModel, Field
 
-from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser
 from FSIF_to_FS2_Converter.data_models import AudioSettingsInput, PlayerSetupInput, ShipInput, ShipTemplateInput
 from common.fs_data import PLAYER_START_WING_NAMES
+
+from .campaign_unlocks import Unlock, analyze_unlocks
 
 
 class _PlayerSetup(PlayerSetupInput):
@@ -88,33 +89,18 @@ class MissionData(BaseModel):
                 names.update(f"{wing.name} {index}" for index in range(1, wing.count + 1))
         return names
 
-    def event_unlocks(self):
-        parser = SexpParser()
-        flow = self.mission_flow or _Flow()
-        for index, event in enumerate(flow.events or []):
-            if event.formula is None:
-                continue
-            try:
-                root, = parser.parse_field(event.formula)
-            except SyntaxError as exc:
-                raise ValueError(f"mission_flow.events[{index}].formula: {exc}") from exc
-            for node in root.walk():
-                if node.is_list and node.text in ("allow-ship", "allow-weapon"):
-                    if len(node.children) != 1 or node.children[0].is_list:
-                        raise ValueError(f"mission_flow.events[{index}].formula: {node.text} needs one item name")
-                    yield event.name or f"(unnamed, index {index})", node.text, node.children[0].text
-
 
 @dataclass
 class MissionFile:
     path: Path
     data: Optional[MissionData] = None
-    unlocks: list = field(default_factory=list)
+    unlocks: list[Unlock] = field(default_factory=list)
+    guaranteed_unlocks: set[tuple[str, str]] = field(default_factory=set)
     error: str = ""
     unavailable: bool = False
 
     @classmethod
-    def read(cls, path):
+    def read(cls, path, advance=(None, None, None)):
         try:
             raw = yaml.safe_load(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
@@ -125,6 +111,8 @@ class MissionFile:
             return cls(path, error=f"'{path}' did not parse as a YAML mapping", unavailable=True)
         try:
             data = MissionData.model_validate(raw)
-            return cls(path, data, list(data.event_unlocks()))
+            flow = data.mission_flow or _Flow()
+            guaranteed, unlocks = analyze_unlocks(flow.events or [], flow.goals or [], advance)
+            return cls(path, data, unlocks=unlocks, guaranteed_unlocks=guaranteed)
         except ValueError as exc:
             return cls(path, error=f"'{path}': {exc}")

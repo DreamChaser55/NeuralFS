@@ -6,7 +6,7 @@ import yaml
 from FCIF_to_FC2_Converter.fcif_to_fc2 import process_campaign
 
 
-def campaign(tmp_path, first, second):
+def campaign(tmp_path, first, second, *, advance=None, starting_loadout=None):
     mission_dir = tmp_path / "fsif"
     mission_dir.mkdir(exist_ok=True)
     for name, mission in [("first", first), ("second", second)]:
@@ -14,8 +14,8 @@ def campaign(tmp_path, first, second):
     path = tmp_path / "campaign.fcif"
     path.write_text(yaml.safe_dump({
         "fcif_version": "1.0", "campaign": {"name": "Test", "description": "Test"},
-        "starting_loadout": {"ships": [], "weapons": []},
-        "missions": [{"filename": "first.fs2"}, {"filename": "second.fs2"}],
+        "starting_loadout": starting_loadout or {},
+        "missions": [{"filename": "first.fs2", **(advance or {})}, {"filename": "second.fs2"}],
     }), encoding="utf-8")
     return process_campaign(path, validate_only=True)
 
@@ -35,6 +35,99 @@ def test_only_event_actions_grant_items_to_later_missions(tmp_path, caplog):
     assert len(audits) == 1 and "'Unlock' grants allow-weapon: Hornet" in audits[0]
     first.update(second)
     assert not campaign(tmp_path, first, second)
+
+
+@pytest.mark.parametrize("formula", [
+    "( when ( false ) {grant} )",
+    "( when ( true ) ( every-time ( and ( true ) ( not ( true ) ) ) {grant} ) )",
+    "( cond ( ( true ) ( do-nothing ) ) ( ( true ) {grant} ) )",
+    "( if-then-else ( false ) {grant} ( do-nothing ) )",
+    '( when ( is-event-true-delay "Never" 0 ) {grant} )',
+])
+def test_unreachable_grants_do_not_cover_later_loadouts(tmp_path, caplog, formula):
+    first = {"mission_flow": {"events": [
+        {"name": "Never", "formula": "( when ( false ) ( do-nothing ) )"},
+        {"name": "Unlock", "formula": formula.format(grant='( allow-weapon "Hornet" )')},
+    ]}}
+    second = {"player_setup": {"additional_weapons": ["Hornet"]}}
+    assert not campaign(tmp_path, first, second)
+    assert "second.fsif" in caplog.text
+    assert "Grant for 'Hornet' is unreachable on the advance path in 'first.fsif' event 'Unlock'" in caplog.text
+
+
+@pytest.mark.parametrize(("advance", "conditional"), [
+    ({}, True),
+    ({"success_event": "Release"}, False),
+    ({"success_goal": "Ready"}, False),
+    ({"success_goal": "Either"}, True),
+])
+def test_loadout_coverage_follows_the_advance_condition(tmp_path, caplog, advance, conditional):
+    first = {"mission_flow": {
+        "events": [
+            {"name": "Unlock", "formula": '( when ( has-time-elapsed 20 ) ( allow-ship "GTF Valkyrie" ) )'},
+            {"name": "Release", "formula": '( when ( is-event-true-delay "Unlock" 0 ) ( do-nothing ) )'},
+        ],
+        "goals": [
+            {"name": "Ready", "formula": '( is-event-true-delay "Release" 0 )'},
+            {"name": "Either", "formula": '( or ( is-event-true-delay "Release" 0 ) ( has-time-elapsed 5 ) )'},
+        ],
+    }}
+    second = {"player_setup": {"additional_ship_choices": [{"class": "GTF Valkyrie", "count": 1}]}}
+    assert campaign(tmp_path, first, second, advance=advance)
+    assert ("has only conditional grants in 'first.fsif' event 'Unlock'" in caplog.text) is conditional
+
+
+def test_alternative_advancing_events_can_each_cover_the_same_item(tmp_path, caplog):
+    first = {"mission_flow": {
+        "events": [
+            {"name": "Left", "formula": '( when ( has-time-elapsed 5 ) ( allow-weapon "Hornet" ) )'},
+            {"name": "Right", "formula": '( when ( has-time-elapsed 15 ) ( allow-weapon "Hornet" ) )'},
+        ],
+        "goals": [{"name": "Ready", "formula": '( or ( is-event-true "Left" ) ( is-event-true "Right" ) )'}],
+    }}
+    second = {"player_setup": {"additional_weapons": ["Hornet"]}}
+    assert campaign(tmp_path, first, second, advance={"success_goal": "Ready"})
+    assert "has only conditional grants" not in caplog.text
+
+
+def test_advance_event_does_not_prove_a_nested_runtime_branch(tmp_path, caplog):
+    first = {"mission_flow": {"events": [{"name": "Release", "formula": """
+        ( when ( has-time-elapsed 20 )
+          ( when ( has-departed-delay 0 "Transport" ) ( allow-weapon "Hornet" ) )
+        )
+    """}]}}
+    second = {"player_setup": {"additional_weapons": ["Hornet"]}}
+    assert campaign(tmp_path, first, second, advance={"success_event": "Release"})
+    assert "has only conditional grants" in caplog.text
+    caplog.clear()
+    assert campaign(tmp_path, first, second, advance={"success_event": "Release"},
+                    starting_loadout={"weapons": ["Hornet"]})
+    assert "has only conditional grants" not in caplog.text
+
+
+@pytest.mark.parametrize("reset_source", [None, "event", "goal"])
+def test_failure_event_cannot_supply_a_grant_from_its_success_actions(tmp_path, caplog, reset_source):
+    flow = {"events": [{"name": "Unlock", "formula": '( when ( has-time-elapsed 5 ) ( allow-weapon "Hornet" ) )'}]}
+    if reset_source == "event":
+        flow["events"].append({"name": "Reset", "formula": '( when ( has-time-elapsed 10 ) ( reset-event "Unlock" ) )'})
+    elif reset_source == "goal":
+        flow["goals"] = [{"name": "Reset", "formula": """
+            ( functional-when ( true ) ( false ) ( has-time-elapsed 10 ) ( reset-event "Unlock" ) )
+        """}]
+    second = {"player_setup": {"additional_weapons": ["Hornet"]}}
+    passed = campaign(tmp_path, {"mission_flow": flow}, second, advance={"failure_event": "Unlock"})
+    assert passed is (reset_source is not None)
+    assert ("has only conditional grants" in caplog.text) is passed
+
+
+def test_failure_goal_blocks_grants_that_require_its_success(tmp_path, caplog):
+    first = {"mission_flow": {
+        "goals": [{"name": "Recover", "formula": "( has-time-elapsed 5 )"}],
+        "events": [{"name": "Unlock", "formula": '( when ( is-goal-true-delay "Recover" 0 ) ( allow-weapon "Hornet" ) )'}],
+    }}
+    second = {"player_setup": {"additional_weapons": ["Hornet"]}}
+    assert not campaign(tmp_path, first, second, advance={"failure_goal": "Recover"})
+    assert "Grant for 'Hornet' is unreachable" in caplog.text
 
 
 def test_starting_wing_team_limits_loadout_check(tmp_path):

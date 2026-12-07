@@ -2,6 +2,7 @@ import argparse
 import sys
 import yaml
 import logging
+from collections import defaultdict
 from pathlib import Path
 from typing import List, Optional
 from pydantic import BaseModel, Field, ConfigDict, ValidationError, field_validator, model_validator
@@ -448,45 +449,17 @@ def write_fc2(fcif: FCIF, output_path: Path):
 # --- Campaign Loadout Check ---
 
 def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path, sources=None) -> bool:
-    """Verify that all player ships and weapons are unlocked before they are used.
+    """Check required loadouts against starting equipment and earlier grants.
 
-    For each mission in the campaign, the function:
-
-    1. Infers the path to the corresponding ``.fsif`` file as
-       ``<fcif_dir>/fsif/<mission_stem>.fsif``.
-    2. Reads and validates the FSIF fields used by campaign checks.
-    3. Collects every ship class and weapon reachable by the player in that
-       mission, drawn from:
-       - Friendly *Alpha*, *Beta*, and *Gamma* wings (the only wings shown on
-         the FSO loadout screen) and their templates.
-       - ``player_setup.additional_ship_choices[*].class``.
-       - ``player_setup.additional_weapons[*]``.
-       - The standalone ship named by ``player_setup.start_ship``, if it
-         exists in ``entities.ships``.
-    4. Checks that each discovered ship class and weapon is present in the
-       cumulative *allowed* set (initialized from ``fcif.starting_loadout``
-       and grown by any ``allow-ship``/``allow-weapon`` SEXPs found in
-       previously processed missions).
-    5. Adds grants from parsed event actions to the allowed set for later missions.
-
-    File-not-found and parse failures for a mission's FSIF are **non-fatal**:
-    a WARNING is logged and that mission is skipped.  An actual loadout
-    violation (a ship or weapon used but not yet unlocked) is **fatal**: an
-    ERROR is logged and the function returns ``False`` immediately.
-
-    Args:
-        fcif:       Validated ``FCIF`` model containing ``starting_loadout``
-                    and the ordered ``missions`` list.
-        input_path: Path to the ``.fcif`` file being converted; used to
-                    resolve the sibling ``fsif/`` directory.
-
-    Returns:
-        ``True`` if all reachable player ships and weapons are unlocked by the
-        time each mission is reached, or if every mission's FSIF is skipped
-        (missing/unreadable).  ``False`` if any loadout violation is found.
+    A required item with only conditional grants produces a warning. A
+    required item without a possible grant produces an error. Missing or
+    unreadable FSIF files still produce a warning and are skipped.
     """
-    allowed_ships = set(fcif.starting_loadout.ships)
-    allowed_weapons = set(fcif.starting_loadout.weapons)
+    guaranteed = {("allow-ship", ship) for ship in fcif.starting_loadout.ships}
+    guaranteed.update(("allow-weapon", weapon) for weapon in fcif.starting_loadout.weapons)
+    conditional = defaultdict(list)
+    unreachable = defaultdict(list)
+    has_conditional_requirements = False
 
     if sources is None:
         sources = _read_sources(fcif, input_path)
@@ -498,11 +471,21 @@ def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path, sources=None)
         if source.error:
             logger.error("Campaign loadout check failed: %s", source.error)
             return False
-        mission_player_ships, mission_player_weapons = source.data.player_loadout()
-
-        # 2. Validate
-        missing_ships = sorted(mission_player_ships - allowed_ships)
-        missing_weapons = sorted(mission_player_weapons - allowed_weapons)
+        ships, weapons = source.data.player_loadout()
+        required = {("allow-ship", ship) for ship in ships}
+        required.update(("allow-weapon", weapon) for weapon in weapons)
+        unproven = required - guaranteed
+        for key in sorted(unproven & conditional.keys()):
+            has_conditional_requirements = True
+            logger.warning(
+                "Campaign loadout check: '%s' needs '%s', which has only conditional grants in %s. "
+                "Tie the grant to the advance condition, add it to 'starting_loadout', or verify its "
+                "availability on advancing routes in FreeSpace Open.",
+                fsif_path.name, key[1], ", ".join(conditional[key]),
+            )
+        missing = sorted(unproven - conditional.keys())
+        missing_ships = [item for op, item in missing if op == "allow-ship"]
+        missing_weapons = [item for op, item in missing if op == "allow-weapon"]
 
         if missing_ships or missing_weapons:
             error_msg = f"Campaign loadout check failed in mission '{fsif_path.name}':\n"
@@ -514,21 +497,30 @@ def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path, sources=None)
                 error_msg += "  The following player weapon(s) were used but not granted:\n"
                 for w in missing_weapons:
                     error_msg += f"    - \"{w}\"\n"
+            for key in missing:
+                if key in unreachable:
+                    error_msg += (f"  Grant for '{key[1]}' is unreachable on the advance path in "
+                                  f"{', '.join(unreachable[key])}.\n")
             error_msg += "Actionable advice: Add them to 'starting_loadout' in the FCIF or grant them via 'allow-ship'/'allow-weapon' SEXP in a previous mission."
             logger.error(error_msg)
             return False
 
-        for _, operator, item in source.unlocks:
-            allowed = allowed_ships if operator == "allow-ship" else allowed_weapons
-            allowed.add(item)
+        guaranteed.update(source.guaranteed_unlocks)
+        for grant in source.unlocks:
+            locations = conditional if grant.reachable else unreachable
+            locations[grant.operator, grant.item].append(f"'{fsif_path.name}' event '{grant.event}'")
 
-    logger.info("Campaign loadout check passed: all player ships and weapons are covered.")
+    if has_conditional_requirements:
+        logger.info("Campaign loadout check passed with conditional unlocks to verify.")
+    else:
+        logger.info("Campaign loadout check passed: all player ships and weapons are covered.")
     return True
 
 
 def _read_sources(fcif: FCIF, input_path: Path):
     directory = input_path.parent / "fsif"
-    return [MissionFile.read(directory / Path(mission.filename).with_suffix(".fsif")) for mission in fcif.missions]
+    return [MissionFile.read(directory / Path(mission.filename).with_suffix(".fsif"),
+                             _get_advance_condition_reference(mission)) for mission in fcif.missions]
 
 
 def _get_advance_condition_reference(mission: 'CampaignMission'):
@@ -675,12 +667,18 @@ def check_campaign_consistency(fcif: FCIF, input_path: Path, sources=None):
             provider = audio.tts_provider.strip().lower()
             if provider in {"google", "elevenlabs", "inworld"}:
                 providers_by_type.setdefault(provider, []).append(source.path.name)
-        by_event = {}
-        for event, operator, item in source.unlocks:
-            by_event.setdefault(event, []).append(f"{operator}: {item}")
-        for event, grants in by_event.items():
-            logger.info("Campaign unlock audit: '%s' event '%s' grants %s. Verify this event executes on every advance path.",
-                        source.path.name, event, ", ".join(grants))
+        by_event = defaultdict(list)
+        for grant in source.unlocks:
+            if not grant.reachable:
+                coverage = "unreachable on advancement"
+            elif (grant.operator, grant.item) in source.guaranteed_unlocks:
+                coverage = "item covered on advancement"
+            else:
+                coverage = "conditional on advancement"
+            by_event[grant.event, coverage].append(f"{grant.operator}: {grant.item}")
+        for (event, coverage), grants in by_event.items():
+            logger.info("Campaign unlock audit: '%s' event '%s' grants %s (%s).",
+                        source.path.name, event, ", ".join(grants), coverage)
 
     # Emit TTS provider mismatch warning if multiple real providers are mixed
     if len(providers_by_type) > 1:

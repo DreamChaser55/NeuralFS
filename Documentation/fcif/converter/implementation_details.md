@@ -162,15 +162,16 @@ The converter iterates through all missions sequentially, parsing the FSIF YAML 
 - **Primary weapons** from `weapons.primary` lists on the extracted ships and their templates, as well as `player_setup.additional_weapons`.
 - **Secondary weapons** from `weapons.secondary` lists on the extracted ships and their templates, as well as `player_setup.additional_weapons`.
 
-The collected sets are compared against the running "allowed" sets (initialized with `starting_loadout`).
-After checking the current mission, the converter parses event formulas and adds each `allow-ship` and `allow-weapon` action to the allowed sets for later missions. The audit identifies the event containing each grant. Comments, quoted arguments and narrative text do not grant equipment.
+The converter compares each mission's loadout with `starting_loadout` and grants from preceding missions. It reads event actions with the SEXP parser and follows literal booleans, `when` guards, `if-then-else` branches, and ordered `cond` clauses. It traces positive event and goal dependencies from the FCIF advance condition. If advancement requires at least one of several events that each grant the same item, the item is covered even when the particular event can vary.
+
+A later mission can rely on a grant when the analysis proves that the item is awarded on every normal advancing sortie. A `when` event that must fail on advancement cannot contribute its success actions when the event cannot be reset. A runtime predicate or state reset can leave coverage conditional. Native verification can check those paths, including timing and the loadout actually offered at the next briefing. The analysis covers normal advancement and leaves manual mission skips and script-driven state changes to playtesting. [Runtime playtesting](../../runtime-playtesting.md#author-a-scenario)
 
 ### Output
 
 - If the inferred `.fsif` file for a mission is missing, unreadable, or does not parse as a YAML mapping, a `[WARNING]` is emitted and that mission is skipped — this is non-fatal and does not abort conversion.
 - Malformed fields in a readable mission are errors. The diagnostic includes the source mission and the field path.
-- If an un-granted ship or weapon is used by the player in a mission whose FSIF was successfully parsed, an `[ERROR]` is emitted listing the missing items and providing actionable advice. The conversion process returns `False` and aborts.
-- If all player ships and weapons are covered across every parsed mission, an `[INFO]` confirmation is printed and the conversion proceeds.
+- If a required ship or weapon has no reachable earlier grant and is absent from `starting_loadout`, an `[ERROR]` lists the missing item and any unreachable grant events. Conversion stops.
+- If a required item has only conditional grants, a `[WARNING]` lists the item and grant events. Conversion proceeds so the handoff can be checked in FreeSpace Open.
 
 ## Cross-Mission Consistency Checks & Unlock Audit
 
@@ -178,7 +179,7 @@ After the fatal reference and loadout checks pass, `check_campaign_consistency()
 
 1. **TTS Provider Consistency (`[WARNING]`)**: Collects all real `audio.tts_provider` values (`google`, `elevenlabs`, `inworld`; ignoring omitted/`none`) across campaign missions. If more than one real provider is mixed in the same campaign, emits a warning listing each provider and its missions.
 2. **Red-Alert Carry Parity (`[WARNING]`)**: For every mission (after the first) carrying the `red_alert` mission flag, compares the names of individual ships with the effective `red-alert-carry` flag, including members expanded from wing templates (for example `Alpha 1` and `Alpha 2`), against the immediately preceding mission. Warns if a `red_alert` mission has no `red-alert-carry` entries or references `red-alert-carry` names not also flagged in the preceding mission.
-3. **Unlock-Event Audit (`[INFO]`)**: Logs which event grants each `allow-ship` or `allow-weapon` token in every mission so authors and AI agents can verify that every required unlock executes on the mission's advance path rather than an optional branch.
+3. **Unlock-Event Audit (`[INFO]`)** identifies grant events and marks whether the item is covered, conditional, or unreachable on advancement.
 
 ## Validation-Only (Log-Only) Mode
 
