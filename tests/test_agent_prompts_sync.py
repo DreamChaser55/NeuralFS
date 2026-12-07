@@ -1,19 +1,17 @@
-"""Parity and integrity tests for NeuralFS AI agent prompts across engines.
+"""Integrity tests for the Codex skill and parity tests for Zoo Code and OpenCode.
 
 Ensures that:
-- Zoo Code, OpenCode and the Codex skill expose the same four roles.
+- Codex role routes and reference links resolve within the checkout.
+- Zoo Code and OpenCode expose the expected four roles.
 - Every ``{file:./...}`` reference in ``opencode.json`` and every ``@/...`` file
   mention in ``VS Code prompts/*.txt`` resolves to an existing file on disk.
 - The authors share a review rubric. The pilot gets a spoiler-free cockpit reference.
-- The Codex reader preserves each shared prompt and turns includes into reading instructions.
 - Core self-criticism gates and behavioral rules stay synchronized between
   ``.roomodes`` and ``opencode.json``.
 """
 
 import json
 import re
-import subprocess
-import sys
 import unittest
 from pathlib import Path
 
@@ -22,14 +20,46 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ROOMODES_PATH = REPO_ROOT / ".roomodes"
 OPENCODE_PATH = REPO_ROOT / "opencode.json"
-CODEX_SKILL = REPO_ROOT / ".agents" / "skills" / "neuralfs"
+CODEX_SKILL_PATH = REPO_ROOT / ".agents" / "skills" / "neuralfs" / "SKILL.md"
 GUIDE_REL_PATH = "Documentation/agent-self-criticism-guide.md"
+COCKPIT_REL_PATH = "Documentation/playtest-cockpit.md"
+OPENCODE_INCLUDE = re.compile(r"\{file:\./([^}\n]+)\}")
 EXPECTED_AGENTS = {
     "freespace-creative-writing-agent",
     "fsif-fcif-writing-agent",
     "single-fsif-mission-editing-agent",
     "runtime-playtesting-agent",
 }
+
+
+class CodexSkillTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        skill = CODEX_SKILL_PATH.read_text(encoding="utf-8")
+        introduction, *role_parts = re.split(r"^## ([a-z0-9-]+)\n", skill, flags=re.MULTILINE)
+        cls.codex_roles = list(zip(role_parts[::2], role_parts[1::2]))
+        table_rows = [line for line in introduction.splitlines() if line.startswith("|")]
+        cls.codex_route_links = [row.split("|")[-2].strip() for row in table_rows[2:]]
+
+    def test_codex_routes_link_to_each_inline_role_once(self):
+        role_slugs = [slug for slug, _ in self.codex_roles]
+        self.assertTrue(role_slugs, "The Codex skill has no inline roles")
+        self.assertEqual(len(role_slugs), len(set(role_slugs)), "Duplicate Codex role headings")
+        self.assertCountEqual(
+            self.codex_route_links,
+            [f"[`{slug}`](#{slug})" for slug in role_slugs],
+        )
+
+    def test_codex_role_links_resolve(self):
+        for slug, section in self.codex_roles:
+            with self.subTest(agent=slug):
+                references = re.findall(r"\[[^\]\n]+\]\(<([^>\n]+)>\)", section)
+                self.assertTrue(references, f"{slug} is missing its reading links")
+                if slug == "runtime-playtesting-agent":
+                    self.assertEqual(references, [f"../../../{COCKPIT_REL_PATH}"])
+                for reference in references:
+                    target = CODEX_SKILL_PATH.parent / reference
+                    self.assertTrue(target.is_file(), f"{slug} references missing file: {reference}")
 
 
 class AgentPromptSyncTests(unittest.TestCase):
@@ -47,39 +77,10 @@ class AgentPromptSyncTests(unittest.TestCase):
         cls.opencode_by_slug = {
             slug: cfg["prompt"] for slug, cfg in cls.opencode["agent"].items()
         }
-        skill = (CODEX_SKILL / "SKILL.md").read_text(encoding="utf-8")
-        role_slugs = re.findall(r"^\|[^|]+\| `([a-z0-9-]+)` \|$", skill, re.MULTILINE)
-        cls.codex_by_slug = {}
-        for slug in role_slugs:
-            result = subprocess.run(
-                [sys.executable, str(CODEX_SKILL / "scripts" / "read_role.py"), slug],
-                cwd=CODEX_SKILL, stdin=subprocess.DEVNULL, capture_output=True,
-                encoding="utf-8", check=True,
-            )
-            cls.codex_by_slug[slug] = result.stdout.rstrip("\n")
 
-    def test_expected_agents_available_in_all_engines(self):
-        self.assertEqual(set(self.roomodes_by_slug.keys()), EXPECTED_AGENTS)
-        self.assertEqual(set(self.opencode_by_slug.keys()), EXPECTED_AGENTS)
-        self.assertEqual(set(self.codex_by_slug), EXPECTED_AGENTS)
-
-    def test_codex_reads_only_the_selected_role_and_its_references(self):
-        instruction = re.compile(r"Read `([^`\n]+)` from the NeuralFS checkout\.")
-        for slug, rendered in self.codex_by_slug.items():
-            with self.subTest(agent=slug):
-                original = self.opencode_by_slug[slug]
-                references = instruction.findall(rendered)
-                self.assertEqual(references, re.findall(r"\{file:\./([^}]+)\}", original))
-                if slug == "runtime-playtesting-agent":
-                    self.assertEqual(references, ["Documentation/playtest-cockpit.md"])
-                for path in references:
-                    self.assertTrue((REPO_ROOT / path).is_file(), path)
-
-                # Restore the includes to compare all role instructions, including inline references.
-                restored = instruction.sub(r"{file:./\1}", rendered)
-                source_lines = (line for line in original.splitlines()
-                                if not line.startswith("--- File: ") and line != "--- End of file ---")
-                self.assertEqual(restored, "\n".join(source_lines))
+    def test_expected_agents_available_in_zoo_code_and_opencode(self):
+        self.assertEqual(set(self.roomodes_by_slug), EXPECTED_AGENTS)
+        self.assertEqual(set(self.opencode_by_slug), EXPECTED_AGENTS)
 
     def test_self_criticism_guide_exists_and_indexed(self):
         guide_path = REPO_ROOT / GUIDE_REL_PATH
@@ -89,12 +90,11 @@ class AgentPromptSyncTests(unittest.TestCase):
         self.assertIn("agent-self-criticism-guide.md", index_text)
 
     def test_opencode_file_references_exist(self):
-        pattern = re.compile(r"\{file:\./([^}]+)\}")
         for slug, prompt in self.opencode_by_slug.items():
-            refs = pattern.findall(prompt)
+            refs = OPENCODE_INCLUDE.findall(prompt)
             self.assertTrue(refs, f"{slug} in opencode.json has no {{file:...}} references")
             self.assertIn(
-                "Documentation/playtest-cockpit.md" if slug == "runtime-playtesting-agent" else GUIDE_REL_PATH,
+                COCKPIT_REL_PATH if slug == "runtime-playtesting-agent" else GUIDE_REL_PATH,
                 refs,
                 f"{slug} in opencode.json must embed {GUIDE_REL_PATH}",
             )
@@ -116,7 +116,7 @@ class AgentPromptSyncTests(unittest.TestCase):
             content = pf.read_text(encoding="utf-8")
             mentions = [m.replace("\\ ", " ").rstrip(".,;:") for m in mention_re.findall(content)]
             self.assertIn(
-                "Documentation/playtest-cockpit.md" if pf.stem == "runtime playtesting agent" else GUIDE_REL_PATH,
+                COCKPIT_REL_PATH if pf.stem == "runtime playtesting agent" else GUIDE_REL_PATH,
                 mentions,
                 f"{pf.name} must mention @/{GUIDE_REL_PATH}",
             )

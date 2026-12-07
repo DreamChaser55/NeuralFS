@@ -8,7 +8,7 @@ NeuralFS is an agentic AI framework that can create fully playable original camp
 
 - Visual Studio Code (using the Zoo Code extension)
 - OpenCode
-- Codex (using the repository skill `$neuralfs`)
+- Codex with the [repository skill `$neuralfs`](.agents/skills/neuralfs/SKILL.md)
 
 ## Main Components
 
