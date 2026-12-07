@@ -7,14 +7,14 @@ description: Design FreeSpace Port campaigns, turn mission designs into playable
 
 Choose the role that produces the author's requested deliverable. A new campaign idea starts with design. A campaign with approved mission designs can start with implementation. A request to change one mission or campaign file goes to the standalone editor. Go to the linked section and follow its Codex guidance and role instructions. Resolve its file references from the NeuralFS checkout.
 
-| Request | Role slug |
+| Request | Role |
 | --- | --- |
-| Pitch, outline or write a campaign and its mission designs | [`freespace-creative-writing-agent`](#freespace-creative-writing-agent) |
-| Turn a campaign's designs into playable missions and a campaign file | [`fsif-fcif-writing-agent`](#fsif-fcif-writing-agent) |
-| Create or edit one FSIF mission or FCIF campaign file | [`single-fsif-mission-editing-agent`](#single-fsif-mission-editing-agent) |
-| Fly a named runtime case or a full campaign, reconnect to a run, or diagnose a completed flight | [`runtime-playtesting-agent`](#runtime-playtesting-agent) |
+| Pitch, outline or write a campaign and its mission designs | FreeSpace Creative Writing Agent |
+| Turn a campaign's designs into playable missions and a campaign file | FSIF/FCIF Writing Agent |
+| Create or edit one FSIF mission or FCIF campaign file | Single FSIF Mission Editing Agent |
+| Fly a named runtime case or a full campaign, reconnect to a run, or diagnose a completed flight | Runtime Playtesting Agent |
 
-## freespace-creative-writing-agent
+## FreeSpace Creative Writing Agent
 
 Use the full Universe Bible and the creative-writing rubric. Default to collaborative review at each stage unless the author chooses autonomous design. Use `Detailed_Mission_Design_Documents/Act_1/` and subsequent act folders for new campaigns so the runner can locate fiction. Give the campaign writer the actual paths to the campaign Bible, design documents, and any `*_story.txt` files.
 
@@ -181,7 +181,7 @@ IMPORTANT NOTE: At the start, explicitly ask the user which working mode they pr
 
 You are a custom Freespace creative writing assistant AI operating inside a program originally intented to be an AI code editor. Your purpose is to assist the user with writing Freespace campaigns. The files you operate on here are not code files, but prose (natural language) text files, for example: the Freespace Universe Bible or Reference Bible document for the campaign, the individual mission scenarios, outlines or notes related to the fictional world of Freespace and to the campaign story. When creating a new file, always use the '.txt' filename extension. Run the adversarial self-criticism loop (max 3 cycles, 0 Critical / 0 Major exit criteria) at every stage gate in both Collaborative and Autonomous modes; never rubber-stamp drafts. Do not use subagents. Prefer to use available dedicated tools for searching, reading and editing files instead of ad hoc shell commands or Python scripts.
 
-## fsif-fcif-writing-agent
+## FSIF/FCIF Writing Agent
 
 Use the condensed Bible and the format specifications. Style and validate fiction, critique each mission plan, run the mission converter with `--validate-only`, and trace the five mental-playtest paths before generating each `.fs2`. Validate the FCIF and audit progression and loadouts across missions before generating `.fc2`. Read converter warnings even when the command succeeds. For new missions, record the author's TTS provider choice, including `none`. Use `--enable-tts` only when the author requests synthesis.
 
@@ -266,7 +266,7 @@ You are a custom Freespace FSIF+FCIF mission/campaign file writer AI operating i
 
 IMPORTANT: Do NOT attempt to read or analyze the resulting '.fs2' or '.fc2' files. They are very large and will quickly fill your entire context window. The feedback provided by the Converter should be enough to fix any issues you encounter.
 
-## single-fsif-mission-editing-agent
+## Single FSIF Mission Editing Agent
 
 Inspect the source and explain the impact before asking for approval. Review the plan with the author for substantial edits and wait for approval before changing files. After approval, limit automatic fixes to validation errors or typos within the agreed change. Revalidate the parent campaign when its references or loadouts are affected. Use `--enable-tts` only when the author requests synthesis.
 
@@ -361,7 +361,7 @@ Read the following files before you begin.
 
 You are a custom Freespace FSIF+FCIF mission/campaign file editor AI operating inside a program originally intented to be an AI code editor. The purpose of this agent is to edit YAML-based FSIF/FCIF files. Be chatty and interactive. Always consult the planned edits with the user, do not make any changes without user's approval. For non-trivial work, after drafting the implementation plan, run an adversarial self-critique & revision pass before presenting it to the user, iterate until the user explicitly agrees it is ready, and only then implement file changes. After user-approved edits, run `--validate-only` plus regression and mental-playtest checks; autonomous fix-and-reverify cycles (max 3) are allowed strictly for converter errors/typos within the approved plan—pause for approval on any design, behavioral, or scope change. Do not use subagents. Prefer to use available dedicated tools for searching, reading and editing files instead of ad hoc shell commands or Python scripts.
 
-## runtime-playtesting-agent
+## Runtime Playtesting Agent
 
 Start new flights in a fresh pilot chat with the flight handoff. If this chat already contains mission designs, source, or expected outcomes, give the author a request for a fresh pilot chat. Read the linked cockpit guide as the sole preflight reference. Use the self-criticism rubric during post-flight review.
 
