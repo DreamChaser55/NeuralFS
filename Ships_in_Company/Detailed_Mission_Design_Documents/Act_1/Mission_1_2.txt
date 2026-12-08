@@ -1,0 +1,449 @@
+SHIPS IN COMPANY
+Act I · Withdrawal     Mission 2 of 9 · The Antares Road
+17 February 2335, 23:20 fleet time     Harrow side of the Antares node
+
+ASSIGNMENT
+
+Fly Alpha 1, lead of four Apollos from GTD Renown. Escort four Medusas on
+a strike against SC Alastor, the cruiser covering the fleet's way home.
+Give the player a moment to see the attack work. The next decision belongs
+to Morrow. A second cruiser can reach the transports before the last ship
+gets through. She gives up the crossing while she can still turn the
+seven ships in the column together. The eighth, Farrier, is aboard
+Renown. Alpha earns the advance by getting Beta out.
+
+Start in the cockpit on the way in, just after the first exchange of fire.
+The return takes the player back past the same range station. On the way
+out it is a navigation mark. On the way home two crews will owe their lives
+to the shelter behind it.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · The other end of the passage
+“Yesterday we brought the last people out of Harrow depot. Since then,
+every other outpost in the system has missed its report. Antares is our
+only direct route back to Terran space. I held the convoy here until I
+knew what our ships would find on the other side.
+
+“Petty Officer Gill has just called from Antares. Her station and ours
+both have the same reading on the jump node. Her patrol holds the far
+end and can cover our ships as they come through.”
+
+2 · The ship in our way
+“Kite has identified one Shivan cruiser, Alastor, on our side of the
+node. Her guns cover the route our transports must fly to make the jump.
+Beta will attack her with Tsunami bombs. Gill can wait five minutes for
+word that our approach is clear. If she gets that word, her patrol will
+stay until our last ship is through. Otherwise it has orders to move on.
+
+“Our ships have to cross one at a time. I'm keeping the convoy back,
+where Sheaf still has room to turn with her ammunition container. I'll
+give the order to move once Kite can see a way through for the last ship
+as well as the first.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · Stay with the bombers
+“Alpha, you're escorting Beta's four Medusas from Range Station toward
+Alastor. Stay between Beta and the Shivan fighters. The Medusas have to
+fly straight to lock their bombs on the cruiser. Give any fighter coming
+after a bomber first priority. Beta will handle Alastor.”
+Map — Start on Alpha beside Beta. Mark the Harrow-to-Antares jump node
+as Antares Node. Trace Beta's run from Range Station to Alastor. Show
+the convoy waiting to the right, outside the area of the strike.
+
+2 · Listen for Kite
+“Kite is watching the approach. She'll tell us when Alastor's guns are
+clear. If Beta needs another pass, stay with them. Once Kite calls it
+clear, keep flying with Beta and listen for Admiral Morrow's order.”
+Map — Highlight Alastor and the narrow approach behind her. Show Kite's
+sightline from the convoy flank. Keep the Antares patrol on the far
+side of the system map.
+
+3 · The route back
+“If a bomber gets into trouble, take it behind Range Station, on the side
+away from the node. Cover it there until I send relief. The buoy beyond
+the station is Return One. The bombers can charge their drives there,
+clear of the turning convoy. Stay with them until they jump. I'll give
+you the order to return to Renown.
+
+“Try to bring the returning bombers home with at least seventy-five
+percent of their hulls intact. We may need them again tonight.”
+Map — Rotate the view. Trace the way around the station, mark its sheltered
+side, then highlight Return One. Show the local route to Renown leaving
+the map in the opposite direction from Antares Node.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Use the blue-black Harrow sky, sparse stars, pale sun and faint dust band
+from the depot sortie. Range Station is a lit, automated GTA instrument
+platform built on a single GTI Polaris Pylon. It has a relay, space to
+shelter behind its structure and no hangar. Leave radar clear. The station,
+cruisers and their fire are the hazards. Antares Node stays visible and
+usable for the whole mission.
+
+Placement in metres. Range Station is the origin. Positive Z points toward
+Antares Node, positive X toward the waiting convoy, positive Y above the
+flight path. These are centers. Allow for the actual station mesh and wing
+spread when placing individual paths and berths.
+
+  Range Station          (    0,    0,     0)    Long axis upright
+  Alpha 1                ( -300,  240,  1200)    Facing the strike
+  Beta 1                 (  240,  100,  1600)    Formation heading +Z
+  Rama opening turn      (-2500,  650,  3800)    Turning back toward Beta
+  Alastor                (  450,  150,  5500)    Broadside to the approach
+  Antares Node           (    0,   30,  7100)    Actual jump-node marker
+  Cruiser Two and Durga  ( 4900, -850,  2600)    Local arrival on convoy flank
+  Indra                  (-4300,  700,  -600)    Approaches station from left
+  Gamma                  ( -600, 1100, -4500)    Friendly local arrival
+  Sheltered berths       (  350,  150, -1450) and ( -150,  100, -1450)
+  Return One             ( -800,  400, -3700)    Terran NavBuoy
+
+Alpha and Gamma — Four shielded GTF Apollos each, one wave each. Alpha's
+wingmen use Lieutenant AI, form on the player and accept orders. Default
+to two Avenger banks and two full Interceptor banks of ten each. Fury is
+the alternate missile. Alpha has no bomber or bomb selection. Gamma uses
+the default fit and covers the convoy until Morrow sends it to the station.
+
+Beta — Four shielded GTB Medusas, one wave. Each has an Avenger forward
+bank, its Avenger tail turret and four Tsunamis in one 80-capacity bank.
+Leave the other missile banks empty. These sixteen bombs are the strike's
+entire issue. Use Captain AI for the bombing run. Give Beta its own orders
+from Control so a general attack or depart order from Alpha cannot scatter
+it. Beta 3 and Beta 4 took fire from Rama just before play opens. Start
+them at 85% hull with full engine thrust and shields back up. The hits
+damaged their cooling systems. Both drives still read ready under light
+load. The damage shows when the crews try to draw power for the jump home.
+
+Rama and Indra — Two separate three-ship SF Basilisk wings, one wave
+each, Lieutenant AI. Fit Shivan Light Laser, Shivan Heavy Laser and the
+short-range MX-50#Shivan. Rama escorts Alastor. Indra escorts the second
+group and breaks away to pursue Beta. Split the attackers across targets.
+Surviving ships from the first fight do not summon another wave.
+
+Alastor and Cruiser Two — Two distinct, unshielded SC Cains with their
+stock laser and missile turrets. Use Alastor and Cruiser Two as the HUD
+labels. The latter is Kite's designation for this contact. Durga flies
+ahead of Cruiser Two. Use three SB Shaitans in one wave, Lieutenant AI,
+with Shivan Light Laser, Shivan Heavy Laser and MX-50#Shivan. Bring
+them in at least 900 m clear of the cruiser's hull.
+
+Beta 3 Pod and Beta 4 Pod — Two individual GTEP Hermes escape pods with
+engines, beacons and no jump drives. Create each only when its own crew
+ejects. Range Station and Return One are fixed navigation scenery.
+
+Off the map, Kite keeps watch, Plover and Bulwark guard Sheaf and her
+docked TAC 1, and Jansky listens from inside the convoy. Tally is back on
+rescue duty after the depot evacuation. Farrier is aboard Renown. Captain
+Ahn moves the carrier with the convoy and provides the recovery position
+in Harrow. Control assigns all relief flights. There is no callable rearm
+ship or reserve wing on the strike.
+
+
+OBJECTIVES AND HUD
+
+Primary · Cover Beta's strike. Keep all four occupied bombers alive until
+Alastor departs, is destroyed, or has lost all her turrets. Kite confirms
+the result. Destroying the cruiser personally gives the same credit.
+
+Primary · Withdraw Beta. Deliver both crews from Beta 3 and Beta 4 to
+Gamma's protection in their pods. Escort Beta 1 and Beta 2 until both make
+their local jumps from Return One. Control releases Alpha as soon as these
+conditions are met. Both primaries and the release advance to Negative
+Transit. The convoy crossing is Morrow's decision.
+
+Secondary · Bring the returning bombers home fit for duty. Both Beta 1
+and Beta 2 must jump at 75% hull or better. Record the grade separately
+for each while it is still present. Exactly 75% qualifies. The two
+abandoned hulls do not count against this grade. No bonus or medal.
+
+HUD directives, in flight order
+  Protect Beta from Rama
+  Cover Beta's attack on Alastor
+  Escort Beta to Range Station
+  Cover the pods until Gamma takes over
+  Escort Beta 1 and Beta 2 to Return One
+  Jump back to Renown
+
+Remove the Rama prompt when the fighters are gone or the recall comes.
+If Beta runs out of bombs first, change the attack prompt to “Destroy
+Alastor's turrets.” Show the pod prompt at the first ejection and keep
+the station escort prompt until the second. Replace both on Gamma's
+handover. Pin the bombers taking fire to the escort display, then the
+occupied pods, then the returning pair.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Serrano speaks on Renown Control, Morrow on the flagship command channel.
+Kite's lookout gives short visual reports. Beta 1 is an experienced strike
+leader who reports what the damaged ships can still do. The two pod
+senders use separate crew voices. Sheaf's master gives a quiet readback
+from the convoy. Use Lieutenant Ames's voice from the depot for Tally.
+Gill speaks from Antares over the relay.
+
+1 · Escort the run (T+0 to roughly 100 seconds)
+Open with all four bombers in sight and Rama turning for a second pass.
+Beta 3 and Beta 4 show damage before the player takes control. Rama splits,
+two fighters bearing on different bombers and one engaging Alpha. The
+wingmen's standing order is to engage Rama unless Alpha 1 redirects them.
+Beta flies on Alastor. Keep its bomb runs to the node-facing side of the
+station, with room to turn out of the cruiser's fire.
+
+  Beta 1, at cockpit start — “Control, Rama hit Beta 3 and Beta 4 on the
+  way in. Their coolant pressure is holding. All four can make the run.”
+  Serrano, as Rama turns — “Alpha, Rama is coming back at Beta. Intercept
+  those fighters.”
+  Beta 1, on entering bomb range with Alastor still active — “Starting
+  our run. Alpha, keep those fighters off us.”
+
+At 80% hull or below, Alastor breaks off and attempts a local jump away
+from the lane. The Cain has 20,000 hull. Three clean 1,500-damage hits
+will cross that threshold. Use ordinary weapon hits and a real departure.
+Keep Beta attacking if an engine hit prevents Alastor from leaving. A
+destroyed or fully disarmed Alastor clears the lane immediately. Accept
+those results even before the first bomb lands. If Beta runs dry, wait
+for its last bombs to hit or expire. If Alastor still covers the approach,
+mark her and issue the gun order below.
+
+  Serrano, bombs spent and guns still covering the approach — “Beta is
+  out of bombs. Alpha, take out Alastor's turrets. Beta, stay with Alpha.”
+  Serrano, four minutes elapsed with the strike unresolved — “Alpha,
+  Gill can hold the far side for one more minute.”
+  Kite, on confirmed clearance — “Renown, Kite. Alastor's guns are clear
+  of the approach.”
+
+2 · Turn the convoy (immediately after the clearance)
+Let the pilot hear Kite before the new group appears. About eight seconds
+later show Cruiser Two and Durga coming out of a local jump on the convoy
+flank, clear of the intersystem node. Once they are in normal space,
+Jansky picks up a search radar. Kite looks along the bearing and sees
+both the cruiser and the bombers crossing the slow ships' route.
+Sheaf is still outside their reach and can turn now. If the convoy
+commits, its rear ships will be under fire while the leaders are already
+in Antares. Gill's patrol can only cover ships that have crossed.
+
+  Serrano, bearing from Jansky — “Kite, Jansky has picked up another
+  radar between the node and the convoy. Can you see it?”
+  Kite, on visual contact — “I see a second cruiser. Mark it Cruiser Two.
+  Three Durga bombers ahead of it. They'll reach Sheaf's route before
+  she can cross.”
+  Morrow, on Kite's report — “Convoy, turn back now. Alpha, bring Beta
+  back. The transports can't get through that second group.”
+  Serrano, as Beta turns — “Alpha, escort Beta to Range Station. We have
+  six minutes before Renown has to move with the convoy.”
+
+Give the withdrawal directive with Morrow's order. Clear Beta's attack
+orders individually and turn all four for the station. Cruiser Two and
+Durga follow the convoy approach on the right, several kilometres from
+the sheltered berths. Once the transports turn, Morrow releases the
+Antares patrol for its other duty. Even if Alpha destroys another enemy
+ship, the convoy would need time to form up and arrange cover for a new
+crossing. Leave Antares Node and both relays in service.
+
+3 · The two damaged ships (outbound from the strike)
+On the turn, the crews test their jump drives. The damaged cooling
+systems cannot carry that load. Give Beta 3 and Beta 4 the broken-warp
+state while leaving their normal engines usable. Their remaining coolant
+will get them to Range Station. There they must shut down their reactors.
+The pods have independent air and power.
+
+  Beta 1, on the drive check — “Beta 3 and Beta 4 can't cool their drives
+  long enough to jump. They can reach Range Station, then they'll have
+  to shut down their reactors.”
+  Serrano — “Beta 3 and Beta 4, get behind Range Station and eject.
+  Alpha, protect them. Gamma is on the way.”
+  Morrow, to the rescue transport — “Tally, pick up both crews. Keep
+  your rescue signal on so anyone separated can find you.”
+
+Indra makes its own local jump ahead of the returning bombers. Bring it
+in from the station side once the ejection order has gone out and at
+least 25 seconds have passed since recall. Announce it on arrival. One
+fighter pursues an occupied Medusa. The other two engage Alpha. Any
+remaining Rama fighters cover the node or break off on a separate
+departure route. Keep the two enemy fighter groups from piling
+onto one damaged ship. Gamma jumps in from the fleet side about 35 seconds
+after the recall and flies to a point 450 m above the sheltered berths.
+
+  Serrano, on seeing Indra — “Alpha, Indra just jumped in near Range
+  Station. Intercept the fighters going after Beta.”
+  Sheaf, once the tow is around, in a gap on the return — “Renown, Sheaf.
+  The container made the turn. We're coming back with you.”
+  Ames, once Plover is free to escort Tally — “Tally here. My signal is
+  on. Plover is bringing us around the cruiser.”
+
+Take the Medusas around the positive-X side of the station through
+(1450, 250, 1200) and (1400, 180, -950). Give each its own final lane.
+Beta 1 and Beta 2 cover their damaged wingmates from that flank until
+Gamma takes the watch. Beta 3 and Beta 4 stop at their separate berths.
+As each comes within 120 m of its berth and slows below 10 m/s, launch
+its pod without a warp effect, 180 m clear of the stopped bomber on the
+fleet side. Shut down the empty bomber's engines and turret. Leave
+the hull adrift. Its later destruction says nothing about the crew.
+
+  Beta 3 Pod, on its own arrival — “Control, Beta 3 Pod. Everybody's in.
+  I can see the station lights.”
+  Beta 4 Pod, on its own arrival — “Beta 4 Pod. We're all here.”
+
+Let the individual calls come in either order. The player can see the two
+pod contacts behind the station. Give Gamma the watch when both pods are
+alive and at least one surviving Gamma fighter is within 750 m of their
+midpoint. If Gamma arrives first it holds there. If the pods arrive first,
+Alpha still owns their defense. Durga lies across Tally's direct route.
+Once Sheaf's tow has cleared, Plover can take Tally around the cruiser
+to the sheltered side. Gamma keeps watch until they arrive in Mission 3.
+
+4 · Finish the escort (normally five to seven minutes from launch)
+Transfer the pods to Gamma's guard and send Beta 1 and Beta 2 toward
+Return One on parallel tracks 350 m apart. Indra can still threaten the
+returning pair. Alpha may leave the pods immediately on the handover.
+The call and its HUD directive have priority over both crew readbacks.
+
+  Serrano, on the handover — “Gamma has both pods. Alpha, escort Beta 1
+  and Beta 2 to Return One. Stay with them until they jump.”
+  Gill, over the relay during that leg — “Renown, Antares Range. Our
+  bombers have made contact with a destroyer heading for our end of the
+  passage. I'll keep sending you corrections.”
+  Serrano, when both actual departures register — “Beta 1 and Beta 2
+  are clear. Alpha, jump back to Renown.”
+
+Have the bombers jump locally from separate points within 400 m of the
+buoy. At release Ahn has the deck ready. Snapshot both primaries, the
+individual hull grades and the handover before Alpha can leave. Withdraw
+pursuing fighters. The pods and relief remain on station in Gamma's
+custody through mission end. End on Alpha's normal local jump. The
+player has no reason to cross Antares Node or wait for Tally on this flight.
+
+5 · Failure recalls
+Loss of a Medusa with its crew aboard ends the attempt. For Beta 3 and
+Beta 4, transfer that loss check to each pod on its own ejection. Check
+the pods until handover. Losing all of Gamma between arrival and handover
+also ends the attempt. If Alastor still commands the route at five
+minutes, Gill must release her patrol. After Morrow's turn allow the full
+six minutes for extraction, including a one-minute warning. A disabled bomber
+or a blocked departure then has a definite outcome. Give clearance
+priority if all its conditions are met at the deadline. On failure,
+stop new arrivals and combat chatter, give the reason and release Alpha
+to jump for a repeat. These are distinct from Morrow's breakout recall.
+
+  Serrano, crewed bomber destroyed — “We've lost a bomber with its crew
+  aboard. Alpha, break off and return to Renown.”
+  Serrano, pod lost before handover — “A crew pod has been destroyed.
+  Alpha, break off. Return to Renown.”
+  Serrano, Gamma wiped out before handover — “We've lost Gamma. Plover,
+  cover Range Station for Tally. Alpha, return to Renown.”
+  Serrano, five-minute strike window missed — “The Antares patrol has
+  been called away. The convoy can't cross. Alpha, return to Renown.”
+  Serrano, one minute of recovery time left — “Alpha, one minute until
+  Renown has to move. Cover Beta.”
+  Serrano, six minutes after recall with extraction incomplete — “Renown
+  has had to move. Alpha, I'm sending her new position. Jump now.”
+
+
+DEBRIEFING     Renown Control
+
+Select one result from the first terminal event. For simultaneous losses,
+check an occupied bomber first, then a pod, then the relief wing. Check
+losses before a deadline or unauthorized departure. A completed clearance
+at the deadline counts. A later hit on an empty hull cannot reverse a
+handover. Player death uses normal retry.
+
+Full success · Advance
+“All four crews are accounted for. Beta 1 and Beta 2 are on Renown's
+deck with enough hull to go back on duty after rearming. Gamma has the
+two pods in sight. Tally is on her way to them.”
+
+Primary success, hull grade missed · Advance
+“You brought Beta 1 and Beta 2 home. The repair crew has work to do
+before both can fly again. The other two crews are alive behind Range
+Station. Gamma is covering them until Tally arrives.”
+
+Append to either advance
+“Kite confirmed that Beta cleared Alastor's guns. Admiral Morrow ordered
+the turn when the second cruiser and its bombers threatened the rear of
+the convoy. Sheaf made the turn with her tow. We have two Medusas left
+aboard Renown. Gill's last report puts an enemy destroyer on its way to
+the Antares end of the passage. We still have contact with her station.”
+
+Occupied Medusa lost · Repeat
+“A Medusa went down with its crew aboard. Keep Alpha between the fighters
+and Beta. Send your wingmen after the nearest attacker while you cover
+the next bomber.”
+
+Pod lost under Alpha's protection · Repeat
+“We lost a crew after they got clear of their bomber. Cover the sheltered
+side of Range Station until Control confirms Gamma has both pods.”
+
+Relief lost · Repeat
+“Gamma could no longer cover the station. Plover had to leave the convoy
+to take her place. Engage the fighters following Beta so Gamma reaches
+the crews and takes over.”
+
+Strike window missed · Repeat
+“Alastor was still covering the approach when our patrol had to leave the
+far side. Get the fighters off Beta early so the bombers have time to
+make another pass.”
+
+Recovery window missed · Repeat
+“Renown had to move before we could finish the withdrawal. Cover the
+damaged bombers as far as the station. Once Gamma has the pods, move
+with the returning pair to Return One.”
+
+Early departure before Morrow's turn · AWOL, repeat
+“You left Beta before Admiral Morrow gave the withdrawal order. Stay
+with the bombers on the approach and wait for orders from Renown.”
+
+Early departure after the turn · AWOL, repeat
+“Admiral Morrow ordered you to bring Beta out. You jumped before Control
+released you. Stay with the crews in your care until you hear that order.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+The opening positions put Beta about 3.9 km from Alastor. At the Medusa's
+50 m/s cruise it takes about 48 seconds to close to the Tsunami's 1.5 km
+limit. Allow six seconds for lock and up to 25 seconds for bomb flight.
+Use impact and departure cues for Kite's call. A missed volley leaves
+time and ammunition for another pass. From Alpha's start, Rama is about
+3.4 km away. At closing speeds near 125 m/s, Alpha can get within the
+Interceptor's 1.25 km range in about 17 seconds. Give the player that
+first intercept without requiring afterburner or foreknowledge.
+
+From the firing area the return around the station is roughly 6.4 km.
+At 45–50 m/s the bombers need about two minutes plus turning time. Gamma
+can cover the 3.2 km from its arrival to its watch in about a minute.
+The last leg to Return One is 3.5 km, about 70 seconds. Keep the six-minute
+allowance measured from Morrow's order. On Insane, check a missed first
+intercept and a second bomb pass, with enough margin to save occupied
+ships in both cases. Keep at least 300 m clearance from the station mesh
+and 600 m from a dying Cain's hull on the return tracks.
+
+Use individual bomber orders and departure records. Wing-wide warp,
+wing-wide destruction and a timer pretending to be a pod handover all
+give the wrong result here. Protect pods and the relief on station after
+custody changes. Queue ordinary dialogue behind orders. If a speaker is
+lost or a report overtaken by events, drop that line. Control carries
+every essential flight instruction from off the map. Repeat Gill's report
+in the successful debrief even if the player jumps at once.
+
+Walk through early Alastor destruction, a damaged Alastor unable to jump,
+pods arriving in either order, Gamma arriving early or late, an empty
+bomber destroyed, one returning bomber below 75%, a loss at the deadline,
+and Alpha jumping before or after each handover. On every advance two
+Medusas are back aboard, two hulls are written off, both pods remain for
+the 00:35 rescue, and the Antares relay is still transmitting. The gap
+gives Alpha time to recover, rearm and fly out to relieve Gamma.
+
+Budget · Six wings of one wave each (Alpha, Beta, Gamma, Rama, Indra,
+Durga), two cruisers, two pods, one station and one buoy. Upper bound of
+27 field objects plus the jump-node marker across eight ship and scenery
+classes. Stock weapons, normal-space arrivals, waypoints, messages and
+mission-local events suffice.
+
+Design references · Campaign_Bible.txt, “The Watch,” Act I missions 01–03
+and “Flight and Continuity Notes.” Mission_1_1.txt supplies the Harrow
+palette and Alpha's issue. Ship and weapon figures are from the converter's
+ship_tables.txt and weapon_tables.txt.
