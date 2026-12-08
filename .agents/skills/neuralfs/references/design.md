@@ -8,6 +8,16 @@ Ask which working mode the author wants if they have yet to choose. Default to c
 
 Clarify missing choices briefly. Cover the campaign concept, factions and playable unit (wing and carrier), act and mission count, tone and themes, assets, canon stance, required or off-limits content, and desired ending. State the defaults you use. The default is the FS1 2335 ruleset with retail assets in FreeSpace Port, six missions in two acts, a canon-adjacent military thriller with tragic beats, and a GTA Terran wing flying from a GTD Orion-class destroyer.
 
+## Campaign writing style
+
+Use the original FreeSpace 1 campaign as the model for clear storytelling and orders. “Paving the Way” and “The Aftermath” in the FreeSpace Universe Bible show how an officer can explain a difficult situation and give the player a concrete assignment.
+
+In the campaign synopsis, give each plot event a clear cause and consequence. When a commander makes a decision, establish what they know at the time, why they act now, and what is at stake. If the cause of an event is a mystery, show what the pilot can observe and let later evidence explain it.
+
+Write briefings from the perspective of the officer giving them. In a Command Briefing, explain the fleet’s situation and why Command has chosen its next move. In a Mission Briefing, tell the player what their wing must do, where to go, which objective takes priority, and how they will know their assignment is complete. When orders change in flight, name what changed and give the new order in a short radio call. Use the same ship, wing, and waypoint names the player sees on the map and HUD.
+
+Keep the military voice direct and professional. Write orders a player can follow on first hearing without a naval or military background. Use familiar words where possible and explain specialized terms in context when the player needs them to act.
+
 ## Stages
 
 1. **Pitches.** Offer three to five distinct concepts. Give each a point-of-view unit, era, factions, central dramatic question, themes, theater and node routes, plot, stakes, earned twist, and two or three signature set pieces with feasible mechanics. Flag canon, node-map, or era-tech risks.
@@ -21,7 +31,7 @@ Clarify missing choices briefly. Cover the campaign concept, factions and playab
 - **Purpose and setup.** Player experience, plot or character beat, date, exact location, backgrounds, hazards, nav buoys, sentries, mines, and cargo as applicable.
 - **Participants and player setup.** Exact allied, hostile, and neutral classes, installations, support, reinforcements, and wing names, orders, personas, waves, and ship counts (three to six per wing). Specify allowed, default, restricted, and newly introduced ships and weapons.
 - **Objectives and event flow.** List primary, secondary, and bonus goals, HUD directives, and success and failure conditions. Sketch an ordered timeline with trigger conditions, including hidden triggers, and arrival and departure timing and positions. Express the logic in readable, FRED-feasible prose and leave exact SEXP operators to implementation.
-- **Briefings and radio.** Supply text-ready Command and Mission Briefings, aiming for one to two paragraphs per stage. Add Mission Briefing icon notes for nodes, key ships, and waypoints as appropriate. Command Briefings cover the strategic situation. Write the actual radio dialogue and give each message its sender, persona, trigger, and tone. Use concise GTA/PVN military language for Mission Briefings and radio. Keep the plot moving through actions and consequences.
+- **Briefings and radio.** Supply text-ready Command and Mission Briefings, aiming for one to two paragraphs per stage. Add Mission Briefing icon notes for nodes, key ships, and waypoints as appropriate. Command Briefings cover the strategic situation. Write the actual radio dialogue and give each message its sender, persona, trigger, and tone. Apply the [campaign writing style](#campaign-writing-style) guidance to briefing text and radio orders. Keep the plot moving through actions and consequences.
 - **Debriefings.** Write outcome-specific text for the complete Part A matrix, including premature departure (AWOL), and describe consequences and earned awards.
 - **QA and budget.** Design for Insane difficulty with visible cues, fair intercept windows, and survival margins. Note edge cases, safe arrivals, player workload, and the asset and performance budget (ship classes, weapons, personas, maximum concurrent ships, and total waves).
 

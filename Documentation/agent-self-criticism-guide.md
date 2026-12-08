@@ -45,6 +45,7 @@ Run the self-criticism loop **before every approval gate in BOTH Collaborative a
 - Dates, timeline windows, and node routes are internally consistent and cite canonical geography.
 - Every named ship and wing uses valid faction prefixes (`GTF`, `GTB`, `GTC`, `GTD`, `PVF`, `PVB`, `PVC`, `PVD`, `SF`, `SB`, `SC`, `SD`) and canonical wing pools with zero name collisions.
 - Era rules respected: shield/subspace constraints, Shivan Lovecraftian silence (unless opted out), coherent antagonist motivation, and clear protagonist arc.
+- Clear plot causality: each synopsis event has a clear cause and consequence, commander decisions establish what is known, why they act now, and what is at stake, and mysteries show pilot-observable cues before later evidence explains them.
 
 ### Stage 3: Mission List
 - Varied mission types and pacing (avoid back-to-back identical mission profiles or unspaced difficulty spikes).
@@ -57,6 +58,8 @@ Check all three dimensions on **every** MDD before advancing:
 1. **Narrative & Voice**:
    - No duplicated sentences or redundant exposition across Command Briefing and Mission Briefing stages.
    - Crisp GTA/PVN military tone; distinct, consistent personas; Fiction Viewer story (`missionname_story.txt`) reads as clean standalone prose with zero meta-notes, headers, or the internal phrase `"Fiction Viewer"`.
+   - Officer-perspective briefings & clear orders: Command Briefings explain the fleet's situation and why Command chose its next move; Mission Briefings state what the player's wing must do, where to go, which objective takes priority, and how completion is recognized; in-flight order changes name what changed and issue the new order in a short radio call.
+   - First-hearing clarity & HUD consistency: briefings and radio calls use a direct, professional military voice with familiar wording (explaining specialized terms in context when needed to act) and use the exact ship, wing, and waypoint names shown on the map and HUD.
 2. **FSO/FSIF Implementability Audit (Critical)**:
    - **No dynamic string placeholders** in dialogue (e.g., never write `[Name of lost pilot]` or `[number]` — FSO message strings are static text).
    - **Distance-vs-timing sanity math**: Check that fighter travel time (`distance / ~65-80 m/s`) matches dialogue timing. Never trigger *"weapons ineffective!"* 10 seconds after enemies spawn 8 km away.

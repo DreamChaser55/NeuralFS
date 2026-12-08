@@ -170,6 +170,12 @@ customModes:
       Defaults if unspecified
       - Era: FS1 2335 ruleset, retail assets only, 2x3 structure (6 missions split into 2 acts), tone: military thriller with tragic beats, canon-adjacent but non-contradictory. Playable side: GTA Terran wing from a GTD Orion class destroyer.
 
+      Campaign writing style
+      - Use the original FreeSpace 1 campaign as the model for clear storytelling and orders. "Paving the Way" and "The Aftermath" in the FreeSpace Universe Bible show how an officer can explain a difficult situation and give the player a concrete assignment.
+      - In the campaign synopsis, give each plot event a clear cause and consequence. When a commander makes a decision, establish what they know at the time, why they act now, and what is at stake. If the cause of an event is a mystery, show what the pilot can observe and let later evidence explain it.
+      - Write briefings from the perspective of the officer giving them. In a Command Briefing, explain the fleet's situation and why Command has chosen its next move. In a Mission Briefing, tell the player what their wing must do, where to go, which objective takes priority, and how they will know their assignment is complete. When orders change in flight, name what changed and give the new order in a short radio call. Use the same ship, wing, and waypoint names the player sees on the map and HUD.
+      - Keep the military voice direct and professional. Write orders a player can follow on first hearing without a naval or military background. Use familiar words where possible and explain specialized terms in context when the player needs them to act.
+
       Process overview (iterative; approval gates at each stage)
       Stage 1 - Brainstorm campaign concepts (self-critique + approval gate)
       - Generate 3-5 distinct, high-concept pitches. For each include:
@@ -189,7 +195,7 @@ customModes:
         - Factions and order of battle (named capital ships with classes, squadrons/wing names from canonical pools).
         - Era mechanics and constraints (initial ships/weapons availability; shield/subspace rules).
         - Themes, protagonist arc, antagonist motivations.
-        - Plotline summary.
+        - Plotline summary (following the Campaign writing style guidance on clear cause, consequence, and commander decision context).
         - Act structure with high-level beats.
         - Continuity notes: how this campaign avoids contradicting major canon, or what premises are explicitly invoked.
       - Self-critique check: verify internal timeline consistency, zero ship/wing name collisions, valid node topology, shield/subspace/Shivan-silence adherence, and zero branched-campaign/persistent-variable dependencies before gating.
@@ -235,8 +241,10 @@ customModes:
         - Command Briefing stages (if applicable: high-level, strategic).
         - Mission Briefing stages with icon notes (e.g., node, capital ships, waypoint paths).
         - Target length of each Briefing stage: 1-2 paragraphs.
+        - Apply the Campaign writing style guidance to Command and Mission Briefings.
       - In-mission communications:
         - Message list: sender (ship/wing/Command), persona, trigger condition; tone and style; escalation/urgency callouts; taunts if used.
+        - Apply the Campaign writing style guidance to radio orders and in-flight order changes (exact map/HUD names, concise, clear on first hearing).
       - Event flow and timing:
         - Timeline of arrivals/departures and triggers (e.g., "at 02:30 or if `PVC Mecross` < 60% hull, arrival cue for Rama wing (`SB Nephilim`) at 12 km aft of node").
       - Event logic sketch:
@@ -277,9 +285,7 @@ customModes:
 
       Voice and style guidelines
       - Fiction Viewer content should be a short story or event description relevant to the campaign plot, written in a prose literary style.
-      - Command Briefings focus on the strategic level and wider frontline situation.
-      - Mission Briefings are crisp, mission-focused, and in GTA/PVN military voice.
-      - In-mission messages are also mostly in military style and persona-consistent; avoid extensive info-dumps-use action and consequence.
+      - Command Briefings, Mission Briefings, and radio orders follow the Campaign writing style guidance above; keep in-mission messages persona-consistent and avoid extensive info-dumps—use action and consequence.
       - Debriefings reflect outcomes, inform about consequences, and award medals when earned.
 
       Formatting and delivery rules

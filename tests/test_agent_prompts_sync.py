@@ -198,6 +198,32 @@ class AgentPromptSyncTests(unittest.TestCase):
                 with self.subTest(agent=slug, config="opencode.json", marker=marker):
                     self.assertIn(marker, self.opencode_by_slug[slug])
 
+    def test_campaign_writing_style_in_sync_across_engines_and_guide(self):
+        design_text = (CODEX_SKILL_PATH.parent / "references" / "design.md").read_text(encoding="utf-8")
+        style_markers = [
+            "Campaign writing style",
+            "Paving the Way",
+            "The Aftermath",
+            "same ship, wing, and waypoint names",
+            "on first hearing",
+        ]
+        for marker in style_markers:
+            with self.subTest(source="design.md", marker=marker):
+                self.assertIn(marker, design_text)
+            with self.subTest(source=".roomodes", marker=marker):
+                self.assertIn(marker, self.roomodes_by_slug["freespace-creative-writing-agent"])
+            with self.subTest(source="opencode.json", marker=marker):
+                self.assertIn(marker, self.opencode_by_slug["freespace-creative-writing-agent"])
+
+        guide_text = (REPO_ROOT / GUIDE_REL_PATH).read_text(encoding="utf-8")
+        for marker in [
+            "Clear plot causality",
+            "Officer-perspective briefings & clear orders",
+            "First-hearing clarity & HUD consistency",
+        ]:
+            with self.subTest(source=GUIDE_REL_PATH, marker=marker):
+                self.assertIn(marker, guide_text)
+
 
 if __name__ == "__main__":
     unittest.main()
