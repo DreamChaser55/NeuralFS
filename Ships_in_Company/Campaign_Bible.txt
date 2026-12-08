@@ -1,0 +1,475 @@
+SHIPS IN COMPANY
+Campaign bible for FreeSpace Port
+
+16–24 February 2335  |  Great War  |  GTA 6th Fleet
+Nine missions in three acts. The player flies as Alpha 1 from GTD Renown.
+
+
+THE WITHDRAWAL ORDER
+
+The maintenance launch is late. Six fitters went back to Harrow depot
+because a jammed loading arm still held Sheaf's ammunition container.
+They freed the tow and watched the freighter sail with it.
+When the launch finally clears the sheds, its coxswain asks for a bearing.
+Plover leaves her place in the screen to go and meet it. Somebody aboard
+Renown has to put fighters where a cruiser ought to be. That is Alpha's
+first order.
+
+The 6th Fleet has been keeping the Harrow supply anchorage open while the
+GTA withdraws its people and stores. The last order from Antares releases
+the fleet once the depot watch is aboard. By then the Shivans hold the
+homeward node. Renown mounts a coordinated breakout, calls it off, and
+witnesses the destruction of the passage. The admiral takes eight ships
+through the remaining node into occupied Regulus.
+
+The campaign turns on an ordinary piece of rescue equipment and the
+standing order that keeps it running. The player gets the benefit of both
+before learning what they cost. At Sirius the measure of success is a
+sailing list a watch officer can sign. Harrow is lost.
+
+
+THEATER AND INTELLIGENCE
+
+    Antares ── Harrow ── Regulus ── Sirius
+               depot     occupied    GTA receiving picket
+
+Harrow is the 6th Fleet's survey name for the unnamed system listed under
+Regulus in the project map [1]. The GTA had worked the Regulus approach
+before the invasion. It left rescue repeaters and numbered survey marks
+along the freight route. Harrow acquired its forward depot when a second,
+intermittent passage opened directly to Antares. That passage is original
+to this campaign. Renown used it on the outward voyage. Each passage since
+has required a fresh fix from pickets on both sides. The pickets have a
+communications relay at each mouth. The Harrow range station is automated.
+Petty Officer Eva Gill runs the Antares station. By Mission 2 she is
+correcting the Harrow reading even between transits [2].
+
+Harrow–Antares is the only route directly from Harrow into Terran-held
+space. The local Shivan blockade closes it to the convoy in Mission 2.
+In Mission 3 a Demon already breaking up under fire attempts to enter
+Harrow from Antares. Its hull explodes while it is still emerging. Both
+the fix and contact through the passage fail at the instant of the blast.
+The Harrow station tries to acquire the node again and gets no solution.
+Fleet records describe the loss of this one marginal passage. They give
+Command no method for destroying another.
+
+Harrow–Regulus and Regulus–Sirius use mapped connections [1]. Regulus
+also leads to Polaris. The 6th has neither a receiving force nor a recent
+survey on that axis, and its last pre-withdrawal patrol report put
+Shivan ships at the approach. At Sirius a small GTA picket is due to
+stand its regular watch. The last report to Terran Command placed the
+6th at Harrow. The Antares relay went silent in the collapse, and the
+GTA no longer has a communications station linking Regulus and Sirius.
+The picket has no word that Renown is coming.
+Kite must cross to learn who is on duty. Reaching that picket brings
+the fleet back under Terran orders.
+
+Two belts appear on the Regulus chart. The rubble belt near the Harrow
+node shelters the convoy on arrival. The survey belt lies on the Sirius
+approach. It contains Sounder's rendezvous mark and the repeater used
+for the decoy. Ships move between these regions by local jumps.
+
+The 11 February report from Galatea places Regulus under occupation and
+the GTA fleet at Antares [3]. The Shivan force fighting the Antares
+picket is a local incursion. The 6th's operation takes place before the
+later loss of ground in Sirius [4]. Harrow, its depot, the gas giant in
+Regulus, and both local picket watches are campaign inventions. Dates
+below use Renown's fleet clock.
+
+
+THE SAILING LIST
+
+Eight ships sail under Rear Admiral Ruth Morrow's orders at Harrow.
+Seven hulls maneuver independently on a system crossing. The rearm ship
+travels secured aboard Renown.
+
+  GTD Renown       Orion destroyer. Flagship, fighter deck, and the fleet's
+                   surgical ward. Captain Daniel Ahn commands the ship.
+                   Morrow commands the formation from his flag bridge.
+                   Ahn keeps the deck open until Alpha is home.
+
+  GTC Kite         Fenris cruiser. Flies ahead to identify contacts and
+                   takes the first transit when the far side is uncertain.
+                   Her report can tell the admiral what is ahead of the
+                   lead ship. It says little about the tail of the column.
+
+  GTC Plover       Fenris cruiser. Commander Ada Rook takes stragglers
+                   in hand. A place astern of the last transport is so
+                   habitual that her helmsman calls it “our station”
+                   after the written formation order has been canceled.
+
+  GTC Bulwark      Leviathan cruiser. Stern guard while the fleet forms
+                   up. Her guns cover the slow ships. In close formation
+                   she sets the pace through the cloud layer. Losing
+                   sight of her there puts every smaller ship at risk.
+
+  GTSC Jansky      Faustus-class science cruiser, commissioned to survey
+                   the Harrow passage [7]. From her station inside the
+                   screen, her watch can pick up a distant search radar
+                   on the passive array while the fleet's own radars are
+                   quiet. The first report gives Serrano a bearing. He
+                   needs a lookout to tell him what ship is on it.
+
+  GTFr Sheaf       Poseidon ammunition freighter towing a TAC 1 armored
+                   container. Her master plots turns by the clearance
+                   the load needs. Alpha learns to scout a lane wide
+                   enough for the container to come through behind her.
+
+  GTT Tally        Elysium personnel transport and duty rescue ship.
+                   Lieutenant Jo Ames commands her. A repeater challenge
+                   makes her locator answer on the rescue band. A boat
+                   in the area can steer toward the reply even with a
+                   failing transmitter.
+
+  GTS Farrier      Centaur rearm ship, carried between systems. Her crew
+                   services fighters in a protected rendezvous or aboard
+                   Renown. In the cloud deck the ordnance crew works
+                   inside the bay to spare pilots a search for the tender.
+
+GTT Yard Six, a Harrow depot Elysium, makes the last maintenance run.
+Her remaining power will get the seven people aboard as far as Tally.
+Plover covers the handover. The depot crew evacuates aboard Tally and
+leaves the spent yard hull at the anchorage.
+
+GTT Sounder is an Elysium of the GTA survey service. Before the occupation,
+she carried the technicians who serviced the navigation beacons on the
+Regulus–Sirius freight route. On 10 February the GTA ordered every ship
+in Regulus to withdraw. Sounder acknowledged from the outermost beacon
+and set course to join the last convoy to Sirius. A Shivan cruiser reached
+the node ahead of her. Under fire, the convoy escort took the ships
+already at the node through to Sirius. Its radio log included Sounder's
+acknowledgment. The cruiser held the approach and cut off a return for her.
+
+The escort's report reached Morrow at Harrow. By 16 February she knows
+Sounder received the recall and never arrived at Sirius. Her crew's fate
+is unknown. Morrow's ships are still covering the Harrow evacuation.
+Serrano keeps the instructions for a missed evacuation on his board.
+At 04:00 each day, any rescue flight is to check the east
+survey mark. Sounder comes under Morrow's command when Alpha finds her
+in Mission 7. Nine names go on the final return, including Farrier as
+embarked craft. There is a separate return for personnel casualties.
+
+
+THE WATCH
+
+Write each briefing from the officer's point of view. Morrow tells the
+pilots what the fleet knows, what decision she has made, and why. Serrano
+uses the map to show Alpha where to go, whom to protect or engage, and
+when the assignment ends. If orders change in flight, name what changed
+and give the new order in words a pilot can act on immediately. Use the
+same ship and buoy names on the radio and the HUD. A player hearing the
+briefing for the first time should be able to fly it without knowing
+naval terminology. The briefings for “Paving the Way” and “The Aftermath”
+in the FreeSpace Universe Bible are the models for this campaign.
+
+Rear Admiral Morrow gives the order to leave the rescue band open. She
+knows exactly how many small boats are still outside and has no better
+way to give them a bearing. Her hardest order comes after the ambushes,
+when she signs away that safeguard with Sounder still missing. She sends
+her best flight to keep the promise printed on the survey crew's card.
+Her command briefings are short. She identifies who must take a risk
+and tells them what their work will buy the ships behind them.
+
+Lieutenant Kit Serrano, Renown's fighter controller, keeps the movement
+board. At Harrow he wants every ship to answer when called. In Regulus
+he learns to keep an empty line on the board through a whole watch. He
+briefs Alpha on the manual rendezvous and can describe what a waiting
+crew should see out the port side. He handles pilots and the roll call.
+Ship handling and permission to close the bay belong to Captain Ahn.
+
+Commander Rook and her first lieutenant, Lieutenant Commander Lev Orlov,
+share Plover's circuit in the opening missions. She gives orders, he
+reads back the station. When fragments from the Demon strike the bridge
+in Mission 3, Rook is killed at her post. Orlov takes command and makes
+a plain report once he has steering. His first independent decision is
+to stay with Tally through the retreat. At Sirius he answers for Plover.
+Serrano knows his voice by then. He accepts the report and calls the next
+ship. Rook's death is a fixed bridge casualty, recorded on every advance
+path. Alpha can save people on this sortie even though it cannot save her.
+
+Ames can tell the difference between a locator answering and a survivor
+pressing a transmit key. She supplies the observation that breaks the case.
+At the last crossing it is her judgment, made from a cabin full of people,
+that the straggler list is clear. Alpha 1 speaks through flight decisions.
+The pilot who begins by plugging a hole in the screen earns the admiral's
+trust to identify a missing ship and, later, to give the crossing signal.
+
+Galatea's report identifies jump nodes as the focus of the Shivan
+advance [3]. How the scouts find a ship in hiding is still an open
+question when Alpha enters Regulus. The designations below are GTA
+reporting names. There is no Shivan speech or viewpoint. The ceasefire
+with the Vasudans is in force. Both navies have other commitments, and
+the 6th receives no relief force in Regulus.
+
+
+ACT I    WITHDRAWAL
+
+01   Ships in Company   |   16 February, 22:10   |   Harrow depot
+Tally answers the depot repeater. On Alpha's receiver the two tones are
+followed by the pilot of Yard Six saying, “Got you, Tally. Heading your way.”
+Shaitans clear the far end of the depot on a run at Tally. Alpha has to
+intercept them in the gap Plover left. The fitters make the transfer and
+the depot goes dark behind the convoy. Serrano reads back each name as
+the ships clear. Jansky reports her survey party aboard and takes
+station behind Bulwark. The eight ships regroup elsewhere in Harrow.
+While Renown recovers Alpha and makes Tally ready for rescue duty,
+Kite sights a Shivan cruiser across the Antares approach. A convoy
+crosses one ship at a time. Morrow holds the slow ships back until Gill
+can confirm a usable passage and cover the far end. By the following
+evening, every other Harrow outpost has missed its scheduled report.
+
+02   The Antares Road   |   17 February, 23:20   |   Harrow, homeward node
+Gill confirms her picket holds the far mouth and both stations agree on
+the passage reading. Beta will clear SC Alastor from the Harrow approach.
+The Antares picket will cover each convoy ship as it emerges. Alpha
+escorts Beta's four Medusas. Their bombing run clears Alastor's guns
+from the approach. Kite sights fresh bombers and a second cruiser moving
+into range of the slow ships. Morrow orders the convoy to turn while it
+still has room.
+“Alpha, bring Beta back. The transports can't get through that second
+group.” Getting the strike home is a successful withdrawal.
+
+Two damaged Medusas reach the automated range station but cannot make
+the jump back to Renown. Their crews eject behind the station. Alpha
+covers the other bombers home while Gamma takes over above the pods.
+Morrow sends Tally to pick them up. She renews the order to keep the
+rescue locator on for separated crews. Gill's last routine report puts
+her own bombers in contact with a destroyer heading for the far mouth.
+
+03   Negative Transit   |   18 February, 00:35   |   Harrow range station
+Alpha relieves Gamma as Tally reaches the pods. Rook puts Plover between
+the pickup and the node to cover Ames while she is stopped. Gill reports
+that her bombers hit SD Antaka on its approach from Antares. The burning
+Demon is still coming through toward the Shivan ships on the Harrow side.
+Gill is halfway through a range correction when Alpha sees its bow emerge
+and its hull explode across the mouth. The node contact disappears.
+Fragments hit Plover's exposed bridge. Tally is farther back, behind the
+station, where Alpha can still protect the pickup.
+
+Orlov reports Rook killed and says he has command. He stays with Tally
+until Ames reports how many crews she recovered. The Harrow station
+fails to find the passage again. Jansky checks with her own instruments
+and gets the same result. Gill's fate on the far side is unknown.
+Morrow orders Alpha back. “We have no passage reading, and those bombers
+are still out there. Return to Renown. We're leaving through Regulus.”
+Kite sees a gap in the patrol at the other node and goes first. Renown
+recovers her air group. The ships follow on an agreed timetable to meet
+Kite at the rubble belt. Morrow keeps Tally's locator available on the
+far side. A ship that misses its place in the crossing may need a
+bearing to find the others.
+
+
+ACT II   EVASION
+
+04   Inside Passage   |   19 February, 06:40   |   Regulus rubble belt
+Alpha sounds a passage for Sheaf by checking old survey marks along the
+inner edge of the belt. At the last bend Jansky picks up a sweep moving
+across the mouth. Sheaf is still behind rock. On Jansky's warning,
+Serrano orders Alpha to wait behind cover with the freighter.
+The patrol crosses the gap in plain sight. Once Kite sees the last
+scout clear, Sheaf can turn her tow through. Flying out to engage
+exposes the approach and leaves Alpha a harder escort home.
+As Tally and Sheaf pass the outer mark and join Renown behind a ridge,
+Serrano hears the depot-style challenge and Tally's familiar reply.
+
+Kite sees a second pair of scouts reach the same gap. This pair turns
+into the belt. One stays at the outer mark while the other works its way
+up the transports' lane, pausing to search each opening. Kite reports,
+“One scout has passed the marker. When it clears that ridge, it'll have
+Renown in sight.” The fleet is already facing the far exit. Kite confirms
+the way out is clear.
+
+Morrow orders the withdrawal. “All ships, leave by the far exit. We'll
+regroup in the gas giant's upper atmosphere. The clouds will give us
+cover. Alpha, stay with Sheaf until she's clear.” On a quiet run the
+scout rounds the ridge in time to see an empty lane. If Alpha drew fire,
+the wing holds off pursuit until Sheaf can jump. Serrano logs the time
+of the rescue signal.
+
+05   Cloud Base   |   20 February, 09:15   |   Regulus, gas giant
+The fleet needs somewhere to recover its fighters and give Plover's
+crew time to restore the damaged bridge. Kite marks a route through
+the upper clouds with short-range buoys. Use FSO full nebula for the
+haze and reduced sensor range [6]. Bulwark takes a wide turn to give
+Sheaf's tow room and loses the next buoy. Alpha flies back along the
+marks, finds Bulwark and leads her in. Each buoy should come into
+sensor range from the last. Jansky calls, “We're picking up search
+radar above Bulwark.” Serrano sends Alpha through the two lower buoys.
+There is time to bring Bulwark down a layer. Alpha sees the lights on
+the underside of a Cain pass through a break overhead.
+
+An old freight-route repeater in high orbit challenged Tally as she
+entered the cloud. The scouts double back over that entry point. Ames
+compares the time of her automatic reply with Jansky's record of the
+turn. Serrano has a similar pair of entries from the belt. The scouts
+could be checking the fixed repeaters, or following the ship that
+answers. It matters to Morrow. Silencing Tally costs a lost boat its
+way to the fleet, and a false reply might draw a patrol off the node.
+She suspends automatic replies in the hiding place and authorizes one
+test away from the convoy.
+
+06   Automatic Reply   |   21 February, 12:30   |   Regulus rescue station
+The convoy stays in the cloud. Ames leaves her passengers aboard Renown.
+She wants to see whether a spare locator can draw a scout away from her
+own ship. Alpha covers her at an evacuated station on a known scout
+route. Serrano tells Alpha to hold fire and watch which ship the scout
+turns toward. When a Scorpion comes into view, Ames enables Tally's set.
+The station sends its usual challenge. The scout turns away from the
+station toward Tally. Ames switches her set off and holds position. At
+the next challenge a spare set aboard a probe answers from another
+direction. The scout leaves Tally and turns toward the probe. Alpha can
+see both turns. Serrano orders the wing to cover Tally's return.
+
+The scouts can follow the rescue reply in normal space. Only the duty
+rescue ship had been broadcasting it, at a range meant for lost boats.
+Morrow orders all such sets to stay off. Ships in formation can still
+speak on their short-range channel. With the convoy concealed she can
+spare Alpha for the next 04:00 search for Sounder. The survey ship's
+written rendezvous orders now give its crew their best chance of rescue.
+
+
+ACT III  PASSAGE
+
+07   By Hand   |   22 February, 04:00   |   Regulus survey line
+Serrano briefs Alpha from the escort's report. “Sounder was on her way
+back when the Shivans cut her off. If her crew survived, their orders
+are to wait at the east survey mark for four minutes at 04:00. Approach
+from the depot side, identify the transport by sight and bring her back.”
+On the previous two mornings Renown needed her fighters to cover the
+convoy in hiding. This is the first search she can send.
+
+Alpha learns the rest on making contact. Sounder's pilot saw the cruiser
+across the Sirius approach and took shelter in the survey belt. The last
+traffic reports put Shivan patrols on the Harrow and Polaris routes too.
+The crew had provisions for a survey deployment. They waited in the belt,
+kept radio silence and came to the mark each morning as instructed.
+During the past two days they watched the Sirius approach for a chance
+to cross. Twice the scouts went to inspect a contact at the outer survey
+mark. The cruiser followed only after the scouts reached it. Both times
+bombers remained at the node. Sounder alone could never get past them.
+Her team knows the repeater at that mark still works because they last
+serviced it themselves and can still hear its challenges. Alpha escorts
+Sounder and her log back to Renown. Morrow has the fighters to deal with
+the bombers if she can draw the cruiser away. A second strike against
+a cruiser would ask Beta to repeat the Harrow attack with half its ships.
+
+08   False Bearing   |   23 February, 23:46   |   Regulus outer survey mark
+Sounder's technicians spend the intervening day fitting another probe
+with Tally's own locator. Kite checks that SC Lamia still guards the
+Sirius approach. Morrow brings the convoy within one short run of the
+node, behind the belt. The approach will take about twenty minutes at
+Bulwark's speed, including time to recover Alpha. The shorter absence
+in Sounder's log lasted thirty-five minutes. Serrano gives the condition
+for departure. “If only the fighters come, we stay here. Call me when
+you can identify Lamia at the outer mark.”
+
+Tally releases the probe from cover. Alpha follows it out to the mark,
+where the repeater challenges it. The probe answers as it travels away
+from the convoy. While Alpha observes, Tally goes back alongside Renown.
+The depot crew return to their transport, freeing the receiving bay for
+flight recovery. The six fitters rig Tally's rescue line for the crossing.
+The wounded stay in the flagship's ward.
+
+The Shivan scouts arrive first. Kite then sees Lamia leave the node.
+When Alpha identifies the cruiser at the outer mark, Morrow has both
+reports and orders the convoy out of hiding. It is about midnight.
+Alpha returns to Renown, where Gamma has four serviced Apollos ready.
+
+09   Close the List   |   24 February, 00:12   |   Regulus side, Sirius node
+Alpha relaunches about twelve minutes into the convoy's approach.
+Lamia would have to jump back and fly the last stretch to bring her guns
+to bear. Kite sees the bombers Sounder warned of turn toward Sheaf.
+Alpha meets them ahead of the freighter, then doubles back to Tally.
+Ames keeps the rescue transport last among the support ships in case a
+crew has to abandon ship. Plover stays with her. Kite goes first with
+orders to cover arrivals at Sirius even if the GTA picket has moved.
+Jansky, Bulwark, Sheaf and Sounder follow in their assigned order.
+
+Once the other support ships are through, Ames calls, “Renown, this is
+Tally. Everyone aboard. We're going through.” Orlov follows her. Ahn
+holds Renown on the near side with Farrier secured until the surviving
+fighters are aboard. The flagship carries the pilots across.
+
+The successful debrief opens on the receiving watch in Sirius. Its
+controller asks for ships in company. Serrano reads the names, with
+Orlov speaking for Plover and the deck officer accounting for Farrier.
+Seven hulls crossed ahead of Renown. Nine names are present. The picket
+sends a berth for the wounded before asking for the action report.
+
+
+FLIGHT AND CONTINUITY NOTES
+
+At Harrow, Renown carries four GTF Apollos each in Alpha and Gamma and
+four GTB Medusas in Beta. The two Medusas lost at the range station are
+struck from the roster. Assign three or four Apollos per fighter sortie.
+Alpha 1 normally flies a shielded Apollo with Avenger
+cannons and Fury or Interceptor missiles. Medusas carry Avengers and a
+limited issue of Tsunami bombs for the breakout. Renown took these stores
+aboard at Antares after their mid-February release [5]. Shields and
+targeting equipment are in service. Capital ships rely on hull, turrets
+and escorts. Only the Lucifer has the exceptional impervious shield of
+this period. Standard shields fail in subspace. The 6th fights with the
+equipment it sailed with. Its pilots get new duties as stores run down.
+
+Use SF Scorpions (Vishnu) for scouting, SF Basilisks (Rama) for escort
+work and SB Shaitans (Durga) against ships. The blockade cruiser Alastor
+and the Regulus picket Lamia are separate Cain-class hulls. Antaka appears
+only at Harrow. Establish its damage by the Antares watch's report and
+its visible condition. Show the arriving ship, its explosion and the
+loss of the node marker in ordinary mission space [6]. The pilot can
+watch all three while covering the rescue. The collapse never depends
+on landing a shot.
+
+All intersystem crossings take place aboard drive-equipped convoy ships.
+Fighters can make local jumps to a rendezvous in the same system. Leave
+the capital ships room for a sublight run to each node and time to charge
+and recover aircraft [2]. The final handover in Sirius belongs in the
+debrief after Alpha's recovery. The logs between sorties allow for rearm.
+The brief gap before the finale uses a ready fighter from the reserve
+patrol. The departure and arrival sides of a node are separate scenes.
+
+Treat concealment as a position a pilot can fly. Brief the patrol track,
+mark the safe lane, and give the wing sensible hold-fire orders. Define
+detection by an observable approach or hit and the patrol's response.
+In the cloud layer, space buoys within the reduced sensor range and give
+ships separate depth and turning clearance. A pilot who keeps the order
+can bring a ship through without killing a scout. A pilot who loses the
+mark gets a bearing from the last ship in station.
+
+Time Jansky's radio calls to a patrol reaching a point on its approach.
+Allow enough lead time for Sheaf to stop short of the gap or for Bulwark
+to reach the lower layer at cruiser speed. Keep the fighter's ordinary
+radar and nebula sensor range. A silent contact still needs a lookout.
+
+The campaign advances linearly. On every advancing outcome the named
+ships needed later survive or clear the area. A threatened hull on the
+sailing list is a real protection objective. Optional rescues can change
+the local head count and debrief. The two mandatory bomber ejections,
+Rook's loss and the recovery of Sounder have fixed places in the record.
+The final roll names hulls. It makes no claim that every person survived.
+
+
+SOURCE NOTES
+
+[1] Freespace Bibles/Freespace Universe Bible.txt, “List of known star
+    systems with their subspace jump node connections,” lines 86–198.
+    See Regulus and Sirius, especially lines 170–183.
+[2] Same file, “Subspace,” lines 62–66, and “Node Inconsistencies,”
+    lines 199–207. These supply the travel and instability precedent.
+    The Harrow–Antares passage is an original local addition.
+[3] Same file, Galatea command briefing of 11 February, lines 1256–1277.
+    See “System Status” for Regulus, Antares and Shivan interest in nodes.
+[4] Same file, Bastion command briefing of 2 March, lines 1642–1648,
+    for the later position in Sirius. The loss of the Sol connection
+    belongs to the retail finale, lines 1792–1796.
+[5] Same file, fighter shields at “The Darkness and the Light,” lines
+    1173–1182, and the Galatea equipment briefings of 11 and 15 February,
+    lines 1271–1281 and 1337–1352. Ship roles and wing pools are given
+    in the class lists beginning at line 209.
+[6] missions/Demo_missions/nebula_demo.fsif, environment section, for a
+    full-nebula sensor range and cloud sprites. Documentation/FSO SEXPs/
+    Jump Nodes.txt describes the standard hide-jumpnode action.
+[7] Freespace Bibles/Freespace Universe Bible.txt, lines 285–286 and 372,
+    describes the commissioned Faustus and its sensor survey role. The
+    ship table lists the class as GTSC Faustus. Jansky's passive watch
+    and her Harrow assignment are specific to this campaign.

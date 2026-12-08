@@ -1,0 +1,376 @@
+SHIPS IN COMPANY
+Act I · Withdrawal     Mission 1 of 9 · Ships in Company
+16 February 2335, 22:10 fleet time     Harrow supply anchorage
+
+ASSIGNMENT
+
+Fly Alpha 1, lead of four Apollos from GTD Renown. Cover the last personnel
+lift from Harrow. One cruiser leaves the screen to collect a maintenance
+launch. For the next three minutes the last transport in the anchorage
+has four fighters between her and the approach that cruiser was guarding.
+
+The pilot should come away knowing where Plover normally flies, who answers
+for her, and what Tally's two tones mean to somebody trying to get home.
+The first voice to answer those tones is a working coxswain asking for a
+course. Let the pilot hear the whole exchange before the fighting starts.
+Use the command briefing as the opening. The sortie begins on station.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · The order from Antares
+“Shivan forces are advancing through Harrow. Terran Command has ordered
+the Sixth Fleet to withdraw to Antares. Most of the depot crew are
+already aboard the transport Tally. Seven people are still out there.
+Alpha, your assignment is to get them back to the fleet.”
+
+2 · Rescue signal
+“Harrow has one maintenance launch still in flight. Its pilot can follow
+Tally's rescue signal even if he loses sight of her. I've ordered Tally
+to keep that signal available until everyone is aboard. Kite is guarding
+the approach to the depot. At 22:16 I have to send her ahead to protect
+the fleet as it gathers for the withdrawal. That gives us six minutes
+from the start of your patrol.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · Protect both transports
+“Six mechanics went back to free a jammed loading arm. The launch Yard Six
+is bringing them out, but it has only enough power to reach Tally. Both
+ships will have to stop while the mechanics and their pilot cross in
+suits. Protect both ships until Lieutenant Ames reports all seven aboard.”
+Map — Tally at the center, Yard Six coming down from the right, Harrow
+Depot beyond her. Trace the launch's inbound leg. Highlight both hulls.
+
+2 · Where to intercept
+“The cruiser Plover is guarding the route from the depot to Tally. If
+Plover goes to meet Yard Six, I'll send you to the buoy marked Screen One.
+From there you can intercept any bombers coming around the depot before
+they can fire on Tally. Give those bombers priority over their fighters.”
+Map — Add Plover, Alpha and the labeled Screen One buoy. Draw an approach
+arrow from the far end of the depot toward Tally. Show friendly traffic
+outbound to the rear. Leave enemy numbers and arrival points off the map.
+
+3 · Cover the withdrawal
+“Bulwark and Jansky will leave first. Once everyone is aboard, escort
+Tally until she jumps. Try to keep her hull at seventy-five percent or
+better so she can take on more passengers. Plover will follow her out.
+When all four ships are clear, I'll order you to jump back to Renown.”
+Map — Highlight Tally's short outbound leg and Plover's place behind her.
+Label the direction to the Harrow assembly point at the edge of the map.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Normal space. Use a dark blue-black sky, one pale sun off Alpha's port
+quarter, a faint dust band behind the unlit side of the depot, and sparse
+stars. The station's running lights are visible across the approach. There
+is clear radar coverage. The depot hull and the moving ships are the only
+collision hazards. The Antares node is well outside this local operation.
+
+Layout in metres. Tally's holding position is the origin. Positive Z
+points up the approach toward the sheds. Positive X is to Alpha's right
+as the player faces the incoming traffic, and positive Y is above it.
+
+  GTT Tally           (0, 0, 0)              Hold, nose toward negative Z
+  GTT Yard Six        (1000, 70, 1730)       Facing her transfer station
+  Alpha 1             (0, 250, 500)          Facing Screen One and the sheds
+  Screen One          (0, 250, 1800)         Visible Terran NavBuoy
+  GTC Plover          (1850, -350, 1300)     Turning in toward Yard Six
+  Harrow Depot        (2600, -450, 3950)     GTI Arcadia installation
+  GTC Bulwark         (-3900, -400, -1600)   Outbound, facing negative Z
+  GTSC Jansky         (-3150, -180, -1250)   Moving into Bulwark's lee
+  Durga arrival       (600, 420, 5950)       Facing Tally
+  Vishnu arrival      (-2150, 680, 4200)     Facing the fighter screen
+
+All friendlies are present at start. Keep the lanes clear of the actual
+station model and orient its long axis away from the bomber run. The two
+outbound ships have parallel departure lanes. Keep their jump effects
+clear of one another. Adjust model facing before moving the screen buoy.
+
+Alpha — Four shielded GTF Apollos, one wing and one wave. Alpha 1 is the
+player. Alpha 2 through 4 use Lieutenant AI, form on the leader, and
+accept wing orders throughout. When Durga arrives, give them a standing
+order to engage the bombers below the priority of a player command. Issue
+two Avenger banks and two full Interceptor banks (ten missiles each) per
+Apollo. Fury is the alternate secondary. Available hulls and primaries
+are the Apollo and the Avenger. These are starting stores. Beta's Medusas
+are aboard Renown for the next operation.
+
+Tally and Yard Six — Two friendly GTT Elysiums with stock turrets and
+full hulls. Lieutenant Jo Ames commands Tally. Yard Six carries six
+fitters and their coxswain. Tally holds position throughout the transfer.
+The launch makes one approach under her own power and stays behind empty.
+Put both on the escort list until the transfer is complete.
+
+Plover, Bulwark and Jansky — One GTC Fenris, one GTC Leviathan and one
+GTSC Faustus. Plover covers the handover from the flank. Bulwark and the
+science cruiser make the first on-screen departures. Leave the ships'
+normal defenses in service. Keep the fight forward of their formation so
+the cruisers cannot clear the bomber approach on Alpha's behalf.
+
+Harrow Depot and Screen One — Friendly fixed scenery. The depot's guns
+are secured, the last watch is aboard Tally, and the rescue repeater
+runs unattended. Keep both scenery objects intact. Renown, Kite and
+Sheaf are on the assembly lane off the map. Sheaf has her ammunition
+container in tow. Farrier is stowed aboard Renown. Gamma covers the
+assembly point. Alpha has no callable support or reinforcements.
+
+Durga — Three shielded SB Shaitans, one wave, Lieutenant AI. Local
+subspace arrival above and beyond the depot. Attack Tally with stock
+Shivan Light Laser, Shivan Heavy Laser and MX-50#Shivan. Maintain the
+run unless engaged. Surviving bombers withdraw when Tally has cleared.
+
+Vishnu — Three shielded SF Scorpions, one wave, Lieutenant AI, with the
+same stock gun types and MX-50#Shivan. Arrive on the high port flank.
+Engage Alpha above the transfer lane. If Tally is clear or the
+operation is lost before their arrival, cancel the wave. Survivors
+break off when the lift clears. Shivan ships have no radio lines.
+
+
+OBJECTIVES AND SCORING
+
+Primary · Protect the crew transfer. Complete the suited transfer while both
+transports are intact. Once Ames has all seven aboard, their fate travels
+with Tally. The empty yard launch can be lost afterward.
+
+Primary · Cover the fleet's withdrawal. After embarkation, get Tally and Plover
+away and account for Bulwark and Jansky's intact departures. Give Alpha
+release as soon as all four have cleared. Both primaries and the release
+constitute an advance to The Antares Road.
+
+Secondary · Keep Tally fit for duty. She must clear with at least 75%
+hull. Exactly 75% qualifies. Record any drop below 75% while she is still
+in the area. She has no hull repair on this sortie. Score it when her
+departure is confirmed. There is no bonus kill quota or medal.
+
+HUD directives in order of use
+  Fly to the Screen One buoy
+  Cover Tally and Yard Six
+  Intercept Durga bombers
+  Escort Tally until she jumps
+  Jump back to Renown
+Keep Tally's hull visible. Clear the first prompt on arrival within 500 m
+of the buoy or on the bomber warning, whichever comes first. The buoy is
+a useful place to fight from. Flying across it grants no primary credit.
+Cancel the intercept prompt when Durga has gone or Tally clears.
+
+
+SORTIE SEQUENCE AND RADIO
+
+The following is transmit-ready text. Serrano speaks on the persistent
+Renown Control channel, level and economical. Rook commands Plover with
+a quiet bridge voice. Orlov is her first lieutenant and reads back orders.
+Ames sounds like someone accustomed to counting people in a crowded cabin.
+The coxswain uses a weak but intelligible handset. Jansky's watch officer
+reports observations in a measured voice. Keep these speakers distinct.
+
+1 · Take the watch (T+0 to about 35 seconds)
+Start with Tally stopped and Yard Six just clear of the sheds. Give the
+coxswain the channel first. Sound the depot challenge and, a beat later,
+Tally's automatic reply. Use two distinct short stock game-sound cues.
+Caption them “Depot requests rescue signal” and “Tally sends rescue signal”
+in the message log, so the exchange also works with effects muted.
+
+  Yard Six, on clearing the sheds — “Tally, this is Yard Six. I've got
+  all six mechanics. I can't see your lights. Can you give me a signal?”
+  Yard Six, after the automatic reply — “Got you, Tally. Heading your way.”
+  Rook, as the launch gets underway — “Control, I can see Yard Six from
+  here. Request permission to take Plover in and guide them.”
+  Serrano — “Go ahead, Plover. Alpha, fly to the Screen One buoy and
+  protect Tally.”
+  Orlov, as Plover turns — “Turning toward Yard Six, Captain.”
+  Jansky, on settling onto Bulwark's outbound heading — “Renown, Jansky.
+  Survey team aboard. We're moving alongside Bulwark.”
+  Serrano, during a clear interval — “Sheaf and her cargo are clear of
+  the depot. Kite is guarding the approach. Farrier is aboard Renown.”
+
+On the reply send Yard Six toward (70, 10, 120) at 20 m/s. On the grant
+send Plover to (1650, -410, 550), then hold there with guns free. Tally
+stays clear of this turn. These orders run even if Alpha ranges ahead.
+
+2 · The bomber run (T+40 seconds)
+Durga arrives roughly 6 km from Tally. Cue Jansky on the actual arrival,
+then Serrano once the three contacts resolve. Put the attack directive
+up immediately. The outer ships begin local jumps on separate tracks
+after the warning, Bulwark first and Jansky eight seconds later. Their
+departures are clearances within Harrow. Record each actual departure.
+
+  Jansky, new source on the passive array — “Control, Jansky. We're
+  picking up radar from beyond the depot.”
+  Serrano, positive identification — “Alpha, intercept Durga wing. Those
+  three Shaitan bombers are heading for Tally.”
+  Serrano, both outer ships confirmed away — “Bulwark and Jansky have
+  jumped.”
+
+Release Vishnu once at least 35 seconds have passed since Durga arrived
+and either two bombers are destroyed or the transfer has completed.
+Commit them only while Tally is still on the field. The player can take
+the escorts, delegate them, or stay on the last bomber.
+
+  Serrano, on Vishnu arrival — “Alpha, Scorpion fighters are approaching
+  from above the buoy. Keep your wing close enough to defend Tally.”
+  Ames, first hit that takes her below 75% hull, if still present —
+  “Control, Tally. We've sealed the rear compartment. We can still fly.”
+
+3 · Count them across (normally T+105 to 155 seconds)
+At its endpoint the yard launch holds facing Tally across a short gap.
+The fitters wear depot work suits with maneuvering packs. The coxswain
+sets the launch to station-keeping and crosses last. Represent the
+transfer by the stopped ships and two calls heard over the fight. Use
+one single-pass approach path, ending well clear of Tally's hull. Start
+the 35-second crossing when the launch reaches its endpoint and both
+transports are within 200 m of each other and holding. Give the approach
+an arrival tolerance of 50 m around the launch's own endpoint. Reset the
+dwell if they separate. Both must still be alive when the crossing finishes.
+There is no physical dock or crew object to pathfind.
+
+  Yard Six, on station — “Tally, the first pair are crossing now. I'll
+  come over last. You'll know me by the hand lamp.”
+  Ames, on completion — “Six mechanics and the pilot. All seven aboard,
+  Control. We're ready to leave.”
+
+Record embarkation on that count. Darken the depot's running lights,
+silence the repeater and take Yard Six off the escort list. Its hull
+remains at the anchorage. Tally turns for (0, -150, -1500) at 32 m/s.
+At the end of that clear run she jumps to the assembly point. Any
+surviving hostiles break off when she clears. Plover holds the rear
+until Tally's actual departure, then makes her own local jump.
+
+  Rook, as Tally gets underway — “Tally, Plover is right behind you.
+  We'll stay until you're clear.”
+  Serrano, as the withdrawal directive appears — “Alpha, escort Tally
+  until she jumps.”
+  Serrano, on full clearance — “Tally and Plover are clear. All eight
+  ships accounted for. Alpha, jump back to Renown.”
+
+4 · Release or recall
+Latch the successful clearance and issue the final directive and order
+together. The player may leave immediately, even with live enemies.
+Cut low-priority chatter if it would delay the order. The flagship is
+off the map. The player's normal local warp returns the flight to her.
+
+While the operation is still open, destruction of Tally, destruction of
+Yard Six before embarkation, or loss of Plover, Bulwark or Jansky ends
+the attempt. At T+300 give a one-minute warning if clearance is pending.
+At T+360 Kite leaves picket duty. If the convoy still lacks clearance,
+issue a recall and fail the outstanding operation. This also resolves a
+disabled transport, a blocked lane, or a failed departure. Stop new waves
+and routine transmissions on recall. Let the player jump out.
+
+  Serrano, one minute remaining — “Alpha, Kite leaves the depot in one
+  minute. Protect the ships still here.”
+  Serrano, on loss of Tally — “Tally's gone. Alpha, break off. Return
+  to Renown.”
+  Serrano, on loss of the occupied launch — “Yard Six was destroyed
+  before the transfer finished. Alpha, return to Renown.”
+  Serrano, on loss of a cruiser, use the matching line —
+  “We've lost Plover. Alpha, return to Renown.”
+  “We've lost Bulwark. Alpha, return to Renown.”
+  “We've lost Jansky. Alpha, return to Renown.”
+  Serrano, on expiry — “Kite has left. The depot approach is exposed.
+  Alpha, break off and return to Renown.”
+
+Transmit a shipboard line only while the speaker's ship is present and
+crewed. Keep essential orders on Control. If Jansky cannot report the
+contact, Serrano gives the identification on arrival while the operation
+is open. The closure of the depot, departures and release are driven by
+flight events. Nothing waits for an audio clip or a player departure.
+
+
+DEBRIEFING     Select one complete report
+
+Record the first terminal outcome and keep it. For simultaneous events,
+resolve crewed-ship losses first (Tally, occupied Yard Six, then a
+cruiser), completed clearance second, the deadline last. Only a sortie
+with clearance advances. If Alpha leaves alive before a terminal outcome,
+select the appropriate early-departure report below. Player death uses
+the standard flight-loss/retry screen.
+
+Cleared, Tally at 75% or above · Advance
+“All seven people from Yard Six reached the fleet. Commander Rook reports
+that you covered the depot approach while Plover guided the launch in.
+Tally is ready to take more passengers.
+
+All eight ships are accounted for. Refuel aboard Renown while we prepare
+for the withdrawal to Antares.”
+
+Cleared, Tally below 75% · Advance
+“All seven people from Yard Six reached the fleet. Tally took enough
+damage that Ames had to seal the rear compartment. Until repairs are
+complete, Renown will take any additional passengers.
+
+All eight ships are accounted for. Refuel aboard Renown.”
+
+Tally lost · Repeat
+“With Tally we lost the transport carrying the depot crew. When the
+Shaitan bombers appear, order your wing to attack them. Each one you
+intercept at the buoy is one less bomber firing on the transport.”
+
+Yard Six lost before the handover · Repeat
+“Yard Six was destroyed before Ames could confirm everyone was aboard.
+Stay close enough to protect both transports while the crew crosses.”
+
+Plover, Bulwark or Jansky lost · Repeat
+“We lost one of the cruisers covering the evacuation. The rest of the
+fleet must regroup before it can continue toward Antares. Your wing is
+responsible for protecting the escaping ships until Control recalls you.”
+
+Picket window expired · Repeat
+“The convoy was still leaving the depot when Kite had to move ahead.
+After the crew transfer, stay with Tally and protect the ships as they
+jump. Chasing fighters away from the depot leaves the convoy exposed.”
+
+Early departure before embarkation · AWOL, repeat
+“You jumped before Ames confirmed the crew was aboard Tally. Both
+transports needed your protection during the transfer. Stay with them
+until Control orders you back to Renown.”
+
+Early departure after embarkation · AWOL, repeat
+“You got all seven aboard, then jumped while the fleet was still
+withdrawing. The ships also need cover as they leave. Stay until
+Control orders you back to Renown.”
+
+
+DESIGN CHECKS FOR IMPLEMENTATION
+
+Timing and workload. The buoy is 1.3 km ahead of Alpha at launch, about
+22 seconds at the Apollo's normal 60 m/s. At the buoy Durga starts about
+4.2 km away. A head-on intercept at normal throttle brings the first
+bomber into Interceptor range (about 1.25 km) in roughly 25 seconds.
+Even at 72 m/s a Shaitan needs about 60 seconds to bring its 1.5 km
+missiles to bear from the arrival area. Allow for formation spread and
+two seconds to lock. The lead has time for a firing pass and a wing
+order without afterburners. The later Scorpions attack fighters.
+
+Yard Six travels about 1.86 km at 20 m/s, roughly 93 seconds before
+acceleration and settling. Tally's outbound run is another 47 seconds
+at cruise. A clean lift should clear in roughly four minutes, with two
+minutes in hand for combat or maneuver. Keep the 3,500-hull Elysiums at
+full strength, fit the close-attack load specified above and allow Plover
+to fire on anything that gets past the screen. On Insane, check both a
+prompt intercept and a missed first pass. The latter should still leave
+a chance to save the transport with hull damage.
+
+Edge cases. A kill before a warning is spoken cancels stale contact
+chatter. A fast clear of Durga leaves the launch free to finish its run.
+Surviving or disabled enemies cannot block a friendly departure. A
+destroyed occupied launch and a lost empty launch have different results.
+Check hull grade while Tally exists. A premature jump, including one
+after Ames's count, must produce a populated debrief. After a successful
+release the optional hull grade is the only result that can vary.
+
+Budget. One player wing and two hostile wings, one wave apiece. Five
+crewed friendly ships outside Alpha, one installation and one buoy.
+At most 17 field objects counting the scenery and both hostile waves.
+Nine field classes including the buoy. Retain the five speaking ship
+or station roles in flight (Control, Plover, Tally, Yard Six, Jansky),
+with separate bridge voices for Rook and Orlov. Morrow briefs from the
+flagship. Stock turrets, two short interface sounds, ordinary ship
+departures, messages, visible marks and a timed transfer suffice.
+
+Reference. Campaign_Bible.txt, “The Sailing List,” “The Watch,” and
+Act I, Mission 01. Speeds, hulls, bank capacities and weapon ranges are
+from FSIF_to_FS2_Converter/ship_tables.txt and weapon_tables.txt. This
+document is the mission-design handoff for review.
