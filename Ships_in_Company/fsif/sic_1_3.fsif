@@ -1,0 +1,1910 @@
+# Ships in Company | Act I, sortie 3
+# Design: Detailed_Mission_Design_Documents/Act_1/Mission_1_3.txt
+# The pylon, nodal fix and occupied pods match the preceding sortie.
+# Local Lua in Rescue Begins records continuous movement progress and
+# elapsed time with the hatches in transfer position. The named native
+# events own the course changes, radio cues and outcome decisions.
+fsif_version: "1.0"
+
+mission_info:
+  name: "Negative Transit"
+  author: "Ships in Company"
+  description: |-
+    18 February 2335, 00:35 fleet time. Harrow Range Station. Relieve Gamma and
+    cover the rescue of Beta's two crews.
+  game_type: "single"
+  disallow_support_ships: true
+  flags: ["no_builtin_command"]
+
+environment:
+  ambient_light_level: [36, 43, 64]
+  suns:
+    - texture: "SunWhite"
+      angles: [-0.32, -2.36]
+      scale: 0.72
+  background_bitmaps:
+    - texture: "dneb09"
+      angles: [0.18, 0.12, 0.8]
+      scale: 1.55
+    - texture: "dneb14"
+      angles: [0.29, -0.09, 2.4]
+      scale: 0.72
+    - texture: "dneb17"
+      angles: [-0.18, 0.22, -1.7]
+      scale: 0.7
+
+player_setup:
+  start_ship: "Alpha 1"
+  additional_weapons:
+    - "Fury"
+
+entities:
+  ship_templates:
+    Apollo:
+      class: "GTF Apollo"
+      team: "Friendly"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 0
+      weapons:
+        primary: ["Avenger", "Avenger"]
+        secondary: ["Interceptor", "Interceptor"]
+        secondary_ammo_counts: [100, 100]
+    Shaitan:
+      class: "SB Shaitan"
+      team: "Hostile"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 65
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream"]
+      weapons:
+        primary: ["Shivan Light Laser", "Shivan Heavy Laser"]
+        secondary: ["MX-50#Shivan"]
+        secondary_ammo_counts: [100]
+    Scorpion:
+      class: "SF Scorpion"
+      team: "Hostile"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 65
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "secondaries-locked"]
+      weapons:
+        primary: ["Shivan Light Laser", "Shivan Heavy Laser"]
+        secondary: ["MX-50#Shivan"]
+        secondary_ammo_counts: [0]
+  ships:
+    - name: "Range Station"
+      class: "GTI Polaris Pylon"
+      team: "Friendly"
+      position: [0, 0, 0]
+      orientation: [0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "immobile", "invulnerable", "protect-ship", "lock-all-turrets-initially"]
+    - name: "Return One"
+      class: "Terran NavBuoy"
+      team: "Friendly"
+      position: [-800, 400, -3700]
+      orientation: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "immobile", "invulnerable", "protect-ship", "lock-all-turrets-initially"]
+    - name: "Tally"
+      cargo: "Rescue equipment"
+      class: "GTT Elysium"
+      team: "Friendly"
+      position: [1040, 165, -1750]
+      orientation: "Berth 3:1"
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
+      escort_list_priority: 110
+    - name: "Plover"
+      class: "GTC Fenris"
+      team: "Friendly"
+      position: [1100, 360, 450]
+      orientation: "Antares Node"
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
+      escort_list_priority: 98
+    - name: "Beta 3 Pod"
+      class: "GTEP Hermes"
+      team: "Friendly"
+      position: [350, 150, -1630]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic", "immobile", "no-subspace-drive", "force-shields-on"]
+      escort_list_priority: 87
+    - name: "Beta 4 Pod"
+      class: "GTEP Hermes"
+      team: "Friendly"
+      position: [-150, 100, -1630]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic", "immobile", "no-subspace-drive", "force-shields-on"]
+      escort_list_priority: 86
+    - name: "Gamma Watch"
+      class: "GTF Apollo"
+      team: "Friendly"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 0
+      weapons:
+        primary: ["Avenger", "Avenger"]
+        secondary: ["Interceptor", "Interceptor"]
+        secondary_ammo_counts: [20, 20]
+      position: [100, 575, -1550]
+      orientation: "Return One"
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "no-dynamic"]
+    - name: "Antaka"
+      class: "SD Demon"
+      team: "Hostile"
+      position: [-334, 9, 8148]
+      orientation: [-0.953717, 0, -0.300706, 0, 1, 0, 0.300706, 0, -0.953717]
+      initial_speed_percent: 0
+      initial_hull_percent: 6
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "no-dynamic", "invulnerable", "protect-ship", "lock-all-turrets-initially", "no-arrival-music"]
+      arrival_cue: |
+        ( and
+           ( not ( is-event-true "Operation Closed" ) )
+           ( has-time-elapsed 38 )
+           ( not
+              ( or
+                 ( is-event-true "Tally Lost" )
+                 ( is-event-true "Plover Lost" )
+                 ( is-event-true "Both Crews Lost" )
+              )
+           )
+        )
+  wings:
+    - name: "Alpha"
+      template: "Apollo"
+      count: 3
+      position: [1060, 650, -1370]
+      member_spacing: 110
+      orientation: "Antares Node"
+      initial_orders: |
+        ( ai-guard "Alpha 1" 30 )
+    - name: "Durga"
+      template: "Shaitan"
+      count: 3
+      position: [1700, 850, 4050]
+      member_spacing: 145
+      orientation: "Tally"
+      arrival_cue: |
+        ( and
+           ( not ( is-event-true "Operation Closed" ) )
+           ( has-time-elapsed 16 )
+           ( not
+              ( or
+                 ( is-event-true "Tally Lost" )
+                 ( is-event-true "Plover Lost" )
+                 ( is-event-true "Both Crews Lost" )
+              )
+           )
+        )
+      initial_orders: |
+        ( ai-chase "Tally" 92 )
+    - name: "Vishnu"
+      template: "Scorpion"
+      count: 3
+      position: [-5250, 850, -700]
+      member_spacing: 145
+      orientation: "Scout Turn:1"
+      arrival_cue: |
+        ( and
+           ( not ( is-event-true "Operation Closed" ) )
+           ( not
+              ( or
+                 ( is-event-true "Tally Lost" )
+                 ( is-event-true "Plover Lost" )
+                 ( is-event-true "Both Crews Lost" )
+              )
+           )
+           ( is-event-true-delay "Antares Passage Lost" 18 )
+        )
+      initial_orders: |
+        ( ai-chase-wing "Alpha" 85 )
+  waypoints:
+    Berth 3:
+      - [350, 150, -1740]
+    Berth 3 Retry:
+      - [370, 176, -1750]
+    Berth 4:
+      - [-150, 100, -1740]
+    Berth 4 Retry:
+      - [-160, 123, -1760]
+    Plover Flank:
+      - [1120, 300, -1450]
+    Plover Flank Retry:
+      - [1260, 350, -1470]
+    Tally Exit:
+      - [-690, 390, -3570]
+    Tally Exit Retry:
+      - [-580, 420, -3570]
+    Plover Exit:
+      - [650, 400, -3100]
+    Plover Exit Retry:
+      - [780, 430, -3110]
+    Scout Turn:
+      - [-2350, 450, -1170]
+  jump_nodes:
+    - name: "Antares Node"
+      position: [0, 30, 7100]
+
+mission_flow:
+  command_briefing:
+    stages:
+      - text: |-
+          $f{ Beta 1 $} and $f{ Beta 2 $} are aboard $f{ Renown$}. The other two crews
+          are still in their escape pods behind $y{ Range Station$}. Neither pod has a
+          jump drive. $f{ Gamma $} has watched over them for more than an hour while $f{
+          Plover $} brought $f{ Tally $} around the Shivan blockade. Now Ames needs time
+          to stop and take those people aboard.
+
+          $f{ Gamma $} is due back for ammunition. Your wing has rearmed. I'm sending you
+          to take over the rescue.
+      - text: |-
+          We still have contact with Petty Officer Gill at the Antares end of the
+          passage. Her bombers have engaged a Shivan destroyer heading for the node. Gill
+          will let us know if it comes through. Our convoy is holding well back. Your
+          assignment is here in Harrow, with $f{ Tally $} and $f{ Plover$}.
+  briefing:
+    stages:
+      - text: |-
+          $f{ Alpha$}, you'll join $f{ Tally $} on the side of $y{ Range Station $}
+          facing $y{ Return One$}. Both pods are there. $f{ Beta 3 Pod $} is first on
+          $f{ Tally$}'s approach. $f{ Beta 4 Pod $} is another five hundred metres along
+          the station. Ames has one airlock. She'll stop beside each pod and send a line
+          across. Protect $f{ Tally $} and both pods until she reports the crews aboard.
+        icons:
+          - label: "Beta 3 Pod"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [150, -1600]
+            display_class: "GTEP Hermes"
+            highlighted: true
+          - label: "Beta 4 Pod"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [-600, -1600]
+            display_class: "GTEP Hermes"
+            highlighted: true
+          - label: "Tally"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [1150, -1770]
+            display_class: "GTT Elysium"
+          - label: "Range Station"
+            icon_type: "Installation"
+            team: "Friendly"
+            map_position: [0, 0]
+            display_class: "GTI Polaris Pylon"
+          - label: "Gamma Watch"
+            icon_type: "Fighter"
+            team: "Friendly"
+            map_position: [-1300, -2350]
+            display_class: "GTF Apollo"
+          - label: "Alpha"
+            icon_type: "Player Fighter Wing"
+            team: "Friendly"
+            map_position: [1550, -700]
+            display_class: "GTF Apollo"
+            highlighted: true
+      - text: |-
+          $f{ Plover $} will guard the approach from $y{ Antares Node$}. Intercept any
+          bombers that get past her toward $f{ Tally$}. Keep one fighter near the pods.
+          The station blocks $f{ Plover$}'s view of anything coming around the far side,
+          and the pods have no weapons.
+        icons:
+          - label: "Plover"
+            icon_type: "Cruiser"
+            team: "Friendly"
+            map_position: [1200, 650]
+            display_class: "GTC Fenris"
+            highlighted: true
+          - label: "Antares Node"
+            icon_type: "Jump Node"
+            team: "Friendly"
+            map_position: [0, 7100]
+            highlighted: true
+          - label: "Range Station"
+            icon_type: "Installation"
+            team: "Friendly"
+            map_position: [0, 0]
+            display_class: "GTI Polaris Pylon"
+          - label: "Alpha"
+            icon_type: "Player Fighter Wing"
+            team: "Friendly"
+            map_position: [1830, -1220]
+            display_class: "GTF Apollo"
+          - label: "Beta 3 Pod"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [380, -1940]
+            display_class: "GTEP Hermes"
+          - label: "Beta 4 Pod"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [-1020, -1820]
+            display_class: "GTEP Hermes"
+      - text: |-
+          Try to bring back both crews. If we lose a pod, stay with the crew we can still
+          reach. Once Ames gives her final count, escort $f{ Tally $} to $y{ Return One$}. $f{ Plover $} will cover her and jump after her. Wait for Admiral Morrow's
+          order to return to $f{ Renown$}.
+        icons:
+          - label: "Range Station"
+            icon_type: "Installation"
+            team: "Friendly"
+            map_position: [0, 0]
+            display_class: "GTI Polaris Pylon"
+          - label: "Tally"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [1050, -1750]
+            display_class: "GTT Elysium"
+          - label: "Plover"
+            icon_type: "Cruiser"
+            team: "Friendly"
+            map_position: [1250, 560]
+            display_class: "GTC Fenris"
+          - label: "Return One"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [-800, -3700]
+            highlighted: true
+          - label: "Renown recovery"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [-1800, -4750]
+  events:
+    - name: "Duty"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Cover Tally during pickup"
+    - name: "Threat"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Intercept Durga bombers"
+    - name: "Pod Watch"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Recover both pod crews"
+    - name: "Rescue Begins"
+      formula: |
+        ( when
+           ( true )
+           ( script-eval-block
+              "SicRescue = {legs = {}, pick"
+              "ups = {}} "
+              "function SicRescue.track(key"
+              ", name, x, y, z, warp) "
+              "local ship = mn.Ships[name] "
+              "if not ship:isValid() then r"
+              "eturn end "
+              "local target = warp and ship"
+              ".Position or ba.createVector"
+              "(x, y, z) "
+              "SicRescue.legs[key] = {name "
+              "= name, target = target, dis"
+              "tance = math.huge, time = mn"
+              ".getMissionTime(), warp = wa"
+              "rp} "
+              "end "
+              "function SicRescue.stalled(k"
+              "ey) "
+              "local leg = SicRescue.legs[k"
+              "ey] "
+              "if not leg then return false"
+              " end "
+              "local ship = mn.Ships[leg.na"
+              "me] "
+              "if not ship:isValid() then r"
+              "eturn false end "
+              "local time = mn.getMissionTi"
+              "me() "
+              "local distance = (ship.Posit"
+              "ion - leg.target):getMagnitu"
+              "de() "
+              "if leg.warp then "
+              "if ship:isDepartingWarp() an"
+              "d distance >= 10 then "
+              "leg.target, leg.time = ship."
+              "Position, time "
+              "end "
+              "elseif distance <= leg.dista"
+              "nce - 10 then "
+              "leg.distance, leg.time = dis"
+              "tance, time "
+              "end "
+              "return time - leg.time >= 75"
+              " "
+              "end "
+              "function SicRescue.boarded(k"
+              "ey, name) "
+              "local leg = SicRescue.legs[k"
+              "ey] "
+              "if not leg then return false"
+              " end "
+              "local ship, pod = mn.Ships.T"
+              "ally, mn.Ships[name] "
+              "if not ship:isValid() or not"
+              " pod:isValid() then return f"
+              "alse end "
+              "local time = mn.getMissionTi"
+              "me() "
+              "local watch = SicRescue.pick"
+              "ups[key] or {total = 0} "
+              "local ready = (ship.Position"
+              " - pod.Position):getMagnitud"
+              "e() <= 150 "
+              "and ship.Physics.Velocity:ge"
+              "tMagnitude() < 5 and pod.Phy"
+              "sics.Velocity:getMagnitude()"
+              " < 5 "
+              "if ready then "
+              "if watch.ready then watch.to"
+              "tal = watch.total + time - w"
+              "atch.time end "
+              "leg.time = time "
+              "end "
+              "watch.ready, watch.time = re"
+              "ady, time "
+              "SicRescue.pickups[key] = wat"
+              "ch "
+              "return watch.total >= 40 "
+              "end"
+           )
+           ( disable-builtin-messages )
+           ( set-player-orders "Tally" ( false ) "Attack Target" "Engage Enemy" "Depart" )
+           ( set-player-orders "Plover" ( false ) "Attack Target" "Engage Enemy" "Depart" )
+           ( set-player-orders "Gamma Watch" ( false ) "Attack Target" "Engage Enemy" "Depart" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( cap-waypoint-speed "Tally" 25 )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-waypoints-once "Berth 3" 89 ) )
+           ( script-eval-block "SicRescue.track('Berth 3','T" "ally',350,150,-1740,false)" )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-stay-still "Plover Flank:1" 89 ) )
+           ( send-message "Gamma Watch" "Normal" "Gamma relieved" )
+        )
+    - name: "Relief Acknowledged"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( has-time-elapsed 5 ) )
+           ( send-message "#Command" "High" "Watch assigned" )
+           ( when
+              ( and ( is-in-mission "Gamma Watch" ) ( not ( is-destroyed-delay 0 "Gamma Watch" ) ) )
+              ( clear-goals "Gamma Watch" )
+              ( add-goal "Gamma Watch" ( ai-warp-out 89 ) )
+           )
+        )
+    - name: "Rook on the Flank"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 9 )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+           )
+           ( send-message "Plover" "Normal" "Rook takes station" )
+        )
+    - name: "Orlov Reads Back"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 13 )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              ( not ( is-event-true "Bridge Struck" ) )
+           )
+           ( send-message "Plover" "Low" "Orlov holds station" )
+        )
+    - name: "Tally Lost"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( is-destroyed-delay 0 "Tally" ) )
+           ( send-message "#Command" "High" "Recall Tally lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+        )
+    - name: "Plover Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Tally Lost" ) )
+              ( is-destroyed-delay 0 "Plover" )
+           )
+           ( send-message "#Command" "High" "Recall Plover lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+        )
+    - name: "Beta 3 Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Beta 3 Aboard" ) )
+              ( is-destroyed-delay 0 "Beta 3 Pod" )
+           )
+           ( script-eval-block "SicRescue.legs['Berth 3'] = " "nil" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( when
+              ( and
+                 ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                 ( not ( is-event-true "Beta 4 Aboard" ) )
+                 ( not ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( send-message "#Command" "High" "Beta 3 Pod lost" )
+           )
+        )
+    - name: "Beta 4 Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Beta 4 Aboard" ) )
+              ( is-destroyed-delay 0 "Beta 4 Pod" )
+           )
+           ( script-eval-block "SicRescue.legs['Berth 4'] = " "nil" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( when
+              ( and
+                 ( and ( is-in-mission "Beta 3 Pod" ) ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) ) )
+                 ( not ( is-event-true "Beta 3 Aboard" ) )
+                 ( not ( is-event-true "Beta 3 Lost" ) )
+              )
+              ( send-message "#Command" "High" "Beta 4 Pod lost" )
+           )
+        )
+    - name: "Both Crews Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Tally Lost" ) )
+              ( not ( is-event-true "Plover Lost" ) )
+              ( is-event-true "Beta 3 Lost" )
+              ( is-event-true "Beta 4 Lost" )
+           )
+           ( send-message "#Command" "High" "Recall both crews lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( when
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( clear-goals "Tally" )
+              ( add-goal "Tally" ( ai-warp-out 89 ) )
+           )
+        )
+    - name: "Rescue Stalled"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( or
+                 ( and
+                    ( and
+                       ( not ( is-event-true "Operation Closed" ) )
+                       ( is-event-true "Rescue Begins" )
+                       ( not ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 3 Lost" ) ) )
+                       ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+                    )
+                    ( is-event-true "Berth 3 Retry" )
+                    ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Berth 3') or fal" "se" )
+                 )
+                 ( and
+                    ( and
+                       ( not ( is-event-true "Operation Closed" ) )
+                       ( is-event-true "Approach Beta 4" )
+                       ( not ( or ( is-event-true "Beta 4 Aboard" ) ( is-event-true "Beta 4 Lost" ) ) )
+                       ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+                    )
+                    ( is-event-true "Berth 4 Retry" )
+                    ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Berth 4') or fal" "se" )
+                 )
+                 ( and
+                    ( and
+                       ( not ( is-event-true "Operation Closed" ) )
+                       ( is-event-true "Orlov in Command" )
+                       ( not ( is-event-true "Plover Abeam" ) )
+                       ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+                    )
+                    ( is-event-true "Plover Flank Retry" )
+                    ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Plover Flank') o" "r false" )
+                 )
+                 ( and
+                    ( and
+                       ( not ( is-event-true "Operation Closed" ) )
+                       ( is-event-true "Final Count" )
+                       ( not ( is-event-true "Tally Warp" ) )
+                       ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+                    )
+                    ( is-event-true "Tally Exit Retry" )
+                    ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Tally Exit') or " "(false)" )
+                 )
+                 ( and
+                    ( and
+                       ( not ( is-event-true "Operation Closed" ) )
+                       ( is-event-true "Plover Outbound" )
+                       ( not ( is-event-true "Plover At Exit" ) )
+                       ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+                    )
+                    ( is-event-true "Plover Exit Retry" )
+                    ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Plover Exit') or" " false" )
+                 )
+                 ( and
+                    ( and
+                       ( not ( is-event-true "Operation Closed" ) )
+                       ( is-event-true "Tally Warp" )
+                       ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+                       ( not ( has-departed-delay 0 "Tally" ) )
+                    )
+                    ( is-event-true "Tally Warp Retry" )
+                    ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Tally Warp') or " "(false)" )
+                 )
+                 ( and
+                    ( and
+                       ( not ( is-event-true "Operation Closed" ) )
+                       ( is-event-true "Plover Warp" )
+                       ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+                       ( not ( has-departed-delay 0 "Plover" ) )
+                    )
+                    ( is-event-true "Plover Warp Retry" )
+                    ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Plover Warp') or" " false" )
+                 )
+              )
+           )
+           ( send-message "#Command" "High" "Recall stalled escort" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+        )
+    - name: "Durga Inbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( has-arrived-delay 0 "Durga" )
+              ( and ( is-in-mission "Durga" ) ( not ( is-destroyed-delay 0 "Durga" ) ) )
+           )
+           ( send-message "#Command" "High" "Durga closing" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[Intercept Durga bo" "mbers]]" )
+           ( add-goal "Alpha 2" ( ai-chase-wing "Durga" 60 ) )
+           ( add-goal "Alpha 3" ( ai-chase-wing "Durga" 60 ) )
+           ( when
+              ( and
+                 ( is-in-mission "Durga 3" "Plover" )
+                 ( not ( is-destroyed-delay 0 "Durga 3" ) )
+                 ( not ( is-destroyed-delay 0 "Plover" ) )
+              )
+              ( clear-goals "Durga 3" )
+              ( add-goal "Durga 3" ( ai-chase "Plover" 115 ) )
+           )
+        )
+    - name: "Durga No Factor"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-arrived-delay 0 "Durga" )
+              ( destroyed-or-departed-delay 0 "Durga" )
+           )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Gill Calls"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( has-time-elapsed 30 )
+           )
+           ( send-message "#Command" "High" "Gill warns of Antaka" )
+        )
+    - name: "Antaka Emerging"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( has-arrived-delay 3 "Antaka" )
+              ( and ( is-in-mission "Antaka" ) ( not ( is-destroyed-delay 0 "Antaka" ) ) )
+           )
+           ( send-message "#Command" "High" "Gill final correction" )
+           ( explosion-effect
+              ( get-object-x "Antaka" "<none>" 86 114 980 )
+              ( get-object-y "Antaka" "<none>" 86 114 980 )
+              ( get-object-z "Antaka" "<none>" 86 114 980 )
+              0
+              0
+              135
+              75
+              95
+              0
+              "Medium Explosion"
+              "<none>"
+           )
+        )
+    - name: "Fire on Antaka"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( has-arrived-delay 5 "Antaka" )
+              ( and ( is-in-mission "Antaka" ) ( not ( is-destroyed-delay 0 "Antaka" ) ) )
+           )
+           ( explosion-effect
+              ( get-object-x "Antaka" "<none>" -98 140 935 )
+              ( get-object-y "Antaka" "<none>" -98 140 935 )
+              ( get-object-z "Antaka" "<none>" -98 140 935 )
+              0
+              0
+              115
+              65
+              85
+              0
+              "Medium Explosion"
+              "MV_Medium"
+           )
+        )
+    - name: "Antares Passage Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( has-arrived-delay 7 "Antaka" )
+              ( and ( is-in-mission "Antaka" ) ( not ( is-destroyed-delay 0 "Antaka" ) ) )
+           )
+           ( explosion-effect 0 30 7100 0 0 850 490 560 0 "Large Explosion 1" "atomic" )
+           ( when
+              ( > ( distance-to-center "Alpha 1" "Antaka" ) 4050 )
+              ( play-sound-from-table
+                 ( get-object-x "Alpha 1" )
+                 ( get-object-y "Alpha 1" )
+                 ( get-object-z "Alpha 1" )
+                 "atomic"
+              )
+           )
+           ( hide-jumpnode "Antares Node" )
+           ( destroy-instantly-with-debris "Antaka" )
+        )
+    - name: "Loss of Contact"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Antares Passage Lost" 2 )
+           )
+           ( send-message "#Command" "High" "Node off display" )
+        )
+    - name: "Bridge Struck"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( is-event-true-delay "Antares Passage Lost" 8 )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+           )
+           ( explosion-effect
+              ( get-object-x "Plover" "<none>" 0 54 49 )
+              ( get-object-y "Plover" "<none>" 0 54 49 )
+              ( get-object-z "Plover" "<none>" 0 54 49 )
+              0
+              0
+              31
+              20
+              40
+              0
+              "Medium Explosion"
+              "subhit2"
+           )
+        )
+    - name: "Orlov in Command"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( is-event-true-delay "Bridge Struck" 4 )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+           )
+           ( send-message "Plover" "High" "Orlov takes command" )
+           ( cap-waypoint-speed "Plover" 20 )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-waypoints-once "Plover Flank" 89 ) )
+           ( script-eval-block "SicRescue.track('Plover Flan" "k','Plover',1120,300,-1450,f" "alse)" )
+        )
+    - name: "Orlov Holds Cover"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Orlov in Command" 6 )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              ( not ( is-event-true "Final Count" ) )
+           )
+           ( send-message "Plover" "Normal" "Orlov stays with Tally" )
+        )
+    - name: "Station Negative"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( is-event-true-delay "Antares Passage Lost" 21 )
+           )
+           ( play-sound-from-table
+              ( get-object-x "Alpha 1" )
+              ( get-object-y "Alpha 1" )
+              ( get-object-z "Alpha 1" )
+              "beep_2"
+           )
+           ( send-message "Range Station" "Low" "Station negative reading" )
+        )
+    - name: "Jansky Negative"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( is-event-true-delay "Station Negative" 15 )
+           )
+           ( send-message "#Command" "Normal" "Jansky negative reading" )
+        )
+    - name: "Kite Warned"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Jansky Negative" 6 )
+           )
+           ( send-message "#Command" "Normal" "Kite to Regulus" )
+        )
+    - name: "Scout Inbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( has-arrived-delay 0 "Vishnu" )
+              ( and ( is-in-mission "Vishnu" ) ( not ( is-destroyed-delay 0 "Vishnu" ) ) )
+           )
+           ( when
+              ( or
+                 ( and
+                    ( and ( is-in-mission "Beta 3 Pod" ) ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) ) )
+                    ( not ( is-event-true "Beta 3 Aboard" ) )
+                    ( not ( is-event-true "Beta 3 Lost" ) )
+                 )
+                 ( and
+                    ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                    ( not ( is-event-true "Beta 4 Aboard" ) )
+                    ( not ( is-event-true "Beta 4 Lost" ) )
+                 )
+              )
+              ( send-message "#Command" "High" "Scouts reach station" )
+           )
+           ( when
+              ( and
+                 ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 3 Lost" ) )
+                 ( or ( is-event-true "Beta 4 Aboard" ) ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( send-message "#Command" "High" "Scouts after the count" )
+           )
+           ( when
+              ( and ( is-in-mission "Vishnu 1" ) ( not ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+              ( cap-waypoint-speed "Vishnu 1" 65 )
+              ( clear-goals "Vishnu 1" )
+              ( add-goal "Vishnu 1" ( ai-waypoints-once "Scout Turn" 110 ) )
+           )
+        )
+    - name: "Scout Run on Beta 4"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and
+                 ( is-event-true "Scout Inbound" )
+                 ( and ( is-in-mission "Vishnu 1" ) ( not ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+                 ( <= ( distance-to-center "Vishnu 1" "Scout Turn:1" ) 200 )
+              )
+              ( and
+                 ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                 ( not ( is-event-true "Beta 4 Aboard" ) )
+                 ( not ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( not ( is-event-true "Scout Breaks Off" ) )
+              ( not ( is-event-true "Scout Run on Beta 3" ) )
+              ( not ( or ( < ( hits-left "Vishnu 1" ) 100 ) ( < ( shields-left "Vishnu 1" ) 85 ) ) )
+              ( true )
+           )
+           ( clear-goals "Vishnu 1" )
+           ( add-goal "Vishnu 1" ( ai-chase "Beta 4 Pod" 120 ) )
+           ( send-message "#Command" "High" "Scout attacks Beta 4" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[Protect Beta 4 " "Pod]]" )
+        )
+    - name: "Scout Run on Beta 3"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and
+                 ( is-event-true "Scout Inbound" )
+                 ( and ( is-in-mission "Vishnu 1" ) ( not ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+                 ( <= ( distance-to-center "Vishnu 1" "Scout Turn:1" ) 200 )
+              )
+              ( and
+                 ( and ( is-in-mission "Beta 3 Pod" ) ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) ) )
+                 ( not ( is-event-true "Beta 3 Aboard" ) )
+                 ( not ( is-event-true "Beta 3 Lost" ) )
+              )
+              ( not ( is-event-true "Scout Breaks Off" ) )
+              ( not ( is-event-true "Scout Run on Beta 4" ) )
+              ( not ( or ( < ( hits-left "Vishnu 1" ) 100 ) ( < ( shields-left "Vishnu 1" ) 85 ) ) )
+              ( not
+                 ( and
+                    ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                    ( not ( is-event-true "Beta 4 Aboard" ) )
+                    ( not ( is-event-true "Beta 4 Lost" ) )
+                 )
+              )
+           )
+           ( clear-goals "Vishnu 1" )
+           ( add-goal "Vishnu 1" ( ai-chase "Beta 3 Pod" 120 ) )
+           ( send-message "#Command" "High" "Scout attacks Beta 3" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[Protect Beta 3 " "Pod]]" )
+        )
+    - name: "Scout In Range 3"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Scout Run on Beta 3" )
+              ( not ( is-event-true "Scout Breaks Off" ) )
+              ( and ( is-in-mission "Vishnu 1" ) ( not ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+              ( <= ( distance-to-center "Vishnu 1" "Beta 3 Pod" ) 780 )
+           )
+           ( do-nothing )
+        )
+    - name: "Scout In Range 4"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Scout Run on Beta 4" )
+              ( not ( is-event-true "Scout Breaks Off" ) )
+              ( and ( is-in-mission "Vishnu 1" ) ( not ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+              ( <= ( distance-to-center "Vishnu 1" "Beta 4 Pod" ) 780 )
+           )
+           ( do-nothing )
+        )
+    - name: "Scout Breaks Off"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Scout Inbound" )
+              ( and ( is-in-mission "Vishnu 1" ) ( not ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+              ( or
+                 ( or ( < ( hits-left "Vishnu 1" ) 100 ) ( < ( shields-left "Vishnu 1" ) 85 ) )
+                 ( and
+                    ( is-event-true "Scout Run on Beta 3" )
+                    ( or
+                       ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 3 Lost" ) )
+                       ( and
+                          ( is-event-true "Scout In Range 3" )
+                          ( or
+                             ( <= ( distance-to-center "Vishnu 1" "Beta 3 Pod" ) 180 )
+                             ( > ( distance-to-center "Vishnu 1" "Beta 3 Pod" ) 950 )
+                             ( is-event-true-delay "Scout In Range 3" 8 )
+                          )
+                       )
+                    )
+                 )
+                 ( and
+                    ( is-event-true "Scout Run on Beta 4" )
+                    ( or
+                       ( or ( is-event-true "Beta 4 Aboard" ) ( is-event-true "Beta 4 Lost" ) )
+                       ( and
+                          ( is-event-true "Scout In Range 4" )
+                          ( or
+                             ( <= ( distance-to-center "Vishnu 1" "Beta 4 Pod" ) 180 )
+                             ( > ( distance-to-center "Vishnu 1" "Beta 4 Pod" ) 950 )
+                             ( is-event-true-delay "Scout In Range 4" 8 )
+                          )
+                       )
+                    )
+                 )
+                 ( and
+                    ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 3 Lost" ) )
+                    ( or ( is-event-true "Beta 4 Aboard" ) ( is-event-true "Beta 4 Lost" ) )
+                 )
+              )
+           )
+           ( clear-goals "Vishnu 1" )
+           ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 100 ) )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+        )
+    - name: "Scout Lead Gone"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-arrived-delay 0 "Vishnu" )
+              ( destroyed-or-departed-delay 0 "Vishnu 1" )
+           )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+        )
+    - name: "Tally Holds Berth 3"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( and
+                 ( and ( is-in-mission "Beta 3 Pod" ) ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) ) )
+                 ( not ( is-event-true "Beta 3 Aboard" ) )
+                 ( not ( is-event-true "Beta 3 Lost" ) )
+              )
+              ( or
+                 ( <= ( distance-to-center "Tally" "Berth 3:1" ) 38 )
+                 ( <= ( distance-to-center "Tally" "Berth 3 Retry:1" ) 38 )
+              )
+              ( is-event-true "Rescue Begins" )
+           )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-stay-still "Berth 3:1" 89 ) )
+           ( set-object-facing-object "Tally" "Beta 3 Pod" )
+        )
+    - name: "Tally Holds Berth 4"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( and
+                 ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                 ( not ( is-event-true "Beta 4 Aboard" ) )
+                 ( not ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( or
+                 ( <= ( distance-to-center "Tally" "Berth 4:1" ) 38 )
+                 ( <= ( distance-to-center "Tally" "Berth 4 Retry:1" ) 38 )
+              )
+              ( is-event-true "Approach Beta 4" )
+           )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-stay-still "Berth 4:1" 89 ) )
+           ( set-object-facing-object "Tally" "Beta 4 Pod" )
+        )
+    - name: "Line to Beta 3"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( and
+                 ( and ( is-in-mission "Beta 3 Pod" ) ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) ) )
+                 ( not ( is-event-true "Beta 3 Aboard" ) )
+                 ( not ( is-event-true "Beta 3 Lost" ) )
+              )
+              ( <= ( distance-to-center "Tally" "Beta 3 Pod" ) 150 )
+              ( < ( current-speed "Tally" ) 5 )
+              ( < ( current-speed "Beta 3 Pod" ) 5 )
+              ( is-event-true "Rescue Begins" )
+           )
+           ( send-message "Tally" "Normal" "Line going across" )
+        )
+    - name: "Beta 3 Aboard"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( and
+                 ( and ( is-in-mission "Beta 3 Pod" ) ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) ) )
+                 ( not ( is-event-true "Beta 3 Aboard" ) )
+                 ( not ( is-event-true "Beta 3 Lost" ) )
+              )
+              ( is-event-true "Line to Beta 3" )
+              ( script-eval-bool
+                 "SicRescue and SicResc"
+                 "ue.boarded('Berth 3','Beta 3"
+                 " Pod') or false"
+              )
+           )
+           ( send-message "Tally" "Normal" "Beta 3 crew aboard" )
+           ( add-remove-escort "Beta 3 Pod" 0 )
+           ( deactivate-glow-maps "Beta 3 Pod" )
+           ( deactivate-glow-points "Beta 3 Pod" )
+           ( protect-ship "Beta 3 Pod" )
+           ( script-eval-block "SicRescue.legs['Berth 3'] = " "nil" )
+        )
+    - name: "Line to Beta 4"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( and
+                 ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                 ( not ( is-event-true "Beta 4 Aboard" ) )
+                 ( not ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( <= ( distance-to-center "Tally" "Beta 4 Pod" ) 150 )
+              ( < ( current-speed "Tally" ) 5 )
+              ( < ( current-speed "Beta 4 Pod" ) 5 )
+              ( is-event-true "Approach Beta 4" )
+           )
+           ( send-message "Tally" "Normal" "Line going across" )
+        )
+    - name: "Beta 4 Line Answers"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+              ( and
+                 ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                 ( not ( is-event-true "Beta 4 Aboard" ) )
+                 ( not ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( is-event-true-delay "Line to Beta 4" 4 )
+           )
+           ( send-message "Beta 4 Pod" "Low" "Beta 4 takes the line" )
+        )
+    - name: "Beta 4 Aboard"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( and
+                 ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                 ( not ( is-event-true "Beta 4 Aboard" ) )
+                 ( not ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( is-event-true "Line to Beta 4" )
+              ( script-eval-bool
+                 "SicRescue and SicResc"
+                 "ue.boarded('Berth 4','Beta 4"
+                 " Pod') or false"
+              )
+           )
+           ( send-message "Tally" "Normal" "Beta 4 crew aboard" )
+           ( add-remove-escort "Beta 4 Pod" 0 )
+           ( deactivate-glow-maps "Beta 4 Pod" )
+           ( deactivate-glow-points "Beta 4 Pod" )
+           ( protect-ship "Beta 4 Pod" )
+           ( script-eval-block "SicRescue.legs['Berth 4'] = " "nil" )
+        )
+    - name: "Approach Beta 4"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 3 Lost" ) )
+              ( and
+                 ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+                 ( not ( is-event-true "Beta 4 Aboard" ) )
+                 ( not ( is-event-true "Beta 4 Lost" ) )
+              )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+           )
+           ( cap-waypoint-speed "Tally" 25 )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-waypoints-once "Berth 4" 89 ) )
+           ( script-eval-block "SicRescue.track('Berth 4','T" "ally',-150,100,-1740,false)" )
+        )
+    - name: "Plover Abeam"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Orlov in Command" )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              ( or
+                 ( <= ( distance-to-center "Plover" "Plover Flank:1" ) 110 )
+                 ( <= ( distance-to-center "Plover" "Plover Flank Retry:1" ) 110 )
+              )
+           )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-stay-still "Plover Flank:1" 89 ) )
+           ( script-eval-block "SicRescue.legs['Plover Flank" "'] = nil" )
+        )
+    - name: "Final Count"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( not ( is-event-true "Rescue Stalled" ) )
+              ( is-event-true "Orlov in Command" )
+              ( and
+                 ( is-in-mission "Tally" "Plover" )
+                 ( not ( is-destroyed-delay 0 "Tally" ) )
+                 ( not ( is-destroyed-delay 0 "Plover" ) )
+              )
+              ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 3 Lost" ) )
+              ( or ( is-event-true "Beta 4 Aboard" ) ( is-event-true "Beta 4 Lost" ) )
+              ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 4 Aboard" ) )
+           )
+           ( when
+              ( and ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 4 Aboard" ) )
+              ( send-message "Tally" "High" "Count both crews" )
+           )
+           ( when
+              ( and ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 4 Lost" ) )
+              ( send-message "Tally" "High" "Count Beta 3 crew" )
+           )
+           ( when
+              ( and ( is-event-true "Beta 4 Aboard" ) ( is-event-true "Beta 3 Lost" ) )
+              ( send-message "Tally" "High" "Count Beta 4 crew" )
+           )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Escort Tally to Retu" "rn One]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( cap-waypoint-speed "Tally" 32 )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-waypoints-once "Tally Exit" 89 ) )
+           ( script-eval-block "SicRescue.track('Tally Exit'" ",'Tally',-690,390,-3570,fals" "e)" )
+        )
+    - name: "Exit Orders"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Final Count" 6 )
+              ( and
+                 ( is-in-mission "Tally" "Plover" )
+                 ( not ( is-destroyed-delay 0 "Tally" ) )
+                 ( not ( is-destroyed-delay 0 "Plover" ) )
+              )
+           )
+           ( send-message "Plover" "Normal" "Plover covers withdrawal" )
+           ( send-message "#Command" "High" "Return One escort" )
+        )
+    - name: "Plover Outbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Final Count" )
+              ( is-event-true "Plover Abeam" )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+           )
+           ( cap-waypoint-speed "Plover" 20 )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-waypoints-once "Plover Exit" 89 ) )
+           ( script-eval-block "SicRescue.track('Plover Exit" "','Plover',650,400,-3100,fal" "se)" )
+        )
+    - name: "Plover At Exit"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Plover Outbound" )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              ( or
+                 ( <= ( distance-to-center "Plover" "Plover Exit:1" ) 115 )
+                 ( <= ( distance-to-center "Plover" "Plover Exit Retry:1" ) 115 )
+              )
+           )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-stay-still "Plover Exit:1" 89 ) )
+           ( script-eval-block "SicRescue.legs['Plover Exit'" "] = nil" )
+        )
+    - name: "Tally Warp"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Final Count" )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( or
+                 ( <= ( distance-to-center "Tally" "Tally Exit:1" ) 95 )
+                 ( <= ( distance-to-center "Tally" "Tally Exit Retry:1" ) 95 )
+              )
+           )
+           ( script-eval-block "SicRescue.legs['Tally Exit']" " = nil" )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-warp-out 89 ) )
+           ( script-eval-block "SicRescue.track('Tally Warp'" ",'Tally',0,0,0,true)" )
+        )
+    - name: "Tally Clear"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( has-departed-delay 0 "Tally" ) )
+           ( script-eval-block "SicRescue.legs['Tally Warp']" " = nil" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block
+              "mn.Events['Duty'].DirectiveT"
+              "ext = [[Cover Plover until s"
+              "he jumps]]"
+           )
+           ( when
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              ( send-message "#Command" "High" "Tally jump confirmed" )
+           )
+           ( when
+              ( and
+                 ( is-in-mission "Durga 1" "Plover" )
+                 ( not ( is-destroyed-delay 0 "Durga 1" ) )
+                 ( not ( is-destroyed-delay 0 "Plover" ) )
+              )
+              ( clear-goals "Durga 1" )
+              ( add-goal "Durga 1" ( ai-chase "Plover" 105 ) )
+           )
+           ( when
+              ( and
+                 ( is-in-mission "Durga 2" "Plover" )
+                 ( not ( is-destroyed-delay 0 "Durga 2" ) )
+                 ( not ( is-destroyed-delay 0 "Plover" ) )
+              )
+              ( clear-goals "Durga 2" )
+              ( add-goal "Durga 2" ( ai-chase "Plover" 105 ) )
+           )
+        )
+    - name: "Plover Warp"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Plover At Exit" )
+              ( has-departed-delay 0 "Tally" )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+           )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-warp-out 89 ) )
+           ( script-eval-block "SicRescue.track('Plover Warp" "','Plover',0,0,0,true)" )
+        )
+    - name: "Berth 3 Retry"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Rescue Begins" )
+                 ( not ( or ( is-event-true "Beta 3 Aboard" ) ( is-event-true "Beta 3 Lost" ) ) )
+                 ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              )
+              ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Berth 3') or fal" "se" )
+           )
+           ( cap-waypoint-speed "Tally" 25 )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-waypoints-once "Berth 3 Retry" 89 ) )
+           ( script-eval-block "SicRescue.track('Berth 3','T" "ally',370,176,-1750,false)" )
+        )
+    - name: "Berth 4 Retry"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Approach Beta 4" )
+                 ( not ( or ( is-event-true "Beta 4 Aboard" ) ( is-event-true "Beta 4 Lost" ) ) )
+                 ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              )
+              ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Berth 4') or fal" "se" )
+           )
+           ( cap-waypoint-speed "Tally" 25 )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-waypoints-once "Berth 4 Retry" 89 ) )
+           ( script-eval-block "SicRescue.track('Berth 4','T" "ally',-160,123,-1760,false)" )
+        )
+    - name: "Plover Flank Retry"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Orlov in Command" )
+                 ( not ( is-event-true "Plover Abeam" ) )
+                 ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              )
+              ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Plover Flank') o" "r false" )
+           )
+           ( cap-waypoint-speed "Plover" 20 )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-waypoints-once "Plover Flank Retry" 89 ) )
+           ( script-eval-block "SicRescue.track('Plover Flan" "k','Plover',1260,350,-1470,f" "alse)" )
+        )
+    - name: "Tally Exit Retry"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Final Count" )
+                 ( not ( is-event-true "Tally Warp" ) )
+                 ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              )
+              ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Tally Exit') or " "(false)" )
+           )
+           ( cap-waypoint-speed "Tally" 32 )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-waypoints-once "Tally Exit Retry" 89 ) )
+           ( script-eval-block "SicRescue.track('Tally Exit'" ",'Tally',-580,420,-3570,fals" "e)" )
+        )
+    - name: "Plover Exit Retry"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Plover Outbound" )
+                 ( not ( is-event-true "Plover At Exit" ) )
+                 ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              )
+              ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Plover Exit') or" " false" )
+           )
+           ( cap-waypoint-speed "Plover" 20 )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-waypoints-once "Plover Exit Retry" 89 ) )
+           ( script-eval-block "SicRescue.track('Plover Exit" "','Plover',780,430,-3110,fal" "se)" )
+        )
+    - name: "Tally Warp Retry"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Tally Warp" )
+                 ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+                 ( not ( has-departed-delay 0 "Tally" ) )
+              )
+              ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Tally Warp') or " "(false)" )
+           )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-warp-out 89 ) )
+           ( script-eval-block "SicRescue.track('Tally Warp'" ",'Tally',0,0,0,true)" )
+        )
+    - name: "Plover Warp Retry"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Plover Warp" )
+                 ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+                 ( not ( has-departed-delay 0 "Plover" ) )
+              )
+              ( script-eval-bool "SicRescue and SicResc" "ue.stalled('Plover Warp') or" " false" )
+           )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-warp-out 89 ) )
+           ( script-eval-block "SicRescue.track('Plover Warp" "','Plover',0,0,0,true)" )
+        )
+    - name: "Return Cleared"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( not ( is-event-true "Rescue Stalled" ) )
+              ( and
+                 ( is-event-true "Final Count" )
+                 ( is-event-true "Orlov in Command" )
+                 ( is-event-true "Station Negative" )
+                 ( is-event-true "Jansky Negative" )
+                 ( has-departed-delay 0 "Tally" "Plover" )
+              )
+           )
+           ( when
+              ( is-in-mission "Durga" )
+              ( send-message "#Command" "High" "Return with bombers present" )
+           )
+           ( when
+              ( not ( is-in-mission "Durga" ) )
+              ( send-message "#Command" "High" "Return with bombers gone" )
+           )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( script-eval-block "SicRescue.legs['Plover Warp'" "] = nil" )
+        )
+    - name: "Early Departure"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Both Crews Lost" )
+                 )
+              )
+              ( not ( is-event-true "Rescue Stalled" ) )
+              ( not ( is-event-true "Return Cleared" ) )
+              ( script-eval-bool "mn.Ships['Alpha 1']:i" "sDepartingWarp()" )
+           )
+           ( do-nothing )
+        )
+    - name: "Operation Closed"
+      formula: |
+        ( when
+           ( or
+              ( is-event-true "Return Cleared" )
+              ( or
+                 ( is-event-true "Tally Lost" )
+                 ( is-event-true "Plover Lost" )
+                 ( is-event-true "Both Crews Lost" )
+              )
+              ( is-event-true "Rescue Stalled" )
+              ( is-event-true "Early Departure" )
+           )
+           ( cancel-future-waves "Durga" "Vishnu" )
+        )
+  goals:
+    - name: "Recover Beta's Crews"
+      type: "Primary"
+      objective_text: |-
+        Account for both escape pods and get at least one crew aboard Tally.
+      formula: |
+        ( is-event-true-delay "Final Count" 0 )
+    - name: "Withdraw the Rescue Ships"
+      type: "Primary"
+      objective_text: |-
+        Cover Tally and Plover until both jump and Control releases Alpha.
+      formula: |
+        ( is-event-true-delay "Return Cleared" 0 )
+    - name: "Bring Both Crews Home"
+      type: "Secondary"
+      objective_text: |-
+        Get both crews aboard Tally and bring them back to Renown.
+      formula: |
+        ( and
+           ( has-departed-delay 0 "Tally" )
+           ( is-event-true-delay "Beta 3 Aboard" 0 )
+           ( is-event-true-delay "Beta 4 Aboard" 0 )
+        )
+  messages:
+    - name: "Gamma relieved"
+      text: |-
+        Both pods are answering, Alpha. Tally is just coming up to Beta 3 Pod. You have
+        the watch.
+    - name: "Watch assigned"
+      text: |-
+        Gamma Watch, return to Renown. Alpha, cover Tally.
+    - name: "Rook takes station"
+      text: |-
+        Orlov, hold Plover here. Tally, we'll cover you while you're stopped.
+    - name: "Orlov holds station"
+      text: |-
+        Holding here, Commander.
+    - name: "Line going across"
+      text: |-
+        Line going across. Hold us here until the hatch is shut.
+    - name: "Durga closing"
+      text: |-
+        Alpha, Durga bombers are coming past Plover. Intercept them before they reach
+        Tally.
+    - name: "Gill warns of Antaka"
+      text: |-
+        Renown, Antares Range. Our bombers hit the destroyer Antaka. She's on fire.
+        She's still heading into the passage. Watch your end.
+    - name: "Gill final correction"
+      text: |-
+        Harrow Range, move your mark twelve metres toward us. The next correction is--
+    - name: "Node off display"
+      text: |-
+        Antares Node is off my display. Alpha, stay with Tally. Jansky, check the
+        passage.
+    - name: "Orlov takes command"
+      text: |-
+        Renown, this is Lieutenant Commander Orlov. Fragments hit our bridge. Commander
+        Rook is dead. I have command.
+    - name: "Orlov stays with Tally"
+      text: |-
+        We have steering again, Tally. I'll stay with you. Tell me when you've counted
+        everyone you can bring aboard.
+    - name: "Beta 4 takes the line"
+      text: |-
+        Tally, Beta 4 Pod. Your line is holding. You've got us.
+    - name: "Beta 3 crew aboard"
+      text: |-
+        Beta 3 crew aboard.
+    - name: "Beta 4 crew aboard"
+      text: |-
+        Beta 4 crew aboard.
+    - name: "Beta 3 Pod lost"
+      text: |-
+        Beta 3 Pod is gone. Alpha, protect Beta 4 Pod.
+    - name: "Beta 4 Pod lost"
+      text: |-
+        Beta 4 Pod is gone. Alpha, protect Beta 3 Pod.
+    - name: "Scouts reach station"
+      text: |-
+        Three scouts coming around Range Station. Alpha, bring a fighter back over the
+        pods.
+    - name: "Scouts after the count"
+      text: |-
+        Scouts coming around Range Station. Cover Tally's way out.
+    - name: "Scout attacks Beta 4"
+      text: |-
+        Vishnu 1 is turning on Beta 4 Pod. Intercept it.
+    - name: "Scout attacks Beta 3"
+      text: |-
+        Vishnu 1 is turning on Beta 3 Pod. Intercept it.
+    - name: "Station negative reading"
+      text: |-
+        Local beacon responding. Antares passage search complete. No reading.
+    - name: "Jansky negative reading"
+      text: |-
+        Renown, Jansky. I can measure Range Station from here. I've checked the old
+        node position twice. We have no passage reading either.
+    - name: "Kite to Regulus"
+      text: |-
+        Kite, Regulus is occupied, but it's the only exit we have left. Find us a gap
+        in the patrol there. We'll meet you in the rubble belt.
+    - name: "Count both crews"
+      text: |-
+        Plover, Beta 3 and Beta 4 are aboard. That's both crews. We're ready to leave.
+    - name: "Count Beta 3 crew"
+      text: |-
+        Plover, Beta 3 crew aboard. We lost Beta 4 Pod. Everyone we recovered is
+        inside.
+    - name: "Count Beta 4 crew"
+      text: |-
+        Plover, Beta 4 crew aboard. We lost Beta 3 Pod. Everyone we recovered is
+        inside.
+    - name: "Plover covers withdrawal"
+      text: |-
+        Take them home, Tally. Plover is right behind you.
+    - name: "Return One escort"
+      text: |-
+        Alpha, escort Tally to Return One. Cover Plover until she jumps.
+    - name: "Tally jump confirmed"
+      text: |-
+        Tally is clear. Alpha, stay with Plover.
+    - name: "Return with bombers present"
+      text: |-
+        We have no passage reading, and those bombers are still out there. Return to
+        Renown. We're leaving through Regulus.
+    - name: "Return with bombers gone"
+      text: |-
+        We have no passage reading. Regulus is our only way out of Harrow. Alpha,
+        return to Renown. We'll take you across.
+    - name: "Recall Tally lost"
+      text: |-
+        Tally has been destroyed. Alpha, return to Renown.
+    - name: "Recall Plover lost"
+      text: |-
+        We've lost Plover. Bulwark is coming to cover the rescue. Alpha, return to
+        Renown.
+    - name: "Recall both crews lost"
+      text: |-
+        Both pods are gone. Tally, come home. Alpha, return to Renown.
+    - name: "Recall stalled escort"
+      text: |-
+        One of our ships can't clear the station. Bulwark is taking over. Alpha, return
+        to Renown for the next flight.
+  debriefing:
+    stages:
+      - display_condition: |
+          ( and
+             ( is-event-true-delay "Return Cleared" 0 )
+             ( is-event-true-delay "Beta 3 Aboard" 0 )
+             ( is-event-true-delay "Beta 4 Aboard" 0 )
+          )
+        text: |-
+          Ames delivered both bomber crews to $f{ Renown$}. At the hatch the receiving
+          officer called for $f{ Beta 3 $} and $f{ Beta 4$}. Both pilots answered for
+          their crews. $f{ Tally $} and $f{ Plover $} are back with the convoy.
+
+          Commander Ada Rook was killed on $f{ Plover$}'s bridge. Lieutenant Commander
+          Orlov has command. Our last contact with Gill was her range correction as $h{
+          Antaka $} broke apart. We have no word from the Antares station.
+
+          $f{ Kite $} found a gap between patrols at the Regulus node and went through
+          first. Captain Ahn recovered our fighters before taking $f{ Renown $} across.
+          The ships followed the times Morrow gave them and met $f{ Kite $} at the rubble
+          belt. $f{ Tally $} kept her rescue signal available so any ship that missed its
+          place could find the others. The Sixth Fleet is in Regulus.
+      - display_condition: |
+          ( and
+             ( is-event-true-delay "Return Cleared" 0 )
+             ( is-event-true-delay "Beta 3 Aboard" 0 )
+             ( not ( is-event-true-delay "Beta 4 Aboard" 0 ) )
+          )
+        text: |-
+          $f{ Beta 3$}'s crew came aboard $f{ Renown $} with Ames. $f{ Beta 4 Pod $} was
+          destroyed before its crew could cross. $f{ Plover $} stayed with $f{ Tally $}
+          until Ames had accounted for both pods.
+
+          Commander Ada Rook was killed on $f{ Plover$}'s bridge. Lieutenant Commander
+          Orlov has command. Our last contact with Gill was her range correction as $h{
+          Antaka $} broke apart. We have no word from the Antares station.
+
+          $f{ Kite $} found a gap between patrols at the Regulus node and went through
+          first. Captain Ahn recovered our fighters before taking $f{ Renown $} across.
+          The ships followed the times Morrow gave them and met $f{ Kite $} at the rubble
+          belt. $f{ Tally $} kept her rescue signal available so any ship that missed its
+          place could find the others. The Sixth Fleet is in Regulus.
+      - display_condition: |
+          ( and
+             ( is-event-true-delay "Return Cleared" 0 )
+             ( not ( is-event-true-delay "Beta 3 Aboard" 0 ) )
+             ( is-event-true-delay "Beta 4 Aboard" 0 )
+          )
+        text: |-
+          Ames brought the crew of $f{ Beta 4 $} home. We lost $f{ Beta 3 Pod $} during
+          the pickup. Keeping the rescue open gave the second crew time to get aboard.
+
+          Commander Ada Rook was killed on $f{ Plover$}'s bridge. Lieutenant Commander
+          Orlov has command. Our last contact with Gill was her range correction as $h{
+          Antaka $} broke apart. We have no word from the Antares station.
+
+          $f{ Kite $} found a gap between patrols at the Regulus node and went through
+          first. Captain Ahn recovered our fighters before taking $f{ Renown $} across.
+          The ships followed the times Morrow gave them and met $f{ Kite $} at the rubble
+          belt. $f{ Tally $} kept her rescue signal available so any ship that missed its
+          place could find the others. The Sixth Fleet is in Regulus.
+      - display_condition: |
+          ( and
+             ( not ( is-event-true-delay "Return Cleared" 0 ) )
+             ( is-event-true-delay "Tally Lost" 0 )
+          )
+        text: |-
+          We lost our rescue transport. Give the bombers coming past $f{ Plover $}
+          priority and keep your wing close to $f{ Tally $} when she stops.
+      - display_condition: |
+          ( and
+             ( not ( is-event-true-delay "Return Cleared" 0 ) )
+             ( is-event-true-delay "Plover Lost" 0 )
+          )
+        text: |-
+          $f{ Plover $} was lost covering the rescue. Watch the bombers that turn on the
+          cruiser. She needs an escort until she makes her own jump.
+      - display_condition: |
+          ( and
+             ( not ( is-event-true-delay "Return Cleared" 0 ) )
+             ( is-event-true-delay "Both Crews Lost" 0 )
+          )
+        text: |-
+          Neither crew reached $f{ Tally$}. Leave a fighter over the waiting pods while
+          the rest of $f{ Alpha $} engages the bombers. Once one crew is aboard, cover
+          the next pod until Ames closes the hatch.
+      - display_condition: |
+          ( and
+             ( not ( is-event-true-delay "Return Cleared" 0 ) )
+             ( is-event-true-delay "Rescue Stalled" 0 )
+          )
+        text: |-
+          We had to send $f{ Bulwark $} to relieve $f{ Alpha $} with a rescue ship still
+          at the station. Keep the attackers off $f{ Tally $} and $f{ Plover $} through
+          their departure. Both ships have to come back.
+      - display_condition: |
+          ( and
+             ( and
+                ( not ( is-event-true-delay "Return Cleared" 0 ) )
+                ( not ( is-event-true-delay "Tally Lost" 0 ) )
+                ( not ( is-event-true-delay "Plover Lost" 0 ) )
+                ( not ( is-event-true-delay "Both Crews Lost" 0 ) )
+                ( not ( is-event-true-delay "Rescue Stalled" 0 ) )
+             )
+             ( not ( is-event-true-delay "Final Count" 0 ) )
+          )
+        text: |-
+          You jumped before Ames gave her count. Stay with the rescue until she accounts
+          for the two crews, then escort the ships out.
+      - display_condition: |
+          ( and
+             ( and
+                ( not ( is-event-true-delay "Return Cleared" 0 ) )
+                ( not ( is-event-true-delay "Tally Lost" 0 ) )
+                ( not ( is-event-true-delay "Plover Lost" 0 ) )
+                ( not ( is-event-true-delay "Both Crews Lost" 0 ) )
+                ( not ( is-event-true-delay "Rescue Stalled" 0 ) )
+             )
+             ( is-event-true-delay "Final Count" 0 )
+          )
+        text: |-
+          Ames had finished the pickup when you left. $f{ Alpha $} still had to cover the
+          withdrawal. Stay until Admiral Morrow orders you back to $f{ Renown$}.
+
+audio:
+  tts_provider: "none"
+  mission_music: "FS1-6: Haunted"
+  briefing_music: "FS1-BRIEF1"

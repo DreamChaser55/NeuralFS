@@ -38,7 +38,8 @@ def briefing_markers(mission, allowed):
     chart = {}
     briefing = mission.get("mission_flow", {}).get("briefing") or {}
     for stage in briefing.get("stages") or []:
-        text = stage["text"]
+        # FS2Writer flattens authored line breaks before FSO delivers the stage.
+        text = stage["text"].replace("\r\n", "\n").replace("\r", "\n").replace("\n", " ").strip()
         labels = []
         for icon in stage.get("icons") or []:
             label = icon.get("label")

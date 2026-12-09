@@ -1,0 +1,1517 @@
+# Ships in Company | Act I, sortie 2
+# Design: Detailed_Mission_Design_Documents/Act_1/Mission_1_2.txt
+# The pylon, pods, buoy and node locations carry over to sortie 3.
+# The shared Medusa template fits Tsunamis in three banks but allocates
+# four usable bombs in the third bank only. Beta's drive and flight orders
+# are assigned individually because the two damaged hulls stay behind.
+fsif_version: "1.0"
+
+mission_info:
+  name: "The Antares Road"
+  author: "Ships in Company"
+  description: |-
+    17 February 2335, 23:20 fleet time. Harrow approach to Antares Node. Escort
+    Beta's strike and respond to the convoy's orders.
+  game_type: "single"
+  disallow_support_ships: true
+  flags: ["no_builtin_command"]
+
+environment:
+  ambient_light_level: [36, 43, 64]
+  suns:
+    - texture: "SunWhite"
+      angles: [-0.32, -2.36]
+      scale: 0.72
+  background_bitmaps:
+    - texture: "dneb09"
+      angles: [0.18, 0.12, 0.8]
+      scale: 1.55
+    - texture: "dneb14"
+      angles: [0.29, -0.09, 2.4]
+      scale: 0.72
+    - texture: "dneb17"
+      angles: [-0.18, 0.22, -1.7]
+      scale: 0.7
+
+player_setup:
+  start_ship: "Alpha 1"
+  additional_weapons:
+    - "Fury"
+
+entities:
+  ship_templates:
+    Apollo:
+      class: "GTF Apollo"
+      team: "Friendly"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 70
+      weapons:
+        primary: ["Avenger", "Avenger"]
+        secondary: ["Interceptor", "Interceptor"]
+        secondary_ammo_counts: [100, 100]
+    ReliefApollo:
+      class: "GTF Apollo"
+      team: "Friendly"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 90
+      weapons:
+        primary: ["Avenger", "Avenger"]
+        secondary: ["Interceptor", "Interceptor"]
+        secondary_ammo_counts: [100, 100]
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "no-dynamic", "ship-locked", "weapons-locked"]
+    Medusa:
+      class: "GTB Medusa"
+      team: "Friendly"
+      ai_class: "Captain"
+      initial_speed_percent: 88
+      weapons:
+        primary: ["Avenger"]
+        secondary: ["Tsunami", "Tsunami", "Tsunami"]
+        secondary_ammo_counts: [0, 0, 75]
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "no-dynamic", "weapons-locked", "ship-locked", "no-disabled-self-destruct"]
+    Basilisk:
+      class: "SF Basilisk"
+      team: "Hostile"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 65
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream"]
+      weapons:
+        primary: ["Shivan Light Laser", "Shivan Heavy Laser"]
+        secondary: ["MX-50#Shivan", "MX-50#Shivan"]
+        secondary_ammo_counts: [100, 100]
+    Shaitan:
+      class: "SB Shaitan"
+      team: "Hostile"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 65
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream"]
+      weapons:
+        primary: ["Shivan Light Laser", "Shivan Heavy Laser"]
+        secondary: ["MX-50#Shivan"]
+        secondary_ammo_counts: [100]
+  ships:
+    - name: "Range Station"
+      class: "GTI Polaris Pylon"
+      team: "Friendly"
+      position: [0, 0, 0]
+      orientation: [0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "immobile", "invulnerable", "protect-ship", "lock-all-turrets-initially"]
+    - name: "Return One"
+      class: "Terran NavBuoy"
+      team: "Friendly"
+      position: [-800, 400, -3700]
+      orientation: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "immobile", "invulnerable", "protect-ship", "lock-all-turrets-initially"]
+    - name: "Alastor"
+      class: "SC Cain"
+      team: "Hostile"
+      position: [450, 150, 5500]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "no-dynamic", "escort"]
+      escort_list_priority: 55
+      departure_cue: |
+        ( <= ( hits-left "Alastor" ) 80 )
+    - name: "Cruiser Two"
+      class: "SC Cain"
+      team: "Hostile"
+      position: [4900, -850, 2600]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "no-dynamic"]
+      escort_list_priority: 0
+      arrival_cue: |
+        ( and
+           ( not ( is-event-true "Operation Closed" ) )
+           ( is-event-true-delay "Approach Clear" 8 )
+        )
+    - name: "Beta 3 Pod"
+      class: "GTEP Hermes"
+      team: "Friendly"
+      position: [350, 150, -1630]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic", "immobile", "no-subspace-drive", "no-arrival-warp", "no-arrival-music", "force-shields-on"]
+      escort_list_priority: 107
+      arrival_cue: |
+        ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true "Beta 3 Ejected" ) )
+    - name: "Beta 4 Pod"
+      class: "GTEP Hermes"
+      team: "Friendly"
+      position: [-150, 100, -1630]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic", "immobile", "no-subspace-drive", "no-arrival-warp", "no-arrival-music", "force-shields-on"]
+      escort_list_priority: 106
+      arrival_cue: |
+        ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true "Beta 4 Ejected" ) )
+  wings:
+    - name: "Alpha"
+      template: "Apollo"
+      count: 4
+      position: [-150, 240, 1200]
+      member_spacing: 100
+      orientation: "Alastor"
+      initial_orders: |
+        ( ai-guard "Alpha 1" 30 )
+    - name: "Beta"
+      template: "Medusa"
+      count: 4
+      position: [510, 100, 1600]
+      member_spacing: 180
+      orientation: "Alastor"
+      flags: ["no-dynamic"]
+      initial_orders: |
+        ( ai-chase "Alastor" 100 )
+    - name: "Rama"
+      template: "Basilisk"
+      count: 3
+      position: [-2500, 650, 3800]
+      member_spacing: 160
+      orientation: "Beta 2"
+      initial_orders: |
+        ( ai-chase-wing "Alpha" 84 )
+    - name: "Durga"
+      template: "Shaitan"
+      count: 3
+      position: [6220, -690, 2590]
+      member_spacing: 145
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      arrival_cue: |
+        ( and
+           ( not ( is-event-true "Operation Closed" ) )
+           ( is-event-true-delay "Approach Clear" 8 )
+        )
+      initial_orders: |
+        ( ai-waypoints-once "Bombers Flank" 95 )
+    - name: "Indra"
+      template: "Basilisk"
+      count: 3
+      position: [-4300, 700, -600]
+      member_spacing: 150
+      orientation: "Beta 3 Berth:3"
+      arrival_cue: |
+        ( and
+           ( not ( is-event-true "Operation Closed" ) )
+           ( is-event-true "Ejection Ordered" )
+           ( is-event-true-delay "Convoy Turn" 25 )
+        )
+      initial_orders: |
+        ( ai-chase-wing "Alpha" 84 )
+    - name: "Gamma"
+      template: "ReliefApollo"
+      count: 4
+      position: [-600, 1100, -4500]
+      member_spacing: 125
+      orientation: "Pod Midpoint:1"
+      arrival_cue: |
+        ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true-delay "Convoy Turn" 35 ) )
+      flags: ["no-dynamic", "no-arrival-message"]
+      initial_orders: |
+        ( ai-guard "Return One" 70 )
+  waypoints:
+    Blockade Line:
+      - [4890, -850, -200]
+    Bombers Flank:
+      - [6210, -690, -500]
+      - [5300, -690, -1500]
+    Beta 1 Screen:
+      - [1280, 380, 1470]
+      - [1280, 360, -850]
+      - [845, 400, -1370]
+    Beta 2 Screen:
+      - [1300, 505, 1360]
+      - [1300, 505, -830]
+      - [850, 550, -1470]
+    Beta 3 Berth:
+      - [1500, 270, 1200]
+      - [1430, 190, -960]
+      - [350, 150, -1450]
+    Beta 4 Berth:
+      - [1690, 350, 1030]
+      - [1590, 295, -1210]
+      - [-150, 100, -1450]
+    Pod Midpoint:
+      - [100, 125, -1630]
+    Relief 1:
+      - [-175, 565, -1960]
+    Relief 2:
+      - [0, 615, -1510]
+    Relief 3:
+      - [220, 570, -1840]
+    Relief 4:
+      - [410, 615, -1540]
+    Beta 1 Exit:
+      - [-650, 370, -3730]
+    Beta 2 Exit:
+      - [-995, 465, -3650]
+  jump_nodes:
+    - name: "Antares Node"
+      position: [0, 30, 7100]
+
+mission_flow:
+  command_briefing:
+    stages:
+      - text: |-
+          Yesterday we brought the last people out of Harrow depot. Since then, every
+          other outpost in the system has missed its report. Antares is our only direct
+          route back to Terran space. I held the convoy here until I knew what our ships
+          would find on the other side.
+
+          Petty Officer Gill has just called from Antares. Her station and ours both have
+          the same reading on the jump node. Her patrol holds the far end and can cover
+          our ships as they come through.
+      - text: |-
+          $f{ Kite $} has identified one Shivan cruiser, $h{ Alastor$}, on our side of
+          the node. Her guns cover the route our transports must fly to make the jump.
+          $f{ Beta $} will attack her with Tsunami bombs. Gill can wait five minutes for
+          word that our approach is clear. If she gets that word, her patrol will stay
+          until our last ship is through. Otherwise it has orders to move on.
+
+          Our ships have to cross one at a time. I'm keeping the convoy back, where $f{
+          Sheaf $} still has room to turn with her ammunition container. I'll give the
+          order to move once $f{ Kite $} can see a way through for the last ship as well
+          as the first.
+  briefing:
+    stages:
+      - text: |-
+          $f{ Alpha$}, you're escorting $f{ Beta$}'s four Medusas from $y{ Range
+          Station $} toward $h{ Alastor$}. Stay between $f{ Beta $} and the Shivan
+          fighters. The Medusas have to fly straight to lock their bombs on the cruiser.
+          Give any fighter coming after a bomber first priority. $f{ Beta $} will handle
+          $h{ Alastor$}.
+        icons:
+          - label: "Alpha"
+            icon_type: "Player Fighter Wing"
+            team: "Friendly"
+            map_position: [-700, 1200]
+            display_class: "GTF Apollo"
+            highlighted: true
+          - label: "Beta"
+            icon_type: "Bomber Wing"
+            team: "Friendly"
+            map_position: [600, 1700]
+            display_class: "GTB Medusa"
+            highlighted: true
+          - label: "Range Station"
+            icon_type: "Installation"
+            team: "Friendly"
+            map_position: [0, -200]
+            display_class: "GTI Polaris Pylon"
+          - label: "Antares Node"
+            icon_type: "Jump Node"
+            team: "Friendly"
+            map_position: [0, 7100]
+          - label: "Alastor"
+            icon_type: "Cruiser"
+            team: "Hostile"
+            map_position: [450, 5500]
+            display_class: "SC Cain"
+          - label: "Convoy holding"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [6300, 1600]
+      - text: |-
+          $f{ Kite $} is watching the approach. She'll tell us when $h{ Alastor$}'s guns
+          are clear. If $f{ Beta $} needs another pass, stay with them. Once $f{ Kite $}
+          calls it clear, keep flying with $f{ Beta $} and listen for Admiral Morrow's
+          order.
+        icons:
+          - label: "Beta"
+            icon_type: "Bomber Wing"
+            team: "Friendly"
+            map_position: [420, 2600]
+            display_class: "GTB Medusa"
+          - label: "Alastor"
+            icon_type: "Cruiser"
+            team: "Hostile"
+            map_position: [450, 5500]
+            display_class: "SC Cain"
+            highlighted: true
+          - label: "Kite"
+            icon_type: "Cruiser"
+            team: "Friendly"
+            map_position: [5350, 3850]
+            display_class: "GTC Fenris"
+          - label: "Antares Node"
+            icon_type: "Jump Node"
+            team: "Friendly"
+            map_position: [0, 7100]
+            highlighted: true
+      - text: |-
+          If a bomber gets into trouble, take it behind $y{ Range Station$}, on the side
+          away from the node. Cover it there until I send relief. The buoy beyond the
+          station is $y{ Return One$}. The bombers can charge their drives there, clear
+          of the turning convoy. Stay with them until they jump. I'll give you the order
+          to return to $f{ Renown$}.
+
+          Try to bring the returning bombers home with at least seventy-five percent of
+          their hulls intact. We may need them again tonight.
+        icons:
+          - label: "Range Station"
+            icon_type: "Installation"
+            team: "Friendly"
+            map_position: [0, 0]
+            display_class: "GTI Polaris Pylon"
+            highlighted: true
+          - label: "Sheltered side"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [100, -1540]
+          - label: "Return One"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [-800, -3700]
+            highlighted: true
+          - label: "Renown recovery"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [-1850, -5300]
+  events:
+    - name: "Duty"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Cover Beta's attack on Alastor"
+    - name: "Threat"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Protect Beta from Rama"
+    - name: "Pod Watch"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Cover the pods until Gamma takes over"
+    - name: "Return Hull"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Bring Beta 1 and Beta 2 home at 75%"
+    - name: "Strike Set"
+      formula: |
+        ( when
+           ( true )
+           ( disable-builtin-messages )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+           ( script-eval-block
+              "local ship = mn.Ships['Beta "
+              "3']; ship.HitpointsLeft = sh"
+              "ip.HitpointsMax * 0.85"
+           )
+           ( script-eval-block
+              "local ship = mn.Ships['Beta "
+              "4']; ship.HitpointsLeft = sh"
+              "ip.HitpointsMax * 0.85"
+           )
+           ( never-warp "Beta 1" "Beta 2" "Beta 3" "Beta 4" )
+           ( set-player-orders
+              "Beta 1"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( set-player-orders
+              "Beta 2"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( set-player-orders
+              "Beta 3"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( set-player-orders
+              "Beta 4"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( set-secondary-ammo "Beta 1" 2 4 4 )
+           ( add-remove-escort "Beta 1" 100 )
+           ( set-secondary-ammo "Beta 2" 2 4 4 )
+           ( add-remove-escort "Beta 2" 95 )
+           ( set-secondary-ammo "Beta 3" 2 4 4 )
+           ( add-remove-escort "Beta 3" 90 )
+           ( set-secondary-ammo "Beta 4" 2 4 4 )
+           ( add-remove-escort "Beta 4" 85 )
+           ( good-secondary-time "Friendly" 16 "Tsunami" "Alastor" )
+           ( add-goal "Alpha 2" ( ai-chase-wing "Rama" 60 ) )
+           ( add-goal "Alpha 3" ( ai-chase-wing "Rama" 60 ) )
+           ( add-goal "Alpha 4" ( ai-chase-wing "Rama" 60 ) )
+           ( when
+              ( and
+                 ( is-in-mission "Rama 1" "Beta 2" )
+                 ( not ( is-destroyed-delay 0 "Rama 1" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 2" ) )
+              )
+              ( clear-goals "Rama 1" )
+              ( add-goal "Rama 1" ( ai-chase "Beta 2" 120 ) )
+           )
+           ( when
+              ( and
+                 ( is-in-mission "Rama 2" "Beta 4" )
+                 ( not ( is-destroyed-delay 0 "Rama 2" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 4" ) )
+              )
+              ( clear-goals "Rama 2" )
+              ( add-goal "Rama 2" ( ai-chase "Beta 4" 120 ) )
+           )
+           ( send-message "Beta 1" "Normal" "Beta opening" )
+        )
+    - name: "Rama Identified"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 4 )
+              ( is-in-mission "Rama" )
+              ( not ( is-event-true "Convoy Turn" ) )
+           )
+           ( send-message "#Command" "High" "Rama incoming" )
+        )
+    - name: "Rama Off the Run"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( destroyed-or-departed-delay 0 "Rama" )
+              ( not ( is-event-true "Convoy Turn" ) )
+           )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Crews Lost in Medusa"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( or
+                 ( is-destroyed-delay 0 "Beta 1" )
+                 ( is-destroyed-delay 0 "Beta 2" )
+                 ( and ( not ( is-event-true "Beta 3 Ejected" ) ) ( is-destroyed-delay 0 "Beta 3" ) )
+                 ( and ( not ( is-event-true "Beta 4 Ejected" ) ) ( is-destroyed-delay 0 "Beta 4" ) )
+              )
+           )
+           ( send-message "#Command" "High" "Recall bomber lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+        )
+    - name: "Pod Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Crews Lost in Medusa" ) )
+              ( not ( is-event-true "Gamma Handover" ) )
+              ( or ( is-destroyed-delay 0 "Beta 3 Pod" ) ( is-destroyed-delay 0 "Beta 4 Pod" ) )
+           )
+           ( send-message "#Command" "High" "Recall pod lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+        )
+    - name: "Relief Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Crews Lost in Medusa" ) )
+              ( not ( is-event-true "Pod Lost" ) )
+              ( not ( is-event-true "Gamma Handover" ) )
+              ( has-arrived-delay 0 "Gamma" )
+              ( is-destroyed-delay 0 "Gamma" )
+           )
+           ( send-message "#Command" "High" "Recall relief lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+        )
+    - name: "Beta In Bomb Range"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( not ( is-event-true "Approach Clear" ) )
+              ( and
+                 ( is-in-mission "Beta 1" "Alastor" )
+                 ( not ( is-destroyed-delay 0 "Beta 1" ) )
+                 ( not ( is-destroyed-delay 0 "Alastor" ) )
+              )
+              ( <= ( distance-to-center "Beta" "Alastor" ) 1580 )
+           )
+           ( send-message "Beta 1" "Normal" "Bomb run" )
+        )
+    - name: "Alastor Bomb Window"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Approach Clear" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( has-time-elapsed 240 )
+           )
+           ( send-message "#Command" "High" "Strike one minute" )
+        )
+    - name: "Bombs Exhausted"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Approach Clear" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( and
+                 ( is-in-mission "Alastor" "Beta 1" "Beta 2" "Beta 3" "Beta 4" )
+                 ( not ( is-destroyed-delay 0 "Alastor" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 1" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 2" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 3" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 4" ) )
+              )
+              ( is-true-for-duration
+                 25000
+                 ( = ( get-secondary-ammo "Beta 1" 2 ) 0 )
+                 ( = ( get-secondary-ammo "Beta 2" 2 ) 0 )
+                 ( = ( get-secondary-ammo "Beta 3" 2 ) 0 )
+                 ( = ( get-secondary-ammo "Beta 4" 2 ) 0 )
+              )
+           )
+           ( send-message "#Command" "High" "Bombs spent" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Destroy Alastor's tu" "rrets]]" )
+           ( clear-goals "Beta 1" )
+           ( add-goal "Beta 1" ( ai-guard "Alpha 1" 100 ) )
+           ( clear-goals "Beta 2" )
+           ( add-goal "Beta 2" ( ai-guard "Alpha 1" 100 ) )
+           ( clear-goals "Beta 3" )
+           ( add-goal "Beta 3" ( ai-guard "Alpha 1" 100 ) )
+           ( clear-goals "Beta 4" )
+           ( add-goal "Beta 4" ( ai-guard "Alpha 1" 100 ) )
+        )
+    - name: "Approach Clear"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( or
+                 ( is-destroyed-delay 0 "Alastor" )
+                 ( has-departed-delay 0 "Alastor" )
+                 ( is-disarmed-delay 0 "Alastor" )
+              )
+           )
+           ( send-message "#Command" "High" "Kite confirms clearance" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Stay with Beta]]" )
+        )
+    - name: "Second Group Detected"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( is-event-true "Approach Clear" )
+              ( has-arrived-delay 0 "Cruiser Two" "Durga" )
+           )
+           ( send-message "#Command" "Normal" "Bearing from Jansky" )
+           ( cap-waypoint-speed "Cruiser Two" 26 )
+           ( clear-goals "Cruiser Two" )
+           ( add-goal "Cruiser Two" ( ai-waypoints-once "Blockade Line" 89 ) )
+        )
+    - name: "Second Group Identified"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Second Group Detected" 5 )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+           )
+           ( send-message "#Command" "High" "Kite sees Cruiser Two" )
+        )
+    - name: "Convoy Turn"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Second Group Identified" 6 )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+           )
+           ( send-message "#Command" "High" "Morrow orders turn" )
+           ( script-eval-block
+              "mn.Events['Duty'].DirectiveT"
+              "ext = [[Escort Beta to Range"
+              " Station]]"
+           )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( alter-wing-flag "waypoints-no-formation" ( true ) "Beta" )
+           ( break-warp "Beta 3" "Beta 4" )
+           ( cap-waypoint-speed "Beta 1" 47 )
+           ( clear-goals "Beta 1" )
+           ( add-goal "Beta 1" ( ai-waypoints-once "Beta 1 Screen" 115 ) )
+           ( cap-waypoint-speed "Beta 2" 47 )
+           ( clear-goals "Beta 2" )
+           ( add-goal "Beta 2" ( ai-waypoints-once "Beta 2 Screen" 115 ) )
+           ( cap-waypoint-speed "Beta 3" 47 )
+           ( clear-goals "Beta 3" )
+           ( add-goal "Beta 3" ( ai-waypoints-once "Beta 3 Berth" 115 ) )
+           ( cap-waypoint-speed "Beta 4" 47 )
+           ( clear-goals "Beta 4" )
+           ( add-goal "Beta 4" ( ai-waypoints-once "Beta 4 Berth" 115 ) )
+           ( when
+              ( is-in-mission "Rama" )
+              ( clear-goals "Rama" )
+              ( add-goal "Rama" ( ai-warp-out 89 ) )
+           )
+        )
+    - name: "Station Escort Order"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true-delay "Convoy Turn" 6 ) )
+           ( send-message "#Command" "High" "Station escort" )
+        )
+    - name: "Drives Failed"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Convoy Turn" 11 )
+              ( and ( is-in-mission "Beta 1" ) ( not ( is-destroyed-delay 0 "Beta 1" ) ) )
+           )
+           ( send-message "Beta 1" "Normal" "Cooling systems failed" )
+        )
+    - name: "Ejection Ordered"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true-delay "Convoy Turn" 16 ) )
+           ( send-message "#Command" "High" "Ejection order" )
+        )
+    - name: "Rescue Readied"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true-delay "Convoy Turn" 22 ) )
+           ( send-message "#Command" "Normal" "Tally rescue order" )
+        )
+    - name: "Sheaf Clears the Turn"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true-delay "Convoy Turn" 51 ) )
+           ( send-message "#Command" "Low" "Sheaf safely turning" )
+        )
+    - name: "Tally Comes Round"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( is-event-true-delay "Convoy Turn" 62 ) )
+           ( send-message "#Command" "Low" "Ames on the rescue band" )
+        )
+    - name: "Indra Inbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Convoy Turn" )
+              ( has-arrived-delay 0 "Indra" )
+              ( and ( is-in-mission "Indra" ) ( not ( is-destroyed-delay 0 "Indra" ) ) )
+           )
+           ( send-message "#Command" "High" "Indra incoming" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[Intercept Indra fi" "ghters]]" )
+           ( when
+              ( and
+                 ( and
+                    ( is-in-mission "Indra 1" "Beta 3" )
+                    ( not ( is-destroyed-delay 0 "Indra 1" ) )
+                    ( not ( is-destroyed-delay 0 "Beta 3" ) )
+                 )
+                 ( not ( is-event-true "Beta 3 Ejected" ) )
+              )
+              ( clear-goals "Indra 1" )
+              ( add-goal "Indra 1" ( ai-chase "Beta 3" 120 ) )
+           )
+        )
+    - name: "Indra Clear"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-arrived-delay 0 "Indra" )
+              ( destroyed-or-departed-delay 0 "Indra" )
+           )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Gamma Takes Station"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Convoy Turn" )
+              ( has-arrived-delay 0 "Gamma" )
+              ( and ( is-in-mission "Gamma" ) ( not ( is-destroyed-delay 0 "Gamma" ) ) )
+           )
+           ( set-player-orders
+              "Gamma 1"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( set-player-orders
+              "Gamma 2"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( set-player-orders
+              "Gamma 3"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( set-player-orders
+              "Gamma 4"
+              ( false )
+              "Attack Target"
+              "Disable Target"
+              "Disarm Target"
+              "Destroy Subsystem"
+              "Protect Target"
+              "Ignore Target"
+              "Form on my wing"
+              "Cover me"
+              "Engage Enemy"
+              "Depart"
+           )
+           ( alter-wing-flag "waypoints-no-formation" ( true ) "Gamma" )
+           ( cap-waypoint-speed "Gamma 1" 55 )
+           ( clear-goals "Gamma 1" )
+           ( add-goal "Gamma 1" ( ai-waypoints-once "Relief 1" 110 ) )
+           ( add-goal "Gamma 1" ( ai-stay-still "Relief 1:1" 89 ) )
+           ( cap-waypoint-speed "Gamma 2" 55 )
+           ( clear-goals "Gamma 2" )
+           ( add-goal "Gamma 2" ( ai-waypoints-once "Relief 2" 110 ) )
+           ( add-goal "Gamma 2" ( ai-stay-still "Relief 2:1" 89 ) )
+           ( cap-waypoint-speed "Gamma 3" 55 )
+           ( clear-goals "Gamma 3" )
+           ( add-goal "Gamma 3" ( ai-waypoints-once "Relief 3" 110 ) )
+           ( add-goal "Gamma 3" ( ai-stay-still "Relief 3:1" 89 ) )
+           ( cap-waypoint-speed "Gamma 4" 55 )
+           ( clear-goals "Gamma 4" )
+           ( add-goal "Gamma 4" ( ai-waypoints-once "Relief 4" 110 ) )
+           ( add-goal "Gamma 4" ( ai-stay-still "Relief 4:1" 89 ) )
+        )
+    - name: "Beta 3 Holding"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Convoy Turn" )
+                 ( not ( is-event-true "Gamma Handover" ) )
+              )
+              ( and ( is-in-mission "Beta 3" ) ( not ( is-destroyed-delay 0 "Beta 3" ) ) )
+              ( <= ( distance-to-center "Beta 3" "Beta 3 Berth:3" ) 120 )
+           )
+           ( clear-goals "Beta 3" )
+           ( add-goal "Beta 3" ( ai-stay-still "Beta 3 Berth:3" 89 ) )
+        )
+    - name: "Beta 3 Ejected"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Convoy Turn" )
+                 ( not ( is-event-true "Gamma Handover" ) )
+              )
+              ( is-event-true "Beta 3 Holding" )
+              ( and ( is-in-mission "Beta 3" ) ( not ( is-destroyed-delay 0 "Beta 3" ) ) )
+              ( <= ( distance-to-center "Beta 3" "Beta 3 Berth:3" ) 120 )
+              ( < ( current-speed "Beta 3" ) 10 )
+           )
+           ( add-remove-escort "Beta 3" 0 )
+           ( turret-lock-all "Beta 3" )
+           ( lock-primary-weapon "Beta 3" )
+           ( lock-secondary-weapon "Beta 3" )
+           ( sabotage-subsystem "Beta 3" "engine" 100 )
+           ( shields-off "Beta 3" )
+           ( protect-ship "Beta 3" )
+           ( clear-goals "Beta 3" )
+           ( add-goal "Beta 3" ( ai-stay-still "Beta 3 Berth:3" 89 ) )
+           ( when
+              ( and
+                 ( is-in-mission "Indra 1" "Beta 1" )
+                 ( not ( is-destroyed-delay 0 "Indra 1" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 1" ) )
+              )
+              ( clear-goals "Indra 1" )
+              ( add-goal "Indra 1" ( ai-chase "Beta 1" 120 ) )
+           )
+        )
+    - name: "Beta 3 Pod On Radar"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Convoy Turn" )
+                 ( not ( is-event-true "Gamma Handover" ) )
+              )
+              ( and ( is-in-mission "Beta 3 Pod" ) ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) ) )
+              ( has-arrived-delay 0 "Beta 3 Pod" )
+           )
+           ( send-message "Beta 3 Pod" "Normal" "Beta 3 Pod answers" )
+           ( script-eval-block
+              "mn.Events['Pod Watch'].Direc"
+              "tiveText = [[Cover the pods "
+              "until Gamma takes over]]"
+           )
+        )
+    - name: "Beta 4 Holding"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Convoy Turn" )
+                 ( not ( is-event-true "Gamma Handover" ) )
+              )
+              ( and ( is-in-mission "Beta 4" ) ( not ( is-destroyed-delay 0 "Beta 4" ) ) )
+              ( <= ( distance-to-center "Beta 4" "Beta 4 Berth:3" ) 120 )
+           )
+           ( clear-goals "Beta 4" )
+           ( add-goal "Beta 4" ( ai-stay-still "Beta 4 Berth:3" 89 ) )
+        )
+    - name: "Beta 4 Ejected"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Convoy Turn" )
+                 ( not ( is-event-true "Gamma Handover" ) )
+              )
+              ( is-event-true "Beta 4 Holding" )
+              ( and ( is-in-mission "Beta 4" ) ( not ( is-destroyed-delay 0 "Beta 4" ) ) )
+              ( <= ( distance-to-center "Beta 4" "Beta 4 Berth:3" ) 120 )
+              ( < ( current-speed "Beta 4" ) 10 )
+           )
+           ( add-remove-escort "Beta 4" 0 )
+           ( turret-lock-all "Beta 4" )
+           ( lock-primary-weapon "Beta 4" )
+           ( lock-secondary-weapon "Beta 4" )
+           ( sabotage-subsystem "Beta 4" "engine" 100 )
+           ( shields-off "Beta 4" )
+           ( protect-ship "Beta 4" )
+           ( clear-goals "Beta 4" )
+           ( add-goal "Beta 4" ( ai-stay-still "Beta 4 Berth:3" 89 ) )
+           ( when
+              ( and
+                 ( is-in-mission "Indra 1" "Beta 1" )
+                 ( not ( is-destroyed-delay 0 "Indra 1" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 1" ) )
+              )
+              ( clear-goals "Indra 1" )
+              ( add-goal "Indra 1" ( ai-chase "Beta 1" 120 ) )
+           )
+        )
+    - name: "Beta 4 Pod On Radar"
+      formula: |
+        ( when
+           ( and
+              ( and
+                 ( not ( is-event-true "Operation Closed" ) )
+                 ( is-event-true "Convoy Turn" )
+                 ( not ( is-event-true "Gamma Handover" ) )
+              )
+              ( and ( is-in-mission "Beta 4 Pod" ) ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) ) )
+              ( has-arrived-delay 0 "Beta 4 Pod" )
+           )
+           ( send-message "Beta 4 Pod" "Normal" "Beta 4 Pod answers" )
+           ( script-eval-block
+              "mn.Events['Pod Watch'].Direc"
+              "tiveText = [[Cover the pods "
+              "until Gamma takes over]]"
+           )
+        )
+    - name: "Beta 1 Covers the Berths"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Convoy Turn" )
+              ( not ( is-event-true "Gamma Handover" ) )
+              ( and ( is-in-mission "Beta 1" ) ( not ( is-destroyed-delay 0 "Beta 1" ) ) )
+              ( <= ( distance-to-center "Beta 1" "Beta 1 Screen:3" ) 70 )
+           )
+           ( clear-goals "Beta 1" )
+           ( add-goal "Beta 1" ( ai-stay-still "Beta 1 Screen:3" 89 ) )
+        )
+    - name: "Beta 2 Covers the Berths"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Convoy Turn" )
+              ( not ( is-event-true "Gamma Handover" ) )
+              ( and ( is-in-mission "Beta 2" ) ( not ( is-destroyed-delay 0 "Beta 2" ) ) )
+              ( <= ( distance-to-center "Beta 2" "Beta 2 Screen:3" ) 70 )
+           )
+           ( clear-goals "Beta 2" )
+           ( add-goal "Beta 2" ( ai-stay-still "Beta 2 Screen:3" 89 ) )
+        )
+    - name: "Gamma Handover"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( is-event-true "Convoy Turn" )
+              ( is-event-true "Beta 3 Ejected" )
+              ( is-event-true "Beta 4 Ejected" )
+              ( and
+                 ( is-in-mission "Beta 3 Pod" "Beta 4 Pod" )
+                 ( not ( is-destroyed-delay 0 "Beta 3 Pod" ) )
+                 ( not ( is-destroyed-delay 0 "Beta 4 Pod" ) )
+              )
+              ( is-in-mission "Gamma" )
+              ( <= ( distance-to-center "Gamma" "Pod Midpoint:1" ) 750 )
+           )
+           ( send-message "#Command" "High" "Gamma has the watch" )
+           ( script-eval-block
+              "mn.Events['Duty'].DirectiveT"
+              "ext = [[Escort Beta 1 and Be"
+              "ta 2 to Return One]]"
+           )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( when
+              ( and
+                 ( not ( is-event-true "Beta 1 Below Grade" ) )
+                 ( not ( is-event-true "Beta 2 Below Grade" ) )
+              )
+              ( script-eval-block
+                 "mn.Events['Return Hull'].Dir"
+                 "ectiveText = [[Bring Beta 1 "
+                 "and Beta 2 home at 75%]]"
+              )
+           )
+           ( add-remove-escort "Beta 3 Pod" 0 )
+           ( add-remove-escort "Beta 4 Pod" 0 )
+           ( ship-invulnerable "Beta 3 Pod" "Beta 4 Pod" "Gamma 1" "Gamma 2" "Gamma 3" "Gamma 4" )
+           ( clear-goals "Gamma 1" "Gamma 2" "Gamma 3" "Gamma 4" )
+           ( add-goal "Gamma 1" ( ai-guard "Beta 3 Pod" 105 ) )
+           ( add-goal "Gamma 2" ( ai-guard "Beta 4 Pod" 105 ) )
+           ( add-goal "Gamma 3" ( ai-guard "Beta 3 Pod" 105 ) )
+           ( add-goal "Gamma 4" ( ai-guard "Beta 4 Pod" 105 ) )
+           ( cap-waypoint-speed "Beta 1" 50 )
+           ( clear-goals "Beta 1" )
+           ( add-goal "Beta 1" ( ai-waypoints-once "Beta 1 Exit" 120 ) )
+           ( cap-waypoint-speed "Beta 2" 50 )
+           ( clear-goals "Beta 2" )
+           ( add-goal "Beta 2" ( ai-waypoints-once "Beta 2 Exit" 120 ) )
+        )
+    - name: "Gill Reports Antaka"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Gamma Handover" 13 )
+           )
+           ( send-message "#Command" "Normal" "Antares closing report" )
+        )
+    - name: "Beta 1 Below Grade"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Beta 1" ) ( not ( is-destroyed-delay 0 "Beta 1" ) ) )
+              ( < ( hits-left "Beta 1" ) 75 )
+           )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+        )
+    - name: "Beta 1 Warp Out"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Gamma Handover" )
+              ( and ( is-in-mission "Beta 1" ) ( not ( is-destroyed-delay 0 "Beta 1" ) ) )
+              ( <= ( distance-to-center "Beta 1" "Beta 1 Exit:1" ) 110 )
+           )
+           ( allow-warp "Beta 1" )
+           ( clear-goals "Beta 1" )
+           ( add-goal "Beta 1" ( ai-warp-out 89 ) )
+        )
+    - name: "Beta 2 Below Grade"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Beta 2" ) ( not ( is-destroyed-delay 0 "Beta 2" ) ) )
+              ( < ( hits-left "Beta 2" ) 75 )
+           )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+        )
+    - name: "Beta 2 Warp Out"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Gamma Handover" )
+              ( and ( is-in-mission "Beta 2" ) ( not ( is-destroyed-delay 0 "Beta 2" ) ) )
+              ( <= ( distance-to-center "Beta 2" "Beta 2 Exit:1" ) 110 )
+           )
+           ( allow-warp "Beta 2" )
+           ( clear-goals "Beta 2" )
+           ( add-goal "Beta 2" ( ai-warp-out 89 ) )
+        )
+    - name: "Return Cleared"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( and
+                 ( is-event-true "Approach Clear" )
+                 ( is-event-true "Convoy Turn" )
+                 ( is-event-true "Gamma Handover" )
+                 ( has-departed-delay 0 "Beta 1" "Beta 2" )
+              )
+           )
+           ( send-message "#Command" "High" "Returning bombers clear" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+           ( when
+              ( is-in-mission "Indra" )
+              ( clear-goals "Indra" )
+              ( add-goal "Indra" ( ai-warp-out 89 ) )
+           )
+        )
+    - name: "Strike Window Expired"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( not ( is-event-true "Approach Clear" ) )
+              ( has-time-elapsed 300 )
+           )
+           ( send-message "#Command" "High" "Recall strike expired" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+        )
+    - name: "Recovery One Minute"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Convoy Turn" 300 )
+              ( not ( is-event-true "Return Cleared" ) )
+           )
+           ( send-message "#Command" "High" "Recovery one minute" )
+        )
+    - name: "Recovery Window Expired"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( not ( is-event-true "Return Cleared" ) )
+              ( not
+                 ( and
+                    ( is-event-true "Approach Clear" )
+                    ( is-event-true "Convoy Turn" )
+                    ( is-event-true "Gamma Handover" )
+                    ( has-departed-delay 0 "Beta 1" "Beta 2" )
+                 )
+              )
+              ( is-event-true-delay "Convoy Turn" 360 )
+           )
+           ( send-message "#Command" "High" "Recall recovery expired" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( script-eval-block "mn.Events['Pod Watch'].Direc" "tiveText = [[]]" )
+           ( script-eval-block "mn.Events['Return Hull'].Dir" "ectiveText = [[]]" )
+        )
+    - name: "Early Departure"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Crews Lost in Medusa" )
+                    ( is-event-true "Pod Lost" )
+                    ( is-event-true "Relief Lost" )
+                 )
+              )
+              ( not ( is-event-true "Return Cleared" ) )
+              ( not ( is-event-true "Strike Window Expired" ) )
+              ( not ( is-event-true "Recovery Window Expired" ) )
+              ( script-eval-bool "mn.Ships['Alpha 1']:i" "sDepartingWarp()" )
+           )
+           ( do-nothing )
+        )
+    - name: "Operation Closed"
+      formula: |
+        ( when
+           ( or
+              ( is-event-true "Return Cleared" )
+              ( is-event-true "Crews Lost in Medusa" )
+              ( is-event-true "Pod Lost" )
+              ( is-event-true "Relief Lost" )
+              ( is-event-true "Strike Window Expired" )
+              ( is-event-true "Recovery Window Expired" )
+              ( is-event-true "Early Departure" )
+           )
+           ( cancel-future-waves "Durga" "Indra" "Gamma" )
+        )
+  goals:
+    - name: "Cover Beta's Strike"
+      type: "Primary"
+      objective_text: |-
+        Protect all four bombers until Alastor's guns are clear of the approach.
+      formula: |
+        ( is-event-true-delay "Approach Clear" 0 )
+    - name: "Withdraw Beta"
+      type: "Primary"
+      objective_text: |-
+        Leave both pods with Gamma and escort Beta 1 and Beta 2 until they jump.
+      formula: |
+        ( is-event-true-delay "Return Cleared" 0 )
+    - name: "Keep Beta Fit"
+      type: "Secondary"
+      objective_text: |-
+        Both returning bombers must jump at seventy-five percent hull or better.
+      formula: |
+        ( and
+           ( has-departed-delay 0 "Beta 1" "Beta 2" )
+           ( not ( is-event-true-delay "Beta 1 Below Grade" 0 ) )
+           ( not ( is-event-true-delay "Beta 2 Below Grade" 0 ) )
+        )
+  messages:
+    - name: "Beta opening"
+      text: |-
+        Control, Rama hit Beta 3 and Beta 4 on the way in. Their coolant pressure is
+        holding. All four can make the run.
+    - name: "Rama incoming"
+      text: |-
+        Alpha, Rama is coming back at Beta. Intercept those fighters.
+    - name: "Bomb run"
+      text: |-
+        Starting our run. Alpha, keep those fighters off us.
+    - name: "Bombs spent"
+      text: |-
+        Beta is out of bombs. Alpha, take out Alastor's turrets. Beta, stay with Alpha.
+    - name: "Strike one minute"
+      text: |-
+        Alpha, Gill can hold the far side for one more minute.
+    - name: "Kite confirms clearance"
+      text: |-
+        Renown, Kite. Alastor's guns are clear of the approach.
+    - name: "Bearing from Jansky"
+      text: |-
+        Kite, Jansky has picked up another radar between the node and the convoy. Can
+        you see it?
+    - name: "Kite sees Cruiser Two"
+      text: |-
+        Kite here. I see a second cruiser. Mark it Cruiser Two. Three Durga bombers
+        ahead of it. They'll reach Sheaf's route before she can cross.
+    - name: "Morrow orders turn"
+      text: |-
+        Admiral Morrow to the convoy. Turn back now. Alpha, bring Beta back. The
+        transports can't get through that second group.
+    - name: "Station escort"
+      text: |-
+        Alpha, escort Beta to Range Station. We have six minutes before Renown has to
+        move with the convoy.
+    - name: "Cooling systems failed"
+      text: |-
+        Beta 3 and Beta 4 can't cool their drives long enough to jump. They can reach
+        Range Station, then they'll have to shut down their reactors.
+    - name: "Ejection order"
+      text: |-
+        Beta 3 and Beta 4, get behind Range Station and eject. Alpha, protect them.
+        Gamma is on the way.
+    - name: "Tally rescue order"
+      text: |-
+        Tally, pick up both crews. Keep your rescue signal on so anyone separated can
+        find you.
+    - name: "Indra incoming"
+      text: |-
+        Alpha, Indra just jumped in near Range Station. Intercept the fighters going
+        after Beta.
+    - name: "Sheaf safely turning"
+      text: |-
+        Renown, Sheaf. The container made the turn. We're coming back with you.
+    - name: "Ames on the rescue band"
+      text: |-
+        Tally here. My signal is on. Plover is bringing us around the cruiser.
+    - name: "Beta 3 Pod answers"
+      text: |-
+        Control, Beta 3 Pod. Everybody's in. I can see the station lights.
+    - name: "Beta 4 Pod answers"
+      text: |-
+        Beta 4 Pod. We're all here.
+    - name: "Gamma has the watch"
+      text: |-
+        Gamma has both pods. Alpha, escort Beta 1 and Beta 2 to Return One. Stay with
+        them until they jump.
+    - name: "Antares closing report"
+      text: |-
+        Renown, Antares Range. Our bombers have made contact with a destroyer heading
+        for our end of the passage. I'll keep sending you corrections.
+    - name: "Returning bombers clear"
+      text: |-
+        Beta 1 and Beta 2 are clear. Alpha, jump back to Renown.
+    - name: "Recall bomber lost"
+      text: |-
+        We've lost a bomber with its crew aboard. Alpha, break off and return to
+        Renown.
+    - name: "Recall pod lost"
+      text: |-
+        A crew pod has been destroyed. Alpha, break off. Return to Renown.
+    - name: "Recall relief lost"
+      text: |-
+        We've lost Gamma. Plover, cover Range Station for Tally. Alpha, return to
+        Renown.
+    - name: "Recall strike expired"
+      text: |-
+        The Antares patrol has been called away. The convoy can't cross. Alpha, return
+        to Renown.
+    - name: "Recovery one minute"
+      text: |-
+        Alpha, one minute until Renown has to move. Cover Beta.
+    - name: "Recall recovery expired"
+      text: |-
+        Renown has had to move. Alpha, I'm sending her new position. Jump now.
+  debriefing:
+    stages:
+      - display_condition: |
+          ( and
+             ( is-event-true-delay "Return Cleared" 0 )
+             ( and
+                ( not ( is-event-true-delay "Beta 1 Below Grade" 0 ) )
+                ( not ( is-event-true-delay "Beta 2 Below Grade" 0 ) )
+             )
+          )
+        text: |-
+          All four crews are accounted for. $f{ Beta 1 $} and $f{ Beta 2 $} are on $f{
+          Renown$}'s deck with enough hull to go back on duty after rearming. $f{ Gamma
+          $} has the two pods in sight. $f{ Tally $} is on her way to them.
+
+          $f{ Kite $} confirmed that $f{ Beta $} cleared $h{ Alastor$}'s guns. Admiral
+          Morrow ordered the turn when the second cruiser and its bombers threatened the
+          rear of the convoy. $f{ Sheaf $} made the turn with her tow. We have two
+          Medusas left aboard $f{ Renown$}. Gill's last report puts an enemy destroyer
+          on its way to the Antares end of the passage. We still have contact with her
+          station.
+      - display_condition: |
+          ( and
+             ( is-event-true-delay "Return Cleared" 0 )
+             ( not
+                ( and
+                   ( not ( is-event-true-delay "Beta 1 Below Grade" 0 ) )
+                   ( not ( is-event-true-delay "Beta 2 Below Grade" 0 ) )
+                )
+             )
+          )
+        text: |-
+          You brought $f{ Beta 1 $} and $f{ Beta 2 $} home. The repair crew has work to
+          do before both can fly again. The other two crews are alive behind $y{ Range
+          Station$}. $f{ Gamma $} is covering them until $f{ Tally $} arrives.
+
+          $f{ Kite $} confirmed that $f{ Beta $} cleared $h{ Alastor$}'s guns. Admiral
+          Morrow ordered the turn when the second cruiser and its bombers threatened the
+          rear of the convoy. $f{ Sheaf $} made the turn with her tow. We have two
+          Medusas left aboard $f{ Renown$}. Gill's last report puts an enemy destroyer
+          on its way to the Antares end of the passage. We still have contact with her
+          station.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Crews Lost in Medusa" 0 ) )
+        text: |-
+          A Medusa went down with its crew aboard. Keep $f{ Alpha $} between the fighters
+          and $f{ Beta$}. Send your wingmen after the nearest attacker while you cover
+          the next bomber.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Pod Lost" 0 ) )
+        text: |-
+          We lost a crew after they got clear of their bomber. Cover the sheltered side
+          of $y{ Range Station $} until Control confirms $f{ Gamma $} has both pods.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Relief Lost" 0 ) )
+        text: |-
+          $f{ Gamma $} could no longer cover the station. $f{ Plover $} had to leave the
+          convoy to take her place. Engage the fighters following $f{ Beta $} so $f{
+          Gamma $} reaches the crews and takes over.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Strike Window Expired" 0 ) )
+        text: |-
+          $h{ Alastor $} was still covering the approach when our patrol had to leave the
+          far side. Get the fighters off $f{ Beta $} early so the bombers have time to
+          make another pass.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Recovery Window Expired" 0 ) )
+        text: |-
+          $f{ Renown $} had to move before we could finish the withdrawal. Cover the
+          damaged bombers as far as the station. Once $f{ Gamma $} has the pods, move
+          with the returning pair to $y{ Return One$}.
+      - display_condition: |
+          ( and
+             ( and
+                ( not ( is-event-true-delay "Return Cleared" 0 ) )
+                ( not ( is-event-true-delay "Crews Lost in Medusa" 0 ) )
+                ( not ( is-event-true-delay "Pod Lost" 0 ) )
+                ( not ( is-event-true-delay "Relief Lost" 0 ) )
+                ( not ( is-event-true-delay "Strike Window Expired" 0 ) )
+                ( not ( is-event-true-delay "Recovery Window Expired" 0 ) )
+             )
+             ( not ( is-event-true-delay "Convoy Turn" 0 ) )
+          )
+        text: |-
+          You left $f{ Beta $} before Admiral Morrow gave the withdrawal order. Stay with
+          the bombers on the approach and wait for orders from $f{ Renown$}.
+      - display_condition: |
+          ( and
+             ( and
+                ( not ( is-event-true-delay "Return Cleared" 0 ) )
+                ( not ( is-event-true-delay "Crews Lost in Medusa" 0 ) )
+                ( not ( is-event-true-delay "Pod Lost" 0 ) )
+                ( not ( is-event-true-delay "Relief Lost" 0 ) )
+                ( not ( is-event-true-delay "Strike Window Expired" 0 ) )
+                ( not ( is-event-true-delay "Recovery Window Expired" 0 ) )
+             )
+             ( is-event-true-delay "Convoy Turn" 0 )
+          )
+        text: |-
+          Admiral Morrow ordered you to bring $f{ Beta $} out. You jumped before Control
+          released you. Stay with the crews in your care until you hear that order.
+
+audio:
+  tts_provider: "none"
+  mission_music: "FS1-8: Strike"
+  briefing_music: "FS1-BRIEF1"

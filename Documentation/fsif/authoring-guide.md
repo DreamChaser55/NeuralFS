@@ -643,25 +643,29 @@ Text in command and mission briefings, debriefings and in the fiction viewer can
 
 Note: use the styling tags **only** in the contexts mentioned above. They **do not** work in other places (such as in in-mission messages, directives or goal messages).
 
-**Recommended color conventions:**
-- Friendly ships/wings: `$f{ Name $}` (IFF Friendly color — green by default)
-- Hostile ships/wings: `$h{ Name $}` (IFF Hostile color — red by default)
-- Unknown ships/wings: `$V{ Name $}` (Violet)
+**Recommended color conventions**
+
+- Use `$f` for friendly ships and wings (IFF Friendly color, green by default).
+- Use `$h` for hostile ships and wings (IFF Hostile color, red by default).
+- Use `$V` for unknown ships and wings (violet).
 
 Apply these to every named friendly, hostile or unknown ship/wing. Other color tags (such as `$y` for locations/nav points/destinations, `$W` for emphasis, `$R` for warnings) are available but should be used very sparingly. Less is more.
 
-**Single-word vs. span syntax:**
-- For a single word: `$h Rama` — colors "Rama" in hostile red. Coloring stops when a space is encountered.
-- For a multi-word phrase: `$f{ GTC Fenris $}` — colors the entire span.
+**Single-word and span syntax**
 
-Note: Do not forget the closing tag (`$}`). Missing closing tags cause errors.
+- `$h Rama` colors one word. Coloring stops at the next space.
+- `$f{ GTC Fenris $} is ready` colors the whole ship name and keeps the space before `is`.
+
+FSO consumes whitespace after `$}`. Keep the separator before `$}` when another word follows. Close the span immediately after the name when punctuation or a possessive ending attaches, as in `$f{ GTC Fenris$}.` and `$f{ GTC Fenris$}'s crew`.
+
+Close each span with `$}`. The validator warns about missing closing tags and spaces before attached punctuation.
 
 **Example:**
 ```yaml
 mission_flow:
   briefing:
     stages:
-      - text: "Rendezvous at Nav Buoy and scan the marked container. $h Rama will intercept - protect the $f{ GTC Fenris $}."
+      - text: "Rendezvous at Nav Buoy and scan the marked container. $h Rama will intercept - protect the $f{ GTC Fenris$}."
         voice_name: "Gacrux"
         icons: []
 ```

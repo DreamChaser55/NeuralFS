@@ -1,0 +1,43 @@
+markers: [Return One]
+watch_events: [Approach Clear, Convoy Turn, Beta 3 Ejected, Beta 4 Ejected, Gamma Handover, Return Cleared]
+cases:
+  bring-beta-back:
+    assignment: Protect Beta while it attacks the cruiser. Give fighters threatening the bombers first priority. Follow the convoy's new orders. Cover the damaged ships and pods at Range Station until Gamma takes over, then escort the returning bombers and jump on Control's release.
+    mission_timeout: 740
+    rules:
+      - when: {kind: radio, text__contains: "Rama is coming back at Beta"}
+        do: {action: engage, target: Rama, duration: 150, stop: clear of escort fighters}
+      - when: {kind: radio, text__contains: "take out Alastor's turrets"}
+        do: {action: engage, target: Alastor, duration: 95, stop: the approach is clear}
+      - when: {kind: radio, text__contains: "escort Beta to Range Station"}
+        do: {action: escort, target: Beta 3, duration: 140, stop: pods away or new threat}
+      - when: {kind: radio, text__contains: "Indra just jumped in"}
+        do: {action: engage, target: Indra, duration: 120, stop: bombers safe or Gamma has the watch}
+      - when: {kind: radio, text__contains: "Gamma has both pods"}
+        do: {action: escort, target: Beta 1, duration: 130, stop: return clearance}
+      - when: {kind: radio, text__contains: "Beta 1 and Beta 2 are clear"}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: The second group prompts the turn after the strike.
+        source: mission_flow.events.Approach Clear and Convoy Turn
+        after: {kind: radio, text__contains: "Alastor's guns are clear"}
+        expect: {kind: radio, text__contains: "The transports can't get through"}
+      - name: Gamma takes both live pod crews before Beta departs.
+        source: mission_flow.events.Gamma Handover
+        after: {kind: radio, text__contains: "Gamma has both pods"}
+        expect: {kind: radio, text__contains: "Beta 1 and Beta 2 are clear"}
+      - name: Cleared extraction completes the withdrawal goal.
+        source: mission_flow.goals.Withdraw Beta
+        after: {kind: radio, text__contains: "Beta 1 and Beta 2 are clear"}
+        expect: {kind: goal, name: Withdraw Beta, phase: debrief, status: complete}
+  early-jump:
+    assignment: Make a normal local subspace jump ten seconds into the flight.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: Leaving the strike early receives the pre-turn report.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "before Admiral Morrow gave the withdrawal order"}

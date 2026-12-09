@@ -5,7 +5,7 @@ Special tags can be used to manipulate text strings in command and mission brief
 
 ## Colors
 
-The color tag will work on all font until a space is encountered (that is, on a single word only). There needs to be a space after the tag, before the text to be colorized. There is a method to color spans of text (multiple words), which is discussed in the Misc section below.
+A single-word color tag applies until the next space. Put a space between the opening tag and the word to help FSO wrap the text correctly. Use a color span for multiple words.
 
 **Example**: '$b This is $b blue $b text' will show everything except the "is" as blue.
 
@@ -37,8 +37,15 @@ $semicolon will create a semicolon.
 $callsign places the pilot name in its place.
 $rank places the player's rank in its place.
 $f and $h will color the text with the default colors for Friendly (green) and Hostile (red).
-Most special characters such as the comma ',', question mark '?', and exclamation point '!' cannot be colored.
 To color spans of text use $c{ and $}.
     The $y{ quick $g{ brown fox $r jumps over $} the lazy $} dog. = The (default color) quick (yellow) brown fox (green) jumps (red) over (green) the lazy (yellow) dog. (default color)
-    This method will color special characters such as the comma ',', question mark '?', and exclamation point '!'
+    Punctuation inside the span shares its color.
     Color spans work across linebreaks as well (either manually-added, or automatic from wordwrapping).
+
+FSO consumes whitespace after a color tag, including after $}. Keep the space
+before $} when it separates words. Close the span immediately after the name
+when a comma, period, or possessive ending attaches to it.
+
+    $f{ GTC Fenris $} is ready. = GTC Fenris is ready.
+    $f{ GTC Fenris$}, hold position. = GTC Fenris, hold position.
+    $f{ GTC Fenris$}'s crew is aboard. = GTC Fenris's crew is aboard.

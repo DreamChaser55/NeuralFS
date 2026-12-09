@@ -34,6 +34,7 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 	
 ## Installations (prefix GTI)
 - GTI Arcadia
+- GTI Polaris Pylon
 	
 ## Science Vessels (prefix GTSC)
 - GTSC Faustus

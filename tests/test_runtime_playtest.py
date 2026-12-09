@@ -201,13 +201,14 @@ cases:
 
 
 def test_only_navigation_icons_on_delivered_stages_qualify_as_markers():
-    stage = {"text": "Follow Blue to Nav Bravo.", "icons": [
+    stage = {"text": "Follow Blue to Nav\nBravo.", "icons": [
         {"icon_type": "Waypoint", "label": "Nav Bravo"},
         {"icon_type": "Fighter", "label": "Blue"}, {"icon_type": "Waypoint", "label": "Undisclosed"},
         {"icon_type": "Waypoint"}, {"icon_type": "Jump Node", "label": ""}]}
     mission = {"mission_flow": {"briefing": {"stages": [stage]}}}
-    assert briefing_markers(mission, ["Blue", "Nav Bravo", "Undisclosed"]) == {stage["text"]: ["Nav Bravo"]}
-    assert briefing_markers(mission, None) == {stage["text"]: ["Nav Bravo"]}
+    expected = {"Follow Blue to Nav Bravo.": ["Nav Bravo"]}
+    assert briefing_markers(mission, ["Blue", "Nav Bravo", "Undisclosed"]) == expected
+    assert briefing_markers(mission, None) == expected
 
 
 @pytest.mark.parametrize("briefing", [

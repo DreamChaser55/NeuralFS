@@ -1,0 +1,45 @@
+markers: [Screen One]
+watch_events: [Crew Aboard, Tally Lost, Yard Six Lost, Return Cleared, Picket Window Expired]
+cases:
+  cover-the-lift:
+    assignment: Fly to Screen One on Control's order. Intercept the bombers, cover the two transports at the transfer, and stay with the evacuation until Control releases Alpha. Jump on that order.
+    mission_timeout: 420
+    rules:
+      - when: {kind: radio, text__contains: "fly to the Screen One buoy"}
+        do: {action: approach, target: Screen One, duration: 35, stop: marker reached or bomber contact}
+      - when: {kind: radio, text__contains: "intercept Durga wing"}
+        do: {action: engage, target: Durga, duration: 135, stop: bomber threat cleared}
+      - when: {kind: radio, text__contains: "escort Tally until she jumps"}
+        do: {action: escort, target: Tally, duration: 120, stop: departure or release}
+      - when: {kind: radio, text__contains: "All eight ships accounted for"}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: The depot crew boards before the withdrawal is cleared.
+        source: mission_flow.events.Crew Aboard and Return Cleared
+        after: {kind: radio, text__contains: "All seven aboard"}
+        expect: {kind: radio, text__contains: "All eight ships accounted for"}
+      - name: Successful withdrawal reaches the debrief.
+        source: mission_flow.goals.Cover the Withdrawal
+        after: {kind: radio, text__contains: "All eight ships accounted for"}
+        expect: {kind: goal, name: Cover the Withdrawal, phase: debrief, status: complete}
+    campaign_checks:
+      - name: The next sortie opens after a cleared withdrawal.
+        source: Ships_in_Company.fcif missions[0]
+        after: {kind: goal, name: Cover the Withdrawal, phase: debrief, status: complete}
+        expect: {kind: handoff, mission: sic_1_2, campaign: true}
+  early-jump:
+    assignment: Remain near launch position and make a normal local subspace jump ten seconds after takeoff.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: Leaving during the lift receives the early departure report.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "jumped before Ames confirmed"}
+    campaign_checks:
+      - name: Leaving early repeats the opening sortie.
+        source: Ships_in_Company.fcif missions[0]
+        after: {kind: debrief, campaign: true}
+        expect: {kind: handoff, mission: sic_1_1, campaign: true}

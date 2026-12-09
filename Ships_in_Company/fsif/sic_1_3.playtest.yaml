@@ -1,0 +1,64 @@
+markers: [Return One]
+watch_events: [Antares Passage Lost, Bridge Struck, Orlov in Command, Beta 3 Aboard, Beta 4 Aboard, Final Count, Return Cleared]
+cases:
+  cover-the-rescue:
+    assignment: Relieve Gamma and protect Tally and both pods. Intercept the bombers coming past Plover, then cover the pods if scouts appear. Once the crews are accounted for, stay with the two escort ships and jump home on Admiral Morrow's order.
+    mission_timeout: 530
+    rules:
+      - when: {kind: radio, text__contains: "Durga bombers are coming past Plover"}
+        do: {action: engage, target: Durga, duration: 130, stop: bomber threat cleared or scouts arrive}
+      - when: {kind: radio, text__contains: "Three scouts coming around Range Station"}
+        do: {action: engage, target: Vishnu, duration: 130, stop: the scout breaks off or the crew is aboard}
+      - when: {kind: radio, text__contains: "escort Tally to Return One"}
+        do: {action: escort, target: Tally, duration: 110, stop: Tally jumps}
+      - when: {kind: radio, text__contains: "Tally is clear"}
+        do: {action: escort, target: Plover, duration: 110, stop: Plover jumps or Morrow releases Alpha}
+      - when: {kind: radio, text__contains: "We're leaving through Regulus"}
+        do: {action: jump, duration: 15, stop: warp initiated}
+      - when: {kind: radio, text__contains: "We'll take you across"}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: The passage is lost during the rescue after Antaka appears.
+        source: mission_flow.events.Antares Passage Lost and Loss of Contact
+        after: {kind: arrival, name: Antaka}
+        expect: {kind: radio, text__contains: "Antares Node is off my display"}
+        within: 25
+      - name: Orlov assumes command after the passage loss.
+        source: mission_flow.events.Bridge Struck and Orlov in Command
+        after: {kind: radio, text__contains: "Antares Node is off my display"}
+        expect: {kind: radio, text__contains: "Commander Rook is dead. I have command"}
+        within: 30
+      - name: Tally's departure is confirmed while Alpha is still escorting Plover.
+        source: mission_flow.events.Tally Clear
+        after: {kind: radio, text__contains: "escort Tally to Return One"}
+        expect: {kind: radio, text__contains: "Tally is clear"}
+      - name: A cleared rescue ends with the withdrawal goal complete.
+        source: mission_flow.goals.Withdraw the Rescue Ships
+        after: {kind: warp_request}
+        expect: {kind: goal, name: Withdraw the Rescue Ships, phase: debrief, status: complete}
+  early-jump:
+    assignment: Remain near the relief position and make a normal local jump ten seconds into the flight.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit, time__gte: 10}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: Leaving before the pickup count receives the early departure report.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "before Ames gave her count"}
+  jump-after-count:
+    assignment: Cover the rescue until Ames gives her final count. Make a normal local jump when Control instructs Alpha to escort Tally to Return One.
+    mission_timeout: 430
+    rules:
+      - when: {kind: radio, text__contains: "Durga bombers are coming past Plover"}
+        do: {action: engage, target: Durga, duration: 135, stop: bomber threat cleared or scouts arrive}
+      - when: {kind: radio, text__contains: "Three scouts coming around Range Station"}
+        do: {action: engage, target: Vishnu, duration: 135, stop: the scout breaks off or the crew is aboard}
+      - when: {kind: radio, text__contains: "escort Tally to Return One"}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: Leaving after the count receives the incomplete-escort report.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "Ames had finished the pickup when you left"}

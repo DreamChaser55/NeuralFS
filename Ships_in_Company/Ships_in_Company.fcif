@@ -1,0 +1,24 @@
+fcif_version: "1.0"
+
+campaign:
+  name: "Ships in Company"
+  description: |
+    Harrow, 16-18 February 2335. The Sixth Fleet is pulling out.
+    Fly as Alpha 1 from GTD Renown through the three sorties of
+    Act I, from the last depot lift to the fleet's escape into Regulus.
+
+starting_loadout:
+  ships:
+    - "GTF Apollo"
+  weapons:
+    - "Avenger"
+    - "Interceptor"
+    - "Fury"
+
+missions:
+  - filename: "sic_1_1.fs2"
+    success_event: "Return Cleared"
+  - filename: "sic_1_2.fs2"
+    success_event: "Return Cleared"
+  - filename: "sic_1_3.fs2"
+    success_event: "Return Cleared"

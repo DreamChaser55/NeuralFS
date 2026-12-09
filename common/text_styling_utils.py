@@ -5,6 +5,9 @@ from typing import List, Optional
 # e.g. $y{, $R{, $f{, $W{, etc.
 SPAN_OPEN_TAG_RE = re.compile(r'^\$([WwKkBbGgYyEeVvRrPpOoFfHhNn])\{$')
 
+# FSO displays space before $} and consumes any whitespace after it.
+_PADDED_SPAN_PUNCTUATION_RE = re.compile(r"\s\$\}\s*('s\b|\.(?!\.)|[,;:!?)\]])", re.IGNORECASE)
+
 # Tokenizes all recognized text styling tags in a string.
 # Matches (in order):
 #   - span color open:    $y{
@@ -86,7 +89,7 @@ def extract_briefing_style_tags(text: Optional[str]) -> List[str]:
 def validate_span_style_tags(text: Optional[str]) -> List[str]:
     """
     Validate span-style color tags ($c{ ... $}) in text.
-    Returns a list of warning message strings if tags are unclosed.
+    Warn about unbalanced tags and spaces before attached punctuation.
 
     Single-pass O(N) stack-based approach:
     - Push each span-opening tag onto a stack.
@@ -124,6 +127,12 @@ def validate_span_style_tags(text: Optional[str]) -> List[str]:
         elif tag == '$}':
             if stack:
                 stack.pop()  # Span properly closed.
+                punctuation = _PADDED_SPAN_PUNCTUATION_RE.match(text, tok.start() - 1)
+                if punctuation:
+                    warnings.append(
+                        f"Remove whitespace before '$}}' to attach {punctuation.group(1)!r} "
+                        "to the colored text."
+                    )
             else:
                 warnings.append(
                     f"found '$}}' with no matching opening span tag. "

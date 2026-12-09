@@ -78,6 +78,33 @@ def _has_styling_warning(validator: Validator) -> bool:
 
 class BriefingTextStylingValidationTesting(SilencedTestCase):
 
+    def test_padded_span_warns_before_attached_punctuation(self):
+        mission = _make_base_mission()
+        mission.command_briefing = CommandBriefing(stages=[CommandBriefingStage(text="Escort $f{ Tally $}.")])
+        mission.briefing = Briefing(stages=[BriefingStage(text="$f{ Alpha $}, cover $f{ Beta $}'s run.")])
+        mission.debriefing = Debriefing(stages=[DebriefingStage(text="You reached $y{ Return One\n$} .")])
+
+        validator = Validator(mission, REPO_ROOT)
+        validator.validate_briefing_span_tags()
+
+        self.assertCountEqual(
+            [warning.split(":", 1)[0] for warning in validator.warnings
+             if "Remove whitespace before '$}'" in warning],
+            ["Command briefing stage 1 text", "Briefing stage 1 text", "Briefing stage 1 text",
+             "Debriefing stage 1 text"],
+        )
+
+    def test_compact_punctuation_and_word_separators_are_valid(self):
+        mission = _make_base_mission()
+        mission.briefing = Briefing(stages=[BriefingStage(
+            text="$f{ Alpha$}, guide $f{ Beta$}'s ships alongside $f{ Tally $} to $y{ Return One$}."
+        )])
+
+        validator = Validator(mission, REPO_ROOT)
+        validator.validate_briefing_span_tags()
+
+        self.assertEqual(validator.warnings, [])
+
     # ------------------------------------------------------------------
     # No eligible text: must not warn
     # ------------------------------------------------------------------

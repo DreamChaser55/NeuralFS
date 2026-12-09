@@ -176,6 +176,13 @@ local function description(ship, other)
     return ship.Team:attacks(other.Team) and "selected hostile" or "selected contact"
 end
 
+local function visibleEscort(label)
+    if escorts[label] then return escorts[label] end
+    for _, ship in pairs(escorts) do
+        if ship:isValid() and displayName(ship) == label then return ship end
+    end
+end
+
 local function glance(ship)
     local hud = hu.HUDDrawn and not hu.HUDDisabledExceptMessages
     local targetHUD = hud and hu.getHUDConfigShowStatus("Target monitor")
@@ -297,7 +304,7 @@ local function startObjective(ship)
         action.handle = chartPosition(ship, action.target)
         if not action.handle then respond("blocked", "destination unavailable") end
     elseif action.verb == "escort" then
-        action.handle = escorts[action.target]
+        action.handle = visibleEscort(action.target)
         if not action.handle then respond("blocked", "escort unavailable") end
     elseif action.verb == "order" then
         action.menu = action.options.menu or "ships"
@@ -402,7 +409,7 @@ end
 local function navigate(ship)
     local other = action.handle
     local escort = action.verb == "escort"
-    if not other:isValid() or other:checkVisibility(ship) ~= 2 or (escort and escorts[action.target] ~= other) then
+    if not other:isValid() or other:checkVisibility(ship) ~= 2 or (escort and visibleEscort(action.target) ~= other) then
         respond("blocked", "contact lost"); return
     end
     local standoff = tonumber(action.options.standoff_m) or 450

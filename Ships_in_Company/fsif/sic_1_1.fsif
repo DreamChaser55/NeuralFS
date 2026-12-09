@@ -1,0 +1,1000 @@
+# Ships in Company | Act I, sortie 1
+# Design: Detailed_Mission_Design_Documents/Act_1/Mission_1_1.txt
+# Duty and Threat are stock directive events. Phase events set their text.
+# All flights and departures in this mission are local to Harrow.
+fsif_version: "1.0"
+
+mission_info:
+  name: "Ships in Company"
+  author: "Ships in Company"
+  description: |-
+    16 February 2335, 22:10 fleet time. Harrow supply anchorage. Alpha covers the
+    last lift off Harrow depot.
+  game_type: "single"
+  disallow_support_ships: true
+  flags: ["no_builtin_command"]
+
+environment:
+  ambient_light_level: [36, 43, 64]
+  suns:
+    - texture: "SunWhite"
+      angles: [-0.32, -2.36]
+      scale: 0.72
+  background_bitmaps:
+    - texture: "dneb09"
+      angles: [0.18, 0.12, 0.8]
+      scale: 1.55
+    - texture: "dneb14"
+      angles: [0.29, -0.09, 2.4]
+      scale: 0.72
+    - texture: "dneb17"
+      angles: [-0.18, 0.22, -1.7]
+      scale: 0.7
+
+player_setup:
+  start_ship: "Alpha 1"
+  additional_weapons:
+    - "Fury"
+
+entities:
+  ship_templates:
+    Apollo:
+      class: "GTF Apollo"
+      team: "Friendly"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 0
+      weapons:
+        primary: ["Avenger", "Avenger"]
+        secondary: ["Interceptor", "Interceptor"]
+        secondary_ammo_counts: [100, 100]
+    Shaitan:
+      class: "SB Shaitan"
+      team: "Hostile"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 65
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream"]
+      weapons:
+        primary: ["Shivan Light Laser", "Shivan Heavy Laser"]
+        secondary: ["MX-50#Shivan"]
+        secondary_ammo_counts: [100]
+    Scorpion:
+      class: "SF Scorpion"
+      team: "Hostile"
+      ai_class: "Lieutenant"
+      initial_speed_percent: 65
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream"]
+      weapons:
+        primary: ["Shivan Light Laser", "Shivan Heavy Laser"]
+        secondary: ["MX-50#Shivan"]
+        secondary_ammo_counts: [100]
+  ships:
+    - name: "Tally"
+      cargo: "Depot evacuees"
+      class: "GTT Elysium"
+      team: "Friendly"
+      position: [0, 0, 0]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
+      escort_list_priority: 100
+    - name: "Yard Six"
+      cargo: "Depot maintenance crew"
+      class: "GTT Elysium"
+      team: "Friendly"
+      position: [1000, 70, 1730]
+      orientation: "Yard Berth:1"
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
+      escort_list_priority: 90
+    - name: "Plover"
+      class: "GTC Fenris"
+      team: "Friendly"
+      position: [1850, -350, 1300]
+      orientation: "Yard Six"
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
+      escort_list_priority: 80
+    - name: "Harrow Depot"
+      class: "GTI Arcadia"
+      team: "Friendly"
+      position: [2600, -450, 3950]
+      orientation: [0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "immobile", "invulnerable", "protect-ship", "lock-all-turrets-initially"]
+    - name: "Bulwark"
+      class: "GTC Leviathan"
+      team: "Friendly"
+      position: [-3900, -400, -1600]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 55
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
+      escort_list_priority: 60
+    - name: "Jansky"
+      class: "GTSC Faustus"
+      team: "Friendly"
+      position: [-3150, -180, -1250]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      initial_speed_percent: 55
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
+      escort_list_priority: 55
+    - name: "Screen One"
+      class: "Terran NavBuoy"
+      team: "Friendly"
+      position: [0, 250, 1800]
+      orientation: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+      initial_speed_percent: 0
+      flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "immobile", "invulnerable", "protect-ship", "lock-all-turrets-initially"]
+  wings:
+    - name: "Alpha"
+      template: "Apollo"
+      count: 4
+      position: [150, 250, 500]
+      member_spacing: 100
+      orientation: "Screen One"
+      initial_orders: |
+        ( ai-guard "Alpha 1" 30 )
+    - name: "Durga"
+      template: "Shaitan"
+      count: 3
+      position: [600, 420, 5950]
+      member_spacing: 160
+      orientation: "Tally"
+      arrival_cue: |
+        ( and
+           ( has-time-elapsed 40 )
+           ( not ( is-event-true "Operation Closed" ) )
+           ( and
+              ( is-in-mission "Tally" "Yard Six" )
+              ( not ( is-destroyed-delay 0 "Tally" ) )
+              ( not ( is-destroyed-delay 0 "Yard Six" ) )
+           )
+        )
+      initial_orders: |
+        ( ai-chase "Tally" 84 )
+    - name: "Vishnu"
+      template: "Scorpion"
+      count: 3
+      position: [-2150, 680, 4200]
+      member_spacing: 145
+      orientation: "Screen One"
+      arrival_cue: |
+        ( and
+           ( not ( is-event-true "Operation Closed" ) )
+           ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+           ( has-arrived-delay 35 "Durga" )
+           ( or ( percent-ships-destroyed 66 "Durga" ) ( is-event-true "Crew Aboard" ) )
+        )
+      initial_orders: |
+        ( ai-chase-wing "Alpha" 84 )
+  waypoints:
+    Yard Berth:
+      - [70, 10, 120]
+    Plover Cover:
+      - [1650, -410, 550]
+    Bulwark Clear:
+      - [-3900, -400, -2450]
+    Jansky Clear:
+      - [-3150, -180, -2200]
+    Tally Clear:
+      - [0, -150, -1500]
+
+mission_flow:
+  command_briefing:
+    stages:
+      - text: |-
+          Shivan forces are advancing through Harrow. Terran Command has ordered the
+          Sixth Fleet to withdraw to Antares. Most of the depot crew are already aboard
+          the transport $f{ Tally$}. Seven people are still out there. $f{ Alpha$}, your assignment
+          is to get them back to the fleet.
+      - text: |-
+          Harrow has one maintenance launch still in flight. Its pilot can follow $f{ Tally$}'s
+          rescue signal even if he loses sight of her. I've ordered $f{ Tally $} to keep that
+          signal available until everyone is aboard. $f{ Kite $} is guarding the approach to the
+          depot. At 22:16 I have to send her ahead to protect the fleet as it gathers for
+          the withdrawal. That gives us six minutes from the start of your patrol.
+  briefing:
+    stages:
+      - text: |-
+          Six mechanics went back to free a jammed loading arm. The launch $f{ Yard Six $} is
+          bringing them out, but it has only enough power to reach $f{ Tally$}. Both ships will
+          have to stop while the mechanics and their pilot cross in suits. Protect both
+          ships until Lieutenant Ames reports all seven aboard.
+        icons:
+          - label: "Tally"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [0, 0]
+            display_class: "GTT Elysium"
+            highlighted: true
+          - label: "Yard Six"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [1000, 1730]
+            display_class: "GTT Elysium"
+            highlighted: true
+          - label: "Harrow Depot"
+            icon_type: "Installation"
+            team: "Friendly"
+            map_position: [2600, 3950]
+            display_class: "GTI Arcadia"
+      - text: |-
+          The cruiser $f{ Plover $} is guarding the route from the depot to $f{ Tally$}. If $f{ Plover $}
+          goes to meet $f{ Yard Six$}, I'll send you to the buoy marked $y{ Screen One$}. From there
+          you can intercept any bombers coming around the depot before they can fire on
+          $f{ Tally$}. Give those bombers priority over their fighters.
+        icons:
+          - label: "Plover"
+            icon_type: "Cruiser"
+            team: "Friendly"
+            map_position: [1850, 1300]
+            display_class: "GTC Fenris"
+          - label: "Harrow Depot"
+            icon_type: "Installation"
+            team: "Friendly"
+            map_position: [2600, 3950]
+            display_class: "GTI Arcadia"
+          - label: "Alpha"
+            icon_type: "Player Fighter Wing"
+            team: "Friendly"
+            map_position: [0, 650]
+            display_class: "GTF Apollo"
+          - label: "Screen One"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [0, 1800]
+            highlighted: true
+          - label: "Tally"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [0, 0]
+            display_class: "GTT Elysium"
+      - text: |-
+          $f{ Bulwark $} and $f{ Jansky $} will leave first. Once everyone is aboard, escort $f{ Tally $}
+          until she jumps. Try to keep her hull at seventy-five percent or better so she
+          can take on more passengers. $f{ Plover $} will follow her out. When all four ships
+          are clear, I'll order you to jump back to $f{ Renown$}.
+        icons:
+          - label: "Bulwark"
+            icon_type: "Cruiser"
+            team: "Friendly"
+            map_position: [-3900, -1600]
+            display_class: "GTC Leviathan"
+          - label: "Jansky"
+            icon_type: "Science Cruiser"
+            team: "Friendly"
+            map_position: [-3150, -1250]
+            display_class: "GTSC Faustus"
+          - label: "Tally"
+            icon_type: "Transport"
+            team: "Friendly"
+            map_position: [0, 0]
+            display_class: "GTT Elysium"
+            highlighted: true
+          - label: "Plover"
+            icon_type: "Cruiser"
+            team: "Friendly"
+            map_position: [1850, 1300]
+            display_class: "GTC Fenris"
+          - label: "Harrow assembly point"
+            icon_type: "Waypoint"
+            team: "Friendly"
+            map_position: [-1800, -3300]
+            highlighted: true
+  events:
+    - name: "Duty"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Cover Tally and Yard Six"
+    - name: "Threat"
+      formula: |
+        ( when ( has-time-elapsed 86400 ) ( do-nothing ) )
+      hud_directive_text: "Watch the depot approach"
+    - name: "Hull Grade"
+      formula: |
+        ( when ( has-departed-delay 0 "Tally" ) ( do-nothing ) )
+      hud_directive_text: "Keep Tally at 75% hull"
+    - name: "Take the Watch"
+      formula: |
+        ( when
+           ( true )
+           ( disable-builtin-messages )
+           ( set-player-orders "Tally" ( false ) "Depart" "Attack Target" "Engage Enemy" )
+           ( set-player-orders "Yard Six" ( false ) "Depart" "Attack Target" "Engage Enemy" )
+           ( set-player-orders "Plover" ( false ) "Depart" "Attack Target" "Engage Enemy" )
+           ( set-player-orders "Bulwark" ( false ) "Depart" "Attack Target" "Engage Enemy" )
+           ( set-player-orders "Jansky" ( false ) "Depart" "Attack Target" "Engage Enemy" )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-stay-still "Yard Berth:1" 89 ) )
+           ( clear-goals "Yard Six" )
+           ( add-goal "Yard Six" ( ai-stay-still "Yard Berth:1" 89 ) )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-stay-still "Plover Cover:1" 89 ) )
+           ( cap-waypoint-speed "Bulwark" 20 )
+           ( clear-goals "Bulwark" )
+           ( add-goal "Bulwark" ( ai-waypoints-once "Bulwark Clear" 89 ) )
+           ( cap-waypoint-speed "Jansky" 22 )
+           ( clear-goals "Jansky" )
+           ( add-goal "Jansky" ( ai-waypoints-once "Jansky Clear" 89 ) )
+           ( send-message "Yard Six" "Normal" "Yard Six hail" )
+        )
+    - name: "Rescue Challenge"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 5 )
+              ( and ( is-in-mission "Yard Six" ) ( not ( is-destroyed-delay 0 "Yard Six" ) ) )
+           )
+           ( play-sound-from-table 0 0 0 "beep_1" )
+           ( send-message "Harrow Depot" "Low" "Depot challenge" )
+        )
+    - name: "Rescue Reply"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 8 )
+              ( and
+                 ( is-in-mission "Yard Six" "Tally" )
+                 ( not ( is-destroyed-delay 0 "Yard Six" ) )
+                 ( not ( is-destroyed-delay 0 "Tally" ) )
+              )
+           )
+           ( play-sound-from-table 0 0 0 "beep_2" )
+           ( send-message "Tally" "Low" "Tally reply" )
+        )
+    - name: "Yard Six Inbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 11 )
+              ( and
+                 ( is-in-mission "Yard Six" "Tally" )
+                 ( not ( is-destroyed-delay 0 "Yard Six" ) )
+                 ( not ( is-destroyed-delay 0 "Tally" ) )
+              )
+           )
+           ( send-message "Yard Six" "Normal" "Yard Six underway" )
+           ( cap-waypoint-speed "Yard Six" 20 )
+           ( clear-goals "Yard Six" )
+           ( add-goal "Yard Six" ( ai-waypoints-once "Yard Berth" 89 ) )
+        )
+    - name: "Plover Asks"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 15 )
+              ( and
+                 ( is-in-mission "Plover" "Yard Six" )
+                 ( not ( is-destroyed-delay 0 "Plover" ) )
+                 ( not ( is-destroyed-delay 0 "Yard Six" ) )
+              )
+           )
+           ( send-message "Plover" "Normal" "Plover request" )
+        )
+    - name: "Screen Ordered"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 20 )
+              ( and
+                 ( is-in-mission "Plover" "Yard Six" "Tally" )
+                 ( not ( is-destroyed-delay 0 "Plover" ) )
+                 ( not ( is-destroyed-delay 0 "Yard Six" ) )
+                 ( not ( is-destroyed-delay 0 "Tally" ) )
+              )
+           )
+           ( cap-waypoint-speed "Plover" 20 )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-waypoints-once "Plover Cover" 89 ) )
+           ( send-message "#Command" "High" "Screen assignment" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Fly to the Screen On" "e buoy]]" )
+        )
+    - name: "Plover Steadies"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Screen Ordered" )
+              ( <= ( distance-to-center "Plover" "Plover Cover:1" ) 80 )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+           )
+           ( clear-goals "Plover" )
+           ( add-goal "Plover" ( ai-stay-still "Plover Cover:1" 89 ) )
+        )
+    - name: "Orlov Answers"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 25 )
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+           )
+           ( send-message "Plover" "Low" "Orlov readback" )
+        )
+    - name: "Survey Team Aboard"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-time-elapsed 29 )
+              ( and ( is-in-mission "Jansky" ) ( not ( is-destroyed-delay 0 "Jansky" ) ) )
+           )
+           ( send-message "Jansky" "Low" "Jansky aboard" )
+        )
+    - name: "Assembly Lane"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( has-time-elapsed 34 ) )
+           ( send-message "#Command" "Low" "Assembly report" )
+        )
+    - name: "Tally Lost"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( is-destroyed-delay 0 "Tally" ) )
+           ( send-message "#Command" "High" "Recall Tally lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Yard Six Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Tally Lost" ) )
+              ( and ( is-destroyed-delay 0 "Yard Six" ) ( not ( is-event-true "Crew Aboard" ) ) )
+           )
+           ( send-message "#Command" "High" "Recall Yard Six lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Plover Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Tally Lost" ) )
+              ( not ( is-event-true "Yard Six Lost" ) )
+              ( is-destroyed-delay 0 "Plover" )
+           )
+           ( send-message "#Command" "High" "Recall Plover lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Bulwark Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Tally Lost" ) )
+              ( not ( is-event-true "Yard Six Lost" ) )
+              ( not ( is-event-true "Plover Lost" ) )
+              ( is-destroyed-delay 0 "Bulwark" )
+           )
+           ( send-message "#Command" "High" "Recall Bulwark lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Jansky Lost"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not ( is-event-true "Tally Lost" ) )
+              ( not ( is-event-true "Yard Six Lost" ) )
+              ( not ( is-event-true "Plover Lost" ) )
+              ( not ( is-event-true "Bulwark Lost" ) )
+              ( is-destroyed-delay 0 "Jansky" )
+           )
+           ( send-message "#Command" "High" "Recall Jansky lost" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Tally Below Grade"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( < ( hits-left "Tally" ) 75 )
+           )
+           ( send-message "Tally" "Low" "Tally damaged" )
+           ( script-eval-block "mn.Events['Hull Grade'].Dire" "ctiveText = [[]]" )
+        )
+    - name: "Yard Six On Station"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Yard Six Inbound" )
+              ( and
+                 ( is-in-mission "Yard Six" "Tally" )
+                 ( not ( is-destroyed-delay 0 "Yard Six" ) )
+                 ( not ( is-destroyed-delay 0 "Tally" ) )
+              )
+              ( <= ( distance-to-center "Yard Six" "Yard Berth:1" ) 50 )
+              ( <= ( distance-to-center "Yard Six" "Tally" ) 200 )
+           )
+           ( clear-goals "Yard Six" )
+           ( add-goal "Yard Six" ( ai-stay-still "Yard Berth:1" 89 ) )
+           ( set-object-facing-object "Yard Six" "Tally" )
+        )
+    - name: "Suits Across"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Yard Six On Station" )
+              ( and
+                 ( and
+                    ( is-in-mission "Yard Six" "Tally" )
+                    ( not ( is-destroyed-delay 0 "Yard Six" ) )
+                    ( not ( is-destroyed-delay 0 "Tally" ) )
+                 )
+                 ( <= ( distance-to-center "Yard Six" "Yard Berth:1" ) 50 )
+                 ( <= ( distance-to-center "Tally" "Yard Six" ) 200 )
+                 ( < ( current-speed "Yard Six" ) 1 )
+                 ( < ( current-speed "Tally" ) 1 )
+              )
+           )
+           ( send-message "Yard Six" "Normal" "Crossing starts" )
+        )
+    - name: "Crew Aboard"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Yard Six On Station" )
+              ( is-true-for-duration
+                 35000
+                 ( and
+                    ( and
+                       ( is-in-mission "Yard Six" "Tally" )
+                       ( not ( is-destroyed-delay 0 "Yard Six" ) )
+                       ( not ( is-destroyed-delay 0 "Tally" ) )
+                    )
+                    ( <= ( distance-to-center "Yard Six" "Yard Berth:1" ) 50 )
+                    ( <= ( distance-to-center "Tally" "Yard Six" ) 200 )
+                    ( < ( current-speed "Yard Six" ) 1 )
+                    ( < ( current-speed "Tally" ) 1 )
+                 )
+              )
+           )
+           ( send-message "Tally" "High" "Seven aboard" )
+           ( add-remove-escort "Yard Six" 0 )
+           ( protect-ship "Yard Six" )
+           ( deactivate-glow-maps "Harrow Depot" )
+           ( deactivate-glow-points "Harrow Depot" )
+           ( cap-waypoint-speed "Tally" 32 )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-waypoints-once "Tally Clear" 89 ) )
+           ( script-eval-block
+              "mn.Events['Duty'].DirectiveT"
+              "ext = [[Escort Tally until s"
+              "he jumps]]"
+           )
+        )
+    - name: "Tally Outbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Crew Aboard" 3 )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+           )
+           ( when
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              ( send-message "Plover" "Low" "Plover covers" )
+           )
+           ( send-message "#Command" "High" "Escort Tally" )
+        )
+    - name: "Tally Jumps"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Crew Aboard" )
+              ( and ( is-in-mission "Tally" ) ( not ( is-destroyed-delay 0 "Tally" ) ) )
+              ( <= ( distance-to-center "Tally" "Tally Clear:1" ) 125 )
+           )
+           ( clear-goals "Tally" )
+           ( add-goal "Tally" ( ai-warp-out 89 ) )
+        )
+    - name: "Tally Clear"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( has-departed-delay 0 "Tally" ) )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+           ( when
+              ( is-in-mission "Durga" )
+              ( clear-goals "Durga" )
+              ( add-goal "Durga" ( ai-warp-out 89 ) )
+           )
+           ( when
+              ( is-in-mission "Vishnu" )
+              ( clear-goals "Vishnu" )
+              ( add-goal "Vishnu" ( ai-warp-out 89 ) )
+           )
+           ( when
+              ( and ( is-in-mission "Plover" ) ( not ( is-destroyed-delay 0 "Plover" ) ) )
+              ( clear-goals "Plover" )
+              ( add-goal "Plover" ( ai-warp-out 89 ) )
+           )
+        )
+    - name: "Return Cleared"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Yard Six Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Bulwark Lost" )
+                    ( is-event-true "Jansky Lost" )
+                 )
+              )
+              ( is-event-true "Crew Aboard" )
+              ( has-departed-delay 0 "Tally" "Plover" "Bulwark" "Jansky" )
+           )
+           ( allow-ship "GTB Medusa" )
+           ( allow-weapon "Tsunami" )
+           ( send-message "#Command" "High" "All ships clear" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Picket Window Expired"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Yard Six Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Bulwark Lost" )
+                    ( is-event-true "Jansky Lost" )
+                 )
+              )
+              ( not ( is-event-true "Return Cleared" ) )
+              ( has-time-elapsed 360 )
+           )
+           ( send-message "#Command" "High" "Recall deadline" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Jump back to Renown]" "]" )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Early Departure"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( not
+                 ( or
+                    ( is-event-true "Tally Lost" )
+                    ( is-event-true "Yard Six Lost" )
+                    ( is-event-true "Plover Lost" )
+                    ( is-event-true "Bulwark Lost" )
+                    ( is-event-true "Jansky Lost" )
+                 )
+              )
+              ( not ( is-event-true "Return Cleared" ) )
+              ( not ( is-event-true "Picket Window Expired" ) )
+              ( script-eval-bool "mn.Ships['Alpha 1']:i" "sDepartingWarp()" )
+           )
+           ( do-nothing )
+        )
+    - name: "Operation Closed"
+      formula: |
+        ( when
+           ( or
+              ( is-event-true "Return Cleared" )
+              ( is-event-true "Early Departure" )
+              ( is-event-true "Tally Lost" )
+              ( is-event-true "Yard Six Lost" )
+              ( is-event-true "Plover Lost" )
+              ( is-event-true "Bulwark Lost" )
+              ( is-event-true "Jansky Lost" )
+              ( is-event-true "Picket Window Expired" )
+           )
+           ( cancel-future-waves "Durga" "Vishnu" )
+           ( script-eval-block "mn.Events['Hull Grade'].Dire" "ctiveText = [[]]" )
+        )
+    - name: "Screen Reached"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true "Screen Ordered" )
+              ( or
+                 ( <= ( distance-to-center "Alpha 1" "Screen One" ) 500 )
+                 ( has-arrived-delay 0 "Durga" )
+              )
+              ( not ( is-event-true "Crew Aboard" ) )
+           )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Cover Tally and Yard" " Six]]" )
+        )
+    - name: "Durga Inbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Durga" ) ( not ( is-destroyed-delay 0 "Durga" ) ) )
+              ( has-arrived-delay 0 "Durga" )
+              ( not ( has-departed-delay 0 "Tally" ) )
+           )
+           ( when
+              ( and ( is-in-mission "Jansky" ) ( not ( is-destroyed-delay 0 "Jansky" ) ) )
+              ( send-message "Jansky" "Low" "Search radar" )
+           )
+           ( add-goal "Alpha 2" ( ai-chase-wing "Durga" 60 ) )
+           ( add-goal "Alpha 3" ( ai-chase-wing "Durga" 60 ) )
+           ( add-goal "Alpha 4" ( ai-chase-wing "Durga" 60 ) )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[Intercept Durga bo" "mbers]]" )
+        )
+    - name: "Durga Identified"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Durga Inbound" 3 )
+              ( is-in-mission "Durga" )
+              ( not ( has-departed-delay 0 "Tally" ) )
+           )
+           ( send-message "#Command" "High" "Durga intercept" )
+        )
+    - name: "Durga Clear"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-arrived-delay 0 "Durga" )
+              ( destroyed-or-departed-delay 0 "Durga" )
+           )
+           ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
+        )
+    - name: "Bulwark Departs"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-arrived-delay 8 "Durga" )
+              ( and ( is-in-mission "Bulwark" ) ( not ( is-destroyed-delay 0 "Bulwark" ) ) )
+           )
+           ( clear-goals "Bulwark" )
+           ( add-goal "Bulwark" ( ai-warp-out 89 ) )
+        )
+    - name: "Jansky Departs"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-arrived-delay 16 "Durga" )
+              ( and ( is-in-mission "Jansky" ) ( not ( is-destroyed-delay 0 "Jansky" ) ) )
+           )
+           ( clear-goals "Jansky" )
+           ( add-goal "Jansky" ( ai-warp-out 89 ) )
+        )
+    - name: "Outer Escorts Clear"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( has-departed-delay 0 "Bulwark" "Jansky" )
+           )
+           ( send-message "#Command" "Low" "Outer pair clear" )
+        )
+    - name: "Vishnu Inbound"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( and ( is-in-mission "Vishnu" ) ( not ( is-destroyed-delay 0 "Vishnu" ) ) )
+              ( has-arrived-delay 0 "Vishnu" )
+              ( not ( has-departed-delay 0 "Tally" ) )
+           )
+           ( send-message "#Command" "High" "Vishnu warning" )
+        )
+    - name: "Picket One Minute"
+      formula: |
+        ( when
+           ( and ( not ( is-event-true "Operation Closed" ) ) ( has-time-elapsed 300 ) )
+           ( send-message "#Command" "High" "One minute" )
+        )
+  goals:
+    - name: "Protect the Transfer"
+      type: "Primary"
+      objective_text: |-
+        Protect Tally and Yard Six until all seven people are aboard Tally.
+      formula: |
+        ( is-event-true-delay "Crew Aboard" 0 )
+    - name: "Cover the Withdrawal"
+      type: "Primary"
+      objective_text: |-
+        Get Tally, Plover, Bulwark and Jansky clear of the anchorage.
+      formula: |
+        ( is-event-true-delay "Return Cleared" 0 )
+    - name: "Keep Tally Fit"
+      type: "Secondary"
+      objective_text: |-
+        Tally must jump with at least seventy-five percent hull.
+      formula: |
+        ( and ( has-departed-delay 0 "Tally" ) ( not ( is-event-true-delay "Tally Below Grade" 0 ) ) )
+  messages:
+    - name: "Yard Six hail"
+      text: |-
+        Tally, this is Yard Six. I've got all six mechanics. I can't see your lights.
+        Can you give me a signal?
+    - name: "Depot challenge"
+      text: |-
+        Depot requests rescue signal.
+    - name: "Tally reply"
+      text: |-
+        Tally sends rescue signal.
+    - name: "Yard Six underway"
+      text: |-
+        Got you, Tally. Heading your way.
+    - name: "Plover request"
+      text: |-
+        Control, I can see Yard Six from here. Request permission to take Plover in and
+        guide them.
+    - name: "Screen assignment"
+      text: |-
+        Go ahead, Plover. Alpha, fly to the Screen One buoy and protect Tally.
+    - name: "Orlov readback"
+      text: |-
+        Turning toward Yard Six, Captain.
+    - name: "Jansky aboard"
+      text: |-
+        Renown, Jansky. Survey team aboard. We're moving alongside Bulwark.
+    - name: "Assembly report"
+      text: |-
+        Sheaf and her cargo are clear of the depot. Kite is guarding the approach.
+        Farrier is aboard Renown.
+    - name: "Search radar"
+      text: |-
+        Control, Jansky. We're picking up radar from beyond the depot.
+    - name: "Durga intercept"
+      text: |-
+        Alpha, intercept Durga wing. Those three Shaitan bombers are heading for Tally.
+    - name: "Outer pair clear"
+      text: |-
+        Bulwark and Jansky have jumped.
+    - name: "Vishnu warning"
+      text: |-
+        Alpha, Scorpion fighters are approaching from above the buoy. Keep your wing
+        close enough to defend Tally.
+    - name: "Tally damaged"
+      text: |-
+        Control, Tally. We've sealed the rear compartment. We can still fly.
+    - name: "Crossing starts"
+      text: |-
+        Tally, the first pair are crossing now. I'll come over last. You'll know me by
+        the hand lamp.
+    - name: "Seven aboard"
+      text: |-
+        Six mechanics and the pilot. All seven aboard, Control. We're ready to leave.
+    - name: "Plover covers"
+      text: |-
+        Tally, Plover is right behind you. We'll stay until you're clear.
+    - name: "Escort Tally"
+      text: |-
+        Alpha, escort Tally until she jumps.
+    - name: "All ships clear"
+      text: |-
+        Tally and Plover are clear. All eight ships accounted for. Alpha, jump back to
+        Renown.
+    - name: "One minute"
+      text: |-
+        Alpha, Kite leaves the depot in one minute. Protect the ships still here.
+    - name: "Recall Tally lost"
+      text: |-
+        Tally's gone. Alpha, break off. Return to Renown.
+    - name: "Recall Yard Six lost"
+      text: |-
+        Yard Six was destroyed before the transfer finished. Alpha, return to Renown.
+    - name: "Recall Plover lost"
+      text: |-
+        We've lost Plover. Alpha, return to Renown.
+    - name: "Recall Bulwark lost"
+      text: |-
+        We've lost Bulwark. Alpha, return to Renown.
+    - name: "Recall Jansky lost"
+      text: |-
+        We've lost Jansky. Alpha, return to Renown.
+    - name: "Recall deadline"
+      text: |-
+        Kite has left. The depot approach is exposed. Alpha, break off and return to
+        Renown.
+  debriefing:
+    stages:
+      - display_condition: |
+          ( and ( is-event-true-delay "Return Cleared" 0 ) ( not ( is-event-true-delay "Tally Below Grade" 0 ) ) )
+        text: |-
+          All seven people from $f{ Yard Six $} reached the fleet. Commander Rook reports that
+          you covered the depot approach while $f{ Plover $} guided the launch in. $f{ Tally $} is
+          ready to take more passengers.
+
+          All eight ships are accounted for. Refuel aboard Renown while we prepare for
+          the withdrawal to Antares.
+      - display_condition: |
+          ( and ( is-event-true-delay "Return Cleared" 0 ) ( is-event-true-delay "Tally Below Grade" 0 ) )
+        text: |-
+          All seven people from $f{ Yard Six $} reached the fleet. $f{ Tally $} took enough damage that
+          Ames had to seal the rear compartment. Until repairs are complete, $f{ Renown $} will
+          take any additional passengers.
+
+          All eight ships are accounted for. Refuel aboard Renown.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Tally Lost" 0 ) )
+        text: |-
+          With $f{ Tally $} we lost the transport carrying the depot crew. When the Shaitan
+          bombers appear, order your wing to attack them. Each one you intercept at the
+          buoy is one less bomber firing on the transport.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Yard Six Lost" 0 ) )
+        text: |-
+          $f{ Yard Six $} was destroyed before Ames could confirm everyone was aboard. Stay
+          close enough to protect both transports while the crew crosses.
+      - display_condition: |
+          ( and
+             ( not ( is-event-true-delay "Return Cleared" 0 ) )
+             ( or
+                ( is-event-true-delay "Plover Lost" 0 )
+                ( is-event-true-delay "Bulwark Lost" 0 )
+                ( is-event-true-delay "Jansky Lost" 0 )
+             )
+          )
+        text: |-
+          We lost one of the cruisers covering the evacuation. The rest of the fleet must
+          regroup before it can continue toward Antares. Your wing is responsible for
+          protecting the escaping ships until Control recalls you.
+      - display_condition: |
+          ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Picket Window Expired" 0 ) )
+        text: |-
+          The convoy was still leaving the depot when $f{ Kite $} had to move ahead. After the
+          crew transfer, stay with $f{ Tally $} and protect the ships as they jump. Chasing
+          fighters away from the depot leaves the convoy exposed.
+      - display_condition: |
+          ( and
+             ( and
+                ( not ( is-event-true-delay "Return Cleared" 0 ) )
+                ( not ( is-event-true-delay "Tally Lost" 0 ) )
+                ( not ( is-event-true-delay "Yard Six Lost" 0 ) )
+                ( not ( is-event-true-delay "Plover Lost" 0 ) )
+                ( not ( is-event-true-delay "Bulwark Lost" 0 ) )
+                ( not ( is-event-true-delay "Jansky Lost" 0 ) )
+                ( not ( is-event-true-delay "Picket Window Expired" 0 ) )
+             )
+             ( not ( is-event-true-delay "Crew Aboard" 0 ) )
+          )
+        text: |-
+          You jumped before Ames confirmed the crew was aboard $f{ Tally$}. Both transports
+          needed your protection during the transfer. Stay with them until Control orders
+          you back to $f{ Renown$}.
+      - display_condition: |
+          ( and
+             ( and
+                ( not ( is-event-true-delay "Return Cleared" 0 ) )
+                ( not ( is-event-true-delay "Tally Lost" 0 ) )
+                ( not ( is-event-true-delay "Yard Six Lost" 0 ) )
+                ( not ( is-event-true-delay "Plover Lost" 0 ) )
+                ( not ( is-event-true-delay "Bulwark Lost" 0 ) )
+                ( not ( is-event-true-delay "Jansky Lost" 0 ) )
+                ( not ( is-event-true-delay "Picket Window Expired" 0 ) )
+             )
+             ( is-event-true-delay "Crew Aboard" 0 )
+          )
+        text: |-
+          You got all seven aboard, then jumped while the fleet was still withdrawing.
+          The ships also need cover as they leave. Stay until Control orders you back to
+          $f{ Renown$}.
+
+audio:
+  tts_provider: "none"
+  mission_music: "FS1-1: Fortress"
+  briefing_music: "FS1-BRIEF1"

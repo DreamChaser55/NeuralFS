@@ -13,7 +13,7 @@ class BriefingChecksMixin:
 
     def validate_briefing_span_tags(self):
         """
-        Validate span-style color-tag balancing in supported styling contexts:
+        Validate span-style color-tag balancing and punctuation spacing in
         command briefing, mission briefing and debriefing text.
         """
         for i, stage in enumerate(self.mission.command_briefing.stages, start=1):
