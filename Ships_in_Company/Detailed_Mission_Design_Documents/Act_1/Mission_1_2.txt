@@ -13,9 +13,9 @@ seven ships in the column together. The eighth, Farrier, is aboard
 Renown. Alpha earns the advance by getting Beta out.
 
 Start in the cockpit on the way in, just after the first exchange of fire.
-The return takes the player back past the same range station. On the way
-out it is a navigation mark. On the way home two crews will owe their lives
-to the shelter behind it.
+The return takes the player back past Survey Pylon. On the way out it is
+a navigation mark. On the way home two crews will owe their lives to the
+shelter behind it.
 
 
 COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
@@ -26,9 +26,9 @@ every other outpost in the system has missed its report. Antares is our
 only direct route back to Terran space. I held the convoy here until I
 knew what our ships would find on the other side.
 
-“Petty Officer Gill has just called from Antares. Her station and ours
-both have the same reading on the jump node. Her patrol holds the far
-end and can cover our ships as they come through.”
+“Petty Officer Gill has just called from Antares. Her reading on the jump
+node matches Survey Pylon's. Her patrol holds the far end and can cover
+our ships as they come through.”
 
 2 · The ship in our way
 “Kite has identified one Shivan cruiser, Alastor, on our side of the
@@ -46,12 +46,12 @@ as well as the first.”
 MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
 
 1 · Stay with the bombers
-“Alpha, you're escorting Beta's four Medusas from Range Station toward
+“Alpha, you're escorting Beta's four Medusas from Survey Pylon toward
 Alastor. Stay between Beta and the Shivan fighters. The Medusas have to
 fly straight to lock their bombs on the cruiser. Give any fighter coming
 after a bomber first priority. Beta will handle Alastor.”
 Map — Start on Alpha beside Beta. Mark the Harrow-to-Antares jump node
-as Antares Node. Trace Beta's run from Range Station to Alastor. Show
+as Antares Node. Trace Beta's run from Survey Pylon to Alastor. Show
 the convoy waiting to the right, outside the area of the strike.
 
 2 · Listen for Kite
@@ -63,15 +63,15 @@ sightline from the convoy flank. Keep the Antares patrol on the far
 side of the system map.
 
 3 · The route back
-“If a bomber gets into trouble, take it behind Range Station, on the side
+“If a bomber gets into trouble, take it behind Survey Pylon, on the side
 away from the node. Cover it there until I send relief. The buoy beyond
-the station is Return One. The bombers can charge their drives there,
+the pylon is Return One. The bombers can charge their drives there,
 clear of the turning convoy. Stay with them until they jump. I'll give
 you the order to return to Renown.
 
 “Try to bring the returning bombers home with at least seventy-five
 percent of their hulls intact. We may need them again tonight.”
-Map — Rotate the view. Trace the way around the station, mark its sheltered
+Map — Rotate the view. Trace the way around the pylon, mark its sheltered
 side, then highlight Return One. Show the local route to Renown leaving
 the map in the opposite direction from Antares Node.
 
@@ -79,25 +79,25 @@ the map in the opposite direction from Antares Node.
 BATTLESPACE AND FLIGHT ROSTER
 
 Use the blue-black Harrow sky, sparse stars, pale sun and faint dust band
-from the depot sortie. Range Station is a lit, automated GTA instrument
-platform built on a single GTI Polaris Pylon. It has a relay, space to
-shelter behind its structure and no hangar. Leave radar clear. The station,
+from the depot sortie. Survey Pylon is a lit, automated GTA instrument
+carrier built on a single GTI Polaris Pylon. It has a relay, space to
+shelter behind its structure and no hangar. Leave radar clear. The pylon,
 cruisers and their fire are the hazards. Antares Node stays visible and
 usable for the whole mission.
 
-Placement in metres. Range Station is the origin. Positive Z points toward
+Placement in metres. Survey Pylon is the origin. Positive Z points toward
 Antares Node, positive X toward the waiting convoy, positive Y above the
-flight path. These are centers. Allow for the actual station mesh and wing
+flight path. These are centers. Allow for the actual pylon mesh and wing
 spread when placing individual paths and berths.
 
-  Range Station          (    0,    0,     0)    Long axis upright
+  Survey Pylon           (    0,    0,     0)    Long axis upright
   Alpha 1                ( -300,  240,  1200)    Facing the strike
   Beta 1                 (  240,  100,  1600)    Formation heading +Z
   Rama opening turn      (-2500,  650,  3800)    Turning back toward Beta
   Alastor                (  450,  150,  5500)    Broadside to the approach
   Antares Node           (    0,   30,  7100)    Actual jump-node marker
   Cruiser Two and Durga  ( 4900, -850,  2600)    Local arrival on convoy flank
-  Indra                  (-4300,  700,  -600)    Approaches station from left
+  Indra                  (-4300,  700,  -600)    Approaches pylon from left
   Gamma                  ( -600, 1100, -4500)    Friendly local arrival
   Sheltered berths       (  350,  150, -1450) and ( -150,  100, -1450)
   Return One             ( -800,  400, -3700)    Terran NavBuoy
@@ -106,7 +106,7 @@ Alpha and Gamma — Four shielded GTF Apollos each, one wave each. Alpha's
 wingmen use Lieutenant AI, form on the player and accept orders. Default
 to two Avenger banks and two full Interceptor banks of ten each. Fury is
 the alternate missile. Alpha has no bomber or bomb selection. Gamma uses
-the default fit and covers the convoy until Morrow sends it to the station.
+the default fit and covers the convoy until Morrow sends it to the pylon.
 
 Beta — Four shielded GTB Medusas, one wave. Each has an Avenger forward
 bank, its Avenger tail turret and four Tsunamis in one 80-capacity bank.
@@ -133,7 +133,7 @@ them in at least 900 m clear of the cruiser's hull.
 
 Beta 3 Pod and Beta 4 Pod — Two individual GTEP Hermes escape pods with
 engines, beacons and no jump drives. Create each only when its own crew
-ejects. Range Station and Return One are fixed navigation scenery.
+ejects. Survey Pylon and Return One are fixed navigation scenery.
 
 Off the map, Kite keeps watch, Plover and Bulwark guard Sheaf and her
 docked TAC 1, and Jansky listens from inside the convoy. Tally is back on
@@ -163,7 +163,7 @@ abandoned hulls do not count against this grade. No bonus or medal.
 HUD directives, in flight order
   Protect Beta from Rama
   Cover Beta's attack on Alastor
-  Escort Beta to Range Station
+  Escort Beta to Survey Pylon
   Cover the pods until Gamma takes over
   Escort Beta 1 and Beta 2 to Return One
   Jump back to Renown
@@ -171,7 +171,7 @@ HUD directives, in flight order
 Remove the Rama prompt when the fighters are gone or the recall comes.
 If Beta runs out of bombs first, change the attack prompt to “Destroy
 Alastor's turrets.” Show the pod prompt at the first ejection and keep
-the station escort prompt until the second. Replace both on Gamma's
+the pylon escort prompt until the second. Replace both on Gamma's
 handover. Pin the bombers taking fire to the escort display, then the
 occupied pods, then the returning pair.
 
@@ -191,7 +191,7 @@ Beta 3 and Beta 4 show damage before the player takes control. Rama splits,
 two fighters bearing on different bombers and one engaging Alpha. The
 wingmen's standing order is to engage Rama unless Alpha 1 redirects them.
 Beta flies on Alastor. Keep its bomb runs to the node-facing side of the
-station, with room to turn out of the cruiser's fire.
+pylon, with room to turn out of the cruiser's fire.
 
   Beta 1, at cockpit start — “Control, Rama hit Beta 3 and Beta 4 on the
   way in. Their coolant pressure is holding. All four can make the run.”
@@ -233,11 +233,11 @@ in Antares. Gill's patrol can only cover ships that have crossed.
   she can cross.”
   Morrow, on Kite's report — “Convoy, turn back now. Alpha, bring Beta
   back. The transports can't get through that second group.”
-  Serrano, as Beta turns — “Alpha, escort Beta to Range Station. We have
+  Serrano, as Beta turns — “Alpha, escort Beta to Survey Pylon. We have
   six minutes before Renown has to move with the convoy.”
 
 Give the withdrawal directive with Morrow's order. Clear Beta's attack
-orders individually and turn all four for the station. Cruiser Two and
+orders individually and turn all four for the pylon. Cruiser Two and
 Durga follow the convoy approach on the right, several kilometres from
 the sheltered berths. Once the transports turn, Morrow releases the
 Antares patrol for its other duty. Even if Alpha destroys another enemy
@@ -248,19 +248,19 @@ crossing. Leave Antares Node and both relays in service.
 On the turn, the crews test their jump drives. The damaged cooling
 systems cannot carry that load. Give Beta 3 and Beta 4 the broken-warp
 state while leaving their normal engines usable. Their remaining coolant
-will get them to Range Station. There they must shut down their reactors.
+will get them to Survey Pylon. There they must shut down their reactors.
 The pods have independent air and power.
 
   Beta 1, on the drive check — “Beta 3 and Beta 4 can't cool their drives
-  long enough to jump. They can reach Range Station, then they'll have
+  long enough to jump. They can reach Survey Pylon, then they'll have
   to shut down their reactors.”
-  Serrano — “Beta 3 and Beta 4, get behind Range Station and eject.
+  Serrano — “Beta 3 and Beta 4, get behind Survey Pylon and eject.
   Alpha, protect them. Gamma is on the way.”
   Morrow, to the rescue transport — “Tally, pick up both crews. Keep
   your rescue signal on so anyone separated can find you.”
 
 Indra makes its own local jump ahead of the returning bombers. Bring it
-in from the station side once the ejection order has gone out and at
+in from the pylon side once the ejection order has gone out and at
 least 25 seconds have passed since recall. Announce it on arrival. One
 fighter pursues an occupied Medusa. The other two engage Alpha. Any
 remaining Rama fighters cover the node or break off on a separate
@@ -268,14 +268,14 @@ departure route. Keep the two enemy fighter groups from piling
 onto one damaged ship. Gamma jumps in from the fleet side about 35 seconds
 after the recall and flies to a point 450 m above the sheltered berths.
 
-  Serrano, on seeing Indra — “Alpha, Indra just jumped in near Range
-  Station. Intercept the fighters going after Beta.”
+  Serrano, on seeing Indra — “Alpha, Indra just jumped in near
+  Survey Pylon. Intercept the fighters going after Beta.”
   Sheaf, once the tow is around, in a gap on the return — “Renown, Sheaf.
   The container made the turn. We're coming back with you.”
   Ames, once Plover is free to escort Tally — “Tally here. My signal is
   on. Plover is bringing us around the cruiser.”
 
-Take the Medusas around the positive-X side of the station through
+Take the Medusas around the positive-X side of the pylon through
 (1450, 250, 1200) and (1400, 180, -950). Give each its own final lane.
 Beta 1 and Beta 2 cover their damaged wingmates from that flank until
 Gamma takes the watch. Beta 3 and Beta 4 stop at their separate berths.
@@ -285,11 +285,11 @@ fleet side. Shut down the empty bomber's engines and turret. Leave
 the hull adrift. Its later destruction says nothing about the crew.
 
   Beta 3 Pod, on its own arrival — “Control, Beta 3 Pod. Everybody's in.
-  I can see the station lights.”
+  I can see the pylon lights.”
   Beta 4 Pod, on its own arrival — “Beta 4 Pod. We're all here.”
 
 Let the individual calls come in either order. The player can see the two
-pod contacts behind the station. Give Gamma the watch when both pods are
+pod contacts behind the pylon. Give Gamma the watch when both pods are
 alive and at least one surviving Gamma fighter is within 750 m of their
 midpoint. If Gamma arrives first it holds there. If the pods arrive first,
 Alpha still owns their defense. Durga lies across Tally's direct route.
@@ -334,7 +334,7 @@ to jump for a repeat. These are distinct from Morrow's breakout recall.
   Serrano, pod lost before handover — “A crew pod has been destroyed.
   Alpha, break off. Return to Renown.”
   Serrano, Gamma wiped out before handover — “We've lost Gamma. Plover,
-  cover Range Station for Tally. Alpha, return to Renown.”
+  cover Survey Pylon for Tally. Alpha, return to Renown.”
   Serrano, five-minute strike window missed — “The Antares patrol has
   been called away. The convoy can't cross. Alpha, return to Renown.”
   Serrano, one minute of recovery time left — “Alpha, one minute until
@@ -358,8 +358,8 @@ two pods in sight. Tally is on her way to them.”
 
 Primary success, hull grade missed · Advance
 “You brought Beta 1 and Beta 2 home. The repair crew has work to do
-before both can fly again. The other two crews are alive behind Range
-Station. Gamma is covering them until Tally arrives.”
+before both can fly again. The other two crews are alive behind
+Survey Pylon. Gamma is covering them until Tally arrives.”
 
 Append to either advance
 “Kite confirmed that Beta cleared Alastor's guns. Admiral Morrow ordered
@@ -375,10 +375,10 @@ the next bomber.”
 
 Pod lost under Alpha's protection · Repeat
 “We lost a crew after they got clear of their bomber. Cover the sheltered
-side of Range Station until Control confirms Gamma has both pods.”
+side of Survey Pylon until Control confirms Gamma has both pods.”
 
 Relief lost · Repeat
-“Gamma could no longer cover the station. Plover had to leave the convoy
+“Gamma could no longer cover the pylon. Plover had to leave the convoy
 to take her place. Engage the fighters following Beta so Gamma reaches
 the crews and takes over.”
 
@@ -389,7 +389,7 @@ make another pass.”
 
 Recovery window missed · Repeat
 “Renown had to move before we could finish the withdrawal. Cover the
-damaged bombers as far as the station. Once Gamma has the pods, move
+damaged bombers as far as the pylon. Once Gamma has the pods, move
 with the returning pair to Return One.”
 
 Early departure before Morrow's turn · AWOL, repeat
@@ -412,13 +412,13 @@ time and ammunition for another pass. From Alpha's start, Rama is about
 Interceptor's 1.25 km range in about 17 seconds. Give the player that
 first intercept without requiring afterburner or foreknowledge.
 
-From the firing area the return around the station is roughly 6.4 km.
+From the firing area the return around the pylon is roughly 6.4 km.
 At 45–50 m/s the bombers need about two minutes plus turning time. Gamma
 can cover the 3.2 km from its arrival to its watch in about a minute.
 The last leg to Return One is 3.5 km, about 70 seconds. Keep the six-minute
 allowance measured from Morrow's order. On Insane, check a missed first
 intercept and a second bomb pass, with enough margin to save occupied
-ships in both cases. Keep at least 300 m clearance from the station mesh
+ships in both cases. Keep at least 300 m clearance from the pylon mesh
 and 600 m from a dying Cain's hull on the return tracks.
 
 Use individual bomber orders and departure records. Wing-wide warp,
@@ -438,7 +438,7 @@ the 00:35 rescue, and the Antares relay is still transmitting. The gap
 gives Alpha time to recover, rearm and fly out to relieve Gamma.
 
 Budget · Six wings of one wave each (Alpha, Beta, Gamma, Rama, Indra,
-Durga), two cruisers, two pods, one station and one buoy. Upper bound of
+Durga), two cruisers, two pods, one pylon and one buoy. Upper bound of
 27 field objects plus the jump-node marker across eight ship and scenery
 classes. Stock weapons, normal-space arrivals, waypoints, messages and
 mission-local events suffice.

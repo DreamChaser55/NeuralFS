@@ -40,7 +40,8 @@ along the freight route. Harrow acquired its forward depot when a second,
 intermittent passage opened directly to Antares. That passage is original
 to this campaign. Renown used it on the outward voyage. Each passage since
 has required a fresh fix from pickets on both sides. The pickets have a
-communications relay at each mouth. The Harrow range station is automated.
+communications relay at each mouth. On the Harrow side, Survey Pylon
+carries the instruments and runs unattended.
 Petty Officer Eva Gill runs the Antares station. By Mission 2 she is
 correcting the Harrow reading even between transits [2].
 
@@ -49,7 +50,7 @@ space. The local Shivan blockade closes it to the convoy in Mission 2.
 In Mission 3 a Demon already breaking up under fire attempts to enter
 Harrow from Antares. Its hull explodes while it is still emerging. Both
 the fix and contact through the passage fail at the instant of the blast.
-The Harrow station tries to acquire the node again and gets no solution.
+Survey Pylon tries to acquire the node again and gets no solution.
 Fleet records describe the loss of this one marginal passage. They give
 Command no method for destroying another.
 
@@ -219,8 +220,8 @@ can confirm a usable passage and cover the far end. By the following
 evening, every other Harrow outpost has missed its scheduled report.
 
 02   The Antares Road   |   17 February, 23:20   |   Harrow, homeward node
-Gill confirms her picket holds the far mouth and both stations agree on
-the passage reading. Beta will clear SC Alastor from the Harrow approach.
+Gill confirms her picket holds the far mouth and her passage reading
+matches Survey Pylon's. Beta will clear SC Alastor from the Harrow approach.
 The Antares picket will cover each convoy ship as it emerges. Alpha
 escorts Beta's four Medusas. Their bombing run clears Alastor's guns
 from the approach. Kite sights fresh bombers and a second cruiser moving
@@ -229,14 +230,14 @@ still has room.
 “Alpha, bring Beta back. The transports can't get through that second
 group.” Getting the strike home is a successful withdrawal.
 
-Two damaged Medusas reach the automated range station but cannot make
-the jump back to Renown. Their crews eject behind the station. Alpha
-covers the other bombers home while Gamma takes over above the pods.
+Two damaged Medusas reach Survey Pylon but cannot make the jump back to
+Renown. Their crews eject behind the pylon. Alpha covers the other
+bombers home while Gamma takes over above the pods.
 Morrow sends Tally to pick them up. She renews the order to keep the
 rescue locator on for separated crews. Gill's last routine report puts
 her own bombers in contact with a destroyer heading for the far mouth.
 
-03   Negative Transit   |   18 February, 00:35   |   Harrow range station
+03   Negative Transit   |   18 February, 00:35   |   Harrow, Survey Pylon
 Alpha relieves Gamma as Tally reaches the pods. Rook puts Plover between
 the pickup and the node to cover Ames while she is stopped. Gill reports
 that her bombers hit SD Antaka on its approach from Antares. The burning
@@ -244,10 +245,10 @@ Demon is still coming through toward the Shivan ships on the Harrow side.
 Gill is halfway through a range correction when Alpha sees its bow emerge
 and its hull explode across the mouth. The node contact disappears.
 Fragments hit Plover's exposed bridge. Tally is farther back, behind the
-station, where Alpha can still protect the pickup.
+pylon, where Alpha can still protect the pickup.
 
 Orlov reports Rook killed and says he has command. He stays with Tally
-until Ames reports how many crews she recovered. The Harrow station
+until Ames reports how many crews she recovered. Survey Pylon
 fails to find the passage again. Jansky checks with her own instruments
 and gets the same result. Gill's fate on the far side is unknown.
 Morrow orders Alpha back. “We have no passage reading, and those bombers
@@ -400,7 +401,7 @@ sends a berth for the wounded before asking for the action report.
 FLIGHT AND CONTINUITY NOTES
 
 At Harrow, Renown carries four GTF Apollos each in Alpha and Gamma and
-four GTB Medusas in Beta. The two Medusas lost at the range station are
+four GTB Medusas in Beta. The two Medusas lost at Survey Pylon are
 struck from the roster. Assign three or four Apollos per fighter sortie.
 Alpha 1 normally flies a shielded Apollo with Avenger
 cannons and Fury or Interceptor missiles. Medusas carry Avengers and a

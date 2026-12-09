@@ -10,7 +10,7 @@ mission_info:
   name: "Negative Transit"
   author: "Ships in Company"
   description: |-
-    18 February 2335, 00:35 fleet time. Harrow Range Station. Relieve Gamma and
+    18 February 2335, 00:35 fleet time. Harrow. Relieve Gamma at Survey Pylon and
     cover the rescue of Beta's two crews.
   game_type: "single"
   disallow_support_ships: true
@@ -70,7 +70,7 @@ entities:
         secondary: ["MX-50#Shivan"]
         secondary_ammo_counts: [0]
   ships:
-    - name: "Range Station"
+    - name: "Survey Pylon"
       class: "GTI Polaris Pylon"
       team: "Friendly"
       position: [0, 0, 0]
@@ -230,7 +230,7 @@ mission_flow:
     stages:
       - text: |-
           $f{ Beta 1 $} and $f{ Beta 2 $} are aboard $f{ Renown$}. The other two crews
-          are still in their escape pods behind $y{ Range Station$}. Neither pod has a
+          are still in their escape pods behind $y{ Survey Pylon$}. Neither pod has a
           jump drive. $f{ Gamma $} has watched over them for more than an hour while $f{
           Plover $} brought $f{ Tally $} around the Shivan blockade. Now Ames needs time
           to stop and take those people aboard.
@@ -245,10 +245,10 @@ mission_flow:
   briefing:
     stages:
       - text: |-
-          $f{ Alpha$}, you'll join $f{ Tally $} on the side of $y{ Range Station $}
+          $f{ Alpha$}, you'll join $f{ Tally $} on the side of $y{ Survey Pylon $}
           facing $y{ Return One$}. Both pods are there. $f{ Beta 3 Pod $} is first on
           $f{ Tally$}'s approach. $f{ Beta 4 Pod $} is another five hundred metres along
-          the station. Ames has one airlock. She'll stop beside each pod and send a line
+          the pylon. Ames has one airlock. She'll stop beside each pod and send a line
           across. Protect $f{ Tally $} and both pods until she reports the crews aboard.
         icons:
           - label: "Beta 3 Pod"
@@ -268,7 +268,7 @@ mission_flow:
             team: "Friendly"
             map_position: [1150, -1770]
             display_class: "GTT Elysium"
-          - label: "Range Station"
+          - label: "Survey Pylon"
             icon_type: "Installation"
             team: "Friendly"
             map_position: [0, 0]
@@ -287,7 +287,7 @@ mission_flow:
       - text: |-
           $f{ Plover $} will guard the approach from $y{ Antares Node$}. Intercept any
           bombers that get past her toward $f{ Tally$}. Keep one fighter near the pods.
-          The station blocks $f{ Plover$}'s view of anything coming around the far side,
+          The pylon blocks $f{ Plover$}'s view of anything coming around the far side,
           and the pods have no weapons.
         icons:
           - label: "Plover"
@@ -301,7 +301,7 @@ mission_flow:
             team: "Friendly"
             map_position: [0, 7100]
             highlighted: true
-          - label: "Range Station"
+          - label: "Survey Pylon"
             icon_type: "Installation"
             team: "Friendly"
             map_position: [0, 0]
@@ -326,7 +326,7 @@ mission_flow:
           reach. Once Ames gives her final count, escort $f{ Tally $} to $y{ Return One$}. $f{ Plover $} will cover her and jump after her. Wait for Admiral Morrow's
           order to return to $f{ Renown$}.
         icons:
-          - label: "Range Station"
+          - label: "Survey Pylon"
             icon_type: "Installation"
             team: "Friendly"
             map_position: [0, 0]
@@ -895,7 +895,7 @@ mission_flow:
               ( get-object-z "Alpha 1" )
               "beep_2"
            )
-           ( send-message "Range Station" "Low" "Station negative reading" )
+           ( send-message "Survey Pylon" "Low" "Station negative reading" )
         )
     - name: "Jansky Negative"
       formula: |
@@ -1686,7 +1686,7 @@ mission_flow:
         She's still heading into the passage. Watch your end.
     - name: "Gill final correction"
       text: |-
-        Harrow Range, move your mark twelve metres toward us. The next correction is--
+        Survey Pylon, move your mark twelve metres toward us. The next correction is--
     - name: "Node off display"
       text: |-
         Antares Node is off my display. Alpha, stay with Tally. Jansky, check the
@@ -1716,11 +1716,11 @@ mission_flow:
         Beta 4 Pod is gone. Alpha, protect Beta 3 Pod.
     - name: "Scouts reach station"
       text: |-
-        Three scouts coming around Range Station. Alpha, bring a fighter back over the
+        Three scouts coming around Survey Pylon. Alpha, bring a fighter back over the
         pods.
     - name: "Scouts after the count"
       text: |-
-        Scouts coming around Range Station. Cover Tally's way out.
+        Scouts coming around Survey Pylon. Cover Tally's way out.
     - name: "Scout attacks Beta 4"
       text: |-
         Vishnu 1 is turning on Beta 4 Pod. Intercept it.
@@ -1732,7 +1732,7 @@ mission_flow:
         Local beacon responding. Antares passage search complete. No reading.
     - name: "Jansky negative reading"
       text: |-
-        Renown, Jansky. I can measure Range Station from here. I've checked the old
+        Renown, Jansky. I can measure Survey Pylon from here. I've checked the old
         node position twice. We have no passage reading either.
     - name: "Kite to Regulus"
       text: |-
@@ -1778,7 +1778,7 @@ mission_flow:
         Both pods are gone. Tally, come home. Alpha, return to Renown.
     - name: "Recall stalled escort"
       text: |-
-        One of our ships can't clear the station. Bulwark is taking over. Alpha, return
+        One of our ships can't clear the pylon. Bulwark is taking over. Alpha, return
         to Renown for the next flight.
   debriefing:
     stages:
@@ -1873,7 +1873,7 @@ mission_flow:
           )
         text: |-
           We had to send $f{ Bulwark $} to relieve $f{ Alpha $} with a rescue ship still
-          at the station. Keep the attackers off $f{ Tally $} and $f{ Plover $} through
+          at the pylon. Keep the attackers off $f{ Tally $} and $f{ Plover $} through
           their departure. Both ships have to come back.
       - display_condition: |
           ( and

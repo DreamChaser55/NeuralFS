@@ -2,14 +2,14 @@ markers: [Return One]
 watch_events: [Approach Clear, Convoy Turn, Beta 3 Ejected, Beta 4 Ejected, Gamma Handover, Return Cleared]
 cases:
   bring-beta-back:
-    assignment: Protect Beta while it attacks the cruiser. Give fighters threatening the bombers first priority. Follow the convoy's new orders. Cover the damaged ships and pods at Range Station until Gamma takes over, then escort the returning bombers and jump on Control's release.
+    assignment: Protect Beta while it attacks the cruiser. Give fighters threatening the bombers first priority. Follow the convoy's new orders. Cover the damaged ships and pods at Survey Pylon until Gamma takes over, then escort the returning bombers and jump on Control's release.
     mission_timeout: 740
     rules:
       - when: {kind: radio, text__contains: "Rama is coming back at Beta"}
         do: {action: engage, target: Rama, duration: 150, stop: clear of escort fighters}
       - when: {kind: radio, text__contains: "take out Alastor's turrets"}
         do: {action: engage, target: Alastor, duration: 95, stop: the approach is clear}
-      - when: {kind: radio, text__contains: "escort Beta to Range Station"}
+      - when: {kind: radio, text__contains: "escort Beta to Survey Pylon"}
         do: {action: escort, target: Beta 3, duration: 140, stop: pods away or new threat}
       - when: {kind: radio, text__contains: "Indra just jumped in"}
         do: {action: engage, target: Indra, duration: 120, stop: bombers safe or Gamma has the watch}

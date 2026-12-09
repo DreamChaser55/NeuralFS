@@ -1,6 +1,6 @@
 SHIPS IN COMPANY
 Act I · Withdrawal     Mission 3 of 9 · Negative Transit
-18 February 2335, 00:35 fleet time     Harrow range station
+18 February 2335, 00:35 fleet time     Harrow, Survey Pylon
 
 ASSIGNMENT
 
@@ -17,9 +17,9 @@ conversation with the far side end halfway through a sentence.
 
 COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
 
-1 · The crews at Range Station
+1 · The crews at Survey Pylon
 “Beta 1 and Beta 2 are aboard Renown. The other two crews are still in
-their escape pods behind Range Station. Neither pod has a jump drive.
+their escape pods behind Survey Pylon. Neither pod has a jump drive.
 Gamma has watched over them for more than an hour while Plover brought
 Tally around the Shivan blockade. Now Ames needs time to stop and take
 those people aboard.
@@ -37,9 +37,9 @@ well back. Your assignment is here in Harrow, with Tally and Plover.”
 MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
 
 1 · Take Gamma's place
-“Alpha, you'll join Tally on the side of Range Station facing Return One.
+“Alpha, you'll join Tally on the side of Survey Pylon facing Return One.
 Both pods are there. Beta 3 Pod is first on Tally's approach. Beta 4 Pod
-is another five hundred metres along the station. Ames has one airlock.
+is another five hundred metres along the pylon. Ames has one airlock.
 She'll stop beside each pod and send a line across. Protect Tally and
 both pods until she reports the crews aboard.”
 Map — Open on the two pod icons, each labeled. Draw Tally's short course
@@ -49,11 +49,11 @@ pickup. Keep both pods visible when the map pulls back.
 2 · Where the attack will come from
 “Plover will guard the approach from Antares Node. Intercept any bombers
 that get past her toward Tally. Keep one fighter near the pods. The
-station blocks Plover's view of anything coming around the far side,
+pylon blocks Plover's view of anything coming around the far side,
 and the pods have no weapons.”
 Map — Tilt up from the pods to Alpha's view past the mast. Mark Plover
 on the exposed flank and Antares Node in the distance. Trace both ways
-around Range Station. Show known directions of approach.
+around Survey Pylon. Show known directions of approach.
 
 3 · Cover the way out
 “Try to bring back both crews. If we lose a pod, stay with the crew we
@@ -61,22 +61,22 @@ can still reach. Once Ames gives her final count, escort Tally to Return
 One. Plover will cover her and jump after her. Wait for Admiral Morrow's
 order to return to Renown.”
 Map — Trace Tally's route to Return One and Plover's parallel course
-clear of the station. Mark Renown's recovery position off the fleet side
+clear of the pylon. Mark Renown's recovery position off the fleet side
 of the chart. Both escort ships will jump within Harrow.
 
 
 BATTLESPACE AND FLIGHT ROSTER
 
-Use the range station, upright pylon, buoy and node from The Antares Road.
+Use Survey Pylon, the buoy and the node from The Antares Road.
 Keep Harrow's blue-black sky, pale sun and faint dust band. Both ejections
 took place behind the pylon. The pods have held close to their berths on
 Gamma's instructions. Omit the abandoned Medusas from the field. Their
 empty hulls could have been destroyed on the previous sortie.
 
-Positions in metres. Range Station is the origin. Positive Z faces the
+Positions in metres. Survey Pylon is the origin. Positive Z faces the
 node, positive X faces the convoy flank and positive Y is up.
 
-  Range Station       (    0,    0,     0)    Automated GTI Polaris Pylon
+  Survey Pylon        (    0,    0,     0)    Automated GTI Polaris Pylon
   Antares Node        (    0,   30,  7100)    Same jump-node marker
   Return One          ( -800,  400, -3700)    Terran NavBuoy
   Beta 3 Pod          (  350,  150, -1630)    First occupied Hermes
@@ -86,13 +86,13 @@ node, positive X faces the convoy flank and positive Y is up.
   Alpha 1             (  950,  650, -1370)    Looking past the mast to node
   Gamma Watch         (  100,  575, -1550)    Above the pod berths
   Durga arrival       ( 1700,  850,  4050)    Facing the rescue ships
-  Vishnu arrival      (-5250,  850,  -700)    Opposite side of the station
+  Vishnu arrival      (-5250,  850,  -700)    Opposite side of the pylon
 
   Plan view, with height omitted
 
                               Antares Node
                                              Durga ↓
-                              Range Station      Plover
+                              Survey Pylon       Plover
          Vishnu →                                Alpha
                        Beta 4 Pod   Beta 3 Pod   ← Tally
                   Return One
@@ -117,7 +117,7 @@ their established voices. All three speak from their own ships.
 
 Beta 3 Pod and Beta 4 Pod — Individual GTEP Hermes pods, 200 hull and
 100 shields each. Keep them stationary for the pickup. Each has a crew
-aboard at launch on every start. The Harrow station is unarmed and runs
+aboard at launch on every start. Survey Pylon is unarmed and runs
 on local power. Protect the fixed scenery from combat damage.
 
 Durga — Three shielded SB Shaitans, one wave, Lieutenant AI. Fit stock
@@ -176,7 +176,7 @@ SORTIE SEQUENCE AND RADIO
 Serrano uses the Renown Control channel. Rook gives ship orders, Orlov
 reads them back, and Ames works the rescue line. Gill and Beta 4 Pod
 have their voices from the last sortie. Use a synthesized voice and
-matching caption for Range Station and a human survey officer for Jansky.
+matching caption for Survey Pylon and a human survey officer for Jansky.
 
 1 · Take the watch (T+0 to about 35 seconds)
 Start with Alpha already in relief position and both pod lights visible
@@ -212,11 +212,11 @@ in the passage. Hold routine readbacks through Gill's two calls.
   Gill, on receiving her strike report — “Renown, Antares Range. Our
   bombers hit the destroyer Antaka. She's on fire. She's still heading
   into the passage. Watch your end.”
-  Gill, as the bow comes through — “Harrow Range, move your mark twelve
+  Gill, as the bow comes through — “Survey Pylon, move your mark twelve
   metres toward us. The next correction is—”
 
 On the main flash cut the transmission from Antares and hide Antares
-Node. Range Station's lamps stay lit. Each occupied pod still shows its
+Node. Survey Pylon's lamps stay lit. Each occupied pod still shows its
 rescue light. Leave a beat of silence on the Antares circuit. The pilot
 keeps control and the pickup continues.
 
@@ -225,7 +225,7 @@ keeps control and the pickup continues.
 
 About eight seconds after the breakup, fragments reach Plover. A small
 flash runs across her exposed bridge. Tally and the pods are farther
-back behind the station. Plover keeps her hull and her guns. After a
+back behind the pylon. Plover keeps her hull and her guns. After a
 few seconds, Orlov answers on the emergency circuit from inside the ship.
 
   Orlov, once steering answers — “Renown, this is Lieutenant Commander
@@ -262,7 +262,7 @@ to the other live crew. If neither crew can be saved, recall Alpha.
   gone. Alpha, protect Beta 3 Pod.”
 
 About 18 seconds after the node flash, bring Vishnu in from beyond the
-other end of the station. Warn Alpha on arrival. Fly the first leg to
+other end of the pylon. Warn Alpha on arrival. Fly the first leg to
 (-2350, 450, -1170) at 65 m/s. As Vishnu 1 turns in, give it one gun
 run at Beta 4 Pod if that crew is waiting, otherwise at Beta 3 Pod if
 occupied. If both are resolved, send the scouts against Alpha. Retask
@@ -272,24 +272,24 @@ hull damage, it breaks off and engages the fighters. Otherwise it
 finishes one pass and rejoins its escort. Clear its pod order on the
 first outbound turn after it comes within gun range.
 
-  Serrano, while a crew still waits — “Three scouts coming around Range
-  Station. Alpha, bring a fighter back over the pods.”
+  Serrano, while a crew still waits — “Three scouts coming around
+  Survey Pylon. Alpha, bring a fighter back over the pods.”
   Serrano, on the actual turn, use the matching line — “Vishnu 1 is
   turning on Beta 4 Pod. Intercept it.” or “Vishnu 1 is turning on
   Beta 3 Pod. Intercept it.”
   Serrano, if the crews were already accounted for when the scouts
-  appeared — “Scouts coming around Range Station. Cover Tally's way out.”
+  appeared — “Scouts coming around Survey Pylon. Cover Tally's way out.”
 
-Meanwhile the Harrow station repeats its measurement. Its local reference
+Meanwhile Survey Pylon repeats its measurement. Its local reference
 beacon still reads correctly. Jansky checks the last node position using
 her own instruments while the wing continues the rescue. Give the
 computer its result about 20 seconds after the flash and Jansky hers
 about 15 seconds later. Leave radio space for a threat or a crew count.
 
-  Range Station, automated — “Local beacon responding. Antares passage
+  Survey Pylon, automated — “Local beacon responding. Antares passage
   search complete. No reading.”
-  Jansky, on independent check — “Renown, Jansky. I can measure Range
-  Station from here. I've checked the old node position twice. We have
+  Jansky, on independent check — “Renown, Jansky. I can measure
+  Survey Pylon from here. I've checked the old node position twice. We have
   no passage reading either.”
   Morrow, after both results — “Kite, Regulus is occupied, but it's the
   only exit we have left. Find us a gap in the patrol there. We'll meet
@@ -346,7 +346,7 @@ an occupied pod only up to the moment the people are inside Tally.
   Serrano, both crews lost — “Both pods are gone. Tally, come home.
   Alpha, return to Renown.”
   Serrano, an immobilized rescue or escort ship — “One of our ships
-  can't clear the station. Bulwark is taking over. Alpha, return to
+  can't clear the pylon. Bulwark is taking over. Alpha, return to
   Renown for the next flight.”
 
 
@@ -398,7 +398,7 @@ cover the next pod until Ames closes the hatch.”
 
 Ship unable to complete pickup or withdrawal · Repeat
 “We had to send Bulwark to relieve Alpha with a rescue ship still at
-the station. Keep the attackers off Tally and Plover through their
+the pylon. Keep the attackers off Tally and Plover through their
 departure. Both ships have to come back.”
 
 Early departure before the count · AWOL, repeat
@@ -430,7 +430,7 @@ stock blast radius. Place the later flash at the bridge on Plover's live
 hull and record Rook's casualty there. The Fenris has no targetable
 bridge subsystem. Leave propulsion and the emergency radio available and
 preserve any combat damage. Keep the pickup outside the debris path.
-Sight along the normal interceptor approach in FRED so the station mast
+Sight along the normal interceptor approach in FRED so the pylon mast
 clears the player's view. A pilot facing the other way still hears the
 interrupted call, Orlov's report and both independent passage checks.
 
@@ -471,13 +471,13 @@ is recovered aboard Renown before the fleet crosses into Regulus.
 
 Budget · Three wings of one wave each (Alpha, Durga, Vishnu), one
 outgoing Gamma fighter, two rescue ships, two pods, one destroyer,
-one station and one buoy. Seventeen field objects across nine classes,
+one pylon and one buoy. Seventeen field objects across nine classes,
 plus the jump-node marker. At most sixteen can overlap because the
 destroyer breaks up before Vishnu arrives. Use stock audio and effects.
 
 Design references · Campaign_Bible.txt, “The Watch,” Act I missions
 02–03 and the opening of Act II. Mission_1_2.txt supplies the pod handover
-and station chart. Ship and weapon figures come from the converter's
+and pylon chart. Ship and weapon figures come from the converter's
 ship_tables.txt and weapon_tables.txt. The node display and breakup use
 the operators in Documentation/FSO SEXPs/Jump Nodes.txt, Special Effects.txt
 and Subsystems and Health.txt.

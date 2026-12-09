@@ -7,7 +7,7 @@ cases:
     rules:
       - when: {kind: radio, text__contains: "Durga bombers are coming past Plover"}
         do: {action: engage, target: Durga, duration: 130, stop: bomber threat cleared or scouts arrive}
-      - when: {kind: radio, text__contains: "Three scouts coming around Range Station"}
+      - when: {kind: radio, text__contains: "Three scouts coming around Survey Pylon"}
         do: {action: engage, target: Vishnu, duration: 130, stop: the scout breaks off or the crew is aboard}
       - when: {kind: radio, text__contains: "escort Tally to Return One"}
         do: {action: escort, target: Tally, duration: 110, stop: Tally jumps}
@@ -53,7 +53,7 @@ cases:
     rules:
       - when: {kind: radio, text__contains: "Durga bombers are coming past Plover"}
         do: {action: engage, target: Durga, duration: 135, stop: bomber threat cleared or scouts arrive}
-      - when: {kind: radio, text__contains: "Three scouts coming around Range Station"}
+      - when: {kind: radio, text__contains: "Three scouts coming around Survey Pylon"}
         do: {action: engage, target: Vishnu, duration: 135, stop: the scout breaks off or the crew is aboard}
       - when: {kind: radio, text__contains: "escort Tally to Return One"}
         do: {action: jump, duration: 15, stop: warp initiated}

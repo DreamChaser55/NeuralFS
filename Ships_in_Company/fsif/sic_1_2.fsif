@@ -90,7 +90,7 @@ entities:
         secondary: ["MX-50#Shivan"]
         secondary_ammo_counts: [100]
   ships:
-    - name: "Range Station"
+    - name: "Survey Pylon"
       class: "GTI Polaris Pylon"
       team: "Friendly"
       position: [0, 0, 0]
@@ -260,9 +260,9 @@ mission_flow:
           route back to Terran space. I held the convoy here until I knew what our ships
           would find on the other side.
 
-          Petty Officer Gill has just called from Antares. Her station and ours both have
-          the same reading on the jump node. Her patrol holds the far end and can cover
-          our ships as they come through.
+          Petty Officer Gill has just called from Antares. Her reading on the jump node
+          matches $y{ Survey Pylon$}'s. Her patrol holds the far end and can cover our
+          ships as they come through.
       - text: |-
           $f{ Kite $} has identified one Shivan cruiser, $h{ Alastor$}, on our side of
           the node. Her guns cover the route our transports must fly to make the jump.
@@ -277,8 +277,8 @@ mission_flow:
   briefing:
     stages:
       - text: |-
-          $f{ Alpha$}, you're escorting $f{ Beta$}'s four Medusas from $y{ Range
-          Station $} toward $h{ Alastor$}. Stay between $f{ Beta $} and the Shivan
+          $f{ Alpha$}, you're escorting $f{ Beta$}'s four Medusas from
+          $y{ Survey Pylon $} toward $h{ Alastor$}. Stay between $f{ Beta $} and the Shivan
           fighters. The Medusas have to fly straight to lock their bombs on the cruiser.
           Give any fighter coming after a bomber first priority. $f{ Beta $} will handle
           $h{ Alastor$}.
@@ -295,7 +295,7 @@ mission_flow:
             map_position: [600, 1700]
             display_class: "GTB Medusa"
             highlighted: true
-          - label: "Range Station"
+          - label: "Survey Pylon"
             icon_type: "Installation"
             team: "Friendly"
             map_position: [0, -200]
@@ -341,16 +341,16 @@ mission_flow:
             map_position: [0, 7100]
             highlighted: true
       - text: |-
-          If a bomber gets into trouble, take it behind $y{ Range Station$}, on the side
+          If a bomber gets into trouble, take it behind $y{ Survey Pylon$}, on the side
           away from the node. Cover it there until I send relief. The buoy beyond the
-          station is $y{ Return One$}. The bombers can charge their drives there, clear
+          pylon is $y{ Return One$}. The bombers can charge their drives there, clear
           of the turning convoy. Stay with them until they jump. I'll give you the order
           to return to $f{ Renown$}.
 
           Try to bring the returning bombers home with at least seventy-five percent of
           their hulls intact. We may need them again tonight.
         icons:
-          - label: "Range Station"
+          - label: "Survey Pylon"
             icon_type: "Installation"
             team: "Friendly"
             map_position: [0, 0]
@@ -716,8 +716,8 @@ mission_flow:
            ( send-message "#Command" "High" "Morrow orders turn" )
            ( script-eval-block
               "mn.Events['Duty'].DirectiveT"
-              "ext = [[Escort Beta to Range"
-              " Station]]"
+              "ext = [[Escort Beta to"
+              " Survey Pylon]]"
            )
            ( script-eval-block "mn.Events['Threat'].Directiv" "eText = [[]]" )
            ( alter-wing-flag "waypoints-no-formation" ( true ) "Beta" )
@@ -1347,15 +1347,15 @@ mission_flow:
         transports can't get through that second group.
     - name: "Station escort"
       text: |-
-        Alpha, escort Beta to Range Station. We have six minutes before Renown has to
+        Alpha, escort Beta to Survey Pylon. We have six minutes before Renown has to
         move with the convoy.
     - name: "Cooling systems failed"
       text: |-
         Beta 3 and Beta 4 can't cool their drives long enough to jump. They can reach
-        Range Station, then they'll have to shut down their reactors.
+        Survey Pylon, then they'll have to shut down their reactors.
     - name: "Ejection order"
       text: |-
-        Beta 3 and Beta 4, get behind Range Station and eject. Alpha, protect them.
+        Beta 3 and Beta 4, get behind Survey Pylon and eject. Alpha, protect them.
         Gamma is on the way.
     - name: "Tally rescue order"
       text: |-
@@ -1363,7 +1363,7 @@ mission_flow:
         find you.
     - name: "Indra incoming"
       text: |-
-        Alpha, Indra just jumped in near Range Station. Intercept the fighters going
+        Alpha, Indra just jumped in near Survey Pylon. Intercept the fighters going
         after Beta.
     - name: "Sheaf safely turning"
       text: |-
@@ -1373,7 +1373,7 @@ mission_flow:
         Tally here. My signal is on. Plover is bringing us around the cruiser.
     - name: "Beta 3 Pod answers"
       text: |-
-        Control, Beta 3 Pod. Everybody's in. I can see the station lights.
+        Control, Beta 3 Pod. Everybody's in. I can see the pylon lights.
     - name: "Beta 4 Pod answers"
       text: |-
         Beta 4 Pod. We're all here.
@@ -1397,7 +1397,7 @@ mission_flow:
         A crew pod has been destroyed. Alpha, break off. Return to Renown.
     - name: "Recall relief lost"
       text: |-
-        We've lost Gamma. Plover, cover Range Station for Tally. Alpha, return to
+        We've lost Gamma. Plover, cover Survey Pylon for Tally. Alpha, return to
         Renown.
     - name: "Recall strike expired"
       text: |-
@@ -1442,8 +1442,8 @@ mission_flow:
           )
         text: |-
           You brought $f{ Beta 1 $} and $f{ Beta 2 $} home. The repair crew has work to
-          do before both can fly again. The other two crews are alive behind $y{ Range
-          Station$}. $f{ Gamma $} is covering them until $f{ Tally $} arrives.
+          do before both can fly again. The other two crews are alive behind
+          $y{ Survey Pylon$}. $f{ Gamma $} is covering them until $f{ Tally $} arrives.
 
           $f{ Kite $} confirmed that $f{ Beta $} cleared $h{ Alastor$}'s guns. Admiral
           Morrow ordered the turn when the second cruiser and its bombers threatened the
@@ -1461,11 +1461,11 @@ mission_flow:
           ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Pod Lost" 0 ) )
         text: |-
           We lost a crew after they got clear of their bomber. Cover the sheltered side
-          of $y{ Range Station $} until Control confirms $f{ Gamma $} has both pods.
+          of $y{ Survey Pylon $} until Control confirms $f{ Gamma $} has both pods.
       - display_condition: |
           ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Relief Lost" 0 ) )
         text: |-
-          $f{ Gamma $} could no longer cover the station. $f{ Plover $} had to leave the
+          $f{ Gamma $} could no longer cover the pylon. $f{ Plover $} had to leave the
           convoy to take her place. Engage the fighters following $f{ Beta $} so $f{
           Gamma $} reaches the crews and takes over.
       - display_condition: |
@@ -1478,7 +1478,7 @@ mission_flow:
           ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Recovery Window Expired" 0 ) )
         text: |-
           $f{ Renown $} had to move before we could finish the withdrawal. Cover the
-          damaged bombers as far as the station. Once $f{ Gamma $} has the pods, move
+          damaged bombers as far as the pylon. Once $f{ Gamma $} has the pods, move
           with the returning pair to $y{ Return One$}.
       - display_condition: |
           ( and
