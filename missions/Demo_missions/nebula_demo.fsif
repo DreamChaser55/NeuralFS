@@ -104,13 +104,13 @@ entities:
 mission_flow:
   command_briefing:
     stages:
-      - text: "We have received a $y{ distress signal $} from the $e{ nebula sector $}. $R Investigate immediately."
+      - text: "We have received a $y{ distress signal $} from the $e{ nebula sector$}. $R Investigate immediately."
         voice_name: "Alnilam"
         voice_style_instructions: "Authoritative, urgent command"
 
   briefing:
     stages:
-      - text: "Command has detected $e{ anomalous readings $} in the nebula. $f Alpha, proceed to the $y{ Nav Buoy $}."
+      - text: "Command has detected $e{ anomalous readings $} in the nebula. $f Alpha, proceed to the $y{ Nav Buoy$}."
         voice_name: "Achernar"
         voice_style_instructions: "Military briefing, directive"
         icons:
@@ -131,7 +131,7 @@ mission_flow:
         voice_style_instructions: "Commendatory, relieved"
       - display_condition: |
           ( not ( is-destroyed-delay 0 "SC Dakini" ) )
-        text: "The $h{ Shivan cruiser $} $R escaped. $e{ We will have to deal with it later. $}"
+        text: "The $h{ Shivan cruiser $} $R escaped. $e{ We will have to deal with it later.$}"
         voice_name: "Achernar"
         voice_style_instructions: "Disappointed, serious"
 

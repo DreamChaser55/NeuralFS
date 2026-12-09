@@ -242,7 +242,7 @@ mission_flow:
       - text: "The Shivan offensive has bypassed our outer blockades. We are evacuating the system."
         voice_name: "Alnilam"
         voice_style_instructions: "Serious, authoritative commander"
-      - text: "The $f{ GTC Dauntless $} and $f{ GTFr Trent $} are part of the last convoy making a run for the $y{ Delta Serpentis jump node $}. You will provide rearguard escort."
+      - text: "The $f{ GTC Dauntless $} and $f{ GTFr Trent $} are part of the last convoy making a run for the $y{ Delta Serpentis jump node$}. You will provide rearguard escort."
         voice_name: "Alnilam"
         voice_style_instructions: "Clear directive"
       - text: "Expect heavy Shivan resistance. The enemy is hunting down stragglers. Do whatever it takes to ensure the convoy survives."
@@ -278,7 +278,7 @@ mission_flow:
     stages:
       - display_condition: |
           ( is-destroyed-delay 0 "GTC Dauntless" )
-        text: "We lost the $f{ Dauntless $}. This is a heavy blow to the evacuation effort."
+        text: "We lost the $f{ Dauntless$}. This is a heavy blow to the evacuation effort."
         voice_name: "Gacrux"
       - display_condition: |
           ( is-destroyed-delay 0 "GTFr Trent" )
