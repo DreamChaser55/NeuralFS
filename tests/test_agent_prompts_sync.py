@@ -35,7 +35,7 @@ EXPECTED_CODEX_ROUTES = {
     "FreeSpace Creative Writing Agent": "references/design.md",
     "FSIF/FCIF Writing Agent": "references/campaign-writing.md",
     "Single FSIF Mission Editing Agent": "references/standalone-editing.md",
-    "Runtime Playtesting Agent": "#runtime-playtesting-agent",
+    "Runtime Playtesting Agent": "references/runtime-playtesting.md",
 }
 
 
@@ -76,10 +76,11 @@ class CodexSkillTests(unittest.TestCase):
                         self.assertIn(fragment, anchors)
 
     def test_cockpit_guide_is_the_only_reading_before_flight_review(self):
-        _, _, pilot = self.skill.partition("\n## Runtime Playtesting Agent\n")
-        before_review, heading, _ = pilot.partition("\n### After flight\n")
+        pilot_path = CODEX_SKILL_PATH.parent / EXPECTED_CODEX_ROUTES["Runtime Playtesting Agent"]
+        pilot = pilot_path.read_text(encoding="utf-8")
+        before_review, heading, _ = pilot.partition("\n## After flight\n")
         self.assertTrue(heading, "Pilot instructions must distinguish flight from post-flight review")
-        targets = [(CODEX_SKILL_PATH.parent / link).resolve() for _, link in markdown_links(before_review)]
+        targets = [(pilot_path.parent / link).resolve() for _, link in markdown_links(before_review)]
         self.assertEqual(targets, [REPO_ROOT / COCKPIT_REL_PATH])
 
 
