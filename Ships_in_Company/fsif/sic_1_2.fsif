@@ -114,7 +114,7 @@ entities:
       escort_list_priority: 55
       departure_cue: |
         ( <= ( hits-left "Alastor" ) 80 )
-    - name: "Cruiser Two"
+    - name: "Scylla"
       class: "SC Cain"
       team: "Hostile"
       position: [4900, -850, 2600]
@@ -179,13 +179,14 @@ entities:
       position: [6220, -690, 2590]
       member_spacing: 145
       orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      flags: ["no-dynamic"]
       arrival_cue: |
         ( and
            ( not ( is-event-true "Operation Closed" ) )
            ( is-event-true-delay "Approach Clear" 8 )
         )
       initial_orders: |
-        ( ai-waypoints-once "Bombers Flank" 95 )
+        ( ai-waypoints "Bombers Flank" 95 )
     - name: "Indra"
       template: "Basilisk"
       count: 3
@@ -317,7 +318,8 @@ mission_flow:
           $f{ Kite $} is watching the approach. She'll tell us when $h{ Alastor$}'s guns
           are clear. If $f{ Beta $} needs another pass, stay with them. Once $f{ Kite $}
           calls it clear, keep flying with $f{ Beta $} and listen for Admiral Morrow's
-          order.
+          order. If $f{ Jansky $} sends a bearing, F8 selects the contact. Hold it
+          targeted for two seconds to identify it. $f{ Kite $} has the watch if you're busy.
         icons:
           - label: "Beta"
             icon_type: "Bomber Wing"
@@ -676,19 +678,36 @@ mission_flow:
                  )
               )
               ( is-event-true "Approach Clear" )
-              ( has-arrived-delay 0 "Cruiser Two" "Durga" )
+              ( has-arrived-delay 0 "Scylla" "Durga" )
+              ( script-eval-bool "not mn.Ships.Scylla:isArrivi" "ngWarp()" )
            )
            ( send-message "#Command" "Normal" "Bearing from Jansky" )
-           ( cap-waypoint-speed "Cruiser Two" 26 )
-           ( clear-goals "Cruiser Two" )
-           ( add-goal "Cruiser Two" ( ai-waypoints-once "Blockade Line" 89 ) )
+           ( add-remove-hotkey ( true ) 3 "Scylla" )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Stay with Beta (F8 c" "ontact)]]" )
+           ( cap-waypoint-speed "Scylla" 26 )
+           ( clear-goals "Scylla" )
+           ( add-goal "Scylla" ( ai-waypoints-once "Blockade Line" 89 ) )
+        )
+    - name: "Alpha Spots Scylla"
+      formula: |
+        ( when
+           ( and
+              ( not ( is-event-true "Operation Closed" ) )
+              ( is-event-true-delay "Second Group Detected" 2 )
+              ( not ( is-event-true "Second Group Identified" ) )
+              ( targeted "Scylla" 2 )
+           )
+           ( do-nothing )
         )
     - name: "Second Group Identified"
       formula: |
         ( when
            ( and
               ( not ( is-event-true "Operation Closed" ) )
-              ( is-event-true-delay "Second Group Detected" 5 )
+              ( or
+                 ( is-event-true "Alpha Spots Scylla" )
+                 ( is-event-true-delay "Second Group Detected" 5 )
+              )
               ( not
                  ( or
                     ( is-event-true "Crews Lost in Medusa" )
@@ -697,7 +716,13 @@ mission_flow:
                  )
               )
            )
-           ( send-message "#Command" "High" "Kite sees Cruiser Two" )
+           ( when ( is-event-true "Alpha Spots Scylla" )
+              ( send-message "#Command" "High" "Alpha marks Scylla" )
+           )
+           ( when ( not ( is-event-true "Alpha Spots Scylla" ) )
+              ( send-message "#Command" "High" "Kite sees Scylla" )
+           )
+           ( script-eval-block "mn.Events['Duty'].DirectiveT" "ext = [[Stay with Beta]]" )
         )
     - name: "Convoy Turn"
       formula: |
@@ -1335,12 +1360,16 @@ mission_flow:
         Renown, Kite. Alastor's guns are clear of the approach.
     - name: "Bearing from Jansky"
       text: |-
-        Kite, Jansky has picked up another radar between the node and the convoy. Can
-        you see it?
-    - name: "Kite sees Cruiser Two"
+        Alpha, Jansky has a contact on the convoy flank. Target it if you can. Kite,
+        check that bearing.
+    - name: "Alpha marks Scylla"
       text: |-
-        Kite here. I see a second cruiser. Mark it Cruiser Two. Three Durga bombers
-        ahead of it. They'll reach Sheaf's route before she can cross.
+        Kite here. Alpha's contact is a second Cain. Mark her Scylla. Three Durga
+        bombers ahead of her. They'll reach Sheaf's route before she can cross.
+    - name: "Kite sees Scylla"
+      text: |-
+        Renown, Kite. Second cruiser on the convoy flank. Mark her Scylla. Three Durga
+        bombers ahead of her. They'll reach Sheaf's route before she can cross.
     - name: "Morrow orders turn"
       text: |-
         Admiral Morrow to the convoy. Turn back now. Alpha, bring Beta back. The
@@ -1424,8 +1453,8 @@ mission_flow:
           Renown$}'s deck with enough hull to go back on duty after rearming. $f{ Gamma
           $} has the two pods in sight. $f{ Tally $} is on her way to them.
 
-          $f{ Kite $} confirmed that $f{ Beta $} cleared $h{ Alastor$}'s guns. Admiral
-          Morrow ordered the turn when the second cruiser and its bombers threatened the
+          $f{ Kite $} confirmed the near approach was clear of $h{ Alastor$}'s guns. Admiral
+          Morrow ordered the turn when $h{ Scylla $} and her bombers threatened the
           rear of the convoy. $f{ Sheaf $} made the turn with her tow. We have two
           Medusas left aboard $f{ Renown$}. Gill's last report puts an enemy destroyer
           on its way to the Antares end of the passage. We still have contact with her
@@ -1445,8 +1474,8 @@ mission_flow:
           do before both can fly again. The other two crews are alive behind
           $y{ Survey Pylon$}. $f{ Gamma $} is covering them until $f{ Tally $} arrives.
 
-          $f{ Kite $} confirmed that $f{ Beta $} cleared $h{ Alastor$}'s guns. Admiral
-          Morrow ordered the turn when the second cruiser and its bombers threatened the
+          $f{ Kite $} confirmed the near approach was clear of $h{ Alastor$}'s guns. Admiral
+          Morrow ordered the turn when $h{ Scylla $} and her bombers threatened the
           rear of the convoy. $f{ Sheaf $} made the turn with her tow. We have two
           Medusas left aboard $f{ Renown$}. Gill's last report puts an enemy destroyer
           on its way to the Antares end of the passage. We still have contact with her

@@ -210,10 +210,11 @@ Tally answers the depot repeater. On Alpha's receiver the two tones are
 followed by the pilot of Yard Six saying, “Got you, Tally. Heading your way.”
 Shaitans clear the far end of the depot on a run at Tally. Alpha has to
 intercept them in the gap Plover left. The fitters make the transfer and
-the depot goes dark behind the convoy. Serrano reads back each name as
-the ships clear. Jansky reports her survey party aboard and takes
-station behind Bulwark. The eight ships regroup elsewhere in Harrow.
-While Renown recovers Alpha and makes Tally ready for rescue duty,
+the depot goes dark behind the convoy. Jansky reports her survey party
+aboard and takes station behind Bulwark. Serrano confirms the four local
+departures on the radio. His written return accounts for all eight ships,
+including Farrier secured aboard Renown. The fleet regroups elsewhere in
+Harrow. While Renown recovers Alpha and makes Tally ready for rescue duty,
 Kite sights a Shivan cruiser across the Antares approach. A convoy
 crosses one ship at a time. Morrow holds the slow ships back until Gill
 can confirm a usable passage and cover the far end. By the following
@@ -223,10 +224,12 @@ evening, every other Harrow outpost has missed its scheduled report.
 Gill confirms her picket holds the far mouth and her passage reading
 matches Survey Pylon's. Beta will clear SC Alastor from the Harrow approach.
 The Antares picket will cover each convoy ship as it emerges. Alpha
-escorts Beta's four Medusas. Their bombing run clears Alastor's guns
-from the approach. Kite sights fresh bombers and a second cruiser moving
-into range of the slow ships. Morrow orders the convoy to turn while it
-still has room.
+escorts Beta's four Medusas. Once Alastor's guns are clear, Jansky picks
+up a contact on the convoy flank. Alpha can identify the second Cain on
+that bearing. Kite makes the sighting if Alpha stays with the bombers.
+Fleet Control records the cruiser as SC Scylla. Three Durga bombers
+ahead of her will reach Sheaf's route while the slow ships are crossing.
+Morrow orders the convoy to turn while it still has room.
 “Alpha, bring Beta back. The transports can't get through that second
 group.” Getting the strike home is a successful withdrawal.
 
@@ -245,7 +248,8 @@ Demon is still coming through toward the Shivan ships on the Harrow side.
 Gill is halfway through a range correction when Alpha sees its bow emerge
 and its hull explode across the mouth. The node contact disappears.
 Fragments hit Plover's exposed bridge. Tally is farther back, behind the
-pylon, where Alpha can still protect the pickup.
+pylon, where Alpha can still protect the pickup. At the second pod Ames
+spots the Yard Six coxswain's hand lamp. His fitters haul in the line.
 
 Orlov reports Rook killed and says he has command. He stays with Tally
 until Ames reports how many crews she recovered. Survey Pylon
@@ -257,7 +261,8 @@ Kite sees a gap in the patrol at the other node and goes first. Renown
 recovers her air group. The ships follow on an agreed timetable to meet
 Kite at the rubble belt. Morrow keeps Tally's locator available on the
 far side. A ship that misses its place in the crossing may need a
-bearing to find the others.
+bearing to find the others. On the separate list of overdue contacts
+Serrano carries Sounder forward with her standing 04:00 rendezvous.
 
 
 ACT II   EVASION
@@ -374,7 +379,8 @@ The wounded stay in the flagship's ward.
 The Shivan scouts arrive first. Kite then sees Lamia leave the node.
 When Alpha identifies the cruiser at the outer mark, Morrow has both
 reports and orders the convoy out of hiding. It is about midnight.
-Alpha returns to Renown, where Gamma has four serviced Apollos ready.
+Alpha returns to Renown. Gamma's deck watch has held four serviced
+Apollos out of the decoy flight for the pilots taking the last escort.
 
 09   Close the List   |   24 February, 00:12   |   Regulus side, Sirius node
 Alpha relaunches about twelve minutes into the convoy's approach.
@@ -400,9 +406,15 @@ sends a berth for the wounded before asking for the action report.
 
 FLIGHT AND CONTINUITY NOTES
 
-At Harrow, Renown carries four GTF Apollos each in Alpha and Gamma and
-four GTB Medusas in Beta. The two Medusas lost at Survey Pylon are
-struck from the roster. Assign three or four Apollos per fighter sortie.
+At Harrow, Alpha and Gamma each have four GTF Apollos on the ready
+roster. Renown carries spare airframes and relief pilots. Her deck can
+replace three Apollos before the strike and two more before the pickup
+even if only one Gamma fighter is left on watch at Survey Pylon.
+In Regulus, the deck officer rotates serviceable aircraft and crews
+between patrols. He holds four serviced Apollos for the final crossing.
+Beta sailed with four GTB Medusas and has no replacements. Strike the
+two abandoned at Survey Pylon from the roster on every advance.
+Assign three or four Apollos per fighter sortie.
 Alpha 1 normally flies a shielded Apollo with Avenger
 cannons and Fury or Interceptor missiles. Medusas carry Avengers and a
 limited issue of Tsunami bombs for the breakout. Renown took these stores
@@ -413,9 +425,10 @@ this period. Standard shields fail in subspace. The 6th fights with the
 equipment it sailed with. Its pilots get new duties as stores run down.
 
 Use SF Scorpions (Vishnu) for scouting, SF Basilisks (Rama) for escort
-work and SB Shaitans (Durga) against ships. The blockade cruiser Alastor
-and the Regulus picket Lamia are separate Cain-class hulls. Antaka appears
-only at Harrow. Establish its damage by the Antares watch's report and
+work and SB Shaitans (Durga) against ships. The Harrow blockade has two
+Cain-class cruisers, SC Alastor on the approach and SC Scylla on the
+convoy flank. SC Lamia is a third Cain guarding the Sirius route. Antaka
+appears only at Harrow. Establish its damage by the Antares watch's report and
 its visible condition. Show the arriving ship, its explosion and the
 loss of the node marker in ordinary mission space [6]. The pilot can
 watch all three while covering the rescue. The collapse never depends

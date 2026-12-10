@@ -1,5 +1,5 @@
 markers: [Return One]
-watch_events: [Antares Passage Lost, Bridge Struck, Orlov in Command, Beta 3 Aboard, Beta 4 Aboard, Final Count, Return Cleared]
+watch_events: [Antares Passage Lost, Bridge Struck, Orlov in Command, Beta 3 Aboard, Beta 4 Aboard, Berth 3 Retry, Berth 4 Retry, Final Count, Flank Clear, Plover Abeam, Plover At Exit, Tally Clear, Plover Warp, Return Cleared]
 cases:
   cover-the-rescue:
     assignment: Relieve Gamma and protect Tally and both pods. Intercept the bombers coming past Plover, then cover the pods if scouts appear. Once the crews are accounted for, stay with the two escort ships and jump home on Admiral Morrow's order.
@@ -36,6 +36,35 @@ cases:
         source: mission_flow.goals.Withdraw the Rescue Ships
         after: {kind: warp_request}
         expect: {kind: goal, name: Withdraw the Rescue Ships, phase: debrief, status: complete}
+      - name: The final count is the last boarding report.
+        source: mission_flow.events.Final Count
+        after: {kind: event, name: Final Count, status: "true"}
+        forbid: {kind: radio, text: "Beta 4 crew aboard."}
+      - name: The advancing fleet report keeps Sounder's rendezvous on the overdue list.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "Her standing rendezvous is 04:00"}
+  redirect-pod-cover:
+    assignment: Intercept Durga with Alpha 2. When Plover reports she has steering again, select her and call Alpha 3 back into formation. Jump at T+85.
+    mission_timeout: 125
+    rules:
+      - when: {kind: radio, text__contains: "Durga bombers are coming past Plover"}
+        do: {action: engage, target: Durga, duration: 85, stop: intercept the bombers}
+      - when: {kind: radio, text__contains: "We have steering again"}
+        do: {action: acquire, target: Plover, duration: 12, stop: select Plover}
+      - when: {kind: target_selected, name: Plover}
+        do: {action: order, menu: ships, recipient: Alpha 3, order: Form on My Wing, duration: 12, stop: reassign the pod guard}
+      - when: {kind: cockpit, time__gte: 85}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: The scout warning follows Orlov's command report.
+        source: mission_flow.events.Orlov in Command and Scout Inbound
+        after: {kind: radio, text__contains: "Commander Rook is dead. I have command"}
+        expect: {kind: radio, text__contains: "Three scouts coming around"}
+      - name: Alpha 3 accepts the player's formation order during pod cover.
+        source: mission_flow.events.Rescue Begins
+        after: {kind: sortie_started}
+        expect: {kind: order_issued, recipient: Alpha 3, order: SQUAD_MESSAGE_FORMATION}
   early-jump:
     assignment: Remain near the relief position and make a normal local jump ten seconds into the flight.
     mission_timeout: 45

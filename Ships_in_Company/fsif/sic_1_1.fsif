@@ -425,12 +425,6 @@ mission_flow:
            )
            ( send-message "Jansky" "Low" "Jansky aboard" )
         )
-    - name: "Assembly Lane"
-      formula: |
-        ( when
-           ( and ( not ( is-event-true "Operation Closed" ) ) ( has-time-elapsed 34 ) )
-           ( send-message "#Command" "Low" "Assembly report" )
-        )
     - name: "Tally Lost"
       formula: |
         ( when
@@ -564,6 +558,8 @@ mission_flow:
               )
            )
            ( send-message "Tally" "High" "Seven aboard" )
+           ( set-cargo "Empty" "Yard Six" )
+           ( set-cargo "Evacuees + seven from Yard Six" "Tally" )
            ( add-remove-escort "Yard Six" 0 )
            ( protect-ship "Yard Six" )
            ( deactivate-glow-maps "Harrow Depot" )
@@ -851,10 +847,6 @@ mission_flow:
     - name: "Jansky aboard"
       text: |-
         Renown, Jansky. Survey team aboard. We're moving alongside Bulwark.
-    - name: "Assembly report"
-      text: |-
-        Sheaf and her cargo are clear of the depot. Kite is guarding the approach.
-        Farrier is aboard Renown.
     - name: "Search radar"
       text: |-
         Control, Jansky. We're picking up radar from beyond the depot.
@@ -919,8 +911,11 @@ mission_flow:
           you covered the depot approach while $f{ Plover $} guided the launch in. $f{ Tally $} is
           ready to take more passengers.
 
-          All eight ships are accounted for. Refuel aboard Renown while we prepare for
-          the withdrawal to Antares.
+          $f{ Bulwark $} and $f{ Jansky $} cleared the outer screen. $f{ Plover $} and
+          $f{ Tally $} reached the rendezvous. $f{ Sheaf $} brought her ammunition tow
+          through. $f{ Kite $} has the approach.
+          Seven ships are flying independently. $f{ Farrier $} is secured aboard
+          $f{ Renown$}, bringing the sailing list to eight. Refuel for the Antares run.
       - display_condition: |
           ( and ( is-event-true-delay "Return Cleared" 0 ) ( is-event-true-delay "Tally Below Grade" 0 ) )
         text: |-
@@ -928,7 +923,11 @@ mission_flow:
           Ames had to seal the rear compartment. Until repairs are complete, $f{ Renown $} will
           take any additional passengers.
 
-          All eight ships are accounted for. Refuel aboard Renown.
+          $f{ Bulwark $} and $f{ Jansky $} cleared the outer screen. $f{ Plover $} and
+          $f{ Tally $} reached the rendezvous. $f{ Sheaf $} brought her ammunition tow
+          through. $f{ Kite $} has the approach.
+          Seven ships are flying independently. $f{ Farrier $} is secured aboard
+          $f{ Renown$}, bringing the sailing list to eight. Refuel for the Antares run.
       - display_condition: |
           ( and ( not ( is-event-true-delay "Return Cleared" 0 ) ) ( is-event-true-delay "Tally Lost" 0 ) )
         text: |-

@@ -57,7 +57,9 @@ the convoy waiting to the right, outside the area of the strike.
 2 · Listen for Kite
 “Kite is watching the approach. She'll tell us when Alastor's guns are
 clear. If Beta needs another pass, stay with them. Once Kite calls it
-clear, keep flying with Beta and listen for Admiral Morrow's order.”
+clear, keep flying with Beta and listen for Admiral Morrow's order.
+If Jansky sends a bearing, F8 selects the contact. Hold it targeted for
+two seconds to identify it. Kite has the watch if you're busy.”
 Map — Highlight Alastor and the narrow approach behind her. Show Kite's
 sightline from the convoy flank. Keep the Antares patrol on the far
 side of the system map.
@@ -96,7 +98,7 @@ spread when placing individual paths and berths.
   Rama opening turn      (-2500,  650,  3800)    Turning back toward Beta
   Alastor                (  450,  150,  5500)    Broadside to the approach
   Antares Node           (    0,   30,  7100)    Actual jump-node marker
-  Cruiser Two and Durga  ( 4900, -850,  2600)    Local arrival on convoy flank
+  Scylla and Durga       ( 4900, -850,  2600)    Local arrival on convoy flank
   Indra                  (-4300,  700,  -600)    Approaches pylon from left
   Gamma                  ( -600, 1100, -4500)    Friendly local arrival
   Sheltered berths       (  350,  150, -1450) and ( -150,  100, -1450)
@@ -124,10 +126,10 @@ short-range MX-50#Shivan. Rama escorts Alastor. Indra escorts the second
 group and breaks away to pursue Beta. Split the attackers across targets.
 Surviving ships from the first fight do not summon another wave.
 
-Alastor and Cruiser Two — Two distinct, unshielded SC Cains with their
-stock laser and missile turrets. Use Alastor and Cruiser Two as the HUD
-labels. The latter is Kite's designation for this contact. Durga flies
-ahead of Cruiser Two. Use three SB Shaitans in one wave, Lieutenant AI,
+Alastor and Scylla — Two distinct, unshielded SC Cains with their
+stock laser and missile turrets. Use Alastor and Scylla as the HUD
+labels. Scylla is the GTA reporting name for the new contact. Durga flies
+ahead of Scylla. Use three SB Shaitans in one wave, Lieutenant AI,
 with Shivan Light Laser, Shivan Heavy Laser and MX-50#Shivan. Bring
 them in at least 900 m clear of the cruiser's hull.
 
@@ -218,7 +220,7 @@ mark her and issue the gun order below.
 
 2 · Turn the convoy (immediately after the clearance)
 Let the pilot hear Kite before the new group appears. About eight seconds
-later show Cruiser Two and Durga coming out of a local jump on the convoy
+later show Scylla and Durga coming out of a local jump on the convoy
 flank, clear of the intersystem node. Once they are in normal space,
 Jansky picks up a search radar. Kite looks along the bearing and sees
 both the cruiser and the bombers crossing the slow ships' route.
@@ -226,10 +228,15 @@ Sheaf is still outside their reach and can turn now. If the convoy
 commits, its rear ships will be under fire while the leaders are already
 in Antares. Gill's patrol can only cover ships that have crossed.
 
-  Serrano, bearing from Jansky — “Kite, Jansky has picked up another
-  radar between the node and the convoy. Can you see it?”
-  Kite, on visual contact — “I see a second cruiser. Mark it Cruiser Two.
-  Three Durga bombers ahead of it. They'll reach Sheaf's route before
+  Serrano, bearing from Jansky — “Alpha, Jansky has a contact on the
+  convoy flank. Target it if you can. Kite, check that bearing.”
+  Kite, if Alpha holds Scylla targeted for two seconds after the bearing
+  comes in — “Kite here. Alpha's contact is a second Cain. Mark her
+  Scylla. Three Durga bombers ahead of her. They'll reach Sheaf's route
+  before she can cross.”
+  Kite, five seconds after the bearing if Alpha is still with Beta —
+  “Renown, Kite. Second cruiser on the convoy flank. Mark her Scylla.
+  Three Durga bombers ahead of her. They'll reach Sheaf's route before
   she can cross.”
   Morrow, on Kite's report — “Convoy, turn back now. Alpha, bring Beta
   back. The transports can't get through that second group.”
@@ -237,9 +244,10 @@ in Antares. Gill's patrol can only cover ships that have crossed.
   six minutes before Renown has to move with the convoy.”
 
 Give the withdrawal directive with Morrow's order. Clear Beta's attack
-orders individually and turn all four for the pylon. Cruiser Two and
-Durga follow the convoy approach on the right, several kilometres from
-the sheltered berths. Once the transports turn, Morrow releases the
+orders individually and turn all four for the pylon. Scylla takes station
+on the convoy approach. Keep Durga patrolling Sheaf's crossing ahead of
+her, several kilometres to the right of the sheltered berths. Indra
+pursues Beta to the pylon. Once the transports turn, Morrow releases the
 Antares patrol for its other duty. Even if Alpha destroys another enemy
 ship, the convoy would need time to form up and arrange cover for a new
 crossing. Leave Antares Node and both relays in service.
@@ -362,8 +370,8 @@ before both can fly again. The other two crews are alive behind
 Survey Pylon. Gamma is covering them until Tally arrives.”
 
 Append to either advance
-“Kite confirmed that Beta cleared Alastor's guns. Admiral Morrow ordered
-the turn when the second cruiser and its bombers threatened the rear of
+“Kite confirmed the near approach was clear of Alastor's guns. Admiral
+Morrow ordered the turn when Scylla and her bombers threatened the rear of
 the convoy. Sheaf made the turn with her tow. We have two Medusas left
 aboard Renown. Gill's last report puts an enemy destroyer on its way to
 the Antares end of the passage. We still have contact with her station.”

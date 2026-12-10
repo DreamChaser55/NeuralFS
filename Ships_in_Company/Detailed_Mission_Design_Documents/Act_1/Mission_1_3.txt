@@ -47,10 +47,10 @@ past them. Show Gamma Watch leaving and Alpha taking its place above the
 pickup. Keep both pods visible when the map pulls back.
 
 2 · Where the attack will come from
-“Plover will guard the approach from Antares Node. Intercept any bombers
-that get past her toward Tally. Keep one fighter near the pods. The
-pylon blocks Plover's view of anything coming around the far side,
-and the pods have no weapons.”
+“Plover will guard the approach from Antares Node. Take Alpha 2 to
+intercept bombers headed for Tally. Alpha 3 will cover the pods. You can
+change those orders. The pylon blocks Plover's view of the far side, and
+the pods have no weapons.”
 Map — Tilt up from the pods to Alpha's view past the mast. Mark Plover
 on the exposed flank and Antares Node in the distance. Trace both ways
 around Survey Pylon. Show known directions of approach.
@@ -158,7 +158,8 @@ jumps. Losing either crew changes Ames's count and the debrief. There
 is no medal or bonus kill. Rook's death is recorded on every advance.
 
 HUD directives in order of use
-  Cover Tally during pickup
+  Cover Tally and both pods
+  Cover Tally and Beta 3 Pod      (or Beta 4, while one crew is waiting)
   Intercept Durga bombers
   Protect Beta 4 Pod             (or “Protect Beta 3 Pod” as applicable)
   Escort Tally to Return One
@@ -191,17 +192,18 @@ and forward guns look down the open side of the pylon toward the node.
   Rook, taking station — “Orlov, hold Plover here. Tally, we'll cover
   you while you're stopped.”
   Orlov, on the same circuit — “Holding here, Commander.”
-  Ames, on reaching an occupied berth — “Line going across. Hold us
+  Ames, on taking Beta 3's line — “Line going across. Hold us
   here until the hatch is shut.”
 
-At T+16 bring Durga in on the node side. Give Alpha 2 and Alpha 3 a
-standing order to intercept the bombers below the priority of a player
-order. Plover can fire on ships crossing her flank. Rook stays there
+At launch Alpha 3 guards the pods, giving Beta 4 priority on the exposed
+side. Once both are empty, Three guards Tally. At T+16 bring Durga in on
+the node side and send Alpha 2 to intercept. Both wingmen take orders
+from their lead. Plover can fire on ships crossing her flank. Rook stays there
 because moving behind the pylon would open the approach to a stationary
 transport. This places her bridge in direct sight of Antares Node.
 
   Serrano, on Durga's arrival — “Alpha, Durga bombers are coming past
-  Plover. Intercept them before they reach Tally.”
+  Plover. Two, intercept with your lead. Three, cover the pods.”
 
 2 · Negative transit (about T+30 to 65 seconds)
 Give Gill the channel at T+30. Open Antaka's normal capital-ship arrival
@@ -252,10 +254,13 @@ Her path runs parallel to the line of pods and clears both hulls. If a
 waiting pod is destroyed, record its loss immediately and send Tally
 to the other live crew. If neither crew can be saved, recall Alpha.
 
+  Ames, on taking Beta 4's line — “I can see the Yard Six coxswain's
+  hand lamp. His fitters have the line. Haul away.”
   Beta 4 Pod, on taking Tally's line, if the channel is free — “Tally,
   Beta 4 Pod. Your line is holding. You've got us.”
-  Ames, first crew across, use the matching line — “Beta 3 crew aboard.”
-  or “Beta 4 crew aboard.”
+  Ames, if Beta 4 is still waiting — “Beta 3 crew aboard.” Give the last
+  boarding in the final count. If one pod was lost, that count is the
+  first boarding report.
   Serrano, Beta 3 Pod lost with Beta 4 still waiting — “Beta 3 Pod is
   gone. Alpha, protect Beta 4 Pod.”
   Serrano, Beta 4 Pod lost with Beta 3 still waiting — “Beta 4 Pod is
@@ -307,16 +312,18 @@ the count before he releases Plover from cover.
   Beta 4 Pod. Everyone we recovered is inside.”
   Ames, only Beta 4 recovered — “Plover, Beta 4 crew aboard. We lost
   Beta 3 Pod. Everyone we recovered is inside.”
-  Orlov, on any successful count — “Take them home, Tally. Plover is
-  right behind you.”
   Serrano — “Alpha, escort Tally to Return One. Cover Plover until she
   jumps.”
+  Orlov, after the escort order — “Take them home, Tally. Plover is
+  right behind you.”
 
 Tally runs at 32 m/s to a clear point within 350 m of Return One and
 jumps to the Harrow recovery position. Plover follows from her flank,
 using (650, 400, -3100) as her separate local jump point. If she gets
 there first she guards the withdrawal until Tally's actual departure.
-Keep hostiles that still have a target in play. Release Alpha as soon
+Once Durga and Vishnu have both arrived and their last ships are gone,
+Plover may jump from the clear outer flank after Tally leaves. With
+either wing still present she continues to her own jump point. Release Alpha as soon
 as both ships have jumped, the bridge succession is recorded and both
 passage checks have failed. Ahn has the deck ready at Renown.
 
@@ -381,7 +388,10 @@ as Antaka broke apart. We have no word from the Antares station.
 first. Captain Ahn recovered our fighters before taking Renown across.
 The ships followed the times Morrow gave them and met Kite at the rubble
 belt. Tally kept her rescue signal available so any ship that missed
-its place could find the others. The Sixth Fleet is in Regulus.”
+its place could find the others. All eight ships of the Sixth Fleet are accounted for in Regulus.
+
+“Sounder remains on the overdue list. Her standing rendezvous is 04:00
+at the east survey mark.”
 
 Tally destroyed · Repeat
 “We lost our rescue transport. Give the bombers coming past Plover
@@ -455,10 +465,14 @@ waiting pod at a time.
 
 Use a stalled-ship fallback only on an assigned movement, transfer or
 jump. After 75 seconds with no progress, reissue the approach to a safe
-parallel point or restart the pending jump. Retain all confirmed boardings.
+parallel point or restart the pending jump. At the alternate berth order
+Tally to stop and face the occupied pod again. Retain all confirmed boardings.
 If another 75 seconds pass without progress, call the emergency relief and
 repeat the mission. Suspend these checks during ordered holds. Measure
 progress toward the active leg, including a running transfer or warp.
+Credit boarding time only between consecutive eligible samples. A single
+touch at 150 m earns no time and leaves the watchdog running. Keep time
+already earned through separation and the one retry.
 Healthy ships on a long leg can take their full travel time.
 
 Verify both crews, either single crew, neither crew, Tally lost after

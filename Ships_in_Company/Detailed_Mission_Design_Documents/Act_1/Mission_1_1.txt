@@ -183,8 +183,6 @@ in the message log, so the exchange also works with effects muted.
   Orlov, as Plover turns — “Turning toward Yard Six, Captain.”
   Jansky, on settling onto Bulwark's outbound heading — “Renown, Jansky.
   Survey team aboard. We're moving alongside Bulwark.”
-  Serrano, during a clear interval — “Sheaf and her cargo are clear of
-  the depot. Kite is guarding the approach. Farrier is aboard Renown.”
 
 On the reply send Yard Six toward (70, 10, 120) at 20 m/s. On the grant
 send Plover to (1650, -410, 550), then hold there with guns free. Tally
@@ -231,8 +229,9 @@ There is no physical dock or crew object to pathfind.
   Ames, on completion — “Six mechanics and the pilot. All seven aboard,
   Control. We're ready to leave.”
 
-Record embarkation on that count. Darken the depot's running lights,
-silence the repeater and take Yard Six off the escort list. Its hull
+Record embarkation on that count. Mark Yard Six's manifest empty and
+add her seven people to Tally's depot evacuees. Darken the depot's running
+lights, silence the repeater and take Yard Six off the escort list. Its hull
 remains at the anchorage. Tally turns for (0, -150, -1500) at 32 m/s.
 At the end of that clear run she jumps to the assembly point. Any
 surviving hostiles break off when she clears. Plover holds the rear
@@ -293,15 +292,20 @@ Cleared, Tally at 75% or above · Advance
 that you covered the depot approach while Plover guided the launch in.
 Tally is ready to take more passengers.
 
-All eight ships are accounted for. Refuel aboard Renown while we prepare
-for the withdrawal to Antares.”
+Bulwark and Jansky cleared the outer screen. Plover and Tally reached
+the rendezvous. Sheaf brought her ammunition tow through. Kite has the
+approach. Seven ships are flying independently. Farrier is secured aboard
+Renown, bringing the sailing list to eight. Refuel for the Antares run.”
 
 Cleared, Tally below 75% · Advance
 “All seven people from Yard Six reached the fleet. Tally took enough
 damage that Ames had to seal the rear compartment. Until repairs are
 complete, Renown will take any additional passengers.
 
-All eight ships are accounted for. Refuel aboard Renown.”
+Bulwark and Jansky cleared the outer screen. Plover and Tally reached
+the rendezvous. Sheaf brought her ammunition tow through. Kite has the
+approach. Seven ships are flying independently. Farrier is secured aboard
+Renown, bringing the sailing list to eight. Refuel for the Antares run.”
 
 Tally lost · Repeat
 “With Tally we lost the transport carrying the depot crew. When the

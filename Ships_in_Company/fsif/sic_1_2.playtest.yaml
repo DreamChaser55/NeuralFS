@@ -1,23 +1,31 @@
 markers: [Return One]
-watch_events: [Approach Clear, Convoy Turn, Beta 3 Ejected, Beta 4 Ejected, Gamma Handover, Return Cleared]
+watch_events: [Approach Clear, Second Group Detected, Alpha Spots Scylla, Second Group Identified, Convoy Turn, Beta 3 Ejected, Beta 4 Ejected, Gamma Handover, Return Cleared]
 cases:
   bring-beta-back:
     assignment: Protect Beta while it attacks the cruiser. Give fighters threatening the bombers first priority. Follow the convoy's new orders. Cover the damaged ships and pods at Survey Pylon until Gamma takes over, then escort the returning bombers and jump on Control's release.
     mission_timeout: 740
     rules:
       - when: {kind: radio, text__contains: "Rama is coming back at Beta"}
-        do: {action: engage, target: Rama, duration: 150, stop: clear of escort fighters}
+        do: {action: engage, target: Rama 2, duration: 55, stop: protect the damaged bomber on the strike run}
+      - when: {kind: cockpit, time__gte: 22, action: idle}
+        do: {action: engage, target: Rama 1, duration: 50, stop: clear the second attacker from Beta}
       - when: {kind: radio, text__contains: "take out Alastor's turrets"}
         do: {action: engage, target: Alastor, duration: 95, stop: the approach is clear}
       - when: {kind: radio, text__contains: "escort Beta to Survey Pylon"}
-        do: {action: escort, target: Beta 3, duration: 140, stop: pods away or new threat}
+        do: {action: acquire, target: Beta 3, duration: 14, stop: assign wingmen to the damaged bomber}
+      - when: {kind: target_selected, name: Beta 3}
+        do: {action: order, menu: wings, recipient: Alpha, order: Protect my target, duration: 12, stop: cover Beta 3 on the way to the pylon}
       - when: {kind: radio, text__contains: "Indra just jumped in"}
-        do: {action: engage, target: Indra, duration: 120, stop: bombers safe or Gamma has the watch}
+        do: {action: engage, target: Indra 1, duration: 100, stop: break the attack on Beta 3}
       - when: {kind: radio, text__contains: "Gamma has both pods"}
         do: {action: escort, target: Beta 1, duration: 130, stop: return clearance}
       - when: {kind: radio, text__contains: "Beta 1 and Beta 2 are clear"}
         do: {action: jump, duration: 15, stop: warp initiated}
     checks:
+      - name: Kite identifies Scylla while Alpha stays with the bombers.
+        source: mission_flow.events.Second Group Identified
+        after: {kind: radio, text__contains: "Jansky has a contact"}
+        expect: {kind: radio, text__contains: "Second cruiser on the convoy flank. Mark her Scylla"}
       - name: The second group prompts the turn after the strike.
         source: mission_flow.events.Approach Clear and Convoy Turn
         after: {kind: radio, text__contains: "Alastor's guns are clear"}
@@ -30,6 +38,31 @@ cases:
         source: mission_flow.goals.Withdraw Beta
         after: {kind: radio, text__contains: "Beta 1 and Beta 2 are clear"}
         expect: {kind: goal, name: Withdraw Beta, phase: debrief, status: complete}
+  identify-scylla:
+    assignment: Protect Beta through the strike. Once Kite clears the approach, search the flank. Hold the cruiser targeted for two seconds on Jansky's bearing. Jump when Morrow orders the turn.
+    mission_timeout: 430
+    rules:
+      - when: {kind: radio, text__contains: "Rama is coming back at Beta"}
+        do: {action: engage, target: Rama, duration: 150, stop: clear of escort fighters}
+      - when: {kind: radio, text__contains: "take out Alastor's turrets"}
+        do: {action: engage, target: Alastor, duration: 95, stop: the approach is clear}
+      - when: {kind: radio, text__contains: "Alastor's guns are clear"}
+        do: {action: acquire, target: Scylla, duration: 25, stop: identify the new contact on Jansky's bearing}
+      - when: {kind: radio, text__contains: "The transports can't get through"}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: Kite credits Alpha's identification on Jansky's bearing.
+        source: mission_flow.events.Alpha Spots Scylla
+        after: {kind: radio, text__contains: "Jansky has a contact"}
+        expect: {kind: radio, text__contains: "Alpha's contact is a second Cain. Mark her Scylla"}
+      - name: Morrow orders the withdrawal after the pilot identifies Scylla.
+        source: mission_flow.events.Convoy Turn
+        after: {kind: radio, text__contains: "Alpha's contact is a second Cain"}
+        expect: {kind: radio, text__contains: "The transports can't get through"}
+      - name: Jumping after the turn receives the incomplete withdrawal report.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "You jumped before Control released you"}
   early-jump:
     assignment: Make a normal local subspace jump ten seconds into the flight.
     mission_timeout: 45

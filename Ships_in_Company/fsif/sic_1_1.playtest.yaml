@@ -10,7 +10,9 @@ cases:
       - when: {kind: radio, text__contains: "intercept Durga wing"}
         do: {action: engage, target: Durga, duration: 135, stop: bomber threat cleared}
       - when: {kind: radio, text__contains: "escort Tally until she jumps"}
-        do: {action: escort, target: Tally, duration: 120, stop: departure or release}
+        do: {action: escort, target: Tally, standoff_m: 650, duration: 120, stop: departure or fighter warning}
+      - when: {kind: radio, text__contains: "Scorpion fighters are approaching"}
+        do: {action: engage, target: Vishnu, duration: 110, stop: protect Tally against the fighter attack}
       - when: {kind: radio, text__contains: "All eight ships accounted for"}
         do: {action: jump, duration: 15, stop: warp initiated}
     checks:
@@ -22,6 +24,10 @@ cases:
         source: mission_flow.goals.Cover the Withdrawal
         after: {kind: radio, text__contains: "All eight ships accounted for"}
         expect: {kind: goal, name: Cover the Withdrawal, phase: debrief, status: complete}
+      - name: The sailing list distinguishes the seven ships in flight from embarked Farrier.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "Seven ships are flying independently."}
     campaign_checks:
       - name: The next sortie opens after a cleared withdrawal.
         source: Ships_in_Company.fcif missions[0]
@@ -43,3 +49,16 @@ cases:
         source: Ships_in_Company.fcif missions[0]
         after: {kind: debrief, campaign: true}
         expect: {kind: handoff, mission: sic_1_1, campaign: true}
+  jump-after-transfer:
+    assignment: Cover the lift until Ames confirms all seven people are aboard. Jump immediately after her call.
+    mission_timeout: 380
+    rules:
+      - when: {kind: radio, text__contains: "intercept Durga wing"}
+        do: {action: engage, target: Durga, duration: 130, stop: crew aboard}
+      - when: {kind: radio, text__contains: "All seven aboard"}
+        do: {action: jump, duration: 15, stop: warp initiated}
+    checks:
+      - name: Leaving the escort after pickup receives the report for seven people aboard.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: stage, text__contains: "You got all seven aboard, then jumped"}
