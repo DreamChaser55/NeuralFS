@@ -4,7 +4,7 @@ from enum import IntEnum
 from typing import List, Set, Dict, Any, Optional, Union
 
 from common import fs_data
-from common.sexp import SexpCache, SexpNode, SexpParser
+from common.sexp import SexpCache, SexpNode, SexpParser, argument_provider_for
 from FSIF_to_FS2_Converter import fs_flags_constants
 from .generated_code.sexp_definitions import SEXP_DEFINITIONS, INT_MAX
 from .generated_code.opf_definitions import *
@@ -163,13 +163,6 @@ ARGUMENT_PROVIDER_OPERATORS = frozenset({
     "for-subsystems",
     "for-container-data",
     "for-map-container-keys",
-})
-
-# Parent operators that legitimately receive argument-provider children.  The guard
-# must not fire when an argument-provider is placed in one of these parents' slots.
-ARGUMENT_PROVIDER_PARENT_OPERATORS = frozenset({
-    "when-argument",
-    "every-time-argument",
 })
 
 DATA_ONLY_OPFS = frozenset({OPF_ANYTHING, OPF_CONTAINER_VALUE, OPF_DATA_OR_STR_CONTAINER})
@@ -372,16 +365,6 @@ def map_opf_to_opr(opf_type: int) -> SexpReturnType:
     if opf_type in STRING_OR_INDEX_OPFS:
         return SexpReturnType.POSITIVE
     return OPF_RETURN_TYPES.get(opf_type, SexpReturnType.STRING)
-
-
-def argument_provider_for(node: SexpNode) -> Optional[SexpNode]:
-    """Find the provider visible in an argument conditional's condition or actions."""
-    while node.parent is not None:
-        parent = node.parent
-        if parent.text in ARGUMENT_PROVIDER_PARENT_OPERATORS and parent.children[0] is not node:
-            return parent.children[0]
-        node = parent
-    return None
 
 
 def player_outcome_checks(nodes, player_ship):

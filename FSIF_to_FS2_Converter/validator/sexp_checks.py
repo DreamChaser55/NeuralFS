@@ -1,10 +1,17 @@
 from typing import Dict, List, Set, Tuple
 
+from common.sexp import argument_values
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import (
     OPERATORS,
     iter_mission_sexps,
     player_outcome_checks,
 )
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code.opf_definitions import (
+    OPF_MESSAGE,
+    OPF_MESSAGE_OR_STRING,
+    OPF_WHO_FROM,
+)
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code.sexp_argument_logic import get_argument_type
 
 MAX_SEXP_TOKEN_LENGTH = 31
 
@@ -204,91 +211,58 @@ class SexpChecksMixin:
                 )
 
     def validate_message_usage_and_speakers(self):
-        """
-        Advisory checks on mission messages and message-sending SEXPs:
-
-        1. Unused messages: warn if a message defined in ``mission_flow.messages``
-           is never referenced by any ``send-message``, ``send-message-list``,
-           ``send-random-message``, or ``training-msg`` SEXP.
-        2. Pre-destroyed speakers: warn if any ``send-message*`` SEXP uses a
-           ship with ``destroyed_before_mission_seconds > 0`` as the sender.
-        """
+        """Check message references and senders using the generated argument types."""
         pre_destroyed_ships: Dict[str, int] = {
             ship.name: ship.destroyed_before_mission_seconds
             for ship in self.mission.ships
             if ship.name and getattr(ship, "destroyed_before_mission_seconds", 0) > 0
         }
 
-        referenced_messages: Set[str] = set()
+        referenced_messages: Set[str | None] = set()
         seen_speaker_warnings: Set[Tuple[str, str]] = set()
 
-        for i, event in enumerate(self.mission.events):
-            if not event.formula:
-                continue
-            event_name = event.name if event.name else f"(unnamed, index {i})"
-            for root in self.sexp_cache.parse(event.formula).roots:
+        for field in iter_mission_sexps(self.mission):
+            for root in field.parse(self.sexp_cache).roots:
                 for node in root.walk():
-                    if not node.is_list:
+                    op = OPERATORS.get(node.text) if node.is_list else None
+                    if op is None:
                         continue
-                    op = node.text
-                    args = node.children
+                    for index, arg in enumerate(node.children):
+                        opf = get_argument_type(op.id, index)
+                        if opf in (OPF_MESSAGE, OPF_MESSAGE_OR_STRING):
+                            referenced_messages.update(value.casefold() if value is not None else None
+                                                       for value in argument_values(arg))
+                        elif opf == OPF_WHO_FROM and node.text.startswith("send-"):
+                            for sender in argument_values(arg):
+                                if sender:
+                                    self._check_pre_destroyed_sender(
+                                        field.label, sender, pre_destroyed_ships, seen_speaker_warnings
+                                    )
 
-                    if op == "send-message":
-                        if len(args) >= 1 and not args[0].is_list and args[0].text:
-                            self._check_pre_destroyed_sender(
-                                event_name, args[0].text, pre_destroyed_ships, seen_speaker_warnings
-                            )
-                        if len(args) >= 3 and not args[2].is_list and args[2].text:
-                            referenced_messages.add(args[2].text)
-
-                    elif op == "send-message-list":
-                        # Groups of four: sender, priority, message-name, delay
-                        for idx in range(0, len(args), 4):
-                            if idx < len(args) and not args[idx].is_list and args[idx].text:
-                                self._check_pre_destroyed_sender(
-                                    event_name, args[idx].text, pre_destroyed_ships, seen_speaker_warnings
-                                )
-                            msg_idx = idx + 2
-                            if msg_idx < len(args) and not args[msg_idx].is_list and args[msg_idx].text:
-                                referenced_messages.add(args[msg_idx].text)
-
-                    elif op == "send-random-message":
-                        if len(args) >= 1 and not args[0].is_list and args[0].text:
-                            self._check_pre_destroyed_sender(
-                                event_name, args[0].text, pre_destroyed_ships, seen_speaker_warnings
-                            )
-                        for msg_arg in args[2:]:
-                            if not msg_arg.is_list and msg_arg.text:
-                                referenced_messages.add(msg_arg.text)
-
-                    elif op == "training-msg":
-                        if len(args) >= 1 and not args[0].is_list and args[0].text:
-                            referenced_messages.add(args[0].text)
-
+        if None in referenced_messages:
+            return  # A runtime value can still refer to any message.
         for msg in self.mission.messages:
-            if msg.name and msg.name not in referenced_messages:
+            if msg.name and msg.name.casefold() not in referenced_messages:
                 self.log_warning(
                     f"Message '{msg.name}' is defined in mission_flow.messages but is never "
-                    f"referenced by any message-sending SEXP (send-message, send-message-list, "
-                    f"send-random-message, or training-msg). Remove unused messages or trigger "
-                    f"them from an event."
+                    f"referenced by any message-sending SEXP. Remove it or reference it in a formula."
                 )
 
     def _check_pre_destroyed_sender(
         self,
-        event_name: str,
+        field: str,
         sender: str,
         pre_destroyed_ships: Dict[str, int],
         seen_speaker_warnings: Set[Tuple[str, str]],
     ):
         if sender in pre_destroyed_ships:
-            key = (event_name, sender)
+            key = (field, sender)
             if key in seen_speaker_warnings:
                 return
             seen_speaker_warnings.add(key)
             sec = pre_destroyed_ships[sender]
             self.log_warning(
-                f"Event '{event_name}' uses pre-destroyed ship '{sender}' "
+                f"{field} uses pre-destroyed ship '{sender}' "
                 f"(destroyed_before_mission_seconds={sec}) as a message sender. "
                 f"Destroyed ships cannot transmit messages in FSO; use '#Command', "
                 f"a surviving ship, or '<any wingman>' instead."

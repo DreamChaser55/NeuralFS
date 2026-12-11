@@ -1,5 +1,17 @@
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Iterator, List, Optional
+
+
+ARGUMENT_CONDITIONALS = frozenset({"when-argument", "every-time-argument"})
+_LITERAL_PROVIDER_START = {
+    "any-of": 0,
+    "every-of": 0,
+    "random-of": 0,
+    "random-multiple-of": 0,
+    "in-sequence": 0,
+    "number-of": 1,
+    "first-of": 1,
+}
 
 
 class SexpNode:
@@ -140,6 +152,33 @@ class SexpParser:
                 return node
             node.add_child(self._parse_node())
         raise SyntaxError("Missing closing parenthesis")
+
+
+def argument_provider_for(node: SexpNode) -> SexpNode | None:
+    """Find the provider visible in an argument conditional's condition or actions."""
+    while node.parent is not None:
+        parent = node.parent
+        if parent.text.casefold() in ARGUMENT_CONDITIONALS and parent.children[0] is not node:
+            return parent.children[0]
+        node = parent
+    return None
+
+
+def argument_values(node: SexpNode) -> Iterator[str | None]:
+    """Yield authored candidate values. None represents an unresolved runtime value."""
+    text = node.text
+    if node.is_list or text.startswith(("@", "&&")) or (text.startswith("&") and text.endswith("&")):
+        yield None
+    elif text == "<argument>":
+        provider = argument_provider_for(node)
+        start = _LITERAL_PROVIDER_START.get(provider.text.casefold()) if provider is not None else None
+        if provider is None or start is None or len(provider.children) <= start:
+            yield None
+        else:
+            for candidate in provider.children[start:]:
+                yield from argument_values(candidate)
+    else:
+        yield text
 
 
 @dataclass(frozen=True)

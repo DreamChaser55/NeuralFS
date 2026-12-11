@@ -3,8 +3,7 @@
 Covers:
 1. Player-ship outcome SEXPs (is-destroyed, is-destroyed-delay, has-departed,
    has-departed-delay) referencing player_setup.start_ship.
-2. Unused messages defined in mission_flow.messages that are never triggered by
-   send-message, send-message-list, send-random-message, or training-msg.
+2. Unused messages and references from message-sending and HUD operators.
 3. Pre-destroyed ships (destroyed_before_mission_seconds > 0) used as senders
    in send-message, send-message-list, or send-random-message.
 4. Single-stage debriefing coverage advisory when Primary goal(s) exist.
@@ -148,6 +147,28 @@ class MessageUsageAndSpeakerWarningTests(SilencedTestCase):
         validator = make_validator(mission)
         self.assertTrue(validator.validate(), validator.errors)
         self.assertEqual(self._unused_msg_warnings(validator), [])
+
+    def test_recognizes_chain_hud_both_training_messages_and_scoped_argument(self):
+        mission = make_valid_mission()
+        names = ("Chain", "TrainingStart", "TrainingRepeat", "HUD", "Each1", "Each2", "Unused")
+        mission.messages = [Message(name=name, text=f"Message {name}.") for name in names]
+        mission.events = [
+            Event(name="Gate", formula="( when ( true ) ( do-nothing ) )"),
+            Event(name="Send", formula="""
+                ( when ( true )
+                  ( send-message-chain "Gate" "#Command" "Normal" "Chain" 0 )
+                  ( training-msg "TrainingStart" "TrainingRepeat" )
+                  ( hud-set-message "Training Gauge" "HUD" )
+                  ( every-time-argument ( number-of 1 "Each1" "Each2" ) ( true )
+                    ( when-argument ( any-of "<argument>" ) ( true )
+                      ( send-message "#Command" "Normal" "<argument>" ) ) )
+                )
+            """),
+        ]
+        validator = make_validator(mission)
+        self.assertTrue(validator.validate(), validator.errors)
+        self.assertEqual(len(self._unused_msg_warnings(validator)), 1, validator.warnings)
+        self.assertIn("Unused", self._unused_msg_warnings(validator)[0])
 
     def test_warns_on_pre_destroyed_ship_as_sender(self):
         mission = make_valid_mission()
