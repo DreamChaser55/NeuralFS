@@ -44,6 +44,7 @@ The converter supports automatic voice generation using Google GenAI, ElevenLabs
   - `keep`: Use canonical filenames but skip generation if the file already exists.
 - `--tts-overwrite`: [Deprecated] Equivalent to `--tts-mode overwrite`.
 - `--tts-skip-existing`: [Deprecated] Equivalent to `--tts-mode keep`.
+  An explicit `--tts-mode` takes precedence over either legacy flag.
 - `--tts-dry-run`: Preview voice generation offline without credentials or optional provider libraries. The converter still writes the FS2.
 - `--google-api-key <key>`: Provide a Google API key directly (overrides other key sources).
 - `--elevenlabs-api-key <key>`: Provide an ElevenLabs API key directly (overrides other key sources).
@@ -92,7 +93,7 @@ To use a key file, create a text file named `Gemini_API_key.txt`, `Elevenlabs_AP
 
 ## Validation-Only (Log-Only) Mode
 
-Use `--validate-only` to run the full validation pipeline without writing any output files or generating TTS audio.
+Use `--validate-only` to run the full validation pipeline without writing any output files or generating TTS audio. If you pass `-o`, validation checks the chosen filename without accessing the destination.
 
 ## Advanced Validation
 The Advanced SEXP Validator runs automatically. It performs a deep semantic check on all FSIF SEXP-bearing fields — event and goal formulas, ship/wing `arrival_cue`, `departure_cue`, and `initial_orders`, and debriefing `display_condition` — using FSO engine logic (type checking, return types, reference validation).
@@ -100,7 +101,7 @@ The Advanced SEXP Validator runs automatically. It performs a deep semantic chec
 ## Output
 
 The output must identify a different file from the input. The converter writes the new FS2 beside the destination and replaces it only after writing succeeds.
-The converter writes a peer `.fs2` file next to the input, preserving the base name:
+The selected output filename must be at most 30 characters including the extension. By default, the converter writes a peer `.fs2` file next to the input and preserves the base name.
 - Input: `missions/my_ambush_mission.fsif`
 - Output: `missions/my_ambush_mission.fs2`
 

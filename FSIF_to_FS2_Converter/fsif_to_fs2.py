@@ -4,6 +4,7 @@
 import argparse
 import sys
 import logging
+import tempfile
 import yaml
 from pathlib import Path
 
@@ -124,25 +125,6 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     if tts_settings:
         tts_opts.update(tts_settings)
 
-    # Resolve mode to flags
-    mode = str(tts_opts.get('mode', 'unique')).lower().strip()
-    
-    # Mode logic for TTS Generator (file writing)
-    # unique: skip_existing=True (TTS respects file)
-    # overwrite: skip_existing=False (TTS overwrites)
-    # keep: skip_existing=True (TTS skips if exists)
-    
-    skip_existing = True
-    
-    if mode == 'overwrite':
-        skip_existing = False
-    elif mode == 'keep':
-        skip_existing = True
-    elif mode == 'unique':
-        skip_existing = True
-    else:
-        logger.warning(f"[WARNING] Unknown TTS mode '{mode}', defaulting to 'unique'.")
-
     ip = Path(sanitize_path(input_file))
     if not ip.exists() or not ip.is_file():
         logger.error(f"[ERROR] Input file not found at '{ip}'")
@@ -151,6 +133,17 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     if ip.suffix.lower() != '.fsif':
         logger.error("[ERROR] Input file must have a .fsif extension.")
         return False
+
+    if validate_only:
+        op = Path(sanitize_path(output_file)) if output_file else ip.with_suffix('.fs2')
+    else:
+        try:
+            op = conversion_output(ip, output_file, '.fs2')
+            if op.exists() and not op.is_file():
+                raise ValueError(f"Output '{op}' is not a file.")
+        except (ValueError, OSError) as exc:
+            logger.error("[ERROR] %s", exc)
+            return False
 
     logger.info(f"[INFO] Loading and processing '{ip}'...")
     try:
@@ -182,24 +175,21 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     fsif_tts_provider = mission.audio.tts_provider if mission.audio and mission.audio.tts_provider else None
     tts_requested = bool(tts_opts.get('enabled'))
     final_provider, generation_enabled, validation_provider = resolve_tts_provider(
-        tts_enabled=tts_requested,
+        tts_enabled=tts_requested and not validate_only,
         cli_provider=tts_opts.get('provider'),
         fsif_provider=fsif_tts_provider,
     )
 
-    # Report TTS state clearly.
-    if generation_enabled:
-        logger.info(f"[INFO] TTS Generation enabled. TTS provider: {final_provider}")
-    elif _should_warn_tts_requested_without_provider(tts_requested, final_provider):
-        logger.warning(
-            "[WARNING] TTS generation requested, but no active TTS provider was specified "
-            "(or the provider was explicitly set to 'none'); skipping TTS generation."
-        )
-    else:
-        if validation_provider:
-            logger.info(
-                f"[INFO] TTS generation disabled (provider specified for voice-name validation: {validation_provider})."
+    if not validate_only:
+        if generation_enabled:
+            logger.info(f"[INFO] TTS Generation enabled. TTS provider: {final_provider}")
+        elif _should_warn_tts_requested_without_provider(tts_requested, final_provider):
+            logger.warning(
+                "[WARNING] TTS generation requested, but no active TTS provider was specified "
+                "(or the provider was explicitly set to 'none'); skipping TTS generation."
             )
+        elif validation_provider:
+            logger.info(f"[INFO] TTS generation disabled (provider specified for voice-name validation: {validation_provider}).")
         else:
             logger.info("[INFO] TTS generation disabled (no TTS provider specified; voice-name validation skipped).")
 
@@ -208,7 +198,8 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     # Determine root directory (where script/Documentation are)
     # We assume fsif_to_fs2.py is in the FSIF_to_FS2_Converter subdirectory, so root is parent.
     root_dir = Path(__file__).parent.parent.resolve()
-    validator = Validator(mission, root_dir, ip, tts_provider=validation_provider, fsif_root_node=fsif_root_node)
+    validator = Validator(mission, root_dir, ip, tts_provider=validation_provider,
+                          fsif_root_node=fsif_root_node, fs2_path=op)
     is_valid = validator.validate()
 
     # Advanced SEXP Validation (Core Feature)
@@ -231,10 +222,20 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
         return True
 
     try:
-        op = conversion_output(ip, output_file, '.fs2')
-    except (ValueError, OSError) as exc:
-        logger.error("[ERROR] %s", exc)
+        op.parent.mkdir(parents=True, exist_ok=True)
+        if generation_enabled:
+            # Test actual access before normalizing or paying to synthesize voice files.
+            with tempfile.TemporaryFile(dir=op.parent):
+                pass
+    except OSError as exc:
+        logger.error("[ERROR] Cannot write to output directory '%s': %s", op.parent, exc)
         return False
+
+    mode = str(tts_opts['mode']).lower().strip()
+    if mode not in {'unique', 'overwrite', 'keep'}:
+        logger.warning(f"[WARNING] Unknown TTS mode '{mode}', defaulting to 'unique'.")
+        mode = 'unique'
+    tts_opts['mode'] = mode
 
     # Voice Filename Normalization (if TTS enabled)
     if generation_enabled:
@@ -253,7 +254,7 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
             
             tts_config = TTSConfig(
                 provider=final_provider,
-                skip_existing=skip_existing,
+                skip_existing=(mode != 'overwrite'),
                 dry_run=tts_opts['dry_run'],
                 api_key=(tts_opts.get('api_keys') or {}).get(final_provider) or tts_opts.get('api_key'),
                 model_id=(tts_opts.get('model_ids') or {}).get(final_provider) or tts_opts.get('model_id'),
@@ -302,7 +303,6 @@ def main():
     
     # Mode selection
     parser.add_argument("--tts-mode", dest="tts_mode", choices=['unique', 'overwrite', 'keep'],
-                        default='unique',
                         help="Voice filename strategy: 'unique' (default, rename new files), 'overwrite' (replace existing), 'keep' (reuse name, skip TTS)")
 
     # Legacy flags mapped to mode
@@ -343,10 +343,13 @@ def main():
 
     # Determine mode priority: explicit mode > overwrite flag > skip flag > default
     mode = args.tts_mode
-    if args.tts_overwrite_legacy:
-        mode = 'overwrite'
-    elif args.tts_skip_legacy:
-        mode = 'keep'
+    if mode is None:
+        if args.tts_overwrite_legacy:
+            mode = 'overwrite'
+        elif args.tts_skip_legacy:
+            mode = 'keep'
+        else:
+            mode = 'unique'
 
     # Map args to tts_settings dict
     tts_settings = {
@@ -360,8 +363,6 @@ def main():
     }
 
     logger.info(f"Input file: {args.input_file}")
-    if args.validate_only and args.output:
-        logger.info("[INFO] --validate-only is active: the -o/--output path will be ignored (no FS2 file will be written).")
     success = process_mission(args.input_file, args.output, tts_settings, validate_only=args.validate_only)
     if not success:
         sys.exit(1)

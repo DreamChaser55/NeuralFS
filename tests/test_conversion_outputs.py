@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -206,3 +207,57 @@ def test_waypoints_require_three_coordinates_before_orientation_resolution(tmp_p
     assert not fsif_to_fs2.process_mission(source)
     assert "entities.waypoints.Route.0" in caplog.text
     assert "Expected a 3-element [x, y, z] list" in caplog.text
+
+
+@pytest.mark.parametrize("validate_only", [False, True])
+def test_output_filename_length_uses_override(tmp_path, caplog, validate_only):
+    source = tmp_path / ("a" * 27 + ".fsif")
+    source.write_bytes(DEMO.read_bytes())
+    allowed = tmp_path / "short.fs2"
+    too_long = tmp_path / ("b" * 27 + ".fs2")
+
+    assert fsif_to_fs2.process_mission(source, allowed, validate_only=validate_only)
+    assert allowed.exists() is not validate_only
+    assert not fsif_to_fs2.process_mission(source, too_long, validate_only=validate_only)
+    assert f"Output mission filename '{too_long.name}'" in caplog.text
+    assert not too_long.exists()
+
+
+def test_mission_output_directory_is_probed_before_audio(tmp_path, caplog):
+    source = tmp_path / "source.fsif"
+    source.write_bytes(DEMO.read_bytes())
+    output = tmp_path / "output.fs2"
+    with patch.object(fsif_to_fs2.tempfile, "TemporaryFile", side_effect=PermissionError("read only")), \
+            patch.object(fsif_to_fs2, "VoiceManager") as audio:
+        assert not fsif_to_fs2.process_mission(source, output, {"enabled": True, "provider": "google"})
+        audio.assert_not_called()
+    assert "Cannot write to output directory" in caplog.text
+    assert not output.exists()
+
+
+def test_validate_only_does_not_log_generation_or_probe_output_directory(tmp_path, caplog):
+    source = tmp_path / "source.fsif"
+    source.write_bytes(DEMO.read_bytes())
+    output = tmp_path / "uncreated" / "output.fs2"
+    with patch.object(fsif_to_fs2, "VoiceManager") as audio, caplog.at_level("INFO"):
+        assert fsif_to_fs2.process_mission(
+            source, output, {"enabled": True, "provider": "google", "mode": "bad"}, validate_only=True,
+        )
+        audio.assert_not_called()
+    assert not output.parent.exists()
+    assert "TTS Generation enabled" not in caplog.text
+    assert "Unknown TTS mode" not in caplog.text
+
+
+@pytest.mark.parametrize(("flags", "expected"), [
+    ([], "unique"),
+    (["--tts-skip-existing"], "keep"),
+    (["--tts-skip-existing", "--tts-overwrite"], "overwrite"),
+    (["--tts-mode", "unique", "--tts-overwrite"], "unique"),
+    (["--tts-skip-existing", "--tts-mode", "overwrite"], "overwrite"),
+])
+def test_explicit_tts_mode_takes_precedence_over_legacy_flags(monkeypatch, flags, expected):
+    monkeypatch.setattr(sys, "argv", ["fsif-convert", "example.fsif", *flags])
+    with patch.object(fsif_to_fs2, "process_mission", return_value=True) as convert:
+        fsif_to_fs2.main()
+    assert convert.call_args.args[2]["mode"] == expected

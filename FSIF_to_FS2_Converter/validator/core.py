@@ -52,10 +52,12 @@ class Validator(
         fsif_path: Optional[Path] = None,
         tts_provider: Optional[str] = None,
         fsif_root_node: Optional[yaml.Node] = None,
+        fs2_path: Optional[Path] = None,
     ):
         self.mission = mission
         self.root_dir = root_dir
         self.fsif_path = fsif_path
+        self.fs2_path = fs2_path
         self.fsif_root_node = fsif_root_node
         self.tts_provider = tts_provider.lower() if tts_provider else None
         self.documentation_dir = root_dir / 'Documentation'

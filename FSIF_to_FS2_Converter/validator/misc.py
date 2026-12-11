@@ -95,12 +95,15 @@ class MiscChecksMixin:
 
         FSO uses the mission filename as an internal token; filenames longer
         than 30 characters (including the ``.fs2`` extension) are not supported
-        by the engine.  The check is skipped when no ``fsif_path`` was provided
-        to the validator (e.g. in unit tests that only supply in-memory data).
+        by the engine. Use the actual destination when provided and otherwise
+        infer the filename from the source path.
         """
-        if not self.fsif_path:
+        destination = self.fs2_path
+        if destination is None and self.fsif_path is not None:
+            destination = Path(self.fsif_path).with_suffix('.fs2')
+        if destination is None:
             return
-        fs2_name = Path(self.fsif_path).with_suffix('.fs2').name
+        fs2_name = Path(destination).name
         if len(fs2_name) > 30:
             self.log_error(
                 f"Output mission filename '{fs2_name}' is {len(fs2_name)} characters long, "
