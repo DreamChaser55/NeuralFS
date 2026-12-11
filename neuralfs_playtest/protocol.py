@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import math
 import os
 import time
 from contextlib import contextmanager
@@ -36,14 +35,27 @@ def records(path, offset=0):
                 raise
             time.sleep(0.015)
     result = []
+    cockpit = path.name == "cockpit.jsonl"
     with stream:
         stream.seek(offset)
         for line in stream:
             if not line.endswith(b"\n"):
                 break
-            result.append(json.loads(line.decode("utf-8", errors="replace")))
             offset += len(line)
+            try:
+                row = json.loads(line)
+            except (ValueError, RecursionError):
+                continue
+            if not isinstance(row, dict) or not isinstance(row.get("kind"), str) or not _finite_number(row.get("time")):
+                continue
+            if cockpit and (type(row.get("id")) is not int or row["id"] <= 0):
+                continue
+            result.append(row)
     return result, offset
+
+
+def _finite_number(value):
+    return type(value) in (int, float) and -float_info.max <= value <= float_info.max
 
 
 def matches(record, condition):
@@ -56,16 +68,16 @@ def matches(record, condition):
             for part in field.split("."):
                 actual = actual.get(part) if isinstance(actual, dict) else None
         if operator == "contains":
-            if not isinstance(actual, str) or str(wanted).casefold() not in actual.casefold():
+            if not isinstance(actual, str) or not isinstance(wanted, str) or wanted.casefold() not in actual.casefold():
                 return False
         elif operator in ("gte", "lte"):
-            if not isinstance(actual, (float, int)):
+            if not _finite_number(actual) or not _finite_number(wanted):
                 return False
             if (operator == "gte" and actual < wanted) or (operator == "lte" and actual > wanted):
                 return False
         elif operator:
             raise ValueError(f"Unknown condition operator {operator}")
-        elif actual != wanted:
+        elif isinstance(actual, bool) != isinstance(wanted, bool) or actual != wanted:
             return False
     return True
 
@@ -158,11 +170,12 @@ def validate_options(action, target, recipient, order, options):
 
 def submit(run, observation, action, target="", recipient="", order="", duration=60,
            stop="objective reached", until_radio="", trigger=None, **options):
+    if type(observation) is not int or observation <= 0:
+        raise ValueError("observation must be a positive integer")
     assignment = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
     if trigger is None and assignment.get("policy", "live") != "live":
         raise ValueError("This flight is running a recorded or scripted policy")
-    if (action not in ACTIONS or isinstance(duration, bool) or not isinstance(duration, (int, float))
-        or not math.isfinite(duration) or not 1 <= duration <= 600):
+    if not isinstance(action, str) or action not in ACTIONS or not _finite_number(duration) or not 1 <= duration <= 600:
         raise ValueError("Invalid objective or duration (1–600 mission seconds)")
     for value in (target, recipient, order, stop, until_radio, options.get("weapon", "")):
         if not isinstance(value, str) or len(value) > 250 or any(ord(c) < 32 for c in value):
@@ -173,25 +186,27 @@ def submit(run, observation, action, target="", recipient="", order="", duration
     modern = assignment.get("wire_version") == 2
     if not modern and (action not in LEGACY_ACTIONS or options):
         raise ValueError("This run predates the new cockpit controls")
-    public, _ = records(cache(run) / "cockpit.jsonl")
-    cue = next((row for row in reversed(public) if row["id"] == observation), None)
-    if not cue or (run / "result.json").exists() or any(p["kind"] == "ended" for p in public):
-        raise ValueError("The observation does not belong to an active flight")
-    phase = flight_phase(public)
-    if cue.get("attempt") != phase.get("attempt"):
-        raise ValueError("The observation is from a previous sortie")
     # Use one exclusive file per triggering observation. Lua supplies the final
     # freshness check when multiple replies arrive between gameplay frames.
     directory = run / "decisions"
     slot = directory / f"{observation:08d}.json"
-    decision = {"run": cue["run"], "id": observation, "action": action, "target": target,
-                "recipient": recipient, "order": order, "duration": duration,
-                "stop": stop, "until_radio": until_radio, "expires": round(cue["time"] + duration, 3),
-                "when": trigger or replay_cue(cue), **options}
-    if modern:
-        decision["attempt"] = cue.get("attempt", 0)
     with publish_lock(directory):
-        if slot.exists():
+        public, _ = records(cache(run) / "cockpit.jsonl")
+        cue = next((row for row in reversed(public) if row["id"] == observation), None)
+        if not cue or (run / "result.json").exists() or any(p["kind"] == "ended" for p in public):
+            raise ValueError("The observation does not belong to an active flight")
+        phase = flight_phase(public)
+        if cue.get("attempt") != phase.get("attempt"):
+            raise ValueError("The observation is from a previous sortie")
+        decision = {"run": cue["run"], "id": observation, "action": action, "target": target,
+                    "recipient": recipient, "order": order, "duration": duration,
+                    "stop": stop, "until_radio": until_radio, "expires": round(cue["time"] + duration, 3),
+                    "when": trigger or replay_cue(cue), **options}
+        if modern:
+            decision["attempt"] = cue.get("attempt", 0)
+
+        created_slot = not slot.exists()
+        if not created_slot:
             saved = json.loads(slot.read_text(encoding="utf-8"))
             if saved != decision:
                 raise ValueError("This observation already has a different decision")
@@ -211,14 +226,19 @@ def submit(run, observation, action, target="", recipient="", order="", duration
                 row["kind"] == "objective" and row.get("decision") == previous and row.get("status") == "received"
                 for row in public):
             raise BlockingIOError("The previous objective is awaiting its receipt. Retry after the next cockpit update")
-        if not slot.exists():
-            save_json(slot, decision)
         wire = [cue["run"], observation, action, target, recipient, order, decision["expires"], stop, until_radio]
         if modern:
             wire.extend([2, decision["attempt"]])
             wire.extend(f"{key}={str(options[key]).lower() if isinstance(options[key], bool) else options[key]}"
                         for key in OPTION_FIELDS if key in options)
-        atomic_write(cache(run) / "objective.txt", "\n".join(map(str, wire)) + "\n")
+        if created_slot:
+            save_json(slot, decision)
+        try:
+            atomic_write(cache(run) / "objective.txt", "\n".join(map(str, wire)) + "\n")
+        except BaseException:
+            if created_slot:
+                slot.unlink(missing_ok=True)
+            raise
     return decision
 
 
@@ -249,14 +269,13 @@ def replay_rules(directory):
 
 def assertion_window(check):
     window = check.get("within")
-    if window is not None and (type(window) not in (int, float) or not 0 <= window <= float_info.max):
+    if window is not None and (not _finite_number(window) or window < 0):
         raise ValueError(f"Assertion {check['name']!r} needs a finite, non-negative number of seconds for 'within'")
     return window
 
 
 def evaluate(checks, trace):
     results = []
-    terminal = any(r["kind"] == "debrief" for r in trace)
     for check in checks:
         window = assertion_window(check)
         start = next((i for i, r in enumerate(trace) if matches(r, check.get("after", {}))), None)
@@ -272,7 +291,7 @@ def evaluate(checks, trace):
             evidence = next((row for row in scope if matches(row, pattern)), None)
             identity = {k: pattern[k] for k in ("kind", "name", "phase") if k in pattern}
             actual = next((row for row in reversed(scope) if matches(row, identity)), None)
-            closed = terminal or any(r["time"] >= end_time for r in trace[start:])
+            closed = any(r["kind"] in {"debrief", "handoff"} or r["time"] >= end_time for r in trace[start:])
             uninspected = pattern.get("kind") == "stage" and any(r["kind"] == "uninspected_stage" for r in scope)
             if evidence or (closed and not uninspected):
                 success = (evidence is None) if forbidden else (evidence is not None)

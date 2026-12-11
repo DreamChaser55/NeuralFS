@@ -2,6 +2,7 @@
 import io
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ except ModuleNotFoundError:  # Python 3.9 and 3.10
     import tomli as tomllib
 
 from neuralfs_playtest.__main__ import main
+from neuralfs_playtest import protocol
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
 from neuralfs_playtest.runner import briefing_markers, digest, stage_assets
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
@@ -73,6 +75,68 @@ def test_partial_line_is_not_consumed(flight):
         out.write(b',"time":14,"id":2}\n')
     assert len(records(path, pos)[0]) == 1
     assert len(original) == 1
+
+
+def test_corrupt_jsonl_records_are_skipped_and_the_cursor_moves(flight):
+    path = cache(flight) / "cockpit.jsonl"
+    _, offset = records(path)
+    with path.open("ab") as out:
+        out.write(b'truncated JSON\n[]\n{"kind":"\xff"}\n{"kind":"cockpit","time":"bad","id":2}\n')
+    emit(path, {"kind": "cockpit", "time": 14, "id": 3})
+    rows, new_offset = records(path, offset)
+    assert rows == [{"kind": "cockpit", "time": 14, "id": 3}]
+    assert new_offset == path.stat().st_size
+    assert records(path, new_offset) == ([], new_offset)
+
+
+@pytest.mark.parametrize("observation", [True, False, 1.0, "1", 0])
+def test_submit_requires_an_integer_observation_id(flight, observation):
+    with pytest.raises(ValueError, match="positive integer"):
+        submit(flight, observation, "hold")
+    assert not list((flight / "decisions").glob("*.json"))
+
+
+def test_new_objective_can_follow_an_unsuccessful_publication(flight, monkeypatch):
+    original_write = protocol.atomic_write
+    wire = cache(flight) / "objective.txt"
+    wire.write_text("previous wire", encoding="utf-8")
+
+    def fail_objective(path, text):
+        if path == wire:
+            raise PermissionError("locked objective")
+        original_write(path, text)
+
+    monkeypatch.setattr(protocol, "atomic_write", fail_objective)
+    with pytest.raises(PermissionError, match="locked"):
+        submit(flight, 1, "hold")
+    assert wire.read_text(encoding="utf-8") == "previous wire"
+    assert not (flight / "decisions" / "00000001.json").exists()
+    monkeypatch.setattr(protocol, "atomic_write", original_write)
+    emit(cache(flight) / "cockpit.jsonl", {"run": "one", "time": 13, "id": 2, "kind": "cockpit", "action": "idle"})
+    assert submit(flight, 2, "jump")["id"] == 2
+
+
+def test_submit_reads_cockpit_receipts_after_acquiring_the_publish_lock(flight, monkeypatch):
+    submit(flight, 1, "hold")
+    path = cache(flight) / "cockpit.jsonl"
+    emit(path, {"run": "one", "time": 13, "id": 2, "kind": "cockpit", "action": "idle"})
+    original_lock = protocol.publish_lock
+
+    @contextmanager
+    def publish_with_receipt(directory):
+        with original_lock(directory):
+            emit(path, {"run": "one", "time": 14, "id": 3, "kind": "objective", "decision": 1,
+                        "status": "received", "action": "hold"})
+            yield
+
+    monkeypatch.setattr(protocol, "publish_lock", publish_with_receipt)
+    assert submit(flight, 2, "jump")["id"] == 2
+
+
+@pytest.mark.parametrize(("actual", "wanted"), [(True, 1), (1, True), (2, "1"), (float("inf"), 1), (1, None)])
+def test_range_matching_requires_finite_numbers(actual, wanted):
+    assert not protocol.matches({"distance": actual}, {"distance__gte": wanted})
+    assert not protocol.matches({"distance": actual}, {"distance__lte": wanted})
 
 
 def test_replay_and_idempotent_publication(flight):
@@ -146,6 +210,15 @@ def test_uninspected_stage_and_unreached_branch_are_inconclusive():
     assert evaluate([check], trace)[0]["status"] == "inconclusive"
     assert evaluate([check], [trace[0], trace[-1]])[0]["status"] == "passed"
     assert evaluate([check], [{"kind": "encounter", "time": 0}, *trace])[0]["status"] == "inconclusive"
+
+
+def test_handoff_closes_assertions_started_before_the_checkpoint():
+    check = {"name": "resume", "source": "loadout", "after": {"kind": "briefing_ready"},
+             "forbid": {"kind": "sortie_started"}}
+    briefing = {"kind": "briefing_ready", "time": 1}
+    handoff = {"kind": "handoff", "time": 2}
+    assert evaluate([check], [briefing, handoff])[0]["status"] == "passed"
+    assert evaluate([check], [handoff, {**briefing, "time": 3}])[0]["status"] == "inconclusive"
 
 
 def test_mcp_transport_and_editor_permissions(flight):
