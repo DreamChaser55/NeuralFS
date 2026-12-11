@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -11,10 +13,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
 
+import yaml
+
 from .protocol import ACTIONS, MENUS, atomic_write, cache, observe, records, save_json, submit
 from .runner import check_setup, digest, load_yaml
 
 STRING = {"type": "string"}
+logger = logging.getLogger(__name__)
 
 
 def tool(name, description, properties=None, required=()):
@@ -81,7 +86,7 @@ def evidence(run):
     result = json.loads((run / "result.json").read_text(encoding="utf-8"))
     rows, _ = records(cache(run) / "trace.jsonl")
     kinds = {"message_state", "order_issued", "assigned_order", "warp_request", "goal", "event", "departure_state",
-             "stage", "debrief", "pilot_lost", "case_timeout", "handoff", "selectable_ship", "error",
+             "stage", "debrief", "pilot_lost", "case_timeout", "handoff", "selectable_ship", "error", "radio", "objective",
              "mission_debrief", "campaign_terminal", "inspection", "warp_started", "warp_departed", "support_docked"}
     result["evidence"] = [r for r in rows if r["kind"] in kinds][-65:]
     control_kinds = ("target_readback", "primary_fire", "secondary_fire", "weapon_hit", "order_issued", "assigned_order")
@@ -94,13 +99,22 @@ def evidence(run):
         _, file = mission_file(result)
         authored = Path(file["source"])
         if authored.is_file() and digest(authored) == file["sha256"]:
-            flow = load_yaml(authored).get("mission_flow", {})
+            try:
+                data = load_yaml(authored)
+            except (OSError, UnicodeError, yaml.YAMLError) as exc:
+                result["source_excerpt_error"] = str(exc)
+                return result
+            flow = data.get("mission_flow") if isinstance(data, dict) else None
+            flow = flow if isinstance(flow, dict) else {}
             if "debriefing" in source:
-                debriefing = flow.get("debriefing") or {}
-                result["source_excerpt"] = debriefing.get("stages") or []
+                debriefing = flow.get("debriefing")
+                result["source_excerpt"] = (debriefing.get("stages") or []) if isinstance(debriefing, dict) else []
             else:
-                result["source_excerpt"] = [entry for group in ("events", "goals")
-                                            for entry in (flow.get(group) or []) if entry["name"] in source]
+                groups = (flow.get("events"), flow.get("goals"))
+                result["source_excerpt"] = [
+                    entry for entries in groups if isinstance(entries, list) for entry in entries
+                    if isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry["name"] in source
+                ]
     return result
 
 
@@ -121,15 +135,28 @@ class FlightTools:
         self.process = None
         self.trial = None
 
+    def completed_report(self):
+        path = self.run / "result.json"
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            if self.process is None or self.process.poll() is None:
+                return None
+        # A report may have been published while the process was being reaped.
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            report = {"status": "runner error",
+                      "reason": f"The playtest process exited before producing a report (code {self.process.returncode})",
+                      "launcher_log": "launcher.log"}
+            save_json(path, report)
+            return report
+
     def available(self):
         if self.run is None:
             return BEFORE
-        if self.process and self.process.poll() is not None and not (self.run / "result.json").exists():
-            self.run.mkdir(parents=True, exist_ok=True)
-            save_json(self.run / "result.json", {"status": "runner error",
-                      "reason": f"The playtest process exited before producing a report (code {self.process.returncode})"})
-        if (self.run / "result.json").exists():
-            report = json.loads((self.run / "result.json").read_text(encoding="utf-8"))
+        report = self.completed_report()
+        if report is not None:
             tools = [*BEFORE, REVIEW, SOURCE]
             if report.get("mode") != "playthrough":
                 tools.append(TRIAL)
@@ -151,15 +178,55 @@ class FlightTools:
         return run
 
     def launch(self, args, command="run"):
+        self.close()
         directory = self.root / ".neuralfs-playtests" / uuid.uuid4().hex
-        cmd = [sys.executable, "-m", "neuralfs_playtest", command, *map(str, args), "--output", str(directory)]
-        self.process = subprocess.Popen(cmd, cwd=self.root, stdin=subprocess.DEVNULL,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)
-                                    | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)),
-                     start_new_session=os.name != "nt")
+        directory.mkdir(parents=True)
+        cmd = [sys.executable, "-m", "neuralfs_playtest", command, *map(str, args),
+               "--output", str(directory), "--launcher-output"]
+        with (directory / "launcher.log").open("xb") as stderr:
+            self.process = subprocess.Popen(
+                cmd, cwd=self.root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr,
+                creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                               | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)),
+                start_new_session=os.name != "nt",
+            )
         self.run = directory
         return {"run": self.run.name}
+
+    def close(self):
+        """Stop the runner process tree owned by this connection and reap the runner."""
+        process, self.process = self.process, None
+        if process is None:
+            return
+        if process.poll() is not None:
+            process.wait()
+            return
+        if self.run is not None and (self.run / "result.json").is_file():
+            try:
+                process.wait(timeout=2)
+                return
+            except subprocess.TimeoutExpired:
+                pass
+
+        if os.name == "nt":
+            try:
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                logger.warning("Could not stop the playtest process tree. %s", exc)
+        else:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
 
     def run_candidate(self, case):
         trial = self.trial
@@ -200,6 +267,8 @@ class FlightTools:
         return response
 
     def call(self, name, args):
+        if not isinstance(args, dict):
+            raise ValueError("Tool arguments must be a JSON object")
         available = {t["name"]: t["inputSchema"] for t in self.available()}
         if name == "read_observation" and "review_run" in available:
             view = observe(self.run, args.get("after", 0)) if (self.run / "assignment.json").is_file() else {}
@@ -226,8 +295,9 @@ class FlightTools:
             self.trial = None
             return response
         if name == "attach_run":
-            self.run = self.workspace_run(args["run"])
-            self.process, self.trial = None, None
+            run = self.workspace_run(args["run"])
+            self.close()
+            self.run, self.trial = run, None
             view = self.call("read_observation", {})
             return {"run": self.run.name, **view}
         if name == "check_setup":
@@ -238,10 +308,8 @@ class FlightTools:
             while True:
                 ready = (self.run / "assignment.json").exists()
                 payload = observe(self.run, after) if ready else {"state": "starting", "cursor": 0}
-                if (self.run / "result.json").exists():
-                    return {**payload, "state": "finished", "phase": "finished"}
-                if self.process and self.process.poll() is not None:
-                    raise RuntimeError("The playtest process exited before producing a report")
+                if self.completed_report() is not None:
+                    return {**payload, "state": "finished", "phase": "finished", "available": ["review_run"]}
                 updated = payload.get("events") if args.get("events_only") else payload["cursor"] > after
                 if updated or time.monotonic() >= deadline:
                     return payload
@@ -317,50 +385,94 @@ class FlightTools:
             return {"updated": str(trial.path), "sha256": digest(trial.path)}
 
 
+
+_RPC_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+_TOOL_ERRORS = (KeyError, OSError, ValueError, RuntimeError, TypeError, yaml.YAMLError, subprocess.SubprocessError)
+
+
+def _rpc_error(request_id, code, message):
+    return {"id": request_id, "error": {"code": code, "message": message}}
+
+
+def _rpc_reply(request, api, static_catalog):
+    method, request_id = request["method"], request["id"]
+    params = request.get("params", {})
+    if not isinstance(params, dict):
+        return _rpc_error(request_id, -32602, "params must be a JSON object")
+
+    if method == "initialize":
+        version = params.get("protocolVersion")
+        result = {"protocolVersion": version if version in _RPC_VERSIONS else _RPC_VERSIONS[0],
+                  "serverInfo": {"name": "neuralfs-playtest", "version": "1.0"},
+                  "capabilities": {"tools": {"listChanged": not static_catalog}}}
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        catalog = [*BEFORE, OBS, ACT, REVIEW, SOURCE, TRIAL, ADJACENT, APPLY] if static_catalog else api.available()
+        result = {"tools": catalog}
+    elif method == "tools/call":
+        name, arguments = params.get("name"), params.get("arguments", {})
+        if not isinstance(name, str) or not isinstance(arguments, dict):
+            return _rpc_error(request_id, -32602, "Supply a tool name and an arguments object")
+        try:
+            value = api.call(name, arguments)
+            result = {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}]}
+        except _TOOL_ERRORS as exc:
+            result = {"isError": True, "content": [{"type": "text", "text": str(exc)}]}
+    else:
+        return _rpc_error(request_id, -32601, "Method not found")
+    return {"id": request_id, "result": result}
+
+
 def serve_stdio(run=None, instream=None, outstream=None, *, static_catalog=False):
-    """MCP's newline-delimited JSON-RPC transport, with no network listener."""
+    """Serve MCP over newline-delimited JSON-RPC."""
     if instream is None and hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8-sig")
-    stream, out = instream or sys.stdin, outstream or sys.stdout
+    if outstream is None and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    stream = sys.stdin if instream is None else instream
+    out = sys.stdout if outstream is None else outstream
     api = FlightTools(Path.cwd(), run or os.environ.get("NEURALFS_PLAYTEST_RUN"))
-    versions = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+
     def write(value):
         out.write(json.dumps({"jsonrpc": "2.0", **value}, ensure_ascii=True) + "\n")
         out.flush()
+
     prior = None
-    for line in stream:
-        request = {}
-        try:
-            request = json.loads(line)
-            method = request["method"]
+    try:
+        for line in stream:
+            if not line.strip():
+                continue
+            try:
+                request = json.loads(line)
+            except (ValueError, RecursionError):
+                write(_rpc_error(None, -32700, "Invalid JSON"))
+                continue
+
+            request_id = request.get("id") if isinstance(request, dict) else None
+            valid_id = request_id is None or type(request_id) in (str, int)
+            if (not valid_id or not isinstance(request, dict) or request.get("jsonrpc") != "2.0"
+                    or not isinstance(request.get("method"), str)):
+                write(_rpc_error(request_id if valid_id else None, -32600, "Invalid JSON-RPC request"))
+                continue
             if "id" not in request:
                 continue
-            params = request.get("params", {})
-            if method == "initialize":
-                version = params.get("protocolVersion")
-                answer = {"protocolVersion": version if version in versions else versions[0],
-                          "serverInfo": {"name": "neuralfs-playtest", "version": "1.0"},
-                          "capabilities": {"tools": {"listChanged": not static_catalog}}}
-            elif method == "ping":
-                answer = {}
-            elif method == "tools/list":
-                catalog = [*BEFORE, OBS, ACT, REVIEW, SOURCE, TRIAL, ADJACENT, APPLY] if static_catalog else api.available()
-                answer = {"tools": catalog}
-            elif method == "tools/call":
+            try:
+                reply = _rpc_reply(request, api, static_catalog)
+            except Exception:
+                logger.exception("Could not process the playtest request")
+                reply = _rpc_error(request_id, -32603, "Playtest server error")
+            write(reply)
+
+            if not static_catalog:
                 try:
-                    value = api.call(params["name"], params.get("arguments", {}))
-                    answer = {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}]}
-                except (KeyError, OSError, ValueError, RuntimeError, TypeError) as exc:
-                    answer = {"isError": True, "content": [{"type": "text", "text": str(exc)}]}
-            else:
-                write({"id": request["id"], "error": {"code": -32601, "message": "Method not found"}})
-                continue
-            write({"id": request["id"], "result": answer})
-            current = tuple(t["name"] for t in api.available())
-            if not static_catalog and prior is not None and current != prior:
-                write({"method": "notifications/tools/list_changed"})
-            prior = current
-        except (ValueError, KeyError, TypeError):
-            write({"id": request.get("id") if isinstance(request, dict) else None,
-                   "error": {"code": -32600, "message": "Invalid JSON-RPC request"}})
+                    current = tuple(t["name"] for t in api.available())
+                except Exception:
+                    logger.exception("Could not update the playtest tool catalog")
+                    continue
+                if prior is not None and current != prior:
+                    write({"method": "notifications/tools/list_changed"})
+                prior = current
+    finally:
+        api.close()
     return 0

@@ -24,7 +24,7 @@ neuralfs-playtest tools --run .neuralfs-playtests/RUN
 neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --resume-run .neuralfs-playtests/RUN
 ```
 
-In the editor, call `attach_run` with the run directory name to reconnect to a running game. Use the last observation cursor with `read_observation` to catch up on radio and receipts. Reconnect uses the live process. Resume copies the isolated pilot from the most recent verified checkpoint into a new run directory and validates the source and converted mission revisions. The report lists each attempt, successful primary debrief, actual handoff and any checkpoint used.
+In the editor, call `attach_run` with the run directory name to connect to a game started in a terminal. Use the last observation cursor with `read_observation` to catch up on radio and receipts. An MCP connection stops its own flights when it closes. Each of those runs stores launcher diagnostics in `launcher.log`. Resume copies the isolated pilot from the most recent verified checkpoint into a new run directory and validates the source and converted mission revisions. The report lists each attempt, native debrief, actual handoff and any checkpoint used.
 
 ## Repeat a case from the terminal
 

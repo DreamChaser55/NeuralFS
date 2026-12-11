@@ -396,12 +396,18 @@ def run_case(opts):
     playthrough = getattr(opts, "command", None) == "playthrough"
     run_id = uuid.uuid4().hex
     run = Path(opts.output or Path(".neuralfs-playtests") / run_id).resolve()
-    run.mkdir(parents=True, exist_ok=False)
+    if getattr(opts, "launcher_output", False):
+        if not (run / "launcher.log").is_file() or {path.name for path in run.iterdir()} != {"launcher.log"}:
+            raise ValueError("The launcher output directory must contain only launcher.log")
+    else:
+        run.mkdir(parents=True, exist_ok=False)
     print(f"Run directory: {run}", flush=True)
     policy = "replay" if opts.replay else opts.policy
     report = {"run": run_id, "case": opts.case, "policy": policy, "profile": opts.profile,
               "status": "runner error", "trace": "nfsplaytest/data/cache/trace.jsonl",
               "native_log": "data/fs2_open.log", "process_log": "process.log"}
+    if getattr(opts, "launcher_output", False):
+        report["launcher_log"] = "launcher.log"
     if playthrough:
         report["mode"] = "playthrough"
     campaign = None

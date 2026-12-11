@@ -4,6 +4,7 @@ import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import pytest
 import yaml
@@ -14,7 +15,7 @@ except ModuleNotFoundError:  # Python 3.9 and 3.10
     import tomli as tomllib
 
 from neuralfs_playtest.__main__ import main
-from neuralfs_playtest import protocol
+from neuralfs_playtest import protocol, tools
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
 from neuralfs_playtest.runner import briefing_markers, digest, stage_assets
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
@@ -243,6 +244,65 @@ def test_mcp_transport_and_editor_permissions(flight):
     assert stable[3]["isError"]
     zoo = json.loads((ROOT / ".roo/mcp.json").read_text(encoding="utf-8"))
     assert "--static-catalog" in zoo["mcpServers"]["neuralfs"]["args"]
+
+
+def test_stdio_returns_one_error_per_malformed_request_then_accepts_ping(flight):
+    requests = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": None},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+         "params": {"name": "read_observation", "arguments": None}},
+        {"jsonrpc": "2.0", "id": 3, "method": "ping"},
+    ]
+    stdin = io.StringIO("\n{ malformed json\n" + "\n".join(map(json.dumps, requests)) + "\n")
+    output = io.StringIO()
+    serve_stdio(flight, stdin, output)
+    parse_error, bad_params, bad_args, ping = map(json.loads, output.getvalue().splitlines())
+    assert (parse_error["id"], parse_error["error"]["code"]) == (None, -32700)
+    assert (bad_params["id"], bad_params["error"]["code"]) == (1, -32602)
+    assert (bad_args["id"], bad_args["error"]["code"]) == (2, -32602)
+    assert ping["id"] == 3 and ping["result"] == {}
+
+
+def test_catalog_failure_cannot_send_a_second_response(monkeypatch):
+    api = Mock()
+    api.available.side_effect = ValueError("unreadable report")
+    monkeypatch.setattr(tools, "FlightTools", Mock(return_value=api))
+    stdin = io.StringIO('{"jsonrpc":"2.0","id":9,"method":"ping"}\n')
+    output = io.StringIO()
+    serve_stdio(instream=stdin, outstream=output)
+    assert list(map(json.loads, output.getvalue().splitlines())) == [{"jsonrpc": "2.0", "id": 9, "result": {}}]
+    api.close.assert_called_once()
+
+
+def test_stdio_eof_terminates_and_reaps_the_owned_process(monkeypatch, tmp_path):
+    api = FlightTools(tmp_path)
+    process = Mock(pid=321)
+    process.poll.return_value = None
+    api.process = process
+    monkeypatch.setattr(tools, "FlightTools", Mock(return_value=api))
+    if os.name == "nt":
+        with patch.object(tools.subprocess, "run") as terminate:
+            serve_stdio(instream=io.StringIO(), outstream=io.StringIO())
+        assert terminate.call_args.args[0] == ["taskkill", "/PID", "321", "/T", "/F"]
+    else:
+        with patch.object(tools.os, "killpg") as terminate:
+            serve_stdio(instream=io.StringIO(), outstream=io.StringIO())
+        terminate.assert_called_once_with(321, tools.signal.SIGKILL)
+    process.wait.assert_called_once_with(timeout=5)
+
+
+def test_read_observation_keeps_report_published_as_the_launcher_exits(flight):
+    api = FlightTools(flight, flight)
+    process = Mock(returncode=0)
+
+    def finish():
+        save_json(flight / "result.json", {"status": "passed", "proof": "verified"})
+        return 0
+
+    process.poll.side_effect = finish
+    api.process = process
+    assert api.call("read_observation", {})["phase"] == "finished"
+    assert json.loads((flight / "result.json").read_text(encoding="utf-8"))["proof"] == "verified"
     config = json.loads((ROOT / "opencode.json").read_text(encoding="utf-8"))
     role = config["agent"]["runtime-playtesting-agent"]
     assert role["permission"]["*"] == "deny"
@@ -364,12 +424,26 @@ cases:
 
 
 @pytest.mark.parametrize("failed_source", ["mission_flow.debriefing", "mission_flow.events"])
-def test_review_handles_null_mission_sections(flight, failed_source):
+@pytest.mark.parametrize("data", ["mission_flow: null", "mission_flow: {debriefing: null, events: null, goals: null}"])
+def test_review_handles_null_mission_sections(flight, failed_source, data):
     source = flight / "mission.fsif"
-    source.write_text("mission_flow: {debriefing: null, events: null, goals: null}\n", encoding="utf-8")
+    source.write_text(data + "\n", encoding="utf-8")
     save_json(flight / "result.json", {"first_unmet": {"source": failed_source},
                                       "files": {source.name: {"source": str(source), "sha256": digest(source)}}})
     assert evidence(flight)["source_excerpt"] == []
+
+
+def test_review_preserves_report_and_cockpit_evidence_if_source_yaml_is_invalid(flight):
+    source = flight / "mission.fsif"
+    source.write_text("mission_flow: [unclosed\n", encoding="utf-8")
+    save_json(flight / "result.json", {"status": "mission assertion failed", "first_unmet": {"source": "events.Gate"},
+                                      "files": {source.name: {"source": str(source), "sha256": digest(source)}}})
+    for kind in ("radio", "objective"):
+        emit(cache(flight) / "trace.jsonl", {"kind": kind, "time": 12})
+    review = evidence(flight)
+    assert review["status"] == "mission assertion failed"
+    assert review["source_excerpt_error"]
+    assert [row["kind"] for row in review["evidence"]] == ["radio", "objective"]
 
 
 def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monkeypatch):
@@ -390,13 +464,14 @@ def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monk
     calls = []
     def fake_launch(cmd, **kwargs):
         calls.append(cmd)
-        Path(cmd[cmd.index("--output") + 1]).mkdir(parents=True)
+        kwargs["stderr"].write(b"launcher output")
     monkeypatch.setattr("neuralfs_playtest.tools.subprocess.Popen", fake_launch)
     api = FlightTools(tmp_path, base)
     read = api.call("read_source", {"source": "mission", "find": "events", "count": 2})
     assert read["line"] == 2 and read["text"] == "  events: []\n  goals: []"
     assert api.call("read_observation", {})["state"] == "finished"
     api.call("test_repair", {"old": read["text"], "new": "  events: []\n  goals: [Return]"})
+    assert (api.run / "launcher.log").read_bytes() == b"launcher output"
     assert calls[-1][calls[-1].index("--replay") + 1] == str(base)
     assert calls[-1][calls[-1].index("--scenario") + 1] == str(snapshot)
     assert source.read_bytes() == original

@@ -4,7 +4,7 @@ Start a fresh flight with the mission path and case the user specified. Read the
 
 Submit an objective with the ID of the observation that prompted it, a mission-time duration and a short description of when to stop. Use the spelling of a marker on the briefing chart or an escort label shown in the cockpit. `approach` and `withdraw` fly to a charted marker. `escort` follows a displayed escort. `engage` acquires a hostile through the targeting controls and uses the armed banks when aligned and in range. `order` opens the comm menu. Supply the ship label or `first available` and the order as it appears on the menu. `hold` reduces throttle and `jump` requests normal warp.
 
-For an FCIF playthrough, call `start_campaign`, then read the briefing and wait for `launch_ready`. Submit `launch` using the `briefing_id`. Each native debrief leads to the next briefing, a retry, or the campaign ending. If the MCP connection closes, call `attach_run` with the run directory name and continue from your last cursor. Use the new briefing or cockpit observation IDs after each sortie.
+For an FCIF playthrough, call `start_campaign`, then read the briefing and wait for `launch_ready`. Submit `launch` using the `briefing_id`. Each native debrief leads to the next briefing, a retry, or the campaign ending. Use the new briefing or cockpit observation IDs after each sortie. Closing the MCP connection stops the flights it launched. To connect to a flight already running in a terminal, call `attach_run` with its run directory name and continue from your last cursor.
 
 | Action | Options and feedback |
 | --- | --- |

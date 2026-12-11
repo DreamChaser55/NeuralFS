@@ -18,6 +18,7 @@ def engine_options(parser):
 def flight_options(parser, timeout):
     engine_options(parser)
     parser.add_argument("--output", help="New run directory, defaults to .neuralfs-playtests/<run ID>")
+    parser.add_argument("--launcher-output", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--timeout", type=int, default=timeout, help="Wall-clock deadline in seconds")
     parser.add_argument("--stall-timeout", type=int, default=75)
     parser.add_argument("--speed", type=int, choices=(1, 2, 4), default=1, help="In-game time compression")
