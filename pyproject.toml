@@ -23,6 +23,8 @@ dev = [
 
 [project.scripts]
 fsif-convert = "FSIF_to_FS2_Converter.fsif_to_fs2:main"
+fcif-convert = "FCIF_to_FC2_Converter.fcif_to_fc2:main"
+fiction-validate = "Fiction_Viewer_Validator.fiction_viewer_validator:main"
 neuralfs-playtest = "neuralfs_playtest.__main__:main"
 
 [tool.setuptools]
@@ -42,4 +44,4 @@ neuralfs_playtest = ["pilot.lua"]
 
 [tool.pytest.ini_options]
 testpaths = ["FSIF_to_FS2_Converter", "FCIF_to_FC2_Converter", "Fiction_Viewer_Validator", "common", "tests"]
-norecursedirs = [".git", ".venv", "__pycache__", "*.egg-info", "build", "dist"]
+norecursedirs = [".git", ".venv", ".neuralfs-playtests", "__pycache__", "*.egg-info", "build", "dist"]

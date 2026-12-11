@@ -1,6 +1,6 @@
-from typing import Union, List, Optional
+from typing import Annotated, List, Optional, Union
+
 from pydantic import AfterValidator
-from typing_extensions import Annotated
 
 def find_non_ascii_characters(value: Union[str, bytes]) -> Optional[str]:
     """
