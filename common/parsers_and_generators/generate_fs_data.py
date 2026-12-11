@@ -2,6 +2,11 @@ import re
 from pathlib import Path
 from typing import Set, Dict, List
 
+if __package__:
+    from .parse_tables import FIGHTER_BOMBER_FLAGS, read_ship_specs
+else:
+    from parse_tables import FIGHTER_BOMBER_FLAGS, read_ship_specs
+
 # Paths
 # This script is located in common/parsers_and_generators/
 # Root is ../../
@@ -10,6 +15,21 @@ DOC_DIR = ROOT_DIR / "Documentation"
 FSO_DOC_DIR = DOC_DIR / "FSO and fs2 format"
 # Output to common/fs_data.py
 OUTPUT_FILE = Path(__file__).resolve().parent.parent.parent / "common" / "fs_data.py"
+
+# These models serve a different mission-design role from their engine type.
+# For example, the Amazon has fighter targeting behavior and a training loadout.
+MODEL_ROLES = {
+    "drone01.pof": "training drone",
+    "drone02.pof": "training drone",
+    "dronev1.pof": "training drone",
+    "probe-terran.pof": "probe",
+    "vprobe-low.pof": "probe",
+    "science01.pof": "science vessel",
+}
+ROLE_FLAGS = (
+    "drydock", "sentrygun", "navbuoy", "escapepod", "repair_rearm", "cargo",
+    "transport", "freighter", "cruiser", "capital", "fighter", "bomber",
+)
 
 def parse_tokens_reference():
     """Parses FSO_Tokens_Reference.md for various lists."""
@@ -247,26 +267,6 @@ def parse_voices(doc_dir: Path, provider_folder: str) -> Set[str]:
                 
     return voices
 
-def parse_secondary_capacities() -> Dict[str, List[int]]:
-    path = ROOT_DIR / "FSIF_to_FS2_Converter" / "secondary_bank_capacities.md"
-    capacities = {}
-    
-    if not path.exists():
-        print(f"[Warning] Secondary capacities file not found: {path}")
-        return capacities
-        
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line.startswith("- "):
-            parts = line[2:].split(":")
-            if len(parts) == 2:
-                ship = parts[0].strip()
-                caps_str = parts[1].strip()
-                if caps_str.startswith("[") and caps_str.endswith("]"):
-                    caps = [int(x.strip()) for x in caps_str[1:-1].split(",") if x.strip().isdigit()]
-                    capacities[ship] = caps
-    return capacities
-
 def parse_weapon_sizes() -> Dict[str, float]:
     path = ROOT_DIR / "FSIF_to_FS2_Converter" / "secondary_weapon_sizes.md"
     sizes = {}
@@ -287,40 +287,6 @@ def parse_weapon_sizes() -> Dict[str, float]:
                 except ValueError:
                     pass
     return sizes
-
-def parse_hardpoints() -> Dict[str, Dict[str, int]]:
-    path = FSO_DOC_DIR / "fighter_bomber_hardpoints.md"
-    hardpoints = {}
-    current_ship = None
-    
-    if not path.exists():
-        print(f"[Warning] Hardpoints file not found: {path}")
-        return hardpoints
-        
-    content = path.read_text(encoding="utf-8")
-    lines = content.splitlines()
-    
-    for line in lines:
-        line = line.strip()
-        if not line: continue
-        
-        if line.startswith("## "):
-            current_ship = line[3:].strip()
-            hardpoints[current_ship] = {"primary": 0, "secondary": 0}
-        elif current_ship and line.startswith("- Primary:"):
-            try:
-                count = int(line.split(":")[1].strip())
-                hardpoints[current_ship]["primary"] = count
-            except ValueError:
-                print(f"[Warning] Invalid primary count for {current_ship}: {line}")
-        elif current_ship and line.startswith("- Secondary:"):
-            try:
-                count = int(line.split(":")[1].strip())
-                hardpoints[current_ship]["secondary"] = count
-            except ValueError:
-                print(f"[Warning] Invalid secondary count for {current_ship}: {line}")
-                
-    return hardpoints
 
 def parse_ship_bounding_boxes() -> Dict[str, Dict[str, List[float]]]:
     path = FSO_DOC_DIR / "ship_bounding_boxes.md"
@@ -369,6 +335,47 @@ def fmt_set(values):
     return "{" + ", ".join(repr(value) for value in sorted(values)) + "}" if values else "set()"
 
 
+def write_ship_metadata(output, specs, docks, subs, bounds):
+    output.write("# Ship class properties from ship_tables.txt and its POF model references.\n")
+    output.write("SHIP_CLASS_METADATA = {\n")
+    for name, spec in sorted(specs.items()):
+        flags = spec["flags"]
+        role = MODEL_ROLES.get(spec["model"]) or next((flag for flag in ROLE_FLAGS if flag in flags), "other")
+        # Ship properties are always present. Model details are present where documented.
+        output.write(f"    {name!r}: {{\n")
+        output.write(f"        'role': {role!r}, 'playable': {'player_ship' in flags}, ")
+        output.write(f"'fighter_bomber': {bool(FIGHTER_BOMBER_FLAGS & flags)},\n")
+        output.write(f"        'hardpoints': {spec['hardpoints']!r}, ")
+        output.write(f"'secondary_capacities': {spec['secondary_capacities']!r},\n")
+        if name in bounds:
+            output.write(f"        'bounding_box': {bounds[name]!r},\n")
+        if docks.get(name):
+            output.write(f"        'dockpoints': {fmt_set(docks[name])},\n")
+        if subs.get(name):
+            output.write(f"        'subsystems': {fmt_set(subs[name])},\n")
+        output.write("    },\n")
+    output.write("}\n\n")
+    output.write("# Lookups shared by the converters and validators.\n")
+    for constant, field in (("ALLOWED_DOCKPOINTS", "dockpoints"), ("ALLOWED_SUBSYSTEMS", "subsystems"),
+                            ("SHIP_SBANK_CAPACITIES", "secondary_capacities"), ("SHIP_BOUNDING_BOXES", "bounding_box")):
+        eligibility = f"data.get({field!r})"
+        if field == "secondary_capacities":
+            eligibility += " is not None and data['fighter_bomber']"
+        output.write(f"{constant} = {{\n")
+        output.write(f"    name: data[{field!r}] for name, data in SHIP_CLASS_METADATA.items()\n")
+        output.write(f"    if {eligibility}\n}}\n")
+    model_only = {name: box for name, box in sorted(bounds.items()) if name not in specs}
+    if model_only:
+        output.write("# Geometry for mission objects with no ship-table entry.\n")
+        output.write(f"SHIP_BOUNDING_BOXES.update({model_only!r})\n")
+    output.write("\n")
+    output.write("FIGHTER_BOMBER_CLASSES = {name for name, data in SHIP_CLASS_METADATA.items() if data['fighter_bomber']}\n")
+    output.write("NUM_OF_HARDPOINTS = {name: SHIP_CLASS_METADATA[name]['hardpoints'] for name in sorted(FIGHTER_BOMBER_CLASSES)}\n")
+    output.write("SHIP_CLASSES_WITH_FIGHTERBAY = {\n")
+    output.write("    ship_class for ship_class, subsystems in ALLOWED_SUBSYSTEMS.items()\n")
+    output.write("    if any('fighterbay' in name.casefold() for name in subsystems)\n}\n\n")
+
+
 def generate_file():
     print("Parsing documentation...")
     tokens = parse_tokens_reference()
@@ -380,8 +387,9 @@ def generate_file():
     voices_elevenlabs = parse_voices(DOC_DIR, 'ElevenLabs TTS')
     voices_inworld = parse_voices(DOC_DIR, 'Inworld TTS')
     
-    hardpoints = parse_hardpoints()
-    sbank_capacities = parse_secondary_capacities()
+    ship_specs = read_ship_specs(ROOT_DIR / "FSIF_to_FS2_Converter" / "ship_tables.txt")
+    if missing := ships - ship_specs.keys():
+        raise ValueError(f"No ship-table metadata for {', '.join(sorted(missing))}")
     weapon_sizes = parse_weapon_sizes()
     bounding_boxes = parse_ship_bounding_boxes()
     
@@ -391,7 +399,7 @@ def generate_file():
     
     print(f"Found {len(ships)} ships, {len(subs)} subsystem entries, "
           f"{len(voices_google)} Google voices, {len(voices_elevenlabs)} ElevenLabs voices, "
-          f"{len(voices_inworld)} Inworld voices, {len(hardpoints)} hardpoint definitions.")
+          f"{len(voices_inworld)} Inworld voices, {len(ship_specs)} ship-table entries.")
     
     # Write file
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
@@ -460,69 +468,20 @@ def generate_file():
         f.write("# Object types used by SEXPs such as is-ship-type.\n")
         f.write(f"ALLOWED_SHIP_TYPES = {fmt_set(tokens['ship_types'])}\n\n")
         
-        # Dockpoints
-        f.write("# --- 2. Dockpoints (Mapping Class -> Set of Points) ---\n")
-        f.write("ALLOWED_DOCKPOINTS = {\n")
-        for ship, pts in sorted(docks.items()):
-            if pts:
-                f.write(f"    {ship!r}: {fmt_set(pts)},\n")
-        f.write("}\n\n")
-        
-        # Subsystems
-        f.write("# --- 3. Subsystems (Mapping Class -> Set of Subsystems) ---\n")
-        f.write("# Note: \"Pilot\" is virtual and always allowed, handled separately in logic.\n")
-        f.write("# Only listing critical subsystems typically targeted by SEXPs.\n")
-        f.write("ALLOWED_SUBSYSTEMS = {\n")
-        for ship, sub_set in sorted(subs.items()):
-            if sub_set:
-                f.write(f"    {ship!r}: {fmt_set(sub_set)},\n")
-        f.write("}\n\n")
-        f.write("SHIP_CLASSES_WITH_FIGHTERBAY = {\n")
-        f.write("    ship_class for ship_class, subsystems in ALLOWED_SUBSYSTEMS.items()\n")
-        f.write('    if any("fighterbay" in name.casefold() for name in subsystems)\n')
-        f.write("}\n\n")
-        
+        write_ship_metadata(f, ship_specs, docks, subs, bounding_boxes)
+
         # Voices
         f.write("# --- 5. Voices ---\n")
         f.write(f"ALLOWED_VOICES_GOOGLE = {fmt_set(voices_google)}\n")
         f.write(f"ALLOWED_VOICES_ELEVENLABS = {fmt_set(voices_elevenlabs)}\n")
         f.write(f"ALLOWED_VOICES_INWORLD = {fmt_set(voices_inworld)}\n\n")
         
-        # Fighter/Bomber classes and hardpoints
-        f.write("# --- 6. Fighter/Bomber Classes ---\n")
-        f.write("# Set of ship classes flagged as fighters or bombers.\n")
-        f.write("# Source: fighter_bomber_hardpoints.md, generated from ship table flags.\n")
-        f.write(f"FIGHTER_BOMBER_CLASSES = {fmt_set(set(hardpoints.keys()))}\n\n")
-
-        f.write("# --- 7. Hardpoints ---\n")
-        f.write("# Mapping Class -> {'primary': N, 'secondary': M}\n")
-        f.write("NUM_OF_HARDPOINTS = {\n")
-        for ship, hp in sorted(hardpoints.items()):
-            f.write(f"    {ship!r}: {hp},\n")
-        f.write("}\n\n")
-
-        # Secondary Bank Capacities
-        f.write("# --- 8. Secondary Bank Capacities ---\n")
-        f.write("# Mapping Class -> [cap1, cap2, ...]\n")
-        f.write("SHIP_SBANK_CAPACITIES = {\n")
-        for ship, caps in sorted(sbank_capacities.items()):
-            f.write(f"    {ship!r}: {caps},\n")
-        f.write("}\n\n")
-
         # Secondary Weapon Sizes
         f.write("# --- 9. Secondary Weapon Sizes ---\n")
         f.write("# Mapping Weapon -> float\n")
         f.write("WEAPON_CARGO_SIZES = {\n")
         for weapon, size in sorted(weapon_sizes.items()):
             f.write(f"    {weapon!r}: {size},\n")
-        f.write("}\n\n")
-
-        # Ship Bounding Boxes
-        f.write("# --- 10. Ship Bounding Boxes ---\n")
-        f.write("# Mapping Class -> {'min': [x, y, z], 'max': [x, y, z]}\n")
-        f.write("SHIP_BOUNDING_BOXES = {\n")
-        for ship, box in sorted(bounding_boxes.items()):
-            f.write(f"    {ship!r}: {box},\n")
         f.write("}\n\n")
 
         # Player Wing Names

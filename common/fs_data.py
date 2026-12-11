@@ -63,239 +63,665 @@ ALLOWED_SHIP_CLASSES = {'GTB Athena', 'GTB Medusa', 'GTB Ursa', 'GTB Zeus', 'GTC
 # Object types used by SEXPs such as is-ship-type.
 ALLOWED_SHIP_TYPES = {'AWACS', 'Bomber', 'Capital', 'Cargo', 'Corvette', 'Cruiser', 'Drydock', 'Escape Pod', 'Fighter', 'Fighter/Bomber', 'Freighter', 'Gas Miner', 'Knossos Device', 'Navbuoy', 'Sentry Gun', 'Super Cap', 'Support', 'Transport'}
 
-# --- 2. Dockpoints (Mapping Class -> Set of Points) ---
+# Ship class properties from ship_tables.txt and its POF model references.
+SHIP_CLASS_METADATA = {
+    'Asteroid': {
+        'role': 'navbuoy', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTB Athena': {
+        'role': 'bomber', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 2}, 'secondary_capacities': [80, 80],
+        'bounding_box': {'min': [-8.6, -2.6, -15.0], 'max': [8.6, 4.6, 8.5]},
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communications', 'engine 1', 'engine 2', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTB Medusa': {
+        'role': 'bomber', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 3}, 'secondary_capacities': [40, 80, 80],
+        'dockpoints': {'bomber dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'turret01a', 'weapons'},
+    },
+    'GTB Ursa': {
+        'role': 'bomber', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 3}, 'secondary_capacities': [80, 80, 80],
+        'dockpoints': {'bomber dock'},
+        'subsystems': {'b05-turreta', 'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTB Zeus': {
+        'role': 'bomber', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 3}, 'secondary_capacities': [40, 40, 40],
+        'dockpoints': {'bomber dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTC Fenris': {
+        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-35.1, -99.8, -115.5], 'max': [35.2, 79.5, 132.4]},
+        'dockpoints': {'Docking bay 1', 'Docking bay 2'},
+        'subsystems': {'communication', 'engine', 'navigation', 'radar01a-dish', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09a-01-main', 'weapons'},
+    },
+    'GTC Leviathan': {
+        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-35.1, -99.8, -115.5], 'max': [35.2, 79.5, 132.4]},
+        'dockpoints': {'Docking bay 1', 'Docking bay 2'},
+        'subsystems': {'communication', 'engine', 'navigation', 'radar01a-dish', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09a-01-main', 'weapons'},
+    },
+    'GTD Hades': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-609.7, -836.8, -1691.8], 'max': [609.7, 893.1, 1691.8]},
+        'dockpoints': {'topside docking'},
+        'subsystems': {'Enginesdownright', 'communication', 'engines', 'enginesdownleft', 'enginesupleft', 'enginesupright', 'fighterbay', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03a', 'turret04a', 'turret05a', 'turret06a', 'turret07a', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21', 'turret22', 'weapons'},
+    },
+    'GTD Hades#scan': {
+        'role': 'other', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Hades#scancapital': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-249.9, -362.6, -819.9], 'max': [357.2, 372.2, 1194.2]},
+        'dockpoints': {'front docking bay'},
+        'subsystems': {'RadarDish01', 'RadarDish02', 'RadarDish03', 'communication', 'engines', 'fighterbay', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03a', 'turret04a', 'turret05a', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'weapons'},
+    },
+    'GTD Orion#Amadeus': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Bastion': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Eisenhower': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Galatea': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Goliath': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Intrepid': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Krios': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Legion': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Minnow': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Myrmidon': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Orion': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Repulse': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTD Orion#Soyakaze': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTDr Amazon': {
+        'role': 'training drone', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'blahblah'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTDr Amazon Advanced': {
+        'role': 'training drone', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'bridge dock', 'cargo dockpoint'},
+        'subsystems': {'communication', 'engine', 'sensors', 'weapons'},
+    },
+    'GTEP Hermes': {
+        'role': 'escapepod', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'blahblah'},
+        'subsystems': {'engine'},
+    },
+    'GTF Angel': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 1}, 'secondary_capacities': [40],
+        'dockpoints': {'fighter dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTF Apollo': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 2}, 'secondary_capacities': [40, 40],
+        'bounding_box': {'min': [-7.5, -2.7, -9.4], 'max': [7.5, 4.1, 12.0]},
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTF Hercules': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 2}, 'secondary_capacities': [60, 60],
+        'dockpoints': {'fighter dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTF Loki': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [20],
+        'dockpoints': {'fighter dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTF Loki#stealth': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [20],
+    },
+    'GTF Ulysses': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [40],
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communication', 'engines', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTF Valkyrie': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [60],
+        'dockpoints': {'fighter dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'GTFr Chronos': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-24.2, -6.6, -92.0], 'max': [24.2, 35.6, 67.5]},
+        'dockpoints': {'bridge dock', 'cargo dockpoint', 'topside dock'},
+        'subsystems': {'bridge', 'communication', 'engine 1', 'engine 2', 'engine 3', 'navigation', 'sensors', 'turreta', 'weapons'},
+    },
+    'GTFr Chronos#medical': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTFr Poseidon': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock', 'standard dockpoint'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'weapons'},
+    },
+    'GTI Arcadia': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-1299.8, -996.2, -917.0], 'max': [1402.0, 942.1, 924.3]},
+        'dockpoints': {'Bigship docking', 'topside docking'},
+        'subsystems': {'RadarDish01', 'communication', 'fighterbay', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21', 'turret22', 'turret23', 'turret24', 'weapons'},
+    },
+    'GTI Polaris Extension': {
+        'role': 'drydock', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTI Polaris Pylon': {
+        'role': 'drydock', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTS Centaur': {
+        'role': 'repair_rearm', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-3.7, -5.6, -12.6], 'max': [3.7, 6.2, 11.8]},
+        'dockpoints': {'lower ring', 'upper ring'},
+        'subsystems': {'communication', 'engines', 'sensors'},
+    },
+    'GTS Centaur#Charon': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTSC Faustus': {
+        'role': 'science vessel', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-64.3, -64.5, -74.9], 'max': [62.3, 62.8, 86.3]},
+        'dockpoints': {'port docking', 'starboard docking'},
+        'subsystems': {'communication', 'engine', 'navigation', 'science01a-solar1', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'weapons'},
+    },
+    'GTSC Faustus#bigblast': {
+        'role': 'science vessel', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTSC Faustus#medical': {
+        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTSG Cerberus': {
+        'role': 'sentrygun', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'subsystems': {'turret01a', 'turret02a'},
+    },
+    'GTSG Watchdog': {
+        'role': 'sentrygun', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'subsystems': {'turret01a', 'turret02a'},
+    },
+    'GTT Elysium': {
+        'role': 'transport', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-9.1, -14.0, -16.3], 'max': [9.1, 17.0, 10.4]},
+        'dockpoints': {'topside docking'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'weapons'},
+    },
+    'GTT Elysium#medical': {
+        'role': 'transport', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'GTT Hunter': {
+        'role': 'transport', 'playable': True, 'fighter_bomber': False,
+        'hardpoints': {'primary': 2, 'secondary': 3}, 'secondary_capacities': [10, 20, 20],
+        'dockpoints': {'left dock', 'rearming dock', 'right dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
+    },
+    'Karnak Reactor': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'Karnak Reactor#cargo': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'PVB Amun': {
+        'role': 'bomber', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 3}, 'secondary_capacities': [60, 60, 80],
+        'bounding_box': {'min': [-9.5, -5.2, -17.5], 'max': [9.5, 5.2, 14.9]},
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
+    },
+    'PVB Osiris': {
+        'role': 'bomber', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 3}, 'secondary_capacities': [40, 40, 20],
+        'dockpoints': {'dock_1', 'dock_2'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
+    },
+    'PVB Sekhmet': {
+        'role': 'bomber', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 3}, 'secondary_capacities': [60, 60, 80],
+        'dockpoints': {'Fighter Dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'PVC Aten': {
+        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-60.2, -25.9, -123.0], 'max': [60.2, 35.0, 106.9]},
+        'dockpoints': {'main dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03', 'turret04', 'turret05', 'turret06', 'weapons'},
+    },
+    'PVD Typhon': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-504.0, -263.4, -1086.5], 'max': [504.0, 269.1, 1065.9]},
+        'dockpoints': {'topside dock'},
+        'subsystems': {'communication', 'engine', 'fighterbay 1', 'fighterbay 2', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'weapons'},
+    },
+    'PVDr Jackal': {
+        'role': 'training drone', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'Rearm Dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'PVEP Ra': {
+        'role': 'escapepod', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'blahblah'},
+        'subsystems': {'engine'},
+    },
+    'PVF Anubis': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 1}, 'secondary_capacities': [60],
+        'dockpoints': {'Reload'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'PVF Horus': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 2}, 'secondary_capacities': [40, 40],
+        'dockpoints': {'Rearming Dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'PVF Seth': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 2}, 'secondary_capacities': [40, 80],
+        'dockpoints': {'Rearming dock'},
+        'subsystems': {'communications', 'engine 1', 'navigation', 'sensors', 'weapons'},
+    },
+    'PVF Thoth': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 1}, 'secondary_capacities': [80],
+        'dockpoints': {'blahblah'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'PVF Ulysses': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [40],
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communication', 'engines', 'navigation', 'sensors', 'weapons'},
+    },
+    'PVFr Bast': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-5.7, -5.7, -21.5], 'max': [5.7, 5.7, 14.9]},
+        'dockpoints': {'cargo dock', 'dock_1'},
+        'subsystems': {'communication', 'engines', 'navigation', 'sensors'},
+    },
+    "PVFr Ma'at": {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'bridge dock', 'cargo dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'weapons'},
+    },
+    'PVFr Satis': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-24.8, -18.7, -57.3], 'max': [24.8, 11.4, 39.8]},
+        'dockpoints': {'docking point'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01-main', 'turret02', 'turret03', 'turret04', 'turret05', 'weapons'},
+    },
+    'PVI Karnak': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-2090.2, -1395.7, -2632.1], 'max': [3006.2, 1395.7, 2636.6]},
+        'dockpoints': {'dock-bottom1', 'dock-bottom2', 'dock-bottom3', 'dock-top1', 'dock-top2', 'dock-top3'},
+        'subsystems': {'Door-in1', 'Door-in2', 'Door-in3', 'Door-out1', 'Door-out2', 'Door-out3', 'bridge', 'communications', 'fighterbay01', 'fighterbay02', 'fighterbay03', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21', 'turret22', 'turret23', 'turret24', 'turret25', 'turret26', 'turret27', 'turret28', 'turret29', 'turret30', 'turret31', 'turret32', 'turret33', 'turret34', 'turret35', 'turret36', 'turret37', 'turret38', 'weapons'},
+    },
+    'PVI Shah Extension': {
+        'role': 'drydock', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'PVI Shah Pylon': {
+        'role': 'drydock', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'PVS Scarab': {
+        'role': 'repair_rearm', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'lower ring'},
+        'subsystems': {'communication', 'engines', 'sensors'},
+    },
+    'PVSC Imhotep': {
+        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-40.3, -46.8, -92.5], 'max': [40.3, 36.1, 108.7]},
+        'dockpoints': {'main dock'},
+        'subsystems': {'communications', 'engine', 'fighterbay', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'weapons'},
+    },
+    'PVSG Ankh': {
+        'role': 'sentrygun', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'subsystems': {'turret01a', 'turret02a'},
+    },
+    'PVT Isis': {
+        'role': 'transport', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-6.5, -3.0, -15.1], 'max': [6.4, 2.6, 9.8]},
+        'dockpoints': {'main dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
+    },
+    'SAC 2': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock01'},
+    },
+    'SB Nahema': {
+        'role': 'bomber', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 3}, 'secondary_capacities': [40, 40, 20],
+        'dockpoints': {'Bomber Dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SB Nephilim': {
+        'role': 'bomber', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 4}, 'secondary_capacities': [40, 40, 40, 40],
+        'dockpoints': {'dock_1'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
+    },
+    'SB Seraphim': {
+        'role': 'bomber', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 3, 'secondary': 4}, 'secondary_capacities': [40, 40, 80, 80],
+        'dockpoints': {'dock_1'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
+    },
+    'SB Shaitan': {
+        'role': 'bomber', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [40],
+        'bounding_box': {'min': [-10.5, -2.0, -14.1], 'max': [7.5, 4.1, 12.3]},
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SC 5': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock'},
+    },
+    'SC Cain': {
+        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-42.3, -42.7, -96.0], 'max': [42.1, 36.9, 97.9]},
+        'dockpoints': {'main dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'weapons'},
+    },
+    'SC Lilith': {
+        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-42.3, -42.7, -96.0], 'max': [42.1, 36.9, 97.9]},
+        'dockpoints': {'main dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'weapons'},
+    },
+    'SD Demon': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-504.5, -573.6, -1044.0], 'max': [504.5, 625.8, 1052.6]},
+        'subsystems': {'communication', 'engine', 'fighterbay 1', 'fighterbay 2', 'navigation', 'sensors', 'turret01-base', 'turret02-base', 'turret03a-base', 'turret04-base', 'turret05-base', 'turret06a-base', 'turret07a-base', 'turret08-base', 'turret09-base', 'turret10-base', 'turret11-base', 'turret12-base', 'turret13-base', 'turret14-base', 'turret15-base', 'turret16-base', 'turret17-base', 'turret18-base', 'turret19-base', 'turret20-base', 'turret21-base', 'turret22', 'turret23', 'turret24', 'turret25', 'turret26', 'weapons'},
+    },
+    'SD Demon#scan': {
+        'role': 'other', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'SD Demon#scancapital': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'SD Lucifer': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-621.9, -537.9, -1475.8], 'max': [623.7, 306.6, 1263.9]},
+        'subsystems': {'communication', 'engine 1', 'engine 2', 'fighterbay 1', 'fighterbay 2', 'navigation', 'reactor 1', 'reactor 2', 'reactor 3', 'reactor 4', 'reactor 5', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'weapons'},
+    },
+    'SD Lucifer#scan': {
+        'role': 'other', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'SD Lucifer#scancapital': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'SF Basilisk': {
+        'role': 'fighter', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 2}, 'secondary_capacities': [80, 80],
+        'dockpoints': {'fighter dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SF Dragon': {
+        'role': 'fighter', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [20],
+        'dockpoints': {'dock_1'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SF Dragon#Terrans': {
+        'role': 'fighter', 'playable': True, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [20],
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SF Dragon#weakened': {
+        'role': 'fighter', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [20],
+    },
+    'SF Gorgon': {
+        'role': 'fighter', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 2}, 'secondary_capacities': [80, 80],
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SF Manticore': {
+        'role': 'fighter', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 1, 'secondary': 2}, 'secondary_capacities': [40, 40],
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SF Scorpion': {
+        'role': 'fighter', 'playable': False, 'fighter_bomber': True,
+        'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [40],
+        'dockpoints': {'rearming dock'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SFr Asmodeus': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-33.7, -47.9, -56.9], 'max': [33.7, 12.9, 56.4]},
+        'dockpoints': {'blahblah', 'cargo dock01', 'dock_2', 'dock_3', 'dock_4'},
+        'subsystems': {'a-turret01', 'a-turret02', 'a-turret03', 'a-turret04', 'communications', 'engine', 'navigation', 'sensors', 'weapons'},
+    },
+    'SFr Mephisto': {
+        'role': 'freighter', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-8.4, -8.2, -24.6], 'max': [8.4, 9.2, 24.5]},
+        'dockpoints': {'cargo dock01', 'cargo dock02', 'cargo dock03', 'cargo dock04'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'weapons'},
+    },
+    'SSG Trident': {
+        'role': 'sentrygun', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'subsystems': {'turret01a', 'turret02a'},
+    },
+    'ST Azrael': {
+        'role': 'transport', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-12.8, -12.5, -19.1], 'max': [12.8, 8.6, 19.8]},
+        'dockpoints': {'dockpoint 1'},
+        'subsystems': {'communications', 'engine', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03a', 'weapons'},
+    },
+    'TAC 1': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dockpoint'},
+    },
+    'TAC 1#medical': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'TC 2': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock'},
+    },
+    'TSC 2': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock'},
+    },
+    'TTC 1': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock01'},
+    },
+    'Terran Asteroid Base': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-461.6, -332.6, -708.9], 'max': [467.5, 896.2, 858.8]},
+        'dockpoints': {'blahblah'},
+        'subsystems': {'Asteroid01a', 'Asteroid02a', 'bunker01a', 'bunker02a', 'communications', 'comtowera', 'engine01a', 'engine02a', 'engine03', 'engine04', 'engine05', 'fighterbaya', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21a', 'turret22a', 'turret23a', 'turret24a', 'turret25a', 'turret26a', 'turret27a', 'turret28', 'turret29', 'turret30', 'turret31', 'turret32', 'turret33', 'turret34', 'turret35', 'turret36', 'turret37', 'turret38', 'turret39', 'turret40', 'weapons'},
+    },
+    'Terran NavBuoy': {
+        'role': 'navbuoy', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'Terran NavBuoy#destroyable': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'Terran Probe': {
+        'role': 'probe', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'VAC 4': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock'},
+    },
+    'VC 3': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'cargo dock'},
+    },
+    'Vasudan Asteroid Base': {
+        'role': 'capital', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'bounding_box': {'min': [-908.4, -460.1, -1025.4], 'max': [895.0, 457.4, 1029.9]},
+        'dockpoints': {'bottom dock', 'topside docking'},
+        'subsystems': {'array', 'communications', 'fighterbay', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'weapons'},
+    },
+    'Vasudan NavBuoy': {
+        'role': 'navbuoy', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'Vasudan NavBuoy#destroyable': {
+        'role': 'cargo', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+    'Vasudan Probe': {
+        'role': 'probe', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+        'dockpoints': {'dock_1'},
+        'subsystems': {'communication', 'engine', 'navigation', 'sensors'},
+    },
+    'Volition Bravos': {
+        'role': 'other', 'playable': False, 'fighter_bomber': False,
+        'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
+    },
+}
+
+# Lookups shared by the converters and validators.
 ALLOWED_DOCKPOINTS = {
-    'GTB Athena': {'rearming dock'},
-    'GTB Medusa': {'bomber dock'},
-    'GTB Ursa': {'bomber dock'},
-    'GTB Zeus': {'bomber dock'},
-    'GTC Fenris': {'Docking bay 1', 'Docking bay 2'},
-    'GTC Leviathan': {'Docking bay 1', 'Docking bay 2'},
-    'GTD Hades': {'topside docking'},
-    'GTD Orion': {'front docking bay'},
-    'GTDr Amazon': {'blahblah'},
-    'GTDr Amazon Advanced': {'bridge dock', 'cargo dockpoint'},
-    'GTEP Hermes': {'blahblah'},
-    'GTF Angel': {'fighter dock'},
-    'GTF Apollo': {'rearming dock'},
-    'GTF Hercules': {'fighter dock'},
-    'GTF Loki': {'fighter dock'},
-    'GTF Ulysses': {'rearming dock'},
-    'GTF Valkyrie': {'fighter dock'},
-    'GTFr Chronos': {'bridge dock', 'cargo dockpoint', 'topside dock'},
-    'GTFr Poseidon': {'cargo dock', 'standard dockpoint'},
-    'GTI Arcadia': {'Bigship docking', 'topside docking'},
-    'GTS Centaur': {'lower ring', 'upper ring'},
-    'GTSC Faustus': {'port docking', 'starboard docking'},
-    'GTT Elysium': {'topside docking'},
-    'GTT Hunter': {'left dock', 'rearming dock', 'right dock'},
-    'PVB Amun': {'rearming dock'},
-    'PVB Osiris': {'dock_1', 'dock_2'},
-    'PVB Sekhmet': {'Fighter Dock'},
-    'PVC Aten': {'main dock'},
-    'PVD Typhon': {'topside dock'},
-    'PVDr Jackal': {'Rearm Dock'},
-    'PVEP Ra': {'blahblah'},
-    'PVF Anubis': {'Reload'},
-    'PVF Horus': {'Rearming Dock'},
-    'PVF Seth': {'Rearming dock'},
-    'PVF Thoth': {'blahblah'},
-    'PVF Ulysses': {'rearming dock'},
-    'PVFr Bast': {'cargo dock', 'dock_1'},
-    "PVFr Ma'at": {'bridge dock', 'cargo dock'},
-    'PVFr Satis': {'docking point'},
-    'PVI Karnak': {'dock-bottom1', 'dock-bottom2', 'dock-bottom3', 'dock-top1', 'dock-top2', 'dock-top3'},
-    'PVS Scarab': {'lower ring'},
-    'PVSC Imhotep': {'main dock'},
-    'PVT Isis': {'main dock'},
-    'SAC 2': {'cargo dock01'},
-    'SB Nahema': {'Bomber Dock'},
-    'SB Nephilim': {'dock_1'},
-    'SB Seraphim': {'dock_1'},
-    'SB Shaitan': {'rearming dock'},
-    'SC 5': {'cargo dock'},
-    'SC Cain': {'main dock'},
-    'SC Lilith': {'main dock'},
-    'SF Basilisk': {'fighter dock'},
-    'SF Dragon': {'dock_1'},
-    'SF Gorgon': {'rearming dock'},
-    'SF Manticore': {'rearming dock'},
-    'SF Scorpion': {'rearming dock'},
-    'SFr Asmodeus': {'blahblah', 'cargo dock01', 'dock_2', 'dock_3', 'dock_4'},
-    'SFr Mephisto': {'cargo dock01', 'cargo dock02', 'cargo dock03', 'cargo dock04'},
-    'ST Azrael': {'dockpoint 1'},
-    'TAC 1': {'cargo dockpoint'},
-    'TC 2': {'cargo dock'},
-    'TSC 2': {'cargo dock'},
-    'TTC 1': {'cargo dock01'},
-    'Terran Asteroid Base': {'blahblah'},
-    'VAC 4': {'cargo dock'},
-    'VC 3': {'cargo dock'},
-    'Vasudan Asteroid Base': {'bottom dock', 'topside docking'},
-    'Vasudan Probe': {'dock_1'},
+    name: data['dockpoints'] for name, data in SHIP_CLASS_METADATA.items()
+    if data.get('dockpoints')
 }
-
-# --- 3. Subsystems (Mapping Class -> Set of Subsystems) ---
-# Note: "Pilot" is virtual and always allowed, handled separately in logic.
-# Only listing critical subsystems typically targeted by SEXPs.
 ALLOWED_SUBSYSTEMS = {
-    'GTB Athena': {'communications', 'engine 1', 'engine 2', 'navigation', 'sensors', 'weapons'},
-    'GTB Medusa': {'communications', 'engine', 'navigation', 'sensors', 'turret01a', 'weapons'},
-    'GTB Ursa': {'b05-turreta', 'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTB Zeus': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTC Fenris': {'communication', 'engine', 'navigation', 'radar01a-dish', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09a-01-main', 'weapons'},
-    'GTC Leviathan': {'communication', 'engine', 'navigation', 'radar01a-dish', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09a-01-main', 'weapons'},
-    'GTD Hades': {'Enginesdownright', 'communication', 'engines', 'enginesdownleft', 'enginesupleft', 'enginesupright', 'fighterbay', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03a', 'turret04a', 'turret05a', 'turret06a', 'turret07a', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21', 'turret22', 'weapons'},
-    'GTD Orion': {'RadarDish01', 'RadarDish02', 'RadarDish03', 'communication', 'engines', 'fighterbay', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03a', 'turret04a', 'turret05a', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'weapons'},
-    'GTDr Amazon': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTDr Amazon Advanced': {'communication', 'engine', 'sensors', 'weapons'},
-    'GTEP Hermes': {'engine'},
-    'GTF Angel': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTF Apollo': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTF Hercules': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTF Loki': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTF Ulysses': {'communication', 'engines', 'navigation', 'sensors', 'weapons'},
-    'GTF Valkyrie': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'GTFr Chronos': {'bridge', 'communication', 'engine 1', 'engine 2', 'engine 3', 'navigation', 'sensors', 'turreta', 'weapons'},
-    'GTFr Poseidon': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'weapons'},
-    'GTI Arcadia': {'RadarDish01', 'communication', 'fighterbay', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21', 'turret22', 'turret23', 'turret24', 'weapons'},
-    'GTS Centaur': {'communication', 'engines', 'sensors'},
-    'GTSC Faustus': {'communication', 'engine', 'navigation', 'science01a-solar1', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'weapons'},
-    'GTSG Cerberus': {'turret01a', 'turret02a'},
-    'GTSG Watchdog': {'turret01a', 'turret02a'},
-    'GTT Elysium': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'weapons'},
-    'GTT Hunter': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
-    'PVB Amun': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
-    'PVB Osiris': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
-    'PVB Sekhmet': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'PVC Aten': {'communications', 'engine', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03', 'turret04', 'turret05', 'turret06', 'weapons'},
-    'PVD Typhon': {'communication', 'engine', 'fighterbay 1', 'fighterbay 2', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'weapons'},
-    'PVDr Jackal': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'PVEP Ra': {'engine'},
-    'PVF Anubis': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'PVF Horus': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'PVF Seth': {'communications', 'engine 1', 'navigation', 'sensors', 'weapons'},
-    'PVF Thoth': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'PVF Ulysses': {'communication', 'engines', 'navigation', 'sensors', 'weapons'},
-    'PVFr Bast': {'communication', 'engines', 'navigation', 'sensors'},
-    "PVFr Ma'at": {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'weapons'},
-    'PVFr Satis': {'communication', 'engine', 'navigation', 'sensors', 'turret01-main', 'turret02', 'turret03', 'turret04', 'turret05', 'weapons'},
-    'PVI Karnak': {'Door-in1', 'Door-in2', 'Door-in3', 'Door-out1', 'Door-out2', 'Door-out3', 'bridge', 'communications', 'fighterbay01', 'fighterbay02', 'fighterbay03', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21', 'turret22', 'turret23', 'turret24', 'turret25', 'turret26', 'turret27', 'turret28', 'turret29', 'turret30', 'turret31', 'turret32', 'turret33', 'turret34', 'turret35', 'turret36', 'turret37', 'turret38', 'weapons'},
-    'PVS Scarab': {'communication', 'engines', 'sensors'},
-    'PVSC Imhotep': {'communications', 'engine', 'fighterbay', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'weapons'},
-    'PVSG Ankh': {'turret01a', 'turret02a'},
-    'PVT Isis': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
-    'SB Nahema': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SB Nephilim': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
-    'SB Seraphim': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'weapons'},
-    'SB Shaitan': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SC Cain': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'weapons'},
-    'SC Lilith': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'weapons'},
-    'SD Demon': {'communication', 'engine', 'fighterbay 1', 'fighterbay 2', 'navigation', 'sensors', 'turret01-base', 'turret02-base', 'turret03a-base', 'turret04-base', 'turret05-base', 'turret06a-base', 'turret07a-base', 'turret08-base', 'turret09-base', 'turret10-base', 'turret11-base', 'turret12-base', 'turret13-base', 'turret14-base', 'turret15-base', 'turret16-base', 'turret17-base', 'turret18-base', 'turret19-base', 'turret20-base', 'turret21-base', 'turret22', 'turret23', 'turret24', 'turret25', 'turret26', 'weapons'},
-    'SD Lucifer': {'communication', 'engine 1', 'engine 2', 'fighterbay 1', 'fighterbay 2', 'navigation', 'reactor 1', 'reactor 2', 'reactor 3', 'reactor 4', 'reactor 5', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'weapons'},
-    'SF Basilisk': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SF Dragon': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SF Dragon#Terrans': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SF Gorgon': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SF Manticore': {'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SF Scorpion': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SFr Asmodeus': {'a-turret01', 'a-turret02', 'a-turret03', 'a-turret04', 'communications', 'engine', 'navigation', 'sensors', 'weapons'},
-    'SFr Mephisto': {'communication', 'engine', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'weapons'},
-    'SSG Trident': {'turret01a', 'turret02a'},
-    'ST Azrael': {'communications', 'engine', 'navigation', 'sensors', 'turret01a', 'turret02a', 'turret03a', 'weapons'},
-    'Terran Asteroid Base': {'Asteroid01a', 'Asteroid02a', 'bunker01a', 'bunker02a', 'communications', 'comtowera', 'engine01a', 'engine02a', 'engine03', 'engine04', 'engine05', 'fighterbaya', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21a', 'turret22a', 'turret23a', 'turret24a', 'turret25a', 'turret26a', 'turret27a', 'turret28', 'turret29', 'turret30', 'turret31', 'turret32', 'turret33', 'turret34', 'turret35', 'turret36', 'turret37', 'turret38', 'turret39', 'turret40', 'weapons'},
-    'Vasudan Asteroid Base': {'array', 'communications', 'fighterbay', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'weapons'},
-    'Vasudan Probe': {'communication', 'engine', 'navigation', 'sensors'},
+    name: data['subsystems'] for name, data in SHIP_CLASS_METADATA.items()
+    if data.get('subsystems')
 }
+SHIP_SBANK_CAPACITIES = {
+    name: data['secondary_capacities'] for name, data in SHIP_CLASS_METADATA.items()
+    if data.get('secondary_capacities') is not None and data['fighter_bomber']
+}
+SHIP_BOUNDING_BOXES = {
+    name: data['bounding_box'] for name, data in SHIP_CLASS_METADATA.items()
+    if data.get('bounding_box')
+}
+# Geometry for mission objects with no ship-table entry.
+SHIP_BOUNDING_BOXES.update({'Subspace Node': {'min': [-669.6, -669.6, -669.6], 'max': [669.6, 669.6, 669.6]}})
 
+FIGHTER_BOMBER_CLASSES = {name for name, data in SHIP_CLASS_METADATA.items() if data['fighter_bomber']}
+NUM_OF_HARDPOINTS = {name: SHIP_CLASS_METADATA[name]['hardpoints'] for name in sorted(FIGHTER_BOMBER_CLASSES)}
 SHIP_CLASSES_WITH_FIGHTERBAY = {
     ship_class for ship_class, subsystems in ALLOWED_SUBSYSTEMS.items()
-    if any("fighterbay" in name.casefold() for name in subsystems)
+    if any('fighterbay' in name.casefold() for name in subsystems)
 }
 
 # --- 5. Voices ---
 ALLOWED_VOICES_GOOGLE = {'Achernar', 'Achird', 'Algenib', 'Algieba', 'Alnilam', 'Aoede', 'Autonoe', 'Callirrhoe', 'Charon', 'Despina', 'Enceladus', 'Erinome', 'Fenrir', 'Gacrux', 'Iapetus', 'Kore', 'Laomedeia', 'Leda', 'Orus', 'Puck', 'Pulcherrima', 'Rasalgethi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Sulafat', 'Umbriel', 'Vindemiatrix', 'Zephyr', 'Zubenelgenubi'}
 ALLOWED_VOICES_ELEVENLABS = {'Adam', 'Arnold', 'Bella', 'Brian', 'Callum', 'Charlie', 'Charlotte', 'Daniel', 'Dorothy', 'Elli', 'Emily', 'Freya', 'George', 'Harry', 'James', 'Josh', 'Lily', 'Matilda', 'Nicole', 'Rachel', 'Ryan', 'Sam', 'Sarah', 'Serena', 'Thomas'}
 ALLOWED_VOICES_INWORLD = {'Abby', 'Alex', 'Amina', 'Anjali', 'Arjun', 'Ashley', 'Avery', 'Bianca', 'Blake', 'Brandon', 'Brian', 'Callum', 'Carter', 'Cedric', 'Celeste', 'Chloe', 'Claire', 'Clive', 'Conrad', 'Craig', 'Damon', 'Darlene', 'Deborah', 'Dennis', 'Derek', 'Dominus', 'Duncan', 'Edward', 'Eleanor', 'Elizabeth', 'Elliot', 'Ethan', 'Evan', 'Evelyn', 'Felix', 'Gareth', 'Graham', 'Grant', 'Hades', 'Hamish', 'Hana', 'Hank', 'Jake', 'James', 'Jason', 'Jessica', 'Jonah', 'Julia', 'Kayla', 'Kelsey', 'Lauren', 'Levi', 'Liam', 'Loretta', 'Lucian', 'Luna', 'Malcolm', 'Marcus', 'Mark', 'Marlene', 'Mia', 'Miranda', 'Mortimer', 'Nadia', 'Naomi', 'Nate', 'Oliver', 'Olivia', 'Pippa', 'Pixie', 'Priya', 'Reed', 'Riley', 'Ronald', 'Rupert', 'Saanvi', 'Sarah', 'Sebastian', 'Selene', 'Serena', 'Shaun', 'Simon', 'Snik', 'Sophie', 'Tessa', 'Theodore', 'Timothy', 'Trevor', 'Tristan', 'Tyler', 'Veronica', 'Victor', 'Victoria', 'Vinny', 'Wendy'}
-
-# --- 6. Fighter/Bomber Classes ---
-# Set of ship classes flagged as fighters or bombers.
-# Source: fighter_bomber_hardpoints.md, generated from ship table flags.
-FIGHTER_BOMBER_CLASSES = {'GTB Athena', 'GTB Medusa', 'GTB Ursa', 'GTB Zeus', 'GTDr Amazon', 'GTF Angel', 'GTF Apollo', 'GTF Hercules', 'GTF Loki', 'GTF Loki#stealth', 'GTF Ulysses', 'GTF Valkyrie', 'PVB Amun', 'PVB Osiris', 'PVB Sekhmet', 'PVDr Jackal', 'PVF Anubis', 'PVF Horus', 'PVF Seth', 'PVF Thoth', 'PVF Ulysses', 'SB Nahema', 'SB Nephilim', 'SB Seraphim', 'SB Shaitan', 'SF Basilisk', 'SF Dragon', 'SF Dragon#Terrans', 'SF Dragon#weakened', 'SF Gorgon', 'SF Manticore', 'SF Scorpion'}
-
-# --- 7. Hardpoints ---
-# Mapping Class -> {'primary': N, 'secondary': M}
-NUM_OF_HARDPOINTS = {
-    'GTB Athena': {'primary': 2, 'secondary': 2},
-    'GTB Medusa': {'primary': 1, 'secondary': 3},
-    'GTB Ursa': {'primary': 2, 'secondary': 3},
-    'GTB Zeus': {'primary': 2, 'secondary': 3},
-    'GTDr Amazon': {'primary': 1, 'secondary': 0},
-    'GTF Angel': {'primary': 1, 'secondary': 1},
-    'GTF Apollo': {'primary': 2, 'secondary': 2},
-    'GTF Hercules': {'primary': 2, 'secondary': 2},
-    'GTF Loki': {'primary': 2, 'secondary': 1},
-    'GTF Loki#stealth': {'primary': 2, 'secondary': 1},
-    'GTF Ulysses': {'primary': 2, 'secondary': 1},
-    'GTF Valkyrie': {'primary': 2, 'secondary': 1},
-    'PVB Amun': {'primary': 2, 'secondary': 3},
-    'PVB Osiris': {'primary': 1, 'secondary': 3},
-    'PVB Sekhmet': {'primary': 1, 'secondary': 3},
-    'PVDr Jackal': {'primary': 1, 'secondary': 0},
-    'PVF Anubis': {'primary': 1, 'secondary': 1},
-    'PVF Horus': {'primary': 2, 'secondary': 2},
-    'PVF Seth': {'primary': 2, 'secondary': 2},
-    'PVF Thoth': {'primary': 1, 'secondary': 1},
-    'PVF Ulysses': {'primary': 2, 'secondary': 1},
-    'SB Nahema': {'primary': 2, 'secondary': 3},
-    'SB Nephilim': {'primary': 1, 'secondary': 4},
-    'SB Seraphim': {'primary': 3, 'secondary': 4},
-    'SB Shaitan': {'primary': 2, 'secondary': 1},
-    'SF Basilisk': {'primary': 2, 'secondary': 2},
-    'SF Dragon': {'primary': 2, 'secondary': 1},
-    'SF Dragon#Terrans': {'primary': 2, 'secondary': 1},
-    'SF Dragon#weakened': {'primary': 2, 'secondary': 1},
-    'SF Gorgon': {'primary': 2, 'secondary': 2},
-    'SF Manticore': {'primary': 1, 'secondary': 2},
-    'SF Scorpion': {'primary': 2, 'secondary': 1},
-}
-
-# --- 8. Secondary Bank Capacities ---
-# Mapping Class -> [cap1, cap2, ...]
-SHIP_SBANK_CAPACITIES = {
-    'GTB Athena': [80, 80],
-    'GTB Medusa': [40, 80, 80],
-    'GTB Ursa': [80, 80, 80],
-    'GTB Zeus': [40, 40, 40],
-    'GTDr Amazon': [],
-    'GTF Angel': [40],
-    'GTF Apollo': [40, 40],
-    'GTF Hercules': [60, 60],
-    'GTF Loki': [20],
-    'GTF Loki#stealth': [20],
-    'GTF Ulysses': [40],
-    'GTF Valkyrie': [60],
-    'PVB Amun': [60, 60, 80],
-    'PVB Osiris': [40, 40, 20],
-    'PVB Sekhmet': [60, 60, 80],
-    'PVDr Jackal': [],
-    'PVF Anubis': [60],
-    'PVF Horus': [40, 40],
-    'PVF Seth': [40, 80],
-    'PVF Thoth': [80],
-    'PVF Ulysses': [40],
-    'SB Nahema': [40, 40, 20],
-    'SB Nephilim': [40, 40, 40, 40],
-    'SB Seraphim': [40, 40, 80, 80],
-    'SB Shaitan': [40],
-    'SF Basilisk': [80, 80],
-    'SF Dragon': [20],
-    'SF Dragon#Terrans': [20],
-    'SF Dragon#weakened': [20],
-    'SF Gorgon': [80, 80],
-    'SF Manticore': [40, 40],
-    'SF Scorpion': [40],
-}
 
 # --- 9. Secondary Weapon Sizes ---
 # Mapping Weapon -> float
@@ -351,41 +777,6 @@ WEAPON_CARGO_SIZES = {
     'Unknown Bomb': 15.0,
     'Unknown Megabomb': 40.0,
     'Vasudan Flux Cannon': 1.0,
-}
-
-# --- 10. Ship Bounding Boxes ---
-# Mapping Class -> {'min': [x, y, z], 'max': [x, y, z]}
-SHIP_BOUNDING_BOXES = {
-    'GTB Athena': {'min': [-8.6, -2.6, -15.0], 'max': [8.6, 4.6, 8.5]},
-    'GTC Fenris': {'min': [-35.1, -99.8, -115.5], 'max': [35.2, 79.5, 132.4]},
-    'GTC Leviathan': {'min': [-35.1, -99.8, -115.5], 'max': [35.2, 79.5, 132.4]},
-    'GTD Hades': {'min': [-609.7, -836.8, -1691.8], 'max': [609.7, 893.1, 1691.8]},
-    'GTD Orion': {'min': [-249.9, -362.6, -819.9], 'max': [357.2, 372.2, 1194.2]},
-    'GTF Apollo': {'min': [-7.5, -2.7, -9.4], 'max': [7.5, 4.1, 12.0]},
-    'GTFr Chronos': {'min': [-24.2, -6.6, -92.0], 'max': [24.2, 35.6, 67.5]},
-    'GTI Arcadia': {'min': [-1299.8, -996.2, -917.0], 'max': [1402.0, 942.1, 924.3]},
-    'GTS Centaur': {'min': [-3.7, -5.6, -12.6], 'max': [3.7, 6.2, 11.8]},
-    'GTSC Faustus': {'min': [-64.3, -64.5, -74.9], 'max': [62.3, 62.8, 86.3]},
-    'GTT Elysium': {'min': [-9.1, -14.0, -16.3], 'max': [9.1, 17.0, 10.4]},
-    'PVB Amun': {'min': [-9.5, -5.2, -17.5], 'max': [9.5, 5.2, 14.9]},
-    'PVC Aten': {'min': [-60.2, -25.9, -123.0], 'max': [60.2, 35.0, 106.9]},
-    'PVD Typhon': {'min': [-504.0, -263.4, -1086.5], 'max': [504.0, 269.1, 1065.9]},
-    'PVFr Bast': {'min': [-5.7, -5.7, -21.5], 'max': [5.7, 5.7, 14.9]},
-    'PVFr Satis': {'min': [-24.8, -18.7, -57.3], 'max': [24.8, 11.4, 39.8]},
-    'PVI Karnak': {'min': [-2090.2, -1395.7, -2632.1], 'max': [3006.2, 1395.7, 2636.6]},
-    'PVSC Imhotep': {'min': [-40.3, -46.8, -92.5], 'max': [40.3, 36.1, 108.7]},
-    'PVT Isis': {'min': [-6.5, -3.0, -15.1], 'max': [6.4, 2.6, 9.8]},
-    'SB Shaitan': {'min': [-10.5, -2.0, -14.1], 'max': [7.5, 4.1, 12.3]},
-    'SC Cain': {'min': [-42.3, -42.7, -96.0], 'max': [42.1, 36.9, 97.9]},
-    'SC Lilith': {'min': [-42.3, -42.7, -96.0], 'max': [42.1, 36.9, 97.9]},
-    'SD Demon': {'min': [-504.5, -573.6, -1044.0], 'max': [504.5, 625.8, 1052.6]},
-    'SD Lucifer': {'min': [-621.9, -537.9, -1475.8], 'max': [623.7, 306.6, 1263.9]},
-    'SFr Asmodeus': {'min': [-33.7, -47.9, -56.9], 'max': [33.7, 12.9, 56.4]},
-    'SFr Mephisto': {'min': [-8.4, -8.2, -24.6], 'max': [8.4, 9.2, 24.5]},
-    'ST Azrael': {'min': [-12.8, -12.5, -19.1], 'max': [12.8, 8.6, 19.8]},
-    'Subspace Node': {'min': [-669.6, -669.6, -669.6], 'max': [669.6, 669.6, 669.6]},
-    'Terran Asteroid Base': {'min': [-461.6, -332.6, -708.9], 'max': [467.5, 896.2, 858.8]},
-    'Vasudan Asteroid Base': {'min': [-908.4, -460.1, -1025.4], 'max': [895.0, 457.4, 1029.9]},
 }
 
 # --- 11. Player Wing Names ---

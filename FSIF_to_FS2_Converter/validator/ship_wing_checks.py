@@ -12,38 +12,10 @@ except ImportError:
 # to — or clipping inside — their arrival anchor.
 MIN_ARRIVAL_DISTANCE = 300
 
-# Ship classes that are small utility objects and should NOT trigger the
-# "no large ship has escort" warning.  These are cargo containers, nav buoys,
-# sentry guns, and training drones — objects that the player has
-# no gameplay reason to track on the HUD escort list.
-_SMALL_UTILITY_CLASSES: frozenset = frozenset({
-    # Navigation buoys
-    'Terran NavBuoy', 'Terran Probe', 'GTI Polaris Pylon',
-    # Sentry guns
-    'GTSG Watchdog', 'GTSG Cerberus', 'PVSG Ankh', 'SSG Trident',
-    # Cargo containers
-    'TC 2', 'TSC 2', 'TAC 1', 'TTC 1', 'VC 3', 'VAC 4', 'SC 5', 'SAC 2',
-    # Training drones
-    'GTDr Amazon', 'GTDr Amazon Advanced',
-})
+# Utility roles are exempt from orientation and escort advisories.
+_SMALL_UTILITY_ROLES = {"navbuoy", "probe", "drydock", "sentrygun", "cargo", "training drone"}
+_CARGO_ROLES = {"transport", "cargo"}
 
-# Ship classes that support the `cargo` string field.
-# Only transports (prefixes GTT/PVT/ST) and cargo containers carry cargo.
-# Any other ship class with a cargo field defined is a validation error.
-_TRANSPORT_CLASSES: frozenset = frozenset({
-    'GTT Elysium',  # Terran transport (GTT prefix)
-    'PVT Isis',     # Vasudan transport (PVT prefix)
-    'ST Azrael',    # Shivan transport (ST prefix)
-})
-
-_CARGO_CONTAINER_CLASSES: frozenset = frozenset({
-    'TC 2', 'TSC 2', 'TAC 1', 'TTC 1',  # Terran cargo containers
-    'VC 3', 'VAC 4',                      # Vasudan cargo containers
-    'SC 5', 'SAC 2',                      # Shivan cargo containers
-})
-
-# Combined: all ship classes that are allowed to have the `cargo` field defined.
-_CARGO_CAPABLE_CLASSES: frozenset = _TRANSPORT_CLASSES | _CARGO_CONTAINER_CLASSES
 
 class ShipWingChecksMixin:
     # Broad canonical wing-name pattern for the advisory standalone-name warning.
@@ -237,7 +209,7 @@ class ShipWingChecksMixin:
         """
         for ship in self.mission.ships:
             cargo_defined = self._is_cargo_field_defined(ship)
-            is_cargo_capable = ship.ship_class in _CARGO_CAPABLE_CLASSES
+            is_cargo_capable = self._ship_role(ship.ship_class) in _CARGO_ROLES
             is_friendly = ship.team == 'Friendly'
             has_scannable = 'scannable' in ship.flags
             has_cargo_known = 'cargo-known' in ship.flags
@@ -246,9 +218,7 @@ class ShipWingChecksMixin:
             if cargo_defined and not is_cargo_capable:
                 self.log_error(
                     f"Ship '{ship.name}' (class '{ship.ship_class}') has a cargo field defined "
-                    f"('{ship.cargo}'), but only transports (GTT Elysium, PVT Isis, ST Azrael) "
-                    f"and cargo containers (TC 2, TSC 2, TAC 1, TTC 1, VC 3, VAC 4, SC 5, SAC 2) "
-                    f"support the cargo string in FSO. "
+                    f"('{ship.cargo}'). Transports and cargo containers support the cargo string in FSO. "
                     f"Remove the cargo field from this ship."
                 )
 
@@ -649,14 +619,11 @@ class ShipWingChecksMixin:
         Mirrors the Authoring Guide recommendation that authors set a
         deliberate ``orientation`` on important larger ships.
 
-        **Standalone ships**: any ship whose class is NOT in
-        ``self.fighter_bomber_classes`` and NOT in ``_SMALL_UTILITY_CLASSES``,
-        whose ``orientation`` is (approximately) the identity matrix.
+        **Standalone ships**: larger ships whose ``orientation`` is approximately
+        the identity matrix. Fighter, bomber and small utility classes are exempt.
 
-        **Wings of larger ships**: any wing classified as "larger" (first
-        member's ship class not in fighter/bomber or small-utility sets) whose
-        ``wing.orientation`` is ``None`` (the authoring guide states that
-        omitting the field means it is at the default).
+        **Wings of larger ships**: wings led by a larger ship whose
+        ``wing.orientation`` uses the default.
 
         Excludes ships with ``destroyed_before_mission_seconds > 0``
         (pre-placed wreckage is not a moving presence at mission start).
@@ -678,7 +645,7 @@ class ShipWingChecksMixin:
                 continue  # handled via the wing-level check
             if ship.ship_class in self.fighter_bomber_classes:
                 continue
-            if ship.ship_class in _SMALL_UTILITY_CLASSES:
+            if self._ship_role(ship.ship_class) in _SMALL_UTILITY_ROLES:
                 continue
             if ship.destroyed_before_mission_seconds > 0:
                 continue
@@ -714,7 +681,7 @@ class ShipWingChecksMixin:
             lead_class = wing.ships[0].ship_class
             if lead_class in self.fighter_bomber_classes:
                 continue
-            if lead_class in _SMALL_UTILITY_CLASSES:
+            if self._ship_role(lead_class) in _SMALL_UTILITY_ROLES:
                 continue
             # Wings with orientation_target have deliberate facing — skip advisory.
             if getattr(wing, 'orientation_target', None) is not None:
@@ -888,7 +855,7 @@ class ShipWingChecksMixin:
         large_ships = [
             ship for ship in self.mission.ships
             if ship.ship_class not in self.fighter_bomber_classes
-            and ship.ship_class not in _SMALL_UTILITY_CLASSES
+            and self._ship_role(ship.ship_class) not in _SMALL_UTILITY_ROLES
             and ship.destroyed_before_mission_seconds == 0
         ]
 

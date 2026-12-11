@@ -45,8 +45,6 @@ flowchart LR
 
 ## Part 2 — Brainstorming: High-Impact Improvements
 
-### 1. Architecture & Maintainability
-- **Unified ship-class metadata table in `common/fs_data.py`:** Replace fragmented hardcoded sets (`NON_COMBAT_SHIP_CLASSES`, `SENTRY_GUN_CLASSES`, `_SMALL_UTILITY_CLASSES`, `_TRANSPORT_CLASSES`, `_CARGO_CONTAINER_CLASSES`, `_get_ship_radius` prefixes) with one table generated directly from `ship_tables.txt` (role, playable flag, bounding box, hardpoints, sbank capacities).
 
 ### 2. Agentic Workflow & Token Efficiency
 - **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check all Markdown links and heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and `--validate-only` plus `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions and stories.

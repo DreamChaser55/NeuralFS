@@ -2,6 +2,10 @@ import math
 from typing import List, Optional, Set
 
 class SpatialChecksMixin:
+    _ROLE_RADII = {
+        "drydock": 1000.0, "capital": 600.0, "cruiser": 150.0,
+        "science vessel": 150.0, "freighter": 150.0, "transport": 150.0,
+    }
     _MISSION_SCALE_RECOMMENDATION_METERS = 20_000.0
     # Wings using directional (anchor-based) arrival methods are expected to
     # spawn within shorter intercept range; their arrival_distance is held to a
@@ -320,7 +324,7 @@ class SpatialChecksMixin:
 
     def _get_ship_radius(self, ship_class: str) -> float:
         """Estimate the collision radius of a ship.
-        First tries to use accurate bounding box data, then falls back to prefix heuristic.
+        Use the bounds when known and a role-based estimate for other ships.
         """
         if ship_class in self.ship_bounding_boxes:
             box = self.ship_bounding_boxes[ship_class]
@@ -331,18 +335,7 @@ class SpatialChecksMixin:
                              max(abs(min_y), abs(max_y))**2 + 
                              max(abs(min_z), abs(max_z))**2)
             
-        cls = ship_class.upper()
-        if cls == "SC 5":
-            return 50.0  # Shivan cargo container
-        if any(p in cls for p in ['GTI', 'PVI', 'BASE', 'INSTALLATION']):
-            return 1000.0
-        if any(cls.startswith(p) for p in ['GTD', 'PVD', 'SD']):
-            return 600.0
-        if any(cls.startswith(p) for p in ['GTC', 'PVC', 'SC', 'GTSC', 'PVSC']):
-            return 150.0
-        if any(cls.startswith(p) for p in ['GTFR', 'PVFR', 'SFR', 'GTT', 'PVT', 'ST']):
-            return 150.0
-        return 50.0
+        return self._ROLE_RADII.get(self._ship_role(ship_class), 50.0)
 
     def _get_world_obb(self, ship_class: str, orientation: List[float], location: List[float], padding: float = 0.0) -> dict:
         """

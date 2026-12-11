@@ -30,44 +30,46 @@ Usage:
 
 import os
 import re
+from pathlib import Path
+
+FIGHTER_BOMBER_FLAGS = {"fighter", "bomber"}
+
+
+def read_ship_specs(input_file):
+    """Parse ship-level properties, keeping turret banks out of the ship loadout."""
+    content = Path(input_file).read_text(encoding="utf-8-sig")
+    section = re.search(r"^#Ship Classes[ \t]*\n(.*?)(?=^#End|\Z)", content, re.M | re.S)
+    if section:
+        content = section[1]
+    ships = {}
+    for block in re.split(r"^\$Name:[ \t]*", content, flags=re.M)[1:]:
+        name, _, body = block.partition("\n")
+        header = re.split(r"^\$Subsystem:", body, maxsplit=1, flags=re.M)[0]
+        fields = dict(re.findall(r"^\$(Flags|Default PBanks|Default SBanks|SBank Capacity):\s*\(([^)]*)\)",
+                                 header, flags=re.M))
+        flags = {value.casefold() for value in re.findall(r'"([^"]+)"', fields.get("Flags", ""))}
+        model = re.search(r"^\$POF file:[ \t]*([^;\n]+)", header, flags=re.M)
+        missile_banks = re.search(r"^\+Missile Banks:[ \t]*(\d+)", header, flags=re.M)
+        capacities = fields.get("SBank Capacity")
+        ships[name.strip()] = {
+            "flags": flags,
+            "model": model[1].strip().casefold() if model else "",
+            "hardpoints": {
+                "primary": len(re.findall(r'"[^"]*"', fields.get("Default PBanks", ""))),
+                "secondary": int(missile_banks[1]) if missile_banks else
+                len(re.findall(r'"[^"]*"', fields.get("Default SBanks", ""))),
+            },
+            "secondary_capacities": None if capacities is None else [
+                int(value) for value in re.split(r"[,\s]+", capacities) if value.isdigit()
+            ],
+        }
+    return ships
+
 
 def parse_ship_tables(input_file, output_file):
-    ship_capacities = {}
-    current_ship = None
-    pending_capacity = None  # buffered until $Flags: is parsed
-    
-    with open(input_file, 'r', encoding='utf-8', errors='ignore') as f:
-        for line in f:
-            line = line.strip()
-            
-            # Match ship name — reset state for the new ship
-            name_match = re.match(r'^\$Name:\s*(.+)$', line)
-            if name_match:
-                current_ship = name_match.group(1).strip()
-                pending_capacity = None  # reset buffer for new ship
-                continue
-            
-            # Match SBank Capacity — buffer it; only commit once flags confirm fighter/bomber
-            cap_match = re.match(r'^\$SBank Capacity:\s*\(\s*(.*?)\s*\)$', line)
-            if cap_match and current_ship:
-                # SBank Capacity: ( 40, 40 ) -> [40, 40]
-                caps_str = cap_match.group(1)
-                # Split by comma or space
-                caps = [int(x.strip()) for x in re.split(r'[, ]+', caps_str) if x.strip().isdigit()]
-                pending_capacity = caps
-                continue
-            
-            # Match Flags — only commit the buffered capacity if ship is a fighter or bomber
-            flags_match = re.match(r'^\$Flags:\s*\((.+?)\)$', line)
-            if flags_match and current_ship and pending_capacity is not None:
-                flags_str = flags_match.group(1)
-                # Extract individual flag tokens (quoted strings)
-                flags = set(re.findall(r'"([^"]+)"', flags_str))
-                if 'fighter' in flags or 'bomber' in flags:
-                    ship_capacities[current_ship] = pending_capacity
-                pending_capacity = None  # clear buffer regardless
-                continue
-    
+    ship_capacities = {name: spec["secondary_capacities"] for name, spec in read_ship_specs(input_file).items()
+                       if spec["secondary_capacities"] is not None and FIGHTER_BOMBER_FLAGS & spec["flags"]}
+
     # Write to Markdown
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write("# Secondary Bank Capacities\n\n")

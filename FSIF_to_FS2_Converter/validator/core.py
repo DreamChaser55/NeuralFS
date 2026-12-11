@@ -127,6 +127,7 @@ class Validator(
         """
         # 1. Spacecraft Classes
         self.ship_classes = fs_data.ALLOWED_SHIP_CLASSES
+        self.ship_metadata = fs_data.SHIP_CLASS_METADATA
         
         # 2. Dockpoints
         self.dockpoints = fs_data.ALLOWED_DOCKPOINTS
@@ -153,7 +154,10 @@ class Validator(
         self.num_hardpoints = fs_data.NUM_OF_HARDPOINTS
 
         # 8. Ship bounding boxes
-        self.ship_bounding_boxes = getattr(fs_data, 'SHIP_BOUNDING_BOXES', {})
+        self.ship_bounding_boxes = fs_data.SHIP_BOUNDING_BOXES
+
+    def _ship_role(self, ship_class: str) -> Optional[str]:
+        return self.ship_metadata.get(ship_class, {}).get("role")
 
 
     def should_validate_voice_names(self) -> bool:

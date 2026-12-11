@@ -22,73 +22,12 @@ SHIELD_INEFFECTIVE_PRIMARIES: frozenset = frozenset({
 # consists only of shield-ineffective weapons.
 _SHIELD_INEFFECTIVE_PRIMARY_FACTOR = 0.5
 
-# Sentry-gun ship classes.  Sentry guns are combat ships (they carry turrets
-# and actively fire on enemies) but they are small, stationary, and easily
-# destroyed, so they receive a reduced weight of 0.5 instead of the default
-# 1.0.  This weight applies to all four canonical sentry gun classes.
-SENTRY_GUN_CLASSES: frozenset = frozenset({
-    'GTSG Watchdog',   # Standard Terran defensive turret
-    'GTSG Cerberus',   # Heavier Watchdog variant
-    'PVSG Ankh',       # Standard Vasudan defensive turret
-    'SSG Trident',     # Shivan repair/supply depot turret
-})
-
-# Weight factor applied to all sentry gun classes.  Sentry guns are weak and
-# easily destroyed in combat, so they contribute only half the combat value of
-# a normal warship of equivalent hitpoints.
+# Sentry guns actively fire and contribute half the baseline combat weight.
 _SENTRY_GUN_FACTOR = 0.5
-
-# Ship classes that are NOT combat-capable and must be excluded from the
-# balance tally.  Everything in the supported spacecraft roster that is NOT
-# in this set is treated as a combat ship with base weight 1.0 (before any
-# per-class modifiers such as the sentry-gun factor above).
-#
-# Counted as combat (NOT in this set):
-#   fighters, bombers, cruisers, destroyers, juggernauts,
-#   installations, and sentry guns (all carry weapons / participate in fights).
-#
-# Excluded (NOT combat, weight 0):
-#   transports, freighters, cargo containers, nav buoys, escape pods,
-#   science vessels, support ships, and training drones.
-NON_COMBAT_SHIP_CLASSES: frozenset = frozenset({
-    # --- Transports ---
-    'GTT Elysium',
-    'PVT Isis',
-    'ST Azrael',
-    # --- Freighters ---
-    'GTFr Chronos',
-    'GTFr Poseidon',
-    "PVFr Bast",
-    "PVFr Ma'at",
-    'PVFr Satis',
-    'SFr Mephisto',
-    'SFr Asmodeus',
-    # --- Cargo containers ---
-    'TC 2',
-    'TSC 2',
-    'TAC 1',
-    'TTC 1',
-    'VC 3',
-    'VAC 4',
-    'SC 5',
-    'SAC 2',
-    # --- Navigation buoys ---
-    'Terran NavBuoy',
-    'Terran Probe',
-    'GTI Polaris Pylon',
-    # --- Escape pods ---
-    'GTEP Hermes',
-    'PVEP Ra',
-    # --- Science vessels ---
-    'GTSC Faustus',
-    # --- Support ships ---
-    'GTS Centaur',
-    'PVS Scarab',
-    # --- Training drones ---
-    'GTDr Amazon',
-    'GTDr Amazon Advanced',
-    'PVDr Jackal',
-})
+_NON_COMBAT_ROLES = {
+    "transport", "freighter", "cargo", "navbuoy", "probe", "drydock",
+    "escapepod", "science vessel", "repair_rearm", "training drone",
+}
 
 # AI class tiers, ordered worst → best.  Captain (index 2) is the reference
 # tier: it corresponds to the default $AI Class in the ship tables and does
@@ -107,10 +46,9 @@ class BalanceChecksMixin:
 
     Scoring rules
     -------------
-    * Every *combat* ship (any class **not** in ``NON_COMBAT_SHIP_CLASSES``)
+    * Every ship with a combat role
       starts with a base weight of **1.0**.
-    * **Sentry-gun modifier** — weight *= 0.5 for all classes in
-      ``SENTRY_GUN_CLASSES``.  Sentry guns are small, stationary, and easily
+    * **Sentry-gun modifier** — weight *= 0.5 for ships with the sentry-gun role.  Sentry guns are small, stationary, and easily
       destroyed, so they count for half the weight of a normal warship.
     * For fighters and bombers only:
       - **Shield modifier** — weight *= 0.5 when the ship carries the
@@ -160,15 +98,15 @@ class BalanceChecksMixin:
         # Unknown ship class → skip (already flagged elsewhere in validate_ships)
         if ship.ship_class not in self.ship_classes:
             return 0.0
-        # Explicitly non-combat class → excluded from tally
-        if ship.ship_class in NON_COMBAT_SHIP_CLASSES:
+        role = self._ship_role(ship.ship_class)
+        if role in _NON_COMBAT_ROLES:
             return 0.0
 
         weight = 1.0
 
         # Sentry-gun modifier: sentry guns are small, stationary, and easily
         # destroyed — they are worth only half a standard combat ship.
-        if ship.ship_class in SENTRY_GUN_CLASSES:
+        if role == "sentrygun":
             weight *= _SENTRY_GUN_FACTOR
 
         is_fighter_bomber = ship.ship_class in self.fighter_bomber_classes
