@@ -96,7 +96,7 @@ Context: `send-message`, `send-random-message`, `send-message-list`.
 
 Author these literals exactly as shown — including the angle brackets in the `<any ...>` selectors and the leading `#` in `"#Command"`. Do not omit or substitute these characters.
 
-Valid contexts: `send-message` sender, general SEXP entity lists, `arrival_anchor`.
+Use `#Command` as a message sender. Use the team selectors in directional arrival anchors and SEXP arguments that accept a team selector.
 
 ## Flags catalog
 

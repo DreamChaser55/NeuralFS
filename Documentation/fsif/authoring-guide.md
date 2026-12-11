@@ -1007,7 +1007,7 @@ Use `destroyed_before_mission_seconds` to create ship debris at mission start. T
 
 ### Docking
 - See the dedicated Docking section above for rules and the worked example.
-- Keep docking leadership coherent: dockee uses the default `arrival_cue: ( true )`; docker must explicitly set `arrival_cue: ( false )`.
+- Give the docker a literal false arrival cue and give the dockee a true or conditional cue. The dockee's cue controls when the pair arrives.
 
 ### Reinforcements
 - Keep reinforcements callable: both reinforcement wings and standalone reinforcement ships should omit `arrival_cue` — it defaults to `( true )`, making the reinforcement available to call from mission start.

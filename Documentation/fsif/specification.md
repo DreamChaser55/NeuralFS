@@ -175,7 +175,7 @@ Optional list and mapping fields in FSIF may be omitted entirely or set explicit
 - Floating-point fields such as positions, angles and speeds require finite numbers.
 - `no-shields` flag: only valid on fighters and bombers. Larger ships (cruisers, destroyers, transports, etc.) cannot carry a shield mesh in FSO, so the flag is superfluous on them.
 - Player start: `player_setup.start_ship` **must** be a member of a Friendly `Alpha`, `Beta`, or `Gamma` wing.
-- Docking: pairs only; not allowed for player start; author on docker only; docker must explicitly set `arrival_cue: "( false )"`; dockee uses the default `"( true )"`.
+- For pre-spawn docking, author a pair on the follower and keep player ships out of the pair. The follower's arrival cue must be literal false. The leader can use the default true cue or a conditional cue.
 - Author only canonical per-ship subsystem and dockpoint names (see references)
 - Reinforcements: author them in `entities.reinforcement_wings` / `entities.reinforcement_ships`.
 - Subspace missions: add `"subspace"` to `mission_info.flags`; `background_bitmaps` must be empty in subspace and nebula missions.

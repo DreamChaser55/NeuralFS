@@ -56,7 +56,7 @@ Events: if `mission_flow.events[*].hud_directive_text` is present, the converter
 Waypoints/Jump Nodes: waypoint lists are emitted; top-level `jump_nodes` are emitted in `#Waypoints` as `$Jump Node` and `$Jump Node Name` (not counted in "lists total").
 
 Docking: Pre-spawn inter-ship docking pairs are supported. Author docking only on the docker ship via `dock`. The converter:
-- validates the pair and strictly enforces that the dockee (leader) has `arrival_cue: ( true )` and the docker (follower) has `arrival_cue: ( false )`; any other configuration (both `( true )`, both `( false )`, or docker `( true )` / dockee `( false )`) is a hard error that aborts conversion,
+- validates that the follower has a literal false arrival cue and the leader has a true or conditional cue,
 - emits `+Docked With`, `$Docker Point` (point on DOCKEE), and `$Dockee Point` (point on DOCKER) per FS2's reversed naming,
 - aborts conversion with an error if either ship in the docking pair is the player start ship; player ships cannot be pre-spawn docked.
 Only pairs (2 ships) are supported; multi-ship docking trees are not supported in this version.
@@ -175,7 +175,7 @@ The validator checks the following areas:
 *   **Completeness**: Requires both `docker_point` and `dockee_point`.
 *   **Self-Docking**: Checks if a ship tries to dock with itself.
 *   **Conflicts**: Ensures ships aren't involved in multiple pre-spawn docking definitions.
-*   **Arrival Conditions**: Strictly enforces that the **Dockee (Leader)** has `arrival_cue: ( true )` and the **Docker (Follower)** has `arrival_cue: ( false )`. Invalid configurations cause an error.
+*   **Arrival conditions.** The dockee's true or conditional cue controls arrival. The docker's cue must be literal false.
 *   **Player Constraints**: Player ships cannot be involved in pre-spawn docking.
 
 #### **Weapon Supply and Demand**:

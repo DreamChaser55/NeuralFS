@@ -74,6 +74,8 @@ NON_COMBAT_SHIP_CLASSES: frozenset = frozenset({
     'SAC 2',
     # --- Navigation buoys ---
     'Terran NavBuoy',
+    'Terran Probe',
+    'GTI Polaris Pylon',
     # --- Escape pods ---
     'GTEP Hermes',
     'PVEP Ra',

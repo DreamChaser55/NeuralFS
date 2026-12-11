@@ -18,7 +18,7 @@ MIN_ARRIVAL_DISTANCE = 300
 # no gameplay reason to track on the HUD escort list.
 _SMALL_UTILITY_CLASSES: frozenset = frozenset({
     # Navigation buoys
-    'Terran NavBuoy',
+    'Terran NavBuoy', 'Terran Probe', 'GTI Polaris Pylon',
     # Sentry guns
     'GTSG Watchdog', 'GTSG Cerberus', 'PVSG Ankh', 'SSG Trident',
     # Cargo containers
@@ -205,15 +205,11 @@ class ShipWingChecksMixin:
                             f"Allowed: {sorted(compatibility[bank])}"
                         )
 
-            # 5. Subsystems
-            # Only validate if we have data for this class
-            if ship.ship_class in self.subsystems:
-                valid_subs = self.subsystems[ship.ship_class]
-                if ship.subsystems.status == 'custom':
-                    for sub in ship.subsystems.list:
-                        if sub.name.lower() == 'pilot': continue # Pilot is special/virtual
-                        if sub.name not in valid_subs:
-                            self.log_error(f"Ship '{ship.name}' (class {ship.ship_class}) references invalid subsystem '{sub.name}'")
+            if ship.subsystems.status == 'custom':
+                valid_subs = self.subsystems.get(ship.ship_class, ())
+                for sub in ship.subsystems.list:
+                    if sub.name.lower() != 'pilot' and sub.name not in valid_subs:
+                        self.log_error(f"Ship '{ship.name}' (class {ship.ship_class}) references invalid subsystem '{sub.name}'")
 
     @staticmethod
     def _is_cargo_field_defined(ship) -> bool:
@@ -366,12 +362,13 @@ class ShipWingChecksMixin:
         - Conflict detection (ships involved in multiple pairs).
         - Player constraints (player cannot start docked).
         - Dockpoint validity for specific ship classes.
-        - Arrival logic (exactly one leader with arrival_cue true).
+        - Arrival logic (the dockee leads with a non-false cue).
         """
         # References, Constraints, and Logic
         
         docked_members = set()
         name_to_ship = {s.name: s for s in self.mission.ships}
+        wing_arrival_cues = {ship.name: wing.arrival_cue for wing in self.mission.wings for ship in wing.ships}
         player_ships = set()
         if self.mission.player_setup.start_ship:
              player_ships.add(self.mission.player_setup.start_ship)
@@ -418,26 +415,18 @@ class ShipWingChecksMixin:
                 self.log_error(f"Player ship '{dw}' cannot be pre-spawn docked")
 
             # 6. Valid Dockpoints
-            if ship.docker_point:
-                if ship.ship_class in self.dockpoints:
-                    if ship.docker_point not in self.dockpoints[ship.ship_class]:
-                        self.log_error(f"Ship '{ship.name}' references invalid docker_point '{ship.docker_point}' for class '{ship.ship_class}'")
-            
-            if ship.dockee_point:
-                if other.ship_class in self.dockpoints:
-                    if ship.dockee_point not in self.dockpoints[other.ship_class]:
-                         self.log_error(f"Ship '{ship.name}' references invalid dockee_point '{ship.dockee_point}' for class '{other.ship_class}' (ship '{other.name}')")
+            if ship.docker_point not in self.dockpoints.get(ship.ship_class, ()):
+                self.log_error(f"Ship '{ship.name}' references invalid docker_point '{ship.docker_point}' for class '{ship.ship_class}'")
+            if ship.dockee_point not in self.dockpoints.get(other.ship_class, ()):
+                self.log_error(f"Ship '{ship.name}' references invalid dockee_point '{ship.dockee_point}' for class '{other.ship_class}' (ship '{other.name}')")
 
-            # 7. Arrival Logic (Strict)
-            docker_true = ("".join(ship.arrival_cue.split()).lower() == '(true)')
-            dockee_true = ("".join(other.arrival_cue.split()).lower() == '(true)')
-            
-            if docker_true and dockee_true:
-                self.log_error(f"Docking pair '{ship.name}'/'{dw}': Both have arrival_cue '( true )'. Only the dockee (leader) should be true.")
-            elif not docker_true and not dockee_true:
-                self.log_error(f"Docking pair '{ship.name}'/'{dw}': Both have arrival_cue '( false )'. The dockee (leader) must be '( true )'.")
-            elif docker_true and not dockee_true:
-                 self.log_error(f"Docking pair '{ship.name}'/'{dw}': Docker has arrival_cue '( true )' but Dockee has '( false )'. The Dockee must be the arrival leader.")
+            # FSO chooses the leader from objects whose effective cue is not locked false.
+            docker_cue = wing_arrival_cues.get(ship.name, ship.arrival_cue)
+            dockee_cue = wing_arrival_cues.get(other.name, other.arrival_cue)
+            if not re.fullmatch(r"\(\s*false\s*\)", docker_cue.strip(), re.IGNORECASE):
+                self.log_error(f"Docking pair '{ship.name}'/'{dw}': The docker must use arrival_cue '( false )'.")
+            if re.fullmatch(r"\(\s*false\s*\)", dockee_cue.strip(), re.IGNORECASE):
+                self.log_error(f"Docking pair '{ship.name}'/'{dw}': The dockee needs a true or conditional arrival cue.")
 
     def validate_reinforcements(self):
         """
@@ -467,7 +456,7 @@ class ShipWingChecksMixin:
 
         name = entity.name
 
-        arr_loc = entity.arrival_method.strip().lower()
+        arr_loc = (entity.arrival_method or "Hyperspace").strip().lower()
         if arr_loc == "docking bay":
             if not entity.arrival_anchor:
                 self.log_error(f"{label} '{name}' uses Docking Bay arrival but is missing 'arrival_anchor'.")
@@ -485,34 +474,29 @@ class ShipWingChecksMixin:
                     f"Increase arrival_distance to at least {MIN_ARRIVAL_DISTANCE}."
                 )
 
-        if entity.arrival_anchor and entity.arrival_anchor not in valid_targets:
-            self.log_error(f"{label} '{name}' references unknown arrival_anchor '{entity.arrival_anchor}'")
-
-        # Fighterbay check for Docking Bay arrival
-        if arr_loc == "docking bay" and entity.arrival_anchor:
-            if entity.arrival_anchor not in name_to_ship:
-                self.log_error(f"{label} '{name}' uses Docking Bay arrival but anchor '{entity.arrival_anchor}' is not a valid ship.")
-            else:
-                anchor_ship = name_to_ship[entity.arrival_anchor]
-                if not self._ship_has_fighterbay(anchor_ship.ship_class):
-                    self.log_error(f"{label} '{name}' uses Docking Bay arrival from anchor '{entity.arrival_anchor}', but class '{anchor_ship.ship_class}' does not have a fighterbay subsystem.")
-
-        dep_loc = entity.departure_method.strip().lower()
+        dep_loc = (entity.departure_method or "Hyperspace").strip().lower()
         if dep_loc == "docking bay":
             if not entity.departure_anchor:
                 self.log_error(f"{label} '{name}' uses Docking Bay departure but is missing 'departure_anchor'.")
 
-        if entity.departure_anchor and entity.departure_anchor not in valid_targets:
-            self.log_error(f"{label} '{name}' references unknown departure_anchor '{entity.departure_anchor}'")
-
-        # Fighterbay check for Docking Bay departure
-        if dep_loc == "docking bay" and entity.departure_anchor:
-            if entity.departure_anchor not in name_to_ship:
-                self.log_error(f"{label} '{name}' uses Docking Bay departure but anchor '{entity.departure_anchor}' is not a valid ship.")
-            else:
-                anchor_ship = name_to_ship[entity.departure_anchor]
-                if not self._ship_has_fighterbay(anchor_ship.ship_class):
-                    self.log_error(f"{label} '{name}' uses Docking Bay departure via anchor '{entity.departure_anchor}', but class '{anchor_ship.ship_class}' does not have a fighterbay subsystem.")
+        own_names = {name.casefold()}
+        if label == "Wing":
+            own_names.update(ship.name.casefold() for ship in entity.ships)
+        for operation, mode, anchor in (
+            ("arrival", arr_loc, entity.arrival_anchor), ("departure", dep_loc, entity.departure_anchor),
+        ):
+            if not anchor:
+                continue
+            if anchor.casefold() in own_names:
+                self.log_error(f"{label} '{name}' cannot use itself or its own members as an {operation}_anchor.")
+            elif anchor not in valid_targets:
+                self.log_error(f"{label} '{name}' references unknown {operation}_anchor '{anchor}'")
+            elif mode == "docking bay":
+                anchor_ship = name_to_ship.get(anchor)
+                if anchor_ship is None:
+                    self.log_error(f"{label} '{name}' uses Docking Bay {operation} but anchor '{anchor}' is not a valid ship.")
+                elif not self._ship_has_fighterbay(anchor_ship.ship_class):
+                    self.log_error(f"{label} '{name}' uses Docking Bay {operation} at '{anchor}', but class '{anchor_ship.ship_class}' does not have a fighterbay subsystem.")
 
     def validate_anchors(self):
         """
@@ -523,7 +507,7 @@ class ShipWingChecksMixin:
         - If using Docking Bay arrival/departure, ensures anchor has a fighterbay.
         """
         name_to_ship = {s.name: s for s in self.mission.ships}
-        valid_targets = set(name_to_ship.keys()) | {w.name for w in self.mission.wings} | self.allowed_anchors_tokens
+        valid_targets = (set(name_to_ship) | {w.name for w in self.mission.wings} | self.allowed_anchors_tokens) - {"#Command"}
 
         directional_locations = {
             "near ship", "in front of ship", "in back of ship",
