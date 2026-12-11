@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -25,6 +26,8 @@ from .protocol import (
 
 ASSETS = Path(__file__).parent
 PROFILE_MODS = ["fsport-mediavps-4.7.2", "fsport-3.7.3", "MVPS-4.7.3", "MjnMHs-1.7.3"]
+PROFILE_VERSION = (25, 0, 0)
+BUILD_DIR = re.compile(r"FSO-(\d+)\.(\d+)\.(\d+)", re.I)
 RETAIL_FILES = {"root_fs2.vp", "smarty_fs2.vp", "sparky_fs2.vp", "stu_fs2.vp"}
 NATIVE_FATAL = re.compile(rb"^(?:ASSERTION:|FATAL ERROR:|LUA ERROR:)[^\r\n]*", re.M)
 # Debriefing visibility is evaluated a second time for evidence. Only inspect
@@ -100,22 +103,83 @@ def lua_literal(value):
     return json.dumps(value, allow_nan=False)
 
 
+def knossos_locations():
+    if sys.platform == "win32":
+        appdata = os.environ.get("APPDATA")
+        return (Path(appdata) / "KnossosNET" if appdata else None), None
+    home = Path.home()
+    if sys.platform == "darwin":
+        support = home / "Library" / "Application Support"
+        return support / "KnossosNET", support / "io.github.KnossosNET.Knossos_NET" / "FreespaceOpen"
+    if sys.platform.startswith("linux"):
+        config = Path(os.environ.get("XDG_CONFIG_HOME", ""))
+        base = config if config.is_absolute() else home / ".config"
+        return base / "KnossosNET", home / "KnossosNET" / "FreespaceOpen"
+    return None, None
+
+
 def knossos_library():
     explicit = os.environ.get("NEURALFS_KNOSSOS")
     if explicit:
         return Path(explicit).expanduser().resolve()
+
+    def is_library(path):
+        return (path / "bin").is_dir() and (path / "FS2").is_dir()
+
     current = Path.cwd()
-    appdata = os.environ.get("APPDATA")
-    if os.name == "nt" and appdata and not ((current / "bin").is_dir() and (current / "FS2").is_dir()):
-        settings = Path(appdata) / "KnossosNET" / "settings.json"
+    if is_library(current):
+        return current
+    config, default = knossos_locations()
+    candidates = []
+    if config:
         try:
-            data = json.loads(settings.read_text(encoding="utf-8-sig"))
-            base = data.get("base_path") if isinstance(data, dict) else None
-            if isinstance(base, str) and base and Path(base).is_absolute():
-                return Path(base).resolve()
+            data = json.loads((config / "settings.json").read_text(encoding="utf-8-sig"))
         except (OSError, ValueError):
-            pass
-    return current
+            data = {}
+        if isinstance(data, dict):
+            libraries = data.get("libraryPaths")
+            locations = [*(libraries if isinstance(libraries, list) else []), data.get("base_path")]
+            candidates = [Path(p) for p in locations if isinstance(p, str) and Path(p).is_absolute()]
+    if default is not None:
+        candidates.append(default)
+    full = next((p for p in candidates if is_library(p)), None)
+    partial = next((p for p in candidates if (p / "bin").is_dir() or (p / "FS2").is_dir()), None)
+    return (full or partial or current).resolve()
+
+
+def executable_file(path):
+    return path.is_file() and (os.name == "nt" or os.access(path, os.X_OK))
+
+
+def discover_binary(library):
+    if sys.platform == "win32":
+        host, suffixes = "windows", (".exe",)
+    elif sys.platform == "darwin":
+        host, suffixes = "macosx", ("",)
+    else:
+        host, suffixes = "linux", ("", ".appimage")
+    machine = platform.machine().casefold()
+    arm = machine in ("arm64", "aarch64")
+    candidates = []
+    for folder in (library / "bin").glob("FSO-*"):
+        match = BUILD_DIR.fullmatch(folder.name)
+        if not match:
+            continue
+        version = tuple(map(int, match.groups()))
+        for path in folder.rglob("fs2_open*"):
+            platform_dirs = {"windows", "linux", "macosx"}.intersection(path.relative_to(folder).parts[:-1])
+            if platform_dirs - {host} or path.suffix.casefold() not in suffixes or not executable_file(path):
+                continue
+            name = path.name.casefold()
+            if (arm and any(arch in name for arch in ("x64", "x86_64", "x86"))
+                    or not arm and any(arch in name for arch in ("arm64", "aarch64"))):
+                continue
+            parent = path.parent.name.casefold()
+            preferred_arch = machine in ("amd64", "x86_64") and parent.startswith("x64")
+            priority = (version == PROFILE_VERSION, version, "fastdbg" in name or "debug" in name,
+                        preferred_arch, parent == "x64_avx", name)
+            candidates.append((priority, path))
+    return max(candidates)[1] if candidates else None
 
 
 def profile_paths(opts):
@@ -127,12 +191,11 @@ def profile_paths(opts):
     root = Path(opts.fs2_root or cfg.get("fs2_root") or os.environ.get("NEURALFS_FS2_ROOT")
                 or library / "FS2").expanduser().resolve()
     executable = opts.binary or cfg.get("binary") or os.environ.get("NEURALFS_FSO_BINARY")
-    if not executable:
-        candidates = sorted((library / "bin" / "FSO-25.0.0").glob("**/fs2_open*FASTDBG.exe"))
-        executable = next((p for p in candidates if p.parent.name == "x64_avx"), None)
-        executable = executable or next(iter(candidates), "")
-    binary = Path(executable).expanduser().resolve()
-    if not binary.is_file() or not root.is_dir():
+    if executable:
+        binary = Path(executable).expanduser().resolve()
+    else:
+        binary = discover_binary(library)
+    if binary is None or not executable_file(binary) or not root.is_dir():
         raise ValueError("Configure the FSO binary and FS2 data root using --binary and --fs2-root or NEURALFS_KNOSSOS")
     missing = RETAIL_FILES - {p.name.casefold() for p in root.iterdir() if p.is_file()}
     if missing:

@@ -19,7 +19,8 @@ from neuralfs_playtest.__main__ import main
 from neuralfs_playtest import protocol, tools
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
 from neuralfs_playtest.runner import (
-    briefing_markers, check_native_log, digest, lua_literal, safe_stages, setup_run, stage_assets, supervise,
+    PROFILE_MODS, RETAIL_FILES, briefing_markers, check_native_log, digest, lua_literal,
+    profile_paths, safe_stages, setup_run, stage_assets, supervise,
 )
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
 
@@ -392,6 +393,47 @@ def test_missing_installation_reports_runner_error(tmp_path):
                  "--output", str(out)])
     assert code == 2
     assert "FSO binary" in json.loads((out / "result.json").read_text())["reason"]
+
+
+@pytest.mark.parametrize(("host", "settings_folder", "relative_binary"), [
+    ("win32", "Roaming", "windows/x64_avx/fs2_open_x64_AVX-FASTDBG.exe"),
+    ("linux", "custom-config", "linux/fs2_open_x86_64-FASTDBG.AppImage"),
+    ("linux", ".config", "linux/fs2_open_x86_64-FASTDBG"),
+    ("darwin", "Library/Application Support", "macosx/fs2_open-FASTDBG.app/Contents/MacOS/fs2_open-FASTDBG"),
+])
+def test_discovers_knossos_library_and_platform_build(tmp_path, monkeypatch, host, settings_folder, relative_binary):
+    monkeypatch.setattr("neuralfs_playtest.runner.sys.platform", host)
+    monkeypatch.setattr("neuralfs_playtest.runner.platform.machine", lambda: "x86_64")
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    if settings_folder == "custom-config":
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / settings_folder))
+    for key in ("NEURALFS_KNOSSOS", "NEURALFS_FS2_ROOT", "NEURALFS_FSO_BINARY"):
+        monkeypatch.delenv(key, raising=False)
+
+    library = tmp_path / "library"
+    settings = tmp_path / settings_folder / "KnossosNET" / "settings.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text(json.dumps({"libraryPaths": [str(tmp_path / "unavailable"), str(library)]}), encoding="utf-8")
+    fs2 = library / "FS2"
+    fs2.mkdir(parents=True)
+    for name in RETAIL_FILES:
+        (fs2 / name).touch()
+    for mod in PROFILE_MODS:
+        (fs2 / mod).mkdir()
+    binary, newer, newest = [library / "bin" / version / relative_binary
+                             for version in ("FSO-25.0.0", "FSO-26.9.0", "FSO-26.10.0")]
+    for program in (binary, newer, newest):
+        program.parent.mkdir(parents=True)
+        program.touch()
+        program.chmod(0o755)
+    opts = SimpleNamespace(profile="fsport25", fs2_root=None, binary=None)
+    assert profile_paths(opts) == (binary, fs2, PROFILE_MODS)
+    binary.unlink()
+    assert profile_paths(opts)[0] == newest
+    opts.binary = newer
+    assert profile_paths(opts)[0] == newer
 
 
 @pytest.mark.parametrize("window", ["-1", ".nan", ".inf", '"5"', "true"])

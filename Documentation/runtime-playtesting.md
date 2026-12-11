@@ -6,7 +6,9 @@ The Runtime Playtesting Agent flies a single-player FSO client through Lua. The 
 
 Install NeuralFS in the Python environment used by the editor with `python -m pip install -e .`. Run `neuralfs-playtest doctor` or call `check_setup` in the editor to verify the binary, retail VPs and ordered mods before flying. The `fsport25` profile uses FSO 25.0.0 FastDebug with FSPort MediaVPs 4.7.2, FSPort 3.7.3, MVPS 4.7.3 and MjnMHs 1.7.3 in that order.
 
-On Windows the runner can read the Knossos.NET library path from its settings. Set `NEURALFS_KNOSSOS` to a specific library containing `FS2` and `bin` to override discovery. A custom `--profile` YAML takes `binary`, `fs2_root` and an ordered `mods` list. Paths from `--binary` and `--fs2-root` take precedence, followed by profile fields, the `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT` environment variables, and library discovery. FSO also needs a working graphics context. For a process startup failure, check the native error in `result.json` and the run's `process.log`.
+The runner reads Knossos.NET settings from `%APPDATA%/KnossosNET` on Windows, `~/Library/Application Support/KnossosNET` on macOS, or `${XDG_CONFIG_HOME:-~/.config}/KnossosNET` on Linux. Set `NEURALFS_KNOSSOS` to a specific library containing `FS2` and `bin` to override discovery. The runner prefers the verified FSO 25.0.0 build and can fall back to another installed stable build. It recognizes Windows executables, Linux binaries and AppImages, and the executable inside a macOS app bundle. [Knossos.NET installer](https://knossoslauncher.com/) [FSO 25.0.0 builds](https://github.com/scp-fs2open/fs2open.github.com/releases/tag/release_25_0_0)
+
+A custom `--profile` YAML takes `binary`, `fs2_root` and an ordered `mods` list. Paths from `--binary` and `--fs2-root` take precedence, followed by profile fields, the `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT` environment variables, and library discovery. FSO also needs a working graphics context. For a process startup failure, check the native error in `result.json` and the run's `process.log`.
 
 ## Fly from the editor
 
