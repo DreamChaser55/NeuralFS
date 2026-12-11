@@ -284,7 +284,7 @@ mission_flow:
           - { icon_type: "Transport", team: "Friendly", display_class: "PVT Isis", map_position: [0, -2000], label: "Theta 3" }
           - { icon_type: "Cruiser", team: "Hostile", display_class: "SC Cain", map_position: [0, 500], label: "Malgor" }
           - { icon_type: "Jump Node", team: "Unknown", map_position: [0, 1200], label: "Antares Node" }
-      - text: "The people from the Amadeus evacuation pods are aboard the $f{ GTC Stentor $}. Nine pods, most of them intact. They are in the cargo bays right now. I will not tell you what it means to me personally to have them aboard. I will tell you that they are going through that node if I have to take the $f{ GTC Stentor $} through the $h{ SC Malgor $} on a collision course.\n\n$f{ Alpha wing $}, your job is to suppress the $h{ SC Malgor $} and clear the fighter screen. Get her turrets down if you can. If you can take out her weapons subsystem, do it - that's what matters. Destroy her if you have time.\n\nWe move on my mark. Do not hesitate when the node is clear enough. Transit and don't look back."
+      - text: "The people from the Amadeus evacuation pods are aboard the $f{ GTC Stentor$}. Nine pods, most of them intact. They are in the cargo bays right now. I will not tell you what it means to me personally to have them aboard. I will tell you that they are going through that node if I have to take the $f{ GTC Stentor $} through the $h{ SC Malgor $} on a collision course.\n\n$f{ Alpha wing$}, your job is to suppress the $h{ SC Malgor $} and clear the fighter screen. Get her turrets down if you can. If you can take out her weapons subsystem, do it - that's what matters. Destroy her if you have time.\n\nWe move on my mark. Do not hesitate when the node is clear enough. Transit and don't look back."
         voice_name: "Laomedeia"
         voice_style_instructions: "Fierce, determined"
         icons:
@@ -295,7 +295,7 @@ mission_flow:
           - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Basilisk", map_position: [200, 100], label: "Indra Wing" }
           - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Dragon", map_position: [0, 900], label: "Arjuna Wing (Dragon intercept)" }
           - { icon_type: "Waypoint", team: "Unknown", map_position: [0, 0], label: "Nav Alpha" }
-      - text: "One more thing. There's a Vasudan transport at the back of the convoy. $f{ PVT Theta Three $}.\n\nShe was here when no one asked her to be. She goes through that node. That is not optional.\n\nOkafor out."
+      - text: "One more thing. There's a Vasudan transport at the back of the convoy. $f{ PVT Theta Three$}.\n\nShe was here when no one asked her to be. She goes through that node. That is not optional.\n\nOkafor out."
         voice_name: "Laomedeia"
         voice_style_instructions: "Quietly fierce"
         icons:
@@ -335,11 +335,11 @@ mission_flow:
             ( has-departed-delay 0 "GTC Stentor" )
             ( not ( percent-ships-departed 60 "GTFr Aldrin 1" "GTFr Aldrin 2" "GTFr Aldrin 3" "GTT Rescue" "Theta 3" ) )
           )
-        text: "The $f{ GTC Stentor $} is through. That's what matters. The people from the Amadeus pods are alive.\n\nWe lost most of the convoy on the transit. The $h{ SC Malgor $}, the Dragons at the node - they were too much, and we were too few, and the math didn't work out.\n\nCommander Okafor says this: 'The node is closed behind us. We grieve what we left and we carry what we saved.'\n\nI don't have a better summary of this operation than that."
+        text: "The $f{ GTC Stentor $} is through. That's what matters. The people from the Amadeus pods are alive.\n\nWe lost most of the convoy on the transit. The $h{ SC Malgor$}, the Dragons at the node - they were too much, and we were too few, and the math didn't work out.\n\nCommander Okafor says this: 'The node is closed behind us. We grieve what we left and we carry what we saved.'\n\nI don't have a better summary of this operation than that."
         voice_name: "Kore"
       - display_condition: |
           ( is-destroyed-delay 0 "GTC Stentor" )
-        text: "The $f{ GTC Stentor $} did not make it through the node.\n\nThe people from the Amadeus pods - the crew that Admiral Wei stayed behind to protect - are gone. The $h{ SC Malgor $}, or the Dragons, or the accumulated damage that the $f{ GTC Stentor $} carried from two weeks of fighting - one of those things ended it.\n\nCommander Okafor's last recorded transmission: 'Convoy, scatter. Every ship independent. Make for the node on your own. Don't wait for us.'\n\nSome did. Some didn't. The accounting will take time.\n\nThe Vega system is closed."
+        text: "The $f{ GTC Stentor $} did not make it through the node.\n\nThe people from the Amadeus pods - the crew that Admiral Wei stayed behind to protect - are gone. The $h{ SC Malgor$}, or the Dragons, or the accumulated damage that the $f{ GTC Stentor $} carried from two weeks of fighting - one of those things ended it.\n\nCommander Okafor's last recorded transmission: 'Convoy, scatter. Every ship independent. Make for the node on your own. Don't wait for us.'\n\nSome did. Some didn't. The accounting will take time.\n\nThe Vega system is closed."
         voice_name: "Kore"
 
   events:

@@ -396,7 +396,7 @@ entities:
 mission_flow:
   command_briefing:
     stages:
-      - text: "The Shivans are pushing toward the $y{ Capella-Vega jump node $}, and our fleet is forming a defensive wall between them and the node around the $f{ GTD Resolution $} and the $f{ GTI Aegis $}, an Arcadia-class command and logistics installation."
+      - text: "The Shivans are pushing toward the $y{ Capella-Vega jump node$}, and our fleet is forming a defensive wall between them and the node around the $f{ GTD Resolution $} and the $f{ GTI Aegis$}, an Arcadia-class command and logistics installation."
         voice_name: "Daniel"
         voice_style_instructions: "grave, authoritative"
       - text: "The $h{ SD Kaikasi $} is leading a destroyer group down the node approach. Its cruisers are already moving to split our battle line from the installation sector before they can break through to Vega."
@@ -421,7 +421,7 @@ mission_flow:
           - { icon_type: "Cruiser", team: "Friendly", display_class: "GTC Fenris", map_position: [-420, 80], label: "Meridian" }
           - { icon_type: "Installation", team: "Friendly", display_class: "GTI Arcadia", map_position: [650, 80], label: "GTI Aegis", highlighted: true }
           - { icon_type: "Jump Node", team: "Unknown", map_position: [0, -520], label: "Capella-Vega Node" }
-      - text: "The Shivan line is centered on the $h{ SD Kaikasi $}. $h{ SC Malphas $} and $h{ SC Bane $} are already pressing toward our defensive wall, while $h Brahma and $h Vishnu fighters will try to pin down our interceptors."
+      - text: "The Shivan line is centered on the $h{ SD Kaikasi$}. $h{ SC Malphas $} and $h{ SC Bane $} are already pressing toward our defensive wall, while $h Brahma and $h Vishnu fighters will try to pin down our interceptors."
         voice_name: "Rachel"
         voice_style_instructions: "controlled, tactical"
         icons:
@@ -434,7 +434,7 @@ mission_flow:
           - { icon_type: "Cruiser", team: "Hostile", display_class: "SC Cain", map_position: [260, 520], label: "Bane" }
           - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Basilisk", map_position: [-120, 410], label: "Brahma" }
           - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Manticore", map_position: [120, 410], label: "Vishnu" }
-      - text: "$h Durga bombers are the immediate killer threat to the $f{ GTD Resolution $}. Break their torpedo runs before chasing cruisers. $f Gamma bombers will make their own strikes on the Shivan line, but only if we keep hostile fighters off them."
+      - text: "$h Durga bombers are the immediate killer threat to the $f{ GTD Resolution$}. Break their torpedo runs before chasing cruisers. $f Gamma bombers will make their own strikes on the Shivan line, but only if we keep hostile fighters off them."
         voice_name: "Rachel"
         voice_style_instructions: "urgent, tactical"
         icons:
@@ -445,7 +445,7 @@ mission_flow:
           - { icon_type: "Bomber Wing", team: "Hostile", display_class: "SB Nephilim", map_position: [120, 430], label: "Durga", highlighted: true }
           - { icon_type: "Cruiser", team: "Hostile", display_class: "SC Lilith", map_position: [-260, 520], label: "Malphas" }
           - { icon_type: "Cruiser", team: "Hostile", display_class: "SC Cain", map_position: [260, 520], label: "Bane" }
-      - text: "Intelligence expects a second Shivan thrust against $f{ GTI Aegis $}. $f Zeta and $f Eta are holding the station perimeter, but $h Kali bombers and the $h{ SC Mandara $} may force a breakthrough. If that sector breaks, the starboard side of the $y{ Capella-Vega node $} defense opens. Be ready to shift sectors."
+      - text: "Intelligence expects a second Shivan thrust against $f{ GTI Aegis$}. $f Zeta and $f Eta are holding the station perimeter, but $h Kali bombers and the $h{ SC Mandara $} may force a breakthrough. If that sector breaks, the starboard side of the $y{ Capella-Vega node $} defense opens. Be ready to shift sectors."
         voice_name: "Rachel"
         voice_style_instructions: "urgent, clear"
         icons:
@@ -465,7 +465,7 @@ mission_flow:
           - { icon_type: "Fighter Wing", team: "Friendly", display_class: "GTF Valkyrie", map_position: [740, -60], label: "Eta" }
           - { icon_type: "Bomber Wing", team: "Hostile", display_class: "SB Shaitan", map_position: [760, 240], label: "Kali", highlighted: true }
           - { icon_type: "Cruiser", team: "Hostile", display_class: "SC Lilith", map_position: [820, 330], label: "Mandara" }
-      - text: "Rules of engagement are simple. Hold the $y{ Capella-Vega node corridor $}: protect the $f{ GTD Resolution $}, protect the $f{ GTI Aegis $}, and destroy the Shivan bomber wings. If the bombers are contained, neutralize $h{ SC Mandara $}. Engage the $h{ SD Kaikasi $} only when the anchors are secure."
+      - text: "Rules of engagement are simple. Hold the $y{ Capella-Vega node corridor$}: protect the $f{ GTD Resolution$}, protect the $f{ GTI Aegis$}, and destroy the Shivan bomber wings. If the bombers are contained, neutralize $h{ SC Mandara$}. Engage the $h{ SD Kaikasi $} only when the anchors are secure."
         voice_name: "Rachel"
         voice_style_instructions: "grave, clear"
         icons:

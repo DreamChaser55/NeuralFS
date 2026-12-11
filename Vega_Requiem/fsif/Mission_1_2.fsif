@@ -317,14 +317,14 @@ mission_flow:
   fiction_viewer: "Mission_1_2_story.txt"
   briefing:
     stages:
-      - text: "Alpha wing, listen up. The situation has changed overnight. What Alpha Lead brought back from the Capella corridor wasn't Vasudan, wasn't anything Command could identify - and this morning at 0530, those same contact profiles showed up in force at the $f{ GTI Vega Prime $} perimeter.\n\nWe have four $f{ Epsilon transports $} at Vega Prime right now - civilian contractors, administrative personnel, maintenance crews. They need to get out. The transports are undocking now.\n\n$f{ GTC Stentor $} is already in the fight. Your job is to keep the fighters off those transports long enough for all four of them to clear the system at the $y{ Antares node $}."
+      - text: "Alpha wing, listen up. The situation has changed overnight. What Alpha Lead brought back from the Capella corridor wasn't Vasudan, wasn't anything Command could identify - and this morning at 0530, those same contact profiles showed up in force at the $f{ GTI Vega Prime $} perimeter.\n\nWe have four $f{ Epsilon transports $} at Vega Prime right now - civilian contractors, administrative personnel, maintenance crews. They need to get out. The transports are undocking now.\n\n$f{ GTC Stentor $} is already in the fight. Your job is to keep the fighters off those transports long enough for all four of them to clear the system at the $y{ Antares node$}."
         voice_name: "Gacrux"
         voice_style_instructions: "Professional military briefing"
         icons:
           - { icon_type: "Installation", team: "Friendly", display_class: "GTI Arcadia", map_position: [0, 0], label: "Vega Prime" }
           - { icon_type: "Cruiser", team: "Friendly", display_class: "GTC Fenris", map_position: [-200, 300], label: "Stentor" }
           - { icon_type: "Transport Wing", team: "Friendly", display_class: "GTT Elysium", map_position: [200, -200], label: "Epsilon Wing" }
-      - text: "You'll be flying $f{ Valkyries $} today. They just came in from the Amadeus complement - fast interceptors, good for exactly this kind of work. Use the speed. Get between the bombers and the transports. The station is already taking damage and we don't expect to hold it. That's not your mission. The people on those transports are your mission.\n\n$y{ Nav Alpha $} is the rendezvous point between the station and the node corridor. The transports will stage there before making their run to $y{ Nav Bravo $}. Get them through."
+      - text: "You'll be flying $f{ Valkyries $} today. They just came in from the Amadeus complement - fast interceptors, good for exactly this kind of work. Use the speed. Get between the bombers and the transports. The station is already taking damage and we don't expect to hold it. That's not your mission. The people on those transports are your mission.\n\n$y{ Nav Alpha $} is the rendezvous point between the station and the node corridor. The transports will stage there before making their run to $y{ Nav Bravo$}. Get them through."
         voice_name: "Gacrux"
         voice_style_instructions: "Clear directive"
         icons:
@@ -356,7 +356,7 @@ mission_flow:
             ( > ( hits-left "GTC Stentor" ) 50 )
             ( percent-ships-departed 100 "Epsilon Transport 1" "Epsilon Transport 2" "Epsilon Transport 3" "Epsilon Transport 4" )
           )
-        text: "All four $f{ Epsilon transports $} are safely through the $y{ Antares node $}. The station is gone - but the people are not. That matters.\n\nCommander Okafor sends her thanks. The $f{ Stentor $} took some damage, but she held together, and her crew held together with her. She says you covered her exactly when she needed it.\n\nVega Prime is lost. We knew it was coming, but knowing doesn't make it easier. I want you to understand that everything you defended out there had a name and a family. You did right by them today.\n\nThe $h Malgor is still in the system. We're keeping track of her."
+        text: "All four $f{ Epsilon transports $} are safely through the $y{ Antares node$}. The station is gone - but the people are not. That matters.\n\nCommander Okafor sends her thanks. The $f{ Stentor $} took some damage, but she held together, and her crew held together with her. She says you covered her exactly when she needed it.\n\nVega Prime is lost. We knew it was coming, but knowing doesn't make it easier. I want you to understand that everything you defended out there had a name and a family. You did right by them today.\n\nThe $h Malgor is still in the system. We're keeping track of her."
         voice_name: "Gacrux"
       - display_condition: |
           ( percent-ships-destroyed 50 "Epsilon Transport 1" "Epsilon Transport 2" "Epsilon Transport 3" "Epsilon Transport 4" )

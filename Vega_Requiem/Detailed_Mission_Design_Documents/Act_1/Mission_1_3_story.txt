@@ -1,16 +1,16 @@
 Sub-Legate Khoresh had been watching the jump point for eleven hours when the $f{ PVD Vigil $} made her
-transit into the $y{ Vega system $}.
+transit into the $y{ Vega system$}.
 
 The $f{ Vigil $} came through at 0412 standard, trailing the three Isis transports that Sub-Imperator
 Hethor had designated $f{ Theta $} wing - the refugee carriers, evacuating PVN administrative staff
 from a forward outpost that no longer had anything to administer. Khoresh logged their arrival
-with the care that characterized everything he did, noting the exact time and the $f{ Vigil $}'s hull
+with the care that characterized everything he did, noting the exact time and the $f{ Vigil$}'s hull
 percentage and the configuration of $f{ Theta $} wing's docking manifests. He had been Third Navigation
 Officer for six years and had the kind of mind that catalogued details because the alternative
 was to stop cataloguing and start thinking about other things.
 
 The other things, in this case: $y{ Vasuda Prime $} had been bombarded. The home system was falling.
-$R{ Four billion dead $}, the last communication had said, and then the communications had stopped.
+$R{ Four billion dead$}, the last communication had said, and then the communications had stopped.
 
 He kept cataloguing.
 
@@ -18,8 +18,8 @@ He kept cataloguing.
 up from the tactical display.
 
 "Negative, Sub-Imperator. GTA transponders are showing the $f{ Amadeus $} group somewhere near the
-inner system, but we're reading no fighters on $y{ Vega Prime $}'s patrol vectors." Khoresh paused.
-"$y{ Vega Prime $}'s defense net is not responding to our IFF requests."
+inner system, but we're reading no fighters on $y{ Vega Prime$}'s patrol vectors." Khoresh paused.
+"$y{ Vega Prime$}'s defense net is not responding to our IFF requests."
 
 "It may be destroyed."
 
@@ -30,7 +30,7 @@ calculating something rather than feeling nothing. Hethor had been in command fo
 and had fought the Terrans for two of them. She was forty-three and had the kind of face that
 had been young once and stopped being young with deliberate intent.
 
-"Plot an intercept to the $y{ Capella node $}," she said. "If the enemy has entered through there,
+"Plot an intercept to the $y{ Capella node$}," she said. "If the enemy has entered through there,
 that is where we will find them."
 
 "Sub-Imperator." This was Legate Sovan, tactical officer, at the station to Khoresh's left.
@@ -67,15 +67,15 @@ And on the far side of the node, a secondary group of contacts resolved. Vasudan
 Khoresh felt a cold knot form in his stomach. The Hammer of Light had sold them. Vasudans had betrayed Vasudans to a species of nightmare that didn't even know their name, just to fulfill a deranged prophecy. He wondered, briefly and bitterly, if the Shivans would even bother to distinguish between the ships they had come to destroy and the fanatics who had summoned them.
 
 That was when Khoresh understood that the forty minutes had been purchased not because it would
-save the $f{ Vigil $}, but because it might save $f{ Theta $} wing.
+save the $f{ Vigil$}, but because it might save $f{ Theta $} wing.
 
 "All ships," Sub-Imperator Hethor said, with the voice she used for orders she did not expect
-to hear countermanded, "break formation on my mark. $f{ Theta $} wing: make for the $y{ Antares node $}.
+to hear countermanded, "break formation on my mark. $f{ Theta $} wing: make for the $y{ Antares node$}.
 Do not wait for us. Do not look back."
 
 Khoresh entered the navigation change into his console. His hands were steady. He had catalogued
-the shape of the trap, and it was a good trap, and there was no way out of it for the $f{ Vigil $}.
+the shape of the trap, and it was a good trap, and there was no way out of it for the $f{ Vigil$}.
 
-But $f{ Theta $} wing was already turning toward $y{ Antares $}.
+But $f{ Theta $} wing was already turning toward $y{ Antares$}.
 
 He went back to his log and wrote the time.

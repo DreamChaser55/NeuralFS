@@ -242,10 +242,10 @@ mission_flow:
       - text: "The $f{ GTI Vega Prime $} installation was destroyed this morning. We hold this system by the barest margins. The $f{ GTC Stentor $} is conducting running repairs. We lost four pilots in the last forty-eight hours. Their names are on the board in the corridor outside the briefing room. I expect you to read them."
         voice_name: "Alnilam"
         voice_style_instructions: "Grim, respectful"
-      - text: "The GTW-15 Avenger cannon prototypes began arriving on the $f{ GTD Amadeus $} this morning. R&D has modified the Avenger specifically based on your sensor data - the weapon is calibrated to suppress Shivan shield harmonics. It is not a miracle. But it is a significant improvement over the ML-16 against their shields.\n\nWe have enough units for one field-test assignment right now. Additional units are expected within three days. The pilot who draws the Avenger assignment today will be leading $f{ Alpha wing $}, and I expect a full sensor report on its combat effectiveness."
+      - text: "The GTW-15 Avenger cannon prototypes began arriving on the $f{ GTD Amadeus $} this morning. R&D has modified the Avenger specifically based on your sensor data - the weapon is calibrated to suppress Shivan shield harmonics. It is not a miracle. But it is a significant improvement over the ML-16 against their shields.\n\nWe have enough units for one field-test assignment right now. Additional units are expected within three days. The pilot who draws the Avenger assignment today will be leading $f{ Alpha wing$}, and I expect a full sensor report on its combat effectiveness."
         voice_name: "Alnilam"
         voice_style_instructions: "Authoritative, technical"
-      - text: "You will have questions about what I'm about to say. I ask that you hold them until the end.\n\nWe have received a priority signal from a Vasudan warship - the $f{ PVD Vigil $}, commanding a 9th Fleet advance element - indicating they are transiting into Vega system from the Capella node. Their stated mission: engage the Shivan presence in Vega. They report three refugee transports under escort - $f{ Theta wing $} - Vasudan civilians from an outpost that was overrun."
+      - text: "You will have questions about what I'm about to say. I ask that you hold them until the end.\n\nWe have received a priority signal from a Vasudan warship - the $f{ PVD Vigil$}, commanding a 9th Fleet advance element - indicating they are transiting into Vega system from the Capella node. Their stated mission: engage the Shivan presence in Vega. They report three refugee transports under escort - $f{ Theta wing $} - Vasudan civilians from an outpost that was overrun."
         voice_name: "Alnilam"
         voice_style_instructions: "Measured, deliberate"
       - text: "The Vasudans have recently proposed a ceasefire, but Terran Command has not yet signed it. We are NOT at peace with the Vasudans. What we are, today, in this system, is outgunned by something that is killing both of us with equal commitment.\n\nI have received no orders from Terran Command on how to handle Vasudan forces that are fighting the same enemy we are. I am therefore operating on my own initiative. The $y{ Vega-Antares jump node $} is open. If those refugee transports need to use it, I see no reason to prevent them.\n\nI have not asked any of you to like the Vasudans. I'm asking you to stay focused on what matters."
@@ -257,7 +257,7 @@ mission_flow:
 
   briefing:
     stages:
-      - text: "Alpha wing, stand by for priority orders. The Vasudan destroyer $f{ Vigil $} is entering Vega through the Capella node right now, along with three refugee transports - $f{ Theta wing $}. They're running straight into the Shivans. Sub-Imperator Hethor is ordering her transports toward the Antares node. I've cleared that route.\n\nYour assignment is $f{ Theta wing $}. Get them to Nav Alpha. From there, they can jump on their own."
+      - text: "Alpha wing, stand by for priority orders. The Vasudan destroyer $f{ Vigil $} is entering Vega through the Capella node right now, along with three refugee transports - $f{ Theta wing$}. They're running straight into the Shivans. Sub-Imperator Hethor is ordering her transports toward the Antares node. I've cleared that route.\n\nYour assignment is $f{ Theta wing$}. Get them to Nav Alpha. From there, they can jump on their own."
         voice_name: "Kore"
         voice_style_instructions: "Professional military briefing"
         icons:
@@ -273,7 +273,7 @@ mission_flow:
           - { icon_type: "Player Fighter", team: "Friendly", display_class: "GTF Valkyrie", map_position: [0, 0], label: "Alpha", highlighted: true }
           - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Scorpion", map_position: [300, 500], label: "Brahma Wing" }
           - { icon_type: "Bomber Wing", team: "Hostile", display_class: "SF Basilisk", map_position: [0, 1000], label: "Rama Wing (Probable)" }
-      - text: "Watch the left flank. $h{ Hammer of Light $} is operating in this area. HoL transponders are purple diamond - fire on sight if they're between you and $f{ Theta wing $}.\n\nNav Alpha is your objective. Get them there. GTD Amadeus out."
+      - text: "Watch the left flank. $h{ Hammer of Light $} is operating in this area. HoL transponders are purple diamond - fire on sight if they're between you and $f{ Theta wing$}.\n\nNav Alpha is your objective. Get them there. GTD Amadeus out."
         voice_name: "Kore"
         voice_style_instructions: "Warning"
         icons:

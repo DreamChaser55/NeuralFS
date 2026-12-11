@@ -1,5 +1,5 @@
 The evacuation alarm had been cycling for nineteen minutes before Technician Sera Mwangi stopped
-counting its pulses. She was on $y{ Deck Seven $}, in the atmospheric management bay, because that was
+counting its pulses. She was on $y{ Deck Seven$}, in the atmospheric management bay, because that was
 where her shift had put her when the first alert came down, and the corridor seals had locked
 before she could reach the lift. Now she sat with her back against the conduit housing, helmet
 visor up, and listened to the station die.
@@ -54,12 +54,12 @@ Behind her, the maintenance hatch at the bay's far end opened, and a man she vag
 from engineering - older, grey at the temples, oil on his hands - crawled out and stood upright
 and looked at her across the empty berths.
 
-"There's a pod on $y{ sub-deck four $}," he said. "I checked the manifest. It's still there."
+"There's a pod on $y{ sub-deck four$}," he said. "I checked the manifest. It's still there."
 
 Outside, through the not-yet-closed bay doors, something bright moved across the stars. She
 couldn't tell if it was one of theirs or one of the others.
 
-"$y{ Sub-deck four $}," she said.
+"$y{ Sub-deck four$}," she said.
 
 "Three minutes down." He was already moving. "Possibly less."
 
