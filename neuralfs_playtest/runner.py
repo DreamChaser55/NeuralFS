@@ -199,6 +199,26 @@ def case_policy(opts, run, src):
     return case, spec.get("markers", []), sample_seconds, watched, rules, checks, spec_file, snapshot
 
 
+def mission_sources(paths, start, opts):
+    """Resolve candidate content independently of each mission's native filename."""
+    authored = dict.fromkeys(paths)
+    originals = {path.name.casefold(): path for path in paths}
+    if opts.variant:
+        authored[start] = Path(opts.variant).resolve(strict=True)
+    for name, replacement in getattr(opts, "mission_variant", None) or []:
+        filename = Path(name).with_suffix(".fsif").name.casefold()
+        original = originals.get(filename)
+        if original is None:
+            raise ValueError(f"{name!r} is not a staged mission")
+        if authored[original] is not None:
+            raise ValueError(f"Multiple variants supplied for {original.name}")
+        candidate = Path(replacement).resolve(strict=True)
+        if not candidate.is_file() or candidate.suffix.casefold() != ".fsif":
+            raise ValueError(f"Select an FSIF variant for {original.name}")
+        authored[original] = candidate
+    return {path: variant or path for path, variant in authored.items()}
+
+
 def setup_run(opts, run, info):
     binary, root, mods = profile_paths(opts)
     playthrough = getattr(opts, "command", None) == "playthrough"
@@ -206,7 +226,8 @@ def setup_run(opts, run, info):
     if playthrough:
         case = {"assignment": "Fly the campaign in order. Complete the primary objectives and follow recovery orders.",
                 "mission_timeout": 1500}
-        markers, sample_seconds, watched, rules, checks = None, 0.5, [], [], []
+        markers, sample_seconds, watched, checks = None, 0.5, [], []
+        rules = replay_rules(Path(opts.replay) / "decisions") if opts.replay else []
     else:
         case, markers, sample_seconds, watched, rules, checks, spec_file, snapshot = case_policy(opts, run, src)
         info.update(scenario=str(spec_file), scenario_sha256=digest(snapshot))
@@ -228,28 +249,30 @@ def setup_run(opts, run, info):
             possible = [src] if src and name.casefold() == src.name.casefold() else []
             possible.extend([campaign.parent / "fsif" / name, campaign.parent / name])
             paths.append(next((p for p in possible if p.is_file()), possible[-1]))
+        if not paths:
+            raise ValueError("A campaign requires at least one mission")
         if playthrough:
-            if not paths:
-                raise ValueError("A playthrough requires at least one campaign mission")
             src = paths[0]
             info["expected_missions"] = [p.stem.lower() for p in paths]
         elif paths[0] != src:
             raise ValueError("A fresh campaign case must start with its first mission")
+    sources = mission_sources(paths, src, opts)
+    if opts.campaign:
         validation_source = authored_campaign
-        if opts.variant or opts.campaign_variant:
+        replaced = authored_campaign != campaign or any(path != authored for path, authored in sources.items())
+        if replaced:
             campaign_context = run / "source" / "fsif"
             campaign_context.mkdir(parents=True)
-            for path in paths:
-                shutil.copy2(opts.variant if opts.variant and path == src else path, campaign_context / path.name)
+            for path, authored in sources.items():
+                shutil.copy2(authored, campaign_context / path.name)
             validation_source = campaign_context.parent / campaign.name
             shutil.copy2(authored_campaign, validation_source)
         dest_campaign = data / "missions" / (campaign.stem + ".fc2")
-        convert(validation_source, dest_campaign, run / "converter.log", bool(opts.variant or opts.campaign_variant))
+        convert(validation_source, dest_campaign, run / "converter.log", replaced)
         info["campaign"] = {"path": str(campaign), "source": str(authored_campaign), "sha256": digest(authored_campaign),
                             "generated": digest(dest_campaign)}
     info["files"] = {}
-    for path in paths:
-        authored = Path(opts.variant).resolve(strict=True) if opts.variant and path == src else path
+    for path, authored in sources.items():
         dest = data / "missions" / path.with_suffix(".fs2").name
         convert(authored, dest, run / "converter.log", authored != path)
         parsed = load_yaml(authored)
@@ -262,7 +285,8 @@ def setup_run(opts, run, info):
                        (re.findall(r"\(\s*([^\s()]+)", str(s.get("display_condition", "( true )")))
                         for s in stage_defs)]
         stage_assets(path, data, parsed)
-        info["files"][path.name] = {"source": str(authored), "sha256": digest(authored), "generated": digest(dest)}
+        info["files"][path.name] = {"path": str(path), "source": str(authored),
+                                    "sha256": digest(authored), "generated": digest(dest)}
     config = {"run": info["run"], "player": player_ship, "charts": charts,
               "safeStages": stages, "speed": opts.speed, "sampleSeconds": sample_seconds, "watch": watched,
               "limit": case.get("mission_timeout", 420), "campaign": bool(opts.campaign),

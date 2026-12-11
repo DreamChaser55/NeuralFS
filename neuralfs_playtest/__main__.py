@@ -24,6 +24,13 @@ def flight_options(parser, timeout):
     parser.add_argument("--speed", type=int, choices=(1, 2, 4), default=1, help="In-game time compression")
 
 
+def variant_options(parser):
+    parser.add_argument("--variant", help="Replace the starting FSIF under its original in-game filename")
+    parser.add_argument("--mission-variant", nargs=2, metavar=("MISSION", "FSIF"), action="append",
+                        help="Replace a named campaign mission for this trial. May be repeated")
+    parser.add_argument("--campaign-variant", help="Stage a proposed FCIF repair in its original mission context")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="neuralfs-playtest", description="Fly and verify a mission in FreeSpace Open.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -33,8 +40,7 @@ def main(argv=None):
     run.add_argument("--scenario", help="YAML sidecar, defaults to MISSION.playtest.yaml")
     flight_options(run, 540)
     run.add_argument("--campaign", help="Start a fresh authored FCIF and check its first handoff")
-    run.add_argument("--variant", help="Convert a proposed FSIF repair under the original in-game filename")
-    run.add_argument("--campaign-variant", help="Stage a proposed FCIF repair in its original mission context")
+    variant_options(run)
     saved = run.add_mutually_exclusive_group()
     saved.add_argument("--pilot", help="Use a disposable copy of this FSO pilot JSON")
     saved.add_argument("--resume-run", help="Reopen the campaign from a completed run's saved test pilot and check the loadout")
@@ -44,9 +50,10 @@ def main(argv=None):
     playthrough = sub.add_parser("playthrough", help="Fly a complete live FCIF campaign")
     playthrough.add_argument("campaign", type=Path)
     playthrough.add_argument("--resume-run", type=Path, help="Copy the most recent verified checkpoint from this run")
+    playthrough.add_argument("--replay", help="Replay decisions from a completed campaign playthrough")
+    variant_options(playthrough)
     flight_options(playthrough, 5400)
-    playthrough.set_defaults(case="campaign-playthrough", policy="live", replay=None, mission=None,
-                             scenario=None, variant=None, campaign_variant=None, pilot=None)
+    playthrough.set_defaults(case="campaign-playthrough", policy="live", mission=None, scenario=None, pilot=None)
     doctor = sub.add_parser("doctor", help="Check the configured FSO installation and ordered mods")
     engine_options(doctor)
     obs = sub.add_parser("observe", help="Read the pilot assignment, latest cockpit and new visible events")

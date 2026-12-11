@@ -53,7 +53,8 @@ SOURCE = tool("read_source", "Read a section of the authored or generated file u
                "mission": STRING, "find": STRING, "line": {"type": "integer", "minimum": 1},
                "count": {"type": "integer", "minimum": 1, "maximum": 100}}, ["source"])
 TRIAL = tool("test_repair", "Test an exact replacement in a disposable FSIF or FCIF copy and replay the failing case.",
-             {"old": STRING, "new": STRING, "source": {"type": "string", "enum": ["mission", "campaign"]}}, ["old", "new"])
+             {"old": STRING, "new": STRING, "source": {"type": "string", "enum": ["mission", "campaign"]},
+              "mission": STRING}, ["old", "new"])
 ADJACENT = tool("verify_adjacent_case", "Fly another case against the same candidate and installation.",
                 {"case": STRING}, ["case"])
 APPLY = tool("apply_verified_repair", "Apply the verified source change only when the author explicitly authorized this repair.",
@@ -125,7 +126,8 @@ class RepairTrial:
     before: str
     variant: Path
     after: str
-    campaign: bool
+    mission: str | None
+    playthrough: bool
     runs: dict = field(default_factory=dict)
 
 
@@ -158,10 +160,12 @@ class FlightTools:
         report = self.completed_report()
         if report is not None:
             tools = [*BEFORE, REVIEW, SOURCE]
-            if report.get("mode") != "playthrough":
+            if report.get("files"):
                 tools.append(TRIAL)
             if self.trial:
-                tools.extend([ADJACENT, APPLY])
+                if not self.trial.playthrough:
+                    tools.append(ADJACENT)
+                tools.append(APPLY)
             return tools
         if self.trial:
             return [OBS]
@@ -231,38 +235,58 @@ class FlightTools:
     def run_candidate(self, case):
         trial = self.trial
         result = evidence(trial.baseline)
-        first = next(iter(result["files"].values()))
+        files = result["files"]
+        first = next(iter(files.values()))
+        starting_mission = Path(result.get("mission") or first.get("path") or first["source"])
         if digest(trial.variant) != trial.after or digest(trial.path) != trial.before:
             raise ValueError("The baseline or candidate changed")
-        for file in result["files"].values():
+        for file in files.values():
             if digest(Path(file["source"])) != file["sha256"]:
                 raise ValueError("A mission in the baseline changed")
         campaign = result.get("campaign")
-        if campaign and digest(Path(campaign.get("source", campaign["path"]))) != campaign["sha256"]:
+        campaign_source = Path(campaign.get("source", campaign["path"])) if campaign else None
+        if campaign_source and digest(campaign_source) != campaign["sha256"]:
             raise ValueError("The campaign changed since the baseline")
-        scenario = trial.baseline / "scenario.yaml"
-        if not scenario.is_file():
-            scenario = Path(result["scenario"])
-        if digest(scenario) != result["scenario_sha256"] or digest(Path(result["binary"])) != result["binary_sha256"]:
-            raise ValueError("The case expectations or FSO build changed since the baseline")
+        if digest(Path(result["binary"])) != result["binary_sha256"]:
+            raise ValueError("The FSO build changed since the baseline")
+        if trial.playthrough:
+            flags = [campaign["path"]]
+        else:
+            scenario = trial.baseline / "scenario.yaml"
+            if not scenario.is_file():
+                scenario = Path(result["scenario"])
+            if digest(scenario) != result["scenario_sha256"]:
+                raise ValueError("The case expectations changed since the baseline")
+            flags = [starting_mission, "--case", case, "--scenario", scenario]
+            if campaign:
+                flags.extend(["--campaign", campaign["path"]])
+
         profile = result["profile"]
         if profile != "fsport25":
             profile = trial.variant.parent / "profile.yaml"
             save_json(profile, {"mods": result["mods"]})
-        flags = [result.get("mission", first["source"]), "--case", case, "--scenario", scenario,
-                 "--profile", profile, "--binary", result["binary"], "--fs2-root", result["fs2_root"],
-                 "--speed", result["speed"]]
-        if result.get("campaign"):
-            flags.extend(["--campaign", result["campaign"]["path"]])
+        flags.extend(["--profile", profile, "--binary", result["binary"], "--fs2-root", result["fs2_root"],
+                      "--speed", result["speed"]])
         if result.get("pilot_template"):
             saved_pilot = trial.baseline / "initial-pilot.json"
             flags.extend(["--pilot", saved_pilot if saved_pilot.is_file() else result["pilot_template"]])
-        if result.get("resumed_from"):
+        if result.get("resumed_from") and not trial.playthrough:
             flags.extend(["--resume-run", result["resumed_from"]])
-        flags.extend(["--campaign-variant" if trial.campaign else "--variant", trial.variant])
+
+        if trial.mission is None:
+            flags.extend(["--campaign-variant", trial.variant])
+        elif campaign and campaign_source != Path(campaign["path"]):
+            flags.extend(["--campaign-variant", campaign_source])
+
+        for name, file in files.items():
+            original = starting_mission if name.casefold() == starting_mission.name.casefold() else Path(file["source"])
+            original = Path(file["path"]) if "path" in file else original
+            effective = trial.variant if name == trial.mission else Path(file["source"])
+            if effective != original:
+                flags.extend(["--mission-variant", name, effective])
         if case == result["case"] and not result.get("resumed_from"):
             flags.extend(["--replay", trial.baseline])
-        response = self.launch(flags)
+        response = self.launch(flags, "playthrough") if trial.playthrough else self.launch(flags)
         trial.runs[case] = self.run
         return response
 
@@ -352,24 +376,33 @@ class FlightTools:
             result = evidence(baseline)
             if not result.get("files"):
                 raise ValueError("This run has no authored mission to repair")
-            first = next(iter(result["files"].values()))
-            campaign = result.get("campaign")
-            fixing_campaign = args.get("source") == "campaign"
-            if fixing_campaign and not campaign:
-                raise ValueError("This run has no campaign source")
-            path = workspace_file(self.root, campaign["path"] if fixing_campaign else first["source"],
-                                  ".fcif" if fixing_campaign else ".fsif")
+            source = args.get("source", "mission")
+            mission = None
+            if source == "campaign":
+                file = result.get("campaign")
+                if not file:
+                    raise ValueError("This run has no campaign source")
+                if args.get("mission"):
+                    raise ValueError("Select a mission only for an FSIF repair")
+                path = workspace_file(self.root, file.get("source", file["path"]), ".fcif")
+            elif source == "mission":
+                mission, file = mission_file(result, args.get("mission"))
+                path = workspace_file(self.root, file["source"], ".fsif")
+            else:
+                raise ValueError("Select an authored mission or campaign")
             original = path.read_bytes().decode("utf-8")
             eol = "\r\n" if "\r\n" in original else "\n"
             old, new = (args[key].replace("\r\n", "\n").replace("\n", eol) for key in ("old", "new"))
-            expected = campaign["sha256"] if fixing_campaign else first["sha256"]
+            expected = file["sha256"]
             if digest(path) != expected or not old or original.count(old) != 1:
                 raise ValueError("Source changed or the requested replacement is not unique")
             variant_dir = baseline / "variants" / uuid.uuid4().hex
             variant_dir.mkdir(parents=True)
             variant = variant_dir / path.name
             atomic_write(variant, original.replace(old, new, 1))
-            self.trial = RepairTrial(baseline, path, expected, variant, digest(variant), fixing_campaign)
+            self.trial = RepairTrial(
+                baseline, path, expected, variant, digest(variant), mission, result.get("mode") == "playthrough",
+            )
             return self.run_candidate(result["case"])
         if name == "verify_adjacent_case":
             return self.run_candidate(args["case"])

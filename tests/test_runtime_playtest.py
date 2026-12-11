@@ -4,6 +4,7 @@ import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import pytest
@@ -17,7 +18,7 @@ except ModuleNotFoundError:  # Python 3.9 and 3.10
 from neuralfs_playtest.__main__ import main
 from neuralfs_playtest import protocol, tools
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
-from neuralfs_playtest.runner import briefing_markers, digest, stage_assets
+from neuralfs_playtest.runner import briefing_markers, digest, setup_run, stage_assets
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -492,6 +493,92 @@ def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monk
     source.write_bytes(original)
     api.call("apply_verified_repair", {"authorized": True})
     assert source.read_bytes() == original.replace(b"goals: []", b"goals: [Return]")
+
+
+def test_campaign_repair_selects_the_second_mission_in_a_playthrough(tmp_path, monkeypatch):
+    baseline = tmp_path / "baseline"
+    baseline.mkdir()
+    campaign = tmp_path / "campaign.fcif"
+    campaign.write_text("missions: []\n", encoding="utf-8")
+    first, second = tmp_path / "first.fsif", tmp_path / "second.fsif"
+    first.write_text("name: First\n", encoding="utf-8")
+    second.write_text("name: Second\n", encoding="utf-8")
+    binary = tmp_path / "engine"
+    binary.touch()
+    save_json(baseline / "result.json", {
+        "mode": "playthrough", "case": "campaign-playthrough", "profile": "fsport25", "mission": str(first),
+        "binary": str(binary), "binary_sha256": digest(binary), "fs2_root": str(tmp_path), "speed": 1,
+        "campaign": {"path": str(campaign), "source": str(campaign), "sha256": digest(campaign)},
+        "files": {p.name: {"path": str(p), "source": str(p), "sha256": digest(p)} for p in (first, second)},
+    })
+    api = FlightTools(tmp_path, baseline)
+    launched = Mock(return_value={"run": "candidate"})
+    monkeypatch.setattr(api, "launch", launched)
+    api.call("test_repair", {"mission": "second.fs2", "old": "name: Second", "new": "name: Repaired"})
+    flags, command = launched.call_args.args
+    assert command == "playthrough"
+    assert str(flags[0]) == str(campaign)
+    index = flags.index("--mission-variant")
+    assert flags[index + 1] == "second.fsif"
+    assert flags[index + 2].read_text(encoding="utf-8") == "name: Repaired\n"
+    assert second.read_text(encoding="utf-8") == "name: Second\n"
+
+
+def test_repair_uses_the_effective_fcif_variant_and_keeps_the_native_campaign_name(tmp_path, monkeypatch):
+    baseline = tmp_path / "baseline"
+    baseline.mkdir()
+    original = tmp_path / "campaign.fcif"
+    original.write_text("description: Original\n", encoding="utf-8")
+    variant = tmp_path / "candidate.fcif"
+    variant.write_text("description: Candidate\n", encoding="utf-8")
+    source = tmp_path / "first.fsif"
+    source.touch()
+    binary = tmp_path / "engine"
+    binary.touch()
+    scenario = baseline / "scenario.yaml"
+    scenario.touch()
+    save_json(baseline / "result.json", {
+        "case": "first", "profile": "fsport25", "mission": str(source), "scenario_sha256": digest(scenario),
+        "binary": str(binary), "binary_sha256": digest(binary), "fs2_root": str(tmp_path), "speed": 1,
+        "campaign": {"path": str(original), "source": str(variant), "sha256": digest(variant)},
+        "files": {source.name: {"source": str(source), "sha256": digest(source)}},
+    })
+    api = FlightTools(tmp_path, baseline)
+    launched = Mock(return_value={"run": "candidate"})
+    monkeypatch.setattr(api, "launch", launched)
+    api.call("test_repair", {"source": "campaign", "old": "Candidate", "new": "Verified"})
+    flags, = launched.call_args.args
+    assert flags[flags.index("--campaign") + 1] == str(original)
+    replacement = flags[flags.index("--campaign-variant") + 1]
+    assert replacement.read_text(encoding="utf-8") == "description: Verified\n"
+    assert api.trial.path == variant
+    assert original.read_text(encoding="utf-8") == "description: Original\n"
+
+
+def test_runner_stages_later_mission_variant_under_its_original_filename(tmp_path, monkeypatch):
+    fsif = tmp_path / "fsif"
+    fsif.mkdir()
+    campaign = tmp_path / "pair.fcif"
+    campaign.write_text("missions: [{filename: first.fs2}, {filename: second.fs2}]\n", encoding="utf-8")
+    body = "player_setup: {start_ship: Alpha 1}\nmission_flow: {}\n"
+    for name in ("first", "second", "alternate"):
+        (fsif / f"{name}.fsif").write_text(body + f"mission_info: {{name: {name}}}\n", encoding="utf-8")
+    binary = tmp_path / "engine.exe"
+    binary.touch()
+    monkeypatch.setattr("neuralfs_playtest.runner.profile_paths", lambda _: (binary, tmp_path, []))
+    monkeypatch.setattr("neuralfs_playtest.runner.convert", lambda source, output, *_: output.write_bytes(source.read_bytes()))
+    opts = SimpleNamespace(
+        command="playthrough", campaign=campaign, campaign_variant=None, variant=None, replay=None,
+        mission_variant=[("second.fs2", fsif / "alternate.fsif")], policy="live", speed=1,
+        resume_run=None, pilot=None, profile="fsport25",
+    )
+    run = tmp_path / "run"
+    info = {"run": "trial"}
+    setup_run(opts, run, info)
+    assert info["expected_missions"] == ["first", "second"]
+    assert info["files"]["second.fsif"]["source"] == str(fsif / "alternate.fsif")
+    assert "name: alternate" in (cache(run).parent / "missions" / "second.fs2").read_text(encoding="utf-8")
+    assert "name: alternate" in (run / "source" / "fsif" / "second.fsif").read_text(encoding="utf-8")
 
 
 def assert_native_case(source, case, out, *, campaign=None):
