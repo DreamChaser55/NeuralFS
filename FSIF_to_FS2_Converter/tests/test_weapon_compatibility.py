@@ -337,5 +337,25 @@ class TestWeaponCompatibilityScopedToPlayerWings(unittest.TestCase):
         )
 
 
+class TestWeaponBankValidation(unittest.TestCase):
+    def test_unknown_and_misplaced_weapons_fail_for_npcs(self):
+        for ship_class, team in (("GTF Ulysses", "Friendly"), ("SF Scorpion", "Hostile")):
+            with self.subTest(ship_class=ship_class):
+                ship = Ship.model_validate({
+                    "name": "Patrol",
+                    "class": ship_class,
+                    "team": team,
+                    "weapons": {"primary": ["Fury"], "secondary": ["Nonexistent Missile"]},
+                })
+                mission = Mission(mission_info=MissionInfo(name="Test"), player_setup=PlayerSetup(start_ship="Alpha 1"),
+                                  ships=[ship])
+                validator = _make_validator(mission)
+
+                validator.validate_ships()
+
+                self.assertIn("Ship 'Patrol' weapon 'Fury' cannot occupy a primary bank.", validator.errors)
+                self.assertIn("Ship 'Patrol' has unknown secondary weapon 'Nonexistent Missile'.", validator.errors)
+
+
 if __name__ == "__main__":
     unittest.main()

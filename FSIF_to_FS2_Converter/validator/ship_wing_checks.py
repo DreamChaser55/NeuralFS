@@ -138,10 +138,8 @@ class ShipWingChecksMixin:
         Checks:
         - Validity of ship class and team.
         - Known flags and AI class.
-        - Weapon compatibility for Friendly player-loadout wing ships only
-          (Alpha, Beta, Gamma). FSO only enforces weapon compatibility for
-          ships on the loadout screen; incompatible weapons on other ships
-          are harmless.
+        - Weapon names and bank assignments for all ships.
+        - Class-specific restrictions for Friendly Alpha, Beta and Gamma loadouts.
         - Subsystem validity (if data available).
         - FS1 shield/weapon canon timeline consistency.
         """
@@ -183,25 +181,29 @@ class ShipWingChecksMixin:
             if not (0 <= ship.initial_hull_percent <= 100):
                 self.log_error(f"Ship '{ship.name}' initial_hull_percent {ship.initial_hull_percent} out of range [0, 100]")
 
-            # 4. Weapon Compatibility
-            # Only validate class-level compatibility for ships in Friendly
-            # player-loadout wings (Alpha, Beta, Gamma).  FSO only enforces
-            # weapon compatibility via the loadout screen; incompatible weapons
-            # on any other ship (NPC wings, Delta/Epsilon, standalone ships,
-            # enemy ships) are harmless.
-            if ship.ship_class in WEAPON_COMPATIBILITY:
-                allowed = WEAPON_COMPATIBILITY[ship.ship_class]
-                is_player_starting_ship = ship.name in player_starting_ship_names
-
-                if is_player_starting_ship:
-                    # Hard error: incompatible weapon in a player-accessible loadout.
-                    for w_name in ship.weapons.primary:
-                        if w_name and w_name not in allowed['primary']:
-                            self.log_error(f"Ship '{ship.name}' (class {ship.ship_class}) has incompatible primary weapon '{w_name}'. Allowed: {sorted(list(allowed['primary']))}")
-
-                    for w_name in ship.weapons.secondary:
-                        if w_name and w_name not in allowed['secondary']:
-                            self.log_error(f"Ship '{ship.name}' (class {ship.ship_class}) has incompatible secondary weapon '{w_name}'. Allowed: {sorted(list(allowed['secondary']))}")
+            # Class restrictions apply to player loadouts. Bank tokens and types apply to every ship.
+            compatibility = WEAPON_COMPATIBILITY.get(ship.ship_class) if ship.name in player_starting_ship_names else None
+            bank_counts = self.num_hardpoints.get(ship.ship_class, {})
+            for bank, weapons, allowed in (
+                ("primary", ship.weapons.primary, self.allowed_primary_weapons),
+                ("secondary", ship.weapons.secondary, self.allowed_secondary_weapons),
+            ):
+                required = bank_counts.get(bank)
+                if weapons and required is not None and len(weapons) != required:
+                    self.log_error(
+                        f"Ship '{ship.name}' ({ship.ship_class}) has {len(weapons)} {bank} banks specified, "
+                        f"but requires {required}."
+                    )
+                for weapon in weapons:
+                    if weapon not in self.allowed_weapons:
+                        self.log_error(f"Ship '{ship.name}' has unknown {bank} weapon '{weapon}'.")
+                    elif weapon not in allowed:
+                        self.log_error(f"Ship '{ship.name}' weapon '{weapon}' cannot occupy a {bank} bank.")
+                    elif compatibility is not None and weapon not in compatibility[bank]:
+                        self.log_error(
+                            f"Ship '{ship.name}' (class {ship.ship_class}) has incompatible {bank} weapon '{weapon}'. "
+                            f"Allowed: {sorted(compatibility[bank])}"
+                        )
 
             # 5. Subsystems
             # Only validate if we have data for this class
@@ -212,17 +214,6 @@ class ShipWingChecksMixin:
                         if sub.name.lower() == 'pilot': continue # Pilot is special/virtual
                         if sub.name not in valid_subs:
                             self.log_error(f"Ship '{ship.name}' (class {ship.ship_class}) references invalid subsystem '{sub.name}'")
-
-            # 6. Hardpoints (Primary/Secondary Banks)
-            if ship.ship_class in self.num_hardpoints:
-                req_primary = self.num_hardpoints[ship.ship_class]['primary']
-                req_secondary = self.num_hardpoints[ship.ship_class]['secondary']
-                
-                if len(ship.weapons.primary) != req_primary:
-                    self.log_error(f"Ship '{ship.name}' ({ship.ship_class}) has {len(ship.weapons.primary)} primary banks specified, but requires {req_primary}.")
-                
-                if len(ship.weapons.secondary) != req_secondary:
-                    self.log_error(f"Ship '{ship.name}' ({ship.ship_class}) has {len(ship.weapons.secondary)} secondary banks specified, but requires {req_secondary}.")
 
     @staticmethod
     def _is_cargo_field_defined(ship) -> bool:

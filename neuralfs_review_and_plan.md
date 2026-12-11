@@ -31,9 +31,6 @@ flowchart LR
 ### 1. Critical & High-Severity Bugs
 
 #### B. Spatial, Schema & Validator Bugs
-8. **Non-player ships and Shivan fighters never have weapon names validated**
-   - **Location:** [ship_wing_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/ship_wing_checks.py#L186-L226)
-   - **Root cause:** Weapon-name validation only runs when `ship.name in player_starting_ship_names` AND `ship.ship_class in WEAPON_COMPATIBILITY`. All hostile/NPC ships and Shivan fighters (7 classes absent from `WEAPON_COMPATIBILITY`) bypass weapon existence and primary-vs-secondary slot checks completely.
 
 #### C. Advanced SEXP Validator & Transpiler Bugs
 12. **Quoted numbers/booleans in string slots rejected (`SexpParser` discards quoting)**
@@ -127,7 +124,6 @@ flowchart LR
 
 ### Phase 2 — Validators, Advanced SEXP Validator, FCIF & Fiction Viewer
 2. **Fix `ship_wing_checks.py`, `balance.py`, `briefing.py`, `environment.py`, `ascii_checks.py`, `misc.py`, `core.py`:**
-   - Validate weapon existence & primary/secondary slots for **all** ships (not just player wings).
    - Treat ship classes absent from `ALLOWED_SUBSYSTEMS`/`ALLOWED_DOCKPOINTS` as empty sets instead of bypassing checks.
    - Fix `validate_docking` arrival-cue logic, exclude `#Command` from anchors and reject self-anchoring, add `'Terran Probe'` and `'GTI Polaris Pylon'` to non-combat/utility sets, fix invalid `icon_type` cascading error, validate `debriefing.recommendation`, make `validate_global_names` case-insensitive, and reset `self.errors`/`self.warnings` at start of `validate()`.
 3. **Fix `Advanced_SEXP_Validator` & `generation_tools/`:**

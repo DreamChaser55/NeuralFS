@@ -182,8 +182,9 @@ The validator checks the following areas:
 *   The converter automatically calculates and generates the required primary and secondary weapon pool for all **Friendly Alpha, Beta, and Gamma wings** (the only three wings shown on the FSO loadout screen), ensuring adequate supply: it reads secondary weapon bank capacities of all fighters and bombers and secondary weapon sizes, goes over those wings and determines the weapon supplies needed to fill the banks with specified weapons. Before writing the values into .fs2, they are increased by a 25% safety margin.
 *   For `additional_weapons`, the converter estimates demand from the banks on starting ships and every copy of a ship in `additional_ship_choices`. It counts each primary bank and divides each secondary bank's capacity by the weapon's cargo size. The pool uses the larger of that estimate and the assigned loadout demand, adds a 25% margin, and provides at least one of every explicitly offered weapon.
 
-#### **Detection of Empty Hardpoints**:
-*   Checks all fighters and bombers for primary/secondary hardpoints with unassigned weapons: checks if the number of specified primary/secondary weapons is different than the number of hardpoints on the ship. Empty hardpoints can cause errors in FSO.
+#### Weapon bank checks
+
+The converter checks weapon names and bank types for every ship. When specifying weapons for a type of bank, provide one weapon per bank on the ship class. An omitted or empty bank list uses the ship class defaults.
 
 #### **Ship-Weapon Class Compatibility**:
 *   Validates whether each weapon assigned to a player-loadout wing fighter or bomber is allowed on that ship class, using data extracted directly from the FSO ship tables (`WEAPON_COMPATIBILITY`).

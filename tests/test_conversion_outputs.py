@@ -124,6 +124,23 @@ def test_legacy_ship_flags_emit_canonical_engine_tokens(tmp_path):
         assert f'"{legacy}"' not in output
 
 
+def test_optional_loadout_works_with_implicit_starting_weapons(tmp_path):
+    source = tmp_path / "pool.fsif"
+    text = DEMO.read_text(encoding="utf-8")
+    old_loadout = text[text.index("      weapons:\n"):text.index("  wings:\n")]
+    text = text.replace(old_loadout, "")
+    text = text.replace('  start_ship: "Alpha 1"\n', """\
+  start_ship: "Alpha 1"
+  additional_ship_choices: [{class: GTB Medusa, count: 1}]
+  additional_weapons: [Harbinger]
+""")
+    source.write_text(text, encoding="utf-8")
+
+    assert fsif_to_fs2.process_mission(source)
+
+    assert '"Harbinger"\t9\n' in source.with_suffix(".fs2").read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize(("flags", "nebula", "mask"), [
     ('"  FullNeb  "', True, 1 << 2),
     ('" SubSpace ", " RED_ALERT "', False, 1 | (1 << 16)),
