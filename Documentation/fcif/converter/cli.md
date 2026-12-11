@@ -3,20 +3,17 @@
 ## Purpose
 Document how to invoke the FCIF → FC2 converter, expected inputs/outputs, and common usage patterns.
 
-## Prerequisites
-- Python 3.9+ installed and on PATH
-- PyYAML and pydantic installed:
-  ```bash
-  pip install PyYAML pydantic
-  ```
+## Installation
 
-## Entry Point
-- Script: `FCIF_to_FC2_Converter/fcif_to_fc2.py`
+Use Python 3.9 or later. From the checkout, run `python -m pip install -e .`.
 
 ## Basic Usage
-```bash
-python FCIF_to_FC2_Converter/fcif_to_fc2.py <input.fcif> [-o output.fc2]
+
+```sh
+fcif-convert Ships_in_Company/Ships_in_Company.fcif
 ```
+
+The installed `fcif-convert` command works from any directory. The checkout's `FCIF_to_FC2_Converter/fcif_to_fc2.py` script accepts the same arguments.
 
 ## Arguments
 
@@ -32,17 +29,12 @@ python FCIF_to_FC2_Converter/fcif_to_fc2.py <input.fcif> [-o output.fc2]
 | `--validate-only` | Run all validation checks and exit without writing an FC2 file. |
 
 ## Path Quoting
-- The input and output paths may be provided with or without surrounding quotes. All of the following work:
-  ```bash
-  python FCIF_to_FC2_Converter/fcif_to_fc2.py campaigns/my_campaign.fcif -o campaigns/my_campaign.fc2
-  python FCIF_to_FC2_Converter/fcif_to_fc2.py "campaigns/my_campaign.fcif" -o "campaigns/my_campaign.fc2"
-  ```
-- Warning about paths with spaces:
-  - Some shells or process runners may split arguments at spaces even when quoted, causing argparse errors.
-  - To avoid these errors:
-    - Keep the path wrapped in quotes exactly as shown above.
-    - Avoid spaces in directory and file names; use underscores instead.
-    - When batching in `cmd.exe`, ensure each `%%F` is quoted.
+
+Quote input and output paths that contain spaces.
+
+```sh
+fcif-convert "My Campaign/patrol.fcif" -o "My Campaign/patrol.fc2"
+```
 
 ## Validation-Only (Log-Only) Mode
 
@@ -69,8 +61,8 @@ If the only possible grants for a required item depend on runtime conditions, th
 The output must identify a different file from the input. The converter replaces the destination after the complete campaign has been written successfully.
 
 ## Version and Implementation Details
-- FCIF specification and field details: see `../specification.md`
-- Converter emission details and SEXP logic generation: see `implementation_details.md`
+- [FCIF specification](../specification.md)
+- [FC2 emission and campaign formulas](implementation_details.md)
 
 ## Exit Status and Logs
 - Non-zero exit (`sys.exit(1)`) on fatal errors:

@@ -1,9 +1,6 @@
 # Converter Implementation Details
 
-Purpose
-- Implementation-focused notes on how the FSIF-to-FS2 converter emits data and normalizes inputs.
-- For FSIF schema (fields, defaults, constraints), see ../specification.md
-- For practical authoring guidance, see ../authoring-guide.md
+This guide covers how the converter normalizes FSIF and writes FS2. [FSIF specification](../specification.md) [Authoring guide](../authoring-guide.md)
 
 ---
 
@@ -15,7 +12,7 @@ Fiction Viewer: if `mission_flow.fiction_viewer` is present, the converter emits
 
 In `#Objects`, each ship has a `+Subsystem: Pilot` block for `+Primary Banks`, `+Secondary Banks` and optional `+Sbank Ammo`. Ammunition values give the percentage of capacity in each secondary bank. Custom subsystems follow in separate named blocks. Their `$Damage` is 100 minus the authored health percentage.
 
-Ship and wing orientation: FSIF `orientation` values are emitted directly into FS2 `$Orientation:` blocks in row-major order. The converter does not transpose matrices, infer target-facing vectors, or convert between math-library and FSO/FRED orientation conventions. Authors must provide the FSO/FRED-compatible 9-float matrix themselves; see the FSIF Authoring Guide for the FRED-verified yaw-only formula.
+The loader accepts a row-major rotation matrix or a named orientation target for a ship or wing. It resolves a named target after expanding ships, waypoints, and jump nodes. Each wing member faces the target from its own spawn position. The writer emits each resulting matrix in row-major order. Authored orientation applies to Hyperspace arrivals. Directional arrivals derive the facing from the anchor, and Docking Bay arrivals follow the model's exit path. [Matrix layout and examples](../authoring-guide.md#initial-ship-orientation-and-facing-direction)
 
 Ship flags: +Flags and +Flags2 are emitted from entities.ships[*].flags (single list; the converter routes tokens to the correct bucket automatically). For a complete list of supported flags and their mapping, see `../../FSO and fs2 format/FSO_Tokens_Reference.md`.
 
@@ -65,7 +62,7 @@ Names for $Docker Point and $Dockee Point must be canonical for the specific shi
 Subspace missions: Author "subspace" in mission_info.flags to mark a mission as taking place inside subspace. This sets bit 0 of $Mission Desc +Flags. A minimal subspace mission (only "subspace" set) emits "+Flags: 1". A minimal normal mission (no mission flags) emits "+Flags: 0".
 
 Versioning:
-- The converter currently emits `$Version: 23.1` in `#Mission Info`. This is the FSO version NeuralFS was developed against.
+- The writer emits the FS2 format header `$Version: 23.1`. The current runtime verification profile uses FSO 25.0.0.
 - **FSIF input support:** the converter accepts FSIF version `"1.0"` only.
 
 ---
@@ -124,6 +121,13 @@ The converter supports multiple Text-to-Speech providers. The user selects the p
     1. Key explicitly provided as an argument.
     2. `ELEVENLABS_API_KEY` environment variable.
     3. `Elevenlabs_API_key.txt` file in the `API_keys` directory.
+
+### 3. Inworld TTS
+
+- Uses the non-streaming Inworld REST API through `requests`.
+- Defaults to `inworld-tts-1.5-max`. Select a different model with `--inworld-model`.
+- Requests 48 kHz mono PCM and writes it into a 16-bit WAV container.
+- Reads the key from `--inworld-api-key`, `INWORLD_API_KEY`, or `API_keys/Inworld_API_key.txt` in that order. [Inworld CLI options](cli.md#inworld-tts)
 
 **Voice Lists and Parsing**:
 Allowed voice names for each provider are loaded from the documentation folder by `common/parsers_and_generators/generate_fs_data.py` and stored in `common/fs_data.py` as provider-specific sets:
@@ -327,7 +331,7 @@ The converter checks weapon names and bank types for every ship. When specifying
 #### **No Escort-Flagged Large Ships**:
 *   Warns when a mission contains ships larger than fighter/bomber scale but **none** of them have the `escort` flag.
 *   In FreeSpace it is customary to add important larger ships (cruisers, destroyers, transports, freighters, science vessels, support ships, etc.) to the HUD escort list so the player can always see their hull integrity. Having zero escort-flagged large ships is unusual and is often an oversight.
-*   **"Larger than fighter/bomber"** is defined as: any ship whose class is **not** in `fs_data.FIGHTER_BOMBER_CLASSES` **and** is not in the small-utility exclusion set (nav buoys, sentry guns, cargo containers, escape pods, training drones).
+*   Fighter and bomber classes and small utility roles are exempt. Utility roles include navigation buoys, probes, docking pylons, sentry guns, cargo containers, and training drones. [Ship metadata sources](../../../common/parsers_and_generators/parsers_and_generators.md)
 *   The check requires **at least one** large ship to carry the `escort` flag. It does not require all large ships to be flagged — only the most important one(s) need to be visible on the HUD.
 *   Having a fighter or bomber with `escort` does **not** satisfy the check; the flag must appear on a large ship.
 *   The warning is advisory and does not abort conversion. If all larger ships in the mission are minor background objects that the player has no gameplay reason to monitor, you may ignore it.
@@ -338,9 +342,10 @@ The converter checks weapon names and bank types for every ship. When specifying
 
 #### **Mission Balance**:
 *   Warns when the allied (Friendly) and enemy (Hostile) combat strength differ by **>= 50 %** of the stronger side's total score.
-*   **Combat ships**: every ship class that is **not** in the non-combat exclusion set is treated as a combat ship with base weight 1.0. The non-combat exclusion set contains: transports (`GTT Elysium`, `PVT Isis`, `ST Azrael`), freighters, cargo containers, nav buoys, escape pods (`GTEP Hermes`, `PVEP Ra`), science vessels (`GTSC Faustus`), support ships (`GTS Centaur`, `PVS Scarab`), and training drones. Installations (`GTI Arcadia`, `PVI Karnak`) and sentry guns are **included** as combat ships (weight 1.0 each).
-*   **Shield modifier (fighters/bombers only)**: weight × 0.5 when the ship has the `no-shields` flag and does not have `force-shields-on`. Larger ships cannot carry shields in FreeSpace and are never modified by this factor.
-*   **AI-class modifier (fighters/bombers only)**: weight × `(1 + 0.2 × (tier_index − 2))` where the tier order (worst → best) is Coward(0) / Lieutenant(1) / **Captain**(2) / Major(3) / Colonel(4) / General(5). Captain is the default and does not modify the weight. A missing `ai_class` field also defaults to Captain. This modifier does **not** apply to larger ships.
+*   Combat ships start with a weight of 1.0. Sentry guns count as 0.5. Transports, freighters, cargo containers, navigation buoys, probes, docking pylons, escape pods, science vessels, support ships, and training drones contribute zero.
+*   An unshielded fighter or bomber receives a 0.5 multiplier. `force-shields-on` overrides `no-shields` for this calculation.
+*   A fighter or bomber whose primary weapons are all shield-ineffective receives another 0.5 multiplier. The validator treats ML-16 Laser, Vasudan Light Laser, Disruptor, and Training as ineffective against shields.
+*   Fighters and bombers also use the AI multiplier `1 + 0.2 × (tier_index − 2)`. The tiers in order are Coward, Lieutenant, Captain, Major, Colonel, and General. Captain is the default and contributes a multiplier of 1.0.
 *   **Wing waves**: each wing's contribution is the sum of per-member weights multiplied by `wave_count`, so multiple-wave wings are correctly counted.
 *   **Excluded**: pre-placed wreckage (`destroyed_before_mission_seconds > 0`) and `Unknown`-team ships are excluded from the tally.
 *   **Threshold formula**: `relative_difference = |allied − enemy| / max(allied, enemy)`. Warning fires when `relative_difference >= 0.5`.

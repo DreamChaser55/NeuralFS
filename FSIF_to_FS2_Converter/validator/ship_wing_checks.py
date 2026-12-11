@@ -713,11 +713,8 @@ class ShipWingChecksMixin:
         """Advisory check: warn when a ship or wing has a deliberate non-default
         ``orientation`` but uses a non-Hyperspace arrival method.
 
-        The FSO engine ignores the authored ``orientation`` for any non-Hyperspace
-        arrival (Docking Bay, Near Ship, In front of/behind/above/below/left/right
-        of ship).  FSO always overrides the orientation to face the arrival_anchor
-        for these methods, so an authored orientation is dead data and should be
-        removed to avoid confusion.
+        FSO determines the facing of directional arrivals from the arrival anchor.
+        Docking Bay arrivals follow the carrier's model path.
 
         The check fires when BOTH conditions hold:
         1. ``arrival_method`` is not ``"Hyperspace"``.
@@ -749,8 +746,7 @@ class ShipWingChecksMixin:
                 self.log_warning(
                     f"Ship '{ship.name}' has a non-default `orientation` "
                     f"but uses arrival_method '{ship.arrival_method}'. "
-                    f"FSO ignores `orientation` for non-Hyperspace arrivals — "
-                    f"the ship is always auto-oriented to face its arrival_anchor. "
+                    f"FSO determines the facing from the anchor or the docking bay path. "
                     f"Remove the `orientation` field from this ship."
                 )
 
@@ -765,8 +761,7 @@ class ShipWingChecksMixin:
                 self.log_warning(
                     f"Wing '{wing.name}' has a non-default `orientation` "
                     f"but uses arrival_method '{wing.arrival_method}'. "
-                    f"FSO ignores `orientation` for non-Hyperspace arrivals — "
-                    f"the wing is always auto-oriented to face its arrival_anchor. "
+                    f"FSO determines the facing from the anchor or the docking bay path. "
                     f"Remove the `orientation` field from this wing."
                 )
 

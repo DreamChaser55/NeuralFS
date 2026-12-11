@@ -3,98 +3,81 @@
 This is the index for all available documentation on FSIF, FCIF, FSO, and the converters.
 
 ## Where to Begin
-1. Read the FSIF specification for the exact schema.
-2. Use the Authoring Guide for practical explanations, patterns, and pitfalls.
-3. Consult the References for valid tokens and exact SEXP operator strings.
-4. Study the demo missions for complete practical examples.
-5. Learn to use the FSIF Converter CLI in `cli.md`.
-6. Read the FSIF Converter Implementation Details for FS2 emission mapping, warnings, and validation messages.
-7. Read the FCIF specification for campaign file authoring.
-8. Learn to use the FCIF Converter CLI.
 
-Main README file: ../README.md
+Try the Ships in Company campaign to see how missions, campaign advancement, and playtest cases fit together. [Project README](../README.md) [Ships in Company](../Ships_in_Company/Ships_in_Company.fcif)
 
 ## Developer Setup and Tests
-See `../developer_setup.md` for virtual environment setup, dependency installation, test execution, and Python syntax checks.
+
+[Python setup and test commands](../developer_setup.md)
 
 ## AI Agent Workflow & Self-Criticism
 
 - [Runtime playtesting setup and replay](runtime-playtesting.md)
-- [Strange Fires playtest cases](../Vega_Requiem/fsif/Mission_1_1.playtest.yaml)
-
-- Agent Self-Criticism Guide: ./agent-self-criticism-guide.md
-  - Shared iterative self-criticism protocol, defect triage rubric (Critical / Major / Minor), stage & gate checklists, 5-path mental playtest, and worked anti-pattern checks for the three authoring agents
+- [Scenario authoring format](runtime-playtesting.md#author-a-scenario)
+- [Cockpit controls and receipts](playtest-cockpit.md)
+- [Authoring review rubrics and playtest checks](agent-self-criticism-guide.md)
 
 ## FSIF Core Docs
-- FSIF Specification (normative): ./fsif/specification.md
-  - Canonical schema: fields, required/optional, defaults, constraints
-- Authoring Guide (practical): ./fsif/authoring-guide.md
-  - Minimal skeletons, common patterns, do/don't, pitfalls
-  - Curated examples
-- Migration Guide: ./fsif/migration-guide.md
-  - FSIF 1.0 is the initial public release; no migration steps required
+
+- [FSIF specification](fsif/specification.md)
+- [FSIF authoring guide](fsif/authoring-guide.md)
+- [FSIF version and migration](fsif/migration-guide.md)
 
 ## FSIF Converter Docs
-- README.md: ../FSIF_to_FS2_Converter/README.md
-- Converter Implementation Details: ./fsif/converter/implementation_details.md
-  - FS2 emission mapping, normalization, warnings, FSO engine limits
-  - Validation messages catalog
-- Converter CLI: ./fsif/converter/cli.md
-  - Installation, invocation, I/O behavior, and examples
+
+- [FSIF converter README](../FSIF_to_FS2_Converter/README.md)
+- [FSIF converter CLI](fsif/converter/cli.md)
+- [FS2 output and validation details](fsif/converter/implementation_details.md)
 
 ## FCIF Core Docs
-- FCIF Specification (normative): ./fcif/specification.md
-  - Campaign file schema: fields, required/optional, constraints, advance conditions
+
+[FCIF specification](fcif/specification.md)
 
 ## FCIF Converter Docs
-- README.md: ../FCIF_to_FC2_Converter/README.md
-- Converter Implementation Details: ./fcif/converter/implementation_details.md
-  - FC2 emission mapping, SEXP logic generation, version handling
-- Converter CLI: ./fcif/converter/cli.md
-  - Installation, invocation, I/O behavior, and examples
+
+- [FCIF converter README](../FCIF_to_FC2_Converter/README.md)
+- [FCIF converter CLI](fcif/converter/cli.md)
+- [FC2 output and campaign formulas](fcif/converter/implementation_details.md)
 
 ## Fiction Viewer Validator Docs
-- README.md: ../Fiction_Viewer_Validator/README.md
+
+[Fiction Viewer Validator README](../Fiction_Viewer_Validator/README.md)
 
 ## Parsers and Generators Docs
-- parsers_and_generators.md: ../common/parsers_and_generators/parsers_and_generators.md
+
+[Data generation and ship metadata](../common/parsers_and_generators/parsers_and_generators.md)
 
 ## References
-- FSO Tokens Reference: ./FSO and fs2 format/FSO_Tokens_Reference.md
-  - Practical list of valid FSO tokens/literals (canonical spellings)
-- Comprehensive SEXPs index: ./FSO SEXPs/INDEX.md
-  - See the per-category `.txt` files in the `./FSO SEXPs/` folder for details on specific SEXP constructs
-- FS2 file format analysis: ./FSO and fs2 format/FS2-File-Format-Analysis.md
-  - Deeper technical analysis of the FS2 file format (for converter developers)
-- List of all FreeSpace ship class names: ./FSO and fs2 format/spacecraft-classes.md
-- Ship bounding box dimensions: ./FSO and fs2 format/ship_bounding_boxes.md
-- Ship subsystem names (per faction): documents in `./FSO and fs2 format/Ship subsystems/`
-  - terran-ships-subsystem-names.md
-  - vasudan-ships-subsystem-names.md
-  - shivan-ships-subsystem-names.md
-- Ship dockpoint names: ./FSO and fs2 format/ship-dockpoint-names.md
-- Fighter and bomber primary/secondary hardpoint configuration: ./FSO and fs2 format/fighter_bomber_hardpoints.md
-- Text styling guide (for command briefings, mission briefings, debriefings, and the fiction viewer): ./FSO and fs2 format/text_styling_guide.txt
+
+- [FSO token reference](<FSO and fs2 format/FSO_Tokens_Reference.md>)
+- [SEXP operators by category](<FSO SEXPs/INDEX.md>)
+- [FS2 file format](<FSO and fs2 format/FS2-File-Format-Analysis.md>)
+- [Spacecraft classes](<FSO and fs2 format/spacecraft-classes.md>)
+- [Ship bounding boxes](<FSO and fs2 format/ship_bounding_boxes.md>)
+- [Ship subsystem names](<FSO and fs2 format/Ship subsystems/>)
+- [Ship dock points](<FSO and fs2 format/ship-dockpoint-names.md>)
+- [Fighter and bomber hardpoints](<FSO and fs2 format/fighter_bomber_hardpoints.md>)
+- [Text styling guide](<FSO and fs2 format/text_styling_guide.txt>)
 
 ## User Manuals (for humans)
 
-- ./User manuals/Using NeuralFS with VS Code.md
-- ./User manuals/Using NeuralFS with OpenCode.md
 - [Using NeuralFS with Agent Skills](<User manuals/Using NeuralFS with Agent Skills.md>)
+- [Using NeuralFS with VS Code](<User manuals/Using NeuralFS with VS Code.md>)
+- [Using NeuralFS with OpenCode](<User manuals/Using NeuralFS with OpenCode.md>)
 
 ## Voice Names
-- Google voices:
-  - ./Google TTS/male_voices.txt
-  - ./Google TTS/female_voices.txt
-- ElevenLabs voices: ./ElevenLabs TTS/voices.txt
-- Inworld voices: ./Inworld TTS/voices.txt
+
+- [Google TTS male voices](<Google TTS/male_voices.txt>)
+- [Google TTS female voices](<Google TTS/female_voices.txt>)
+- [ElevenLabs TTS voices](<ElevenLabs TTS/voices.txt>)
+- [Inworld TTS voices](<Inworld TTS/voices.txt>)
 
 ## Demo Missions (FSIF feature showcases)
-Located in `../missions/Demo_missions/`:
-- general_demo.fsif
-- nebula_demo.fsif
-- subspace_demo.fsif
+
+- [General demo](../missions/Demo_missions/general_demo.fsif)
+- [Nebula demo](../missions/Demo_missions/nebula_demo.fsif)
+- [Subspace demo](../missions/Demo_missions/subspace_demo.fsif)
 
 ## Demo Campaign (FCIF feature showcase)
-Located in `../campaigns/Demo_campaigns/`:
-- campaign_demo.fcif
+
+[FCIF feature showcase](../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates advance conditions. Use [Ships in Company](../Ships_in_Company/Ships_in_Company.fcif) for a playable campaign.

@@ -2,6 +2,8 @@
 
 Start a fresh flight with the mission path and case the user specified. Read the pilot assignment, briefing, radio and cockpit through `read_observation`. Keep the returned cursor and pass it as `after` on your next call. Pass `wait` for up to 25 seconds. Add `events_only: true` to wait for a radio message, comm event or objective receipt while Lua continues flying. In flight, the server exposes the two cockpit tools.
 
+Mission time advances during tool approval prompts and between calls. If the editor's MCP execution timeout is shorter than your observation wait, shorten `wait` or adjust the editor timeout before the flight.
+
 Submit an objective with the ID of the observation that prompted it, a mission-time duration and a short description of when to stop. Use the spelling of a marker on the briefing chart or an escort label shown in the cockpit. `approach` and `withdraw` fly to a charted marker. `escort` follows a displayed escort. `engage` acquires a hostile through the targeting controls and uses the armed banks when aligned and in range. `order` opens the comm menu. Supply the ship label or `first available` and the order as it appears on the menu. `hold` reduces throttle and `jump` requests normal warp.
 
 For an FCIF playthrough, call `start_campaign`, then read the briefing and wait for `launch_ready`. Submit `launch` using the `briefing_id`. Each native debrief leads to the next briefing, a retry, or the campaign ending. Use the new briefing or cockpit observation IDs after each sortie. Closing the MCP connection stops the flights it launched. To connect to a flight already running in a terminal, call `attach_run` with its run directory name and continue from your last cursor.

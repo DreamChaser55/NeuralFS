@@ -39,7 +39,7 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `neuralfslogo.png` is 12.5 MB tracked in git. |
+| **Documentation and assets** | User manuals and README | `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
 
@@ -60,7 +60,7 @@ flowchart LR
 
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
-2. **Update Documentation & User Manuals:** Sync `implementation_details.md`, `specification.md`, `authoring-guide.md`, `cli.md`, converter/validator READMEs, `playtest-cockpit.md`, `runtime-playtesting.md`, `index.md`, and User Manuals (fixing collaborative editing workflow, FSO Knossos paths, MCP `cwd` + approval timeouts).
+2. **Update User Manuals:** Explain collaborative editing approval and how to install generated files in a local Knossos.NET mod.
 3. **Optimize the logo.**
 4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
 

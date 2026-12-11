@@ -47,19 +47,19 @@ Optional (for Inworld TTS):
 - An Inworld account and API key
 
 ## Installation
-Install the required libraries:
-```bash
-# Core requirements
-pip install PyYAML pydantic
+Install from the checkout root.
 
-# For Google TTS
-pip install google-genai
+```sh
+python -m pip install -e .
+```
 
-# For ElevenLabs TTS
-pip install elevenlabs
+For voice generation, install the relevant extra with `python -m pip install -e ".[google-tts]"`, `".[elevenlabs-tts]"`, or `".[inworld-tts]"`. Select a provider and pass `--enable-tts` to generate voices.
 
-# For Inworld TTS
-pip install requests
+## Usage (CLI)
+
+```sh
+fsif-convert Ships_in_Company/fsif/sic_1_1.fsif --validate-only
+fsif-convert Ships_in_Company/fsif/sic_1_1.fsif
 ```
 
 ## Documentation
@@ -69,9 +69,10 @@ pip install requests
 ## Usage (GUI)
 A graphical user interface (`fsif_converter_gui.py`) is available for users who prefer not to use the command line.
 
-Run the GUI script:
+From the checkout, run the GUI.
+
 ```bash
-python fsif_converter_gui.py
+python -m FSIF_to_FS2_Converter.fsif_converter_gui
 ```
 This tool allows you to:
 - Select a single file or a folder for batch conversion.
@@ -88,7 +89,7 @@ This tool allows you to:
 - `validator/` — This package performs strict validation of logic, references, and constraints.
 - `data_models.py` — Pydantic models for in-memory mission structures and schema validation.
 - `fs_flags_constants.py` — FS2 format flag definitions and bitmask constants.
-- `fs_data.py` — Auto-generated static reference data and token lists (teams, weapons, backgrounds, etc.) for validation. Do not edit manually.
+- `../common/fs_data.py` contains generated ship metadata and token references. [Data generation](../common/parsers_and_generators/parsers_and_generators.md)
 - `briefing_icon_types.py` — Canonical mappings for briefing icon types.
 - `tts_provider_base.py` — Abstract base class and common orchestration logic for TTS providers.
 - `tts_google.py` — Google GenAI TTS provider implementation.

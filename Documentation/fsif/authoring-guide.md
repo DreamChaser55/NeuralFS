@@ -335,7 +335,7 @@ Use deliberate initial facing for:
 - ships with waypoints
 - installations or large static set pieces that would otherwise look grid-aligned
 
-> **Note:** `orientation` only takes effect for ships and wings that arrive via `Hyperspace`. For any other arrival method (`Docking Bay`, `Near Ship`, `In front of ship`, `In back of ship`, `Above ship`, `Below ship`, `To left of ship`, `To right of ship`), the FSO engine **ignores** the authored `orientation` and always auto-rotates the ship or wing to face its `arrival_anchor`. Do **not** set `orientation` on ships or wings with non-Hyperspace arrivals.
+Use `orientation` for ships and wings that arrive via `Hyperspace`. Directional arrivals such as `Near Ship` and `In front of ship` face the arrival anchor. `Docking Bay` arrivals follow the carrier model's exit path.
 
 ### FSO orientation matrix layout
 
@@ -410,7 +410,7 @@ entities:
 
 ### Wing example:
 
-The loader copies the orientation value to every expanded wing member at spawn time, giving all ships in the wing the same initial facing.
+The loader copies an authored matrix to every expanded wing member. For a named target, it computes each member's facing from that member's own position.
 
 ```yaml
 entities:

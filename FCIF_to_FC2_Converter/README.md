@@ -29,9 +29,10 @@ FCIF and converter versions:
 - pydantic>=2.0
 
 ## Installation
-Install the required libraries:
+Install from the checkout root.
+
 ```bash
-pip install PyYAML pydantic
+python -m pip install -e .
 ```
 
 ## Documentation
@@ -40,14 +41,19 @@ pip install PyYAML pydantic
 - [Converter Implementation Details](../Documentation/fcif/converter/implementation_details.md)
 
 ## Usage (CLI)
-See [CLI Usage](../Documentation/fcif/converter/cli.md).
+
+```sh
+fcif-convert Ships_in_Company/Ships_in_Company.fcif --validate-only
+fcif-convert Ships_in_Company/Ships_in_Company.fcif
+```
 
 ## Usage (GUI)
 A graphical user interface (`fcif_converter_gui.py`) is available for users who prefer not to use the command line.
 
-Run the GUI script:
+From the checkout, run the GUI.
+
 ```bash
-python fcif_converter_gui.py
+python -m FCIF_to_FC2_Converter.fcif_converter_gui
 ```
 This tool allows you to:
 - Select a single `.fcif` file.
@@ -64,5 +70,5 @@ This tool allows you to:
 - Ship and weapon names in `starting_loadout` must match canonical FSO tokens exactly. Do not invent synonyms or casing/spacing variants.
 - The order of missions in the `missions` list determines campaign progression. The first mission is the starting mission; the last mission targets `end-of-campaign`.
 - Any ship or weapon used in the campaign must be either listed in `starting_loadout` or explicitly allowed with the appropriate SEXP (`allow-ship` or `allow-weapon`) during the campaign; otherwise it will not appear in the game even if it is defined in the mission files.
-- Use a campaign playtest to check the next briefing's loadout when the converter flags a conditional grant. [Runtime playtesting](../Documentation/runtime-playtesting.md#author-a-scenario)
+- Use a campaign playtest to check the next briefing's loadout when the converter flags a conditional grant. [Campaign playthroughs](../Documentation/runtime-playtesting.md#fly-a-complete-campaign)
 - The converter uses Pydantic with `extra='forbid'`, so any unrecognized fields in the FCIF file will cause a validation error. Only fields documented in the [FCIF Specification](../Documentation/fcif/specification.md) are accepted.

@@ -3,35 +3,29 @@
 ## Purpose
 Document how to invoke the FSIF → FS2 converter, expected inputs/outputs, and common usage patterns.
 
-## Prerequisites
-- Python 3.9+ installed and on PATH
-- PyYAML and pydantic installed:
-  ```bash
-  pip install PyYAML pydantic
-  ```
+## Installation
+
+Use Python 3.9 or later. From the NeuralFS checkout, install the package in your Python environment.
+
+```sh
+python -m pip install -e .
+```
 
 ## Entry Point
-After installing the project with `pip install -e .`, run `fsif-convert <mission.fsif>` from any directory. The script in the checkout also accepts the same arguments.
+Run `fsif-convert` from any directory after installation. The script in the checkout accepts the same arguments.
 
 ## Basic Usage
-```bash
-python FSIF_to_FS2_Converter/fsif_to_fs2.py <path_to_mission.fsif>
+```sh
+fsif-convert missions/Demo_missions/general_demo.fsif
 ```
 
 ## Path Quoting
-- The input path may be provided with or without surrounding quotes. All of the following work:
-  ```bash
-  python FSIF_to_FS2_Converter/fsif_to_fs2.py missions/my_ambush_mission.fsif
-  python FSIF_to_FS2_Converter/fsif_to_fs2.py "missions/my_ambush_mission.fsif"
-  python FSIF_to_FS2_Converter/fsif_to_fs2.py 'missions/my_ambush_mission.fsif'
-  ```
-- Warning about paths with spaces:
-  - Some shells or process runners may split arguments at spaces even when quoted, causing argparse errors.
-  - To avoid these errors:
-    - Keep the path wrapped in quotes exactly as shown above.
-    - Avoid spaces in directory and mission names; use underscores instead (e.g., rename `/My missions/my mission.fsif` → `/My_missions/my_mission.fsif`).
-    - You can use the Windows 8.3 short path for the directory (e.g., `missions/DEMO~1/general_demo.fsif`).
-    - When batching in `cmd.exe`, ensure each `%%F` is quoted.
+
+Quote input and output paths that contain spaces.
+
+```sh
+fsif-convert "My Missions/ambush.fsif" -o "My Missions/ambush.fs2"
+```
 
 ## TTS Options
 The converter supports automatic voice generation using Google GenAI, ElevenLabs, or Inworld TTS. The TTS provider should ideally be specified in the `.fsif` file itself under the `audio.tts_provider` field. Each mission uses only its resolved provider's key and model overrides, including in GUI folder conversions. If provider initialization or synthesis fails, conversion exits with an error and preserves the existing FS2.
@@ -45,7 +39,7 @@ The converter supports automatic voice generation using Google GenAI, ElevenLabs
 - `--tts-overwrite`: [Deprecated] Equivalent to `--tts-mode overwrite`.
 - `--tts-skip-existing`: [Deprecated] Equivalent to `--tts-mode keep`.
   An explicit `--tts-mode` takes precedence over either legacy flag.
-- `--tts-dry-run`: Preview voice generation offline without credentials or optional provider libraries. The converter still writes the FS2.
+- Add `--tts-dry-run` to `--enable-tts` with a selected provider to preview voice generation offline. The converter still writes the FS2.
 - `--google-api-key <key>`: Provide a Google API key directly (overrides other key sources).
 - `--elevenlabs-api-key <key>`: Provide an ElevenLabs API key directly (overrides other key sources).
 - `--inworld-api-key <key>`: Provide an Inworld API key directly (overrides other key sources).
@@ -109,8 +103,8 @@ The selected output filename must be at most 30 characters including the extensi
 - Output: `missions/my_ambush_mission.fs2`
 
 ## Version and Implementation Details
-- FSIF version requirements: see `../specification.md`
-- Converter emission details: see `implementation_details.md`
+- [FSIF specification](../specification.md)
+- [Converter implementation details](implementation_details.md)
 
 ## Exit Status and Logs
 - Non-zero exit on fatal errors (e.g., invalid YAML, missing required fields that prevent writing)

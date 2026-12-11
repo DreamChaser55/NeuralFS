@@ -116,7 +116,7 @@ An optional field set to YAML `null` uses the same default or inherited value as
 - `class` (String, required)
 - `team` (String, required). Enum: `"Friendly"`, `"Hostile"`, `"Unknown"`.
 - `position` (List[Float], required for `ships`). Format: `[x, y, z]`. World-space spawn location.
-- `orientation` (List[Float] or String, optional, default: Identity matrix). Accepts two forms:
+- `orientation` (List[Float] or String, optional, default: Identity matrix). Applies to Hyperspace arrivals. Directional arrivals face the anchor and Docking Bay arrivals follow the exit path. Two forms are supported.
   - **Matrix form**: 9 floats in row-major FS2 `$Orientation:` order: `[m00, m01, m02, m10, m11, m12, m20, m21, m22]`. FRED interprets the three rows as the ship's world-space basis vectors: row 1 `[m00, m01, m02]` is local right, row 2 `[m10, m11, m12]` is local up/top, and row 3 `[m20, m21, m22]` is local forward/nose. Therefore the visible nose direction is row 3 and the visible top direction is row 2. The identity matrix `[1, 0, 0, 0, 1, 0, 0, 0, 1]` points the ship nose along world `+Z` and the ship top along world `+Y`. Authored matrices should be orthonormal rotation matrices. The converter emits the authored matrix directly; it does not transpose it or convert between math-library matrix conventions. Do not infer target-facing matrices from generic local-to-world examples; use the FRED-verified formulas and cardinal examples in the Authoring Guide.
   - **Target-name form**: A quoted string naming an existing object in the mission. The converter resolves the name to a position at load time and computes a facing matrix equivalent to FSO's `set-object-facing-object` (using the same `vm_vector_2_matrix` algorithm with default up = world `+Y`). Valid target types: any ship (including individual wing members), wings (faces the wing centroid), jump nodes, and waypoint points using `"PathName:N"` notation with a 1-based index N. A conversion error is raised if the target name is unknown or the source and target are at the same position. Example: `orientation: "GTC Dauntless"`. See the Authoring Guide for examples and per-member wing behavior.
 - `ai_class` (String, optional)
@@ -146,7 +146,7 @@ An optional field set to YAML `null` uses the same default or inherited value as
 - `template` (String, required). Name of a template defined in `ship_templates`.
 - `count` (Integer, required). Number of ships in the wing.
 - `position` (List[Float], required). Format: `[x, y, z]`. Centroid of the wing's spawn line. Individual ship positions are computed along the X axis spaced `member_spacing` meters apart.
-- `orientation` (List[Float], optional, default: Identity matrix). Format: see the same field in the Ship Properties section.
+- `orientation` (List[Float] or String, optional, default: Identity matrix). Uses the same forms and arrival rules as the ship field. Every member uses the authored matrix or computes its own facing toward the named target.
 - `wave_count` (Integer, optional, default: `1`). Number of waves for this wing.
 - `next_wave_threshold` (Integer, optional, default: `0`). The next wave can spawn once at most this many ships survive. The threshold must be less than `count`.
 - `next_wave_delay_min` (Integer, optional). Minimum delay in seconds before the next wave. Setting only the minimum gives a fixed delay.
@@ -180,7 +180,7 @@ Optional list and mapping fields in FSIF may be omitted entirely or set explicit
 - Reinforcements: author them in `entities.reinforcement_wings` / `entities.reinforcement_ships`.
 - Subspace missions: add `"subspace"` to `mission_info.flags`; `background_bitmaps` must be empty in subspace and nebula missions.
 - Message priorities: `"Low"`, `"Normal"`, `"High"` (canonical spellings)
-- Names used inside SEXPs must stay under the engine token length limit (fewer than 30 characters).
+- Object, event, goal, and message names must contain fewer than 30 characters. Unquoted SEXP tokens can contain up to 31 characters.
 - Avoid YAML `#` comments inside SEXP blocks.
 
 
