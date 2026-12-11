@@ -51,6 +51,7 @@ SHIP_TYPE_OPFS = {
     OPF_SHIP_WITH_BAY,
     OPF_SHIP_NOT_PLAYER
 }
+AI_GOAL_SUBJECT_OPERATORS = {"add-goal", "add-ship-goal", "add-wing-goal", "remove-goal"}
 
 # AI Operators restricted to Fighters and Bombers
 FIGHTER_BOMBER_ONLY_OPERATORS = {
@@ -501,9 +502,8 @@ class SexpValidator:
           The argument-provider guard is applied before descending.
           Atom children additionally run ``_validate_atom_content()`` for
           domain-specific string validation (ship names, weapon names, etc.).
-        - ``self.current_subject`` is updated around the second argument of
-          ``add-goal`` so that nested AI-goal operators can check applicability
-          against the correct ship/wing class.
+        - Goal assignment and removal use the target ship or wing as the
+          subject for their AI goal argument.
 
         :param node: The ``SexpNode`` to validate (list operator or atom).
         :param expected_type: The ``SexpReturnType`` the caller expects this node
@@ -570,9 +570,7 @@ class SexpValidator:
             # 3a. AI Goal Applicability Check
             if node.text in FIGHTER_BOMBER_ONLY_OPERATORS and self.current_subject:
                 # Check if subject is a fighter/bomber
-                s_class = self.context.ship_to_class.get(self.current_subject)
-                if not s_class:
-                    s_class = self.context.wing_to_template_class.get(self.current_subject)
+                s_class = self._subject_class(self.current_subject)
                 
                 if s_class and not is_fighter_bomber(s_class):
                     errors.append(self._format_error(
@@ -588,18 +586,6 @@ class SexpValidator:
                 for i, child in enumerate(node.children):
                     # Determine what OPF type the operator expects for this argument
                     arg_opf_type = self._query_operator_argument_type(op_def, i)
-                    
-                    # Special Subject Tracking for 'add-goal'
-                    # If this is the second argument of add-goal, set current_subject
-                    # based on the first argument (if it's an atom)
-                    old_subject = self.current_subject
-                    if node.text == "add-goal" and i == 1 and len(node.children) > 0:
-                        first_arg = node.children[0]
-                        if not first_arg.is_list:
-                            self.current_subject = first_arg.text
-                    # Also handle nested Subject inheritance if already set
-                    elif self.current_subject:
-                        pass # Keep current_subject
                     
                     # Map OPF (Argument Type) -> OPR (Return Type) for the child
                     child_expected_opr = map_opf_to_opr(arg_opf_type)
@@ -623,12 +609,16 @@ class SexpValidator:
                     slot_errors = self._validate_nested_expression_allowed_for_opf(
                         child, arg_opf_type, child_context
                     )
-                    errors.extend(slot_errors or self._validate_recursive(
-                        child, child_expected_opr, recursive, child_context
-                    ))
-                    
-                    # Restore subject
-                    self.current_subject = old_subject
+                    old_subject = self.current_subject
+                    if node.text in AI_GOAL_SUBJECT_OPERATORS and i == 1:
+                        target = node.children[0]
+                        self.current_subject = None if target.is_list else target.text
+                    try:
+                        errors.extend(slot_errors or self._validate_recursive(
+                            child, child_expected_opr, recursive, child_context
+                        ))
+                    finally:
+                        self.current_subject = old_subject
 
                     # If the child is an atom, we also perform specific content validation
                     # (e.g. is "Alpha 1" actually a valid Ship name in this context?)
@@ -844,6 +834,12 @@ class SexpValidator:
         :return: A list of error strings, empty if content is valid or no
             domain-specific validator is registered for *expected_opf*.
         """
+        if node.text.casefold() == "#command" and (
+            expected_opf in SHIP_TYPE_OPFS or expected_opf in {
+                OPF_POINT, OPF_SHIP_POINT, OPF_WAYPOINT_PATH, OPF_ARRIVAL_ANCHOR_ALL, OPF_ORDER_RECIPIENT,
+            }
+        ):
+            return [self._format_error("'#Command' is a message sender.", context)]
         validator = self._atom_validators.get(expected_opf)
         if validator:
             return validator(node.text, context, node)
@@ -1031,6 +1027,9 @@ class SexpValidator:
         return [self._format_error(f"Invalid Ship/Point name: '{text}'", context)]
 
     def _validate_who_from(self, text: str, context: str, node: SexpNode) -> List[str]:
+        if text.casefold() == "#command":
+            return []
+
         # 1. Check if it's a known Ship
         if text in self.context.ships: return []
         
@@ -1134,141 +1133,46 @@ class SexpValidator:
                 
         return None
 
+    def _subject_class(self, name: str | None) -> str | None:
+        return self.context.ship_to_class.get(name) or self.context.wing_to_template_class.get(name)
+
     def _validate_subsystem(self, text: str, context: str, node: SexpNode) -> List[str]:
-        """
-        Validate a subsystem name atom against known FSO subsystem lists.
-
-        Two-pass validation:
-        1. **Global check**: the name must appear in ``ALL_KNOWN_SUBSYSTEMS``
-           (the union of all subsystem names across all ship classes, plus the
-           virtual subsystems ``"pilot"``, ``"hull"``, and ``"shields"``).
-           If it is not known globally, validation fails immediately — the name
-           does not exist in any ship, so it cannot be valid.
-        2. **Class-specific check**: if the associated ship or wing can be
-           inferred via ``_get_associated_ship_node()``, and if that ship class
-           has a known subsystem list in ``fs_data.ALLOWED_SUBSYSTEMS``, the name
-           is further checked against the per-class list.  The virtual subsystems
-           ``"pilot"``, ``"hull"``, and ``"shields"`` bypass this check and are
-           always allowed.  Ships classes without subsystem data (e.g. NavBuoys,
-           class ``"Unknown"``) also bypass the class-specific check.
-
-        :param text: The subsystem name atom text to validate.
-        :param context: Human-readable context label for error messages.
-        :param node: The atom ``SexpNode`` (used by ``_get_associated_ship_node``
-            to find the parent operator context).
-        :return: A list of error strings (empty if valid).
-        """
-        # 1. Basic check against global list
+        if text.casefold() in {"pilot", "hull", "shields"}:
+            return []
         if text not in ALL_KNOWN_SUBSYSTEMS:
             return [self._format_error(f"Invalid Subsystem: '{text}'. (Not found in any known ship class)", context)]
-            
-        # 2. Context-aware check against specific ship/wing class
+
         ship_node = self._get_associated_ship_node(node)
-        if ship_node and not ship_node.is_list:
-            ship_name = ship_node.text
-            
-            # Resolve ship class
-            s_class = self.context.ship_to_class.get(ship_name)
-            if not s_class:
-                s_class = self.context.wing_to_template_class.get(ship_name)
-                
-            if s_class:
-                if s_class in fs_data.ALLOWED_SUBSYSTEMS:
-                    allowed = fs_data.ALLOWED_SUBSYSTEMS[s_class]
-                    # Virtual/Special subsystems are always allowed
-                    if text.lower() not in ["pilot", "hull", "shields"] and text not in allowed:
-                        return [self._format_error(
-                            f"Ship '{ship_name}' (class {s_class}) does not have a subsystem named '{text}'.",
-                            context
-                        )]
-                elif s_class != "Unknown":
-                    # We have a class but no subsystem data for it?
-                    # This might happen for special objects like NavBuoys.
-                    # If the global list had it, we allow it.
-                    pass
-                    
+        ship_name = ship_node.text if ship_node and not ship_node.is_list else None
+        ship_class = self._subject_class(ship_name)
+        allowed = fs_data.ALLOWED_SUBSYSTEMS.get(ship_class)
+        if (allowed is not None or ship_class in fs_data.ALLOWED_SHIP_CLASSES) and text not in (allowed or ()):
+            return [self._format_error(
+                f"Ship '{ship_name}' (class {ship_class}) does not have a subsystem named '{text}'.", context,
+            )]
         return []
 
     def _validate_dockpoint(self, text: str, context: str, node: SexpNode) -> List[str]:
-        """
-        Validate a dockpoint name atom against known FSO dockpoint lists.
-
-        Two-pass validation:
-        1. **Global check**: the name must appear in ``ALL_KNOWN_DOCKPOINTS``
-           (the union of all dockpoint names across all ship classes).  Fails
-           immediately if the name is not known globally.
-        2. **Class-specific check**: attempts to identify the ship class that owns
-           this dockpoint, then checks the name against that class's canonical
-           dockpoint list in ``fs_data.ALLOWED_DOCKPOINTS``.
-
-           For the ``ai-dock`` operator specifically:
-           - Argument index 1 (``DockerPoint``) is resolved against
-             ``self.current_subject`` (the ship being given the AI goal).
-           - Argument index 2 (``DockeePoint``) is resolved against the first
-             argument of the ``ai-dock`` call (the dockee ship).
-           For other operators the generic ``_get_associated_ship_node()``
-           heuristic is used as a fallback.
-
-        :param text: The dockpoint name atom text to validate.
-        :param context: Human-readable context label for error messages.
-        :param node: The atom ``SexpNode`` (used to resolve operator context
-            and sibling arguments).
-        :return: A list of error strings (empty if valid).
-        """
-        # 1. Basic check against global list
         if text not in ALL_KNOWN_DOCKPOINTS:
             return [self._format_error(f"Invalid Dockpoint: '{text}'. (Not found in any known ship class)", context)]
-            
-        # 2. Context-aware check
-        if not node.parent or not node.parent.is_list:
-            return []
-            
-        try:
-            current_index = node.parent.children.index(node)
-        except ValueError:
-            return []
-            
-        op_name = node.parent.text
-        if op_name not in OPERATORS:
-            return []
-            
-        # Logic for ai-dock: ( ai-dock Dockee DockerPoint DockeePoint Priority )
-        # Note: In initial_orders, "docker" is current_subject.
-        # Dockee (Arg 1 in SEXP, Index 0 in children)
-        # DockerPoint (Arg 2, Index 1) -> Context is docker (current_subject)
-        # DockeePoint (Arg 3, Index 2) -> Context is Dockee (Arg 1 / Index 0)
-        ship_name = None
-        if op_name == "ai-dock":
-            if current_index == 1: # DockerPoint
+
+        parent = node.parent
+        if parent and parent.text == "ai-dock":
+            dockee = parent.children[0]
+            if len(parent.children) > 1 and parent.children[1] is node:
                 ship_name = self.current_subject
-            elif current_index == 2: # DockeePoint
-                if len(node.parent.children) > 0:
-                    ship_node = node.parent.children[0]
-                    if not ship_node.is_list:
-                        ship_name = ship_node.text
-        
-        # DEBUG
-        # print(f"DEBUG: op={op_name}, idx={current_index}, node={text}, ship_name={ship_name}")
-        
-        if not ship_name:
-            # Fallback to _get_associated_ship_node heuristic for other operators
+            else:
+                ship_name = dockee.text if not dockee.is_list else None
+        else:
             ship_node = self._get_associated_ship_node(node)
-            if ship_node and not ship_node.is_list:
-                ship_name = ship_node.text
-                
-        if ship_name:
-            s_class = self.context.ship_to_class.get(ship_name)
-            if not s_class:
-                s_class = self.context.wing_to_template_class.get(ship_name)
-                
-            if s_class and s_class in fs_data.ALLOWED_DOCKPOINTS:
-                allowed = fs_data.ALLOWED_DOCKPOINTS[s_class]
-                if text not in allowed:
-                    return [self._format_error(
-                        f"Ship '{ship_name}' (class {s_class}) does not have a dockpoint named '{text}'.",
-                        context
-                    )]
-                    
+            ship_name = ship_node.text if ship_node and not ship_node.is_list else None
+
+        ship_class = self._subject_class(ship_name)
+        allowed = fs_data.ALLOWED_DOCKPOINTS.get(ship_class)
+        if (allowed is not None or ship_class in fs_data.ALLOWED_SHIP_CLASSES) and text not in (allowed or ()):
+            return [self._format_error(
+                f"Ship '{ship_name}' (class {ship_class}) does not have a dockpoint named '{text}'.", context,
+            )]
         return []
 
     def _validate_waypoint_path(self, text: str, context: str, node: SexpNode) -> List[str]:

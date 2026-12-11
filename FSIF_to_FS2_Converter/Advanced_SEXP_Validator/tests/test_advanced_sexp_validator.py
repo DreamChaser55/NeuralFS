@@ -145,6 +145,41 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         self.assertEqual(self.validator._validate_atom_content(wingman, OPF_SHIP_NOT_PLAYER), [])
         self.assertIn("Invalid Ship name", self.validator._validate_atom_content(missing, OPF_SHIP_NOT_PLAYER)[0])
 
+    def test_command_is_a_sender_token(self):
+        self.assertEqual(self.validate_string('(send-message "#Command" "High" "Message 1")'), [])
+        for expression, expected in (
+            ('(protect-ship "#Command")', SexpReturnType.NULL),
+            ('(num-ships-in-wing "#Command")', SexpReturnType.NUMBER),
+            ('(distance "Alpha 1" "#Command")', SexpReturnType.NUMBER),
+            ('(set-arrival-info "Alpha 1" "Near Ship" "#Command" 0 300 0)', SexpReturnType.NULL),
+        ):
+            with self.subTest(expression=expression):
+                self.assertIn("'#Command' is a message sender", self.validate_string(expression, expected)[0])
+
+    def test_dock_points_are_checked_against_the_docker_and_dockee(self):
+        self.ctx.ships.add("Transport")
+        self.ctx.ship_to_class.update({"Alpha 1": "GTF Apollo", "Transport": "GTT Elysium"})
+        goal = '(ai-dock "Transport" "rearming dock" "topside docking" 89)'
+        for assignment in ("add-goal", "add-ship-goal", "remove-goal"):
+            with self.subTest(assignment=assignment):
+                self.assertEqual(self.validate_string(f'({assignment} "Alpha 1" {goal})'), [])
+        self.assertEqual(self.validate_string(goal, SexpReturnType.AI_GOAL), [])
+        wrong_docker = '(add-ship-goal "Alpha 1" (ai-dock "Transport" "topside docking" "topside docking" 89))'
+        self.assertIn("Ship 'Alpha 1'", self.validate_string(wrong_docker)[0])
+
+    def test_add_wing_goal_checks_wing_class(self):
+        self.ctx.wing_to_template_class["Alpha"] = "GTD Orion"
+        expression = '(add-wing-goal "Alpha" (ai-guard "Alpha 1" 89))'
+        self.assertIn("non-fighter/non-bomber ship 'Alpha'", self.validate_string(expression)[0])
+
+    def test_known_class_without_model_entries_rejects_named_parts(self):
+        self.ctx.ships.add("Buoy")
+        self.ctx.ship_to_class.update({"Buoy": "Terran NavBuoy", "Alpha 1": "GTF Apollo"})
+        expression = '(is-subsystem-destroyed-delay "Buoy" "navigation" 0)'
+        self.assertIn("does not have a subsystem", self.validate_string(expression, SexpReturnType.BOOL)[0])
+        expression = '(add-ship-goal "Buoy" (ai-dock "Alpha 1" "rearming dock" "rearming dock" 89))'
+        self.assertIn("does not have a dockpoint", self.validate_string(expression)[0])
+
     def test_valid_subsystem(self):
         errors = self.validate_string('(when (is-subsystem-destroyed-delay "Alpha 1" "navigation" 0) (do-nothing))', SexpReturnType.NULL)
         self.assertEqual(errors, [])

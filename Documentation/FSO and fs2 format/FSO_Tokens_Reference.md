@@ -114,11 +114,8 @@ Context: `send-message`, `send-random-message`, `send-message-list`.
 - `"<any friendly>"`
 - `"<any hostile>"`
 - `"<any unknown>"`
-- `"#Command"`
 
-Author these literals exactly as shown — including the angle brackets in the `<any ...>` selectors and the leading `#` in `"#Command"`. Do not omit or substitute these characters.
-
-Use `#Command` as a message sender. Use the team selectors in directional arrival anchors and SEXP arguments that accept a team selector.
+Keep the angle brackets on team selectors used as directional arrival anchors or in SEXP slots that accept a team selector. Use `"#Command"` in message sender slots.
 
 ## Flags catalog
 

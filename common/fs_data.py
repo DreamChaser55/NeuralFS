@@ -40,7 +40,7 @@ ALLOWED_NEBULAE_BITMAPS = {'dneb01', 'dneb02', 'dneb03', 'dneb04', 'dneb05', 'dn
 ALLOWED_BACKGROUNDS = ALLOWED_SUNS | ALLOWED_PLANETS | ALLOWED_NEBULAE_BITMAPS
 
 # Anchor Tokens (Wildcards)
-ALLOWED_ANCHORS_TOKENS = {'#Command', '<any friendly player>', '<any friendly>', '<any hostile>', '<any unknown>', '<any wingman>'}
+ALLOWED_ANCHORS_TOKENS = {'<any friendly player>', '<any friendly>', '<any hostile>', '<any unknown>', '<any wingman>'}
 
 # Arrival Methods (arrival_method field on ships and wings)
 ALLOWED_ARRIVAL_METHODS = {'Above ship', 'Below ship', 'Docking Bay', 'Hyperspace', 'In back of ship', 'In front of ship', 'Near Ship', 'To left of ship', 'To right of ship'}
