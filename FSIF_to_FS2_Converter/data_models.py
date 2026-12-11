@@ -3,7 +3,10 @@
 
 from __future__ import annotations
 from typing import Annotated, List, Dict, Any, Literal, Optional, Union
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, FiniteFloat, field_validator
+from pydantic import (
+    BaseModel, BeforeValidator, ConfigDict, Field, FiniteFloat, StringConstraints,
+    field_validator, model_validator,
+)
 from common import fs_data
 
 # --- Constants ---
@@ -15,6 +18,15 @@ DEFAULT_ORIENTATION = [
 ]
 
 # --- Helpers ---
+
+def _reject_boolean(value: Any) -> Any:
+    if isinstance(value, bool):
+        raise ValueError("Expected a numeric value instead of a boolean.")
+    return value
+
+
+AmmoPercentage = Annotated[int, Field(ge=0, le=100), BeforeValidator(_reject_boolean)]
+NonBlankName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 def _normalize_vector(v: Any) -> List[float]:
@@ -47,7 +59,7 @@ def _normalize_vector(v: Any) -> List[float]:
             f"Expected a 3-element [x, y, z] list, got {len(items)} element(s): {v!r}"
         )
     try:
-        return [float(items[0]), float(items[1]), float(items[2])]
+        return [float(_reject_boolean(item)) for item in items]
     except (ValueError, TypeError) as e:
         raise ValueError(f"Vector coordinates must be numbers, got: {v!r}") from e
 
@@ -98,7 +110,7 @@ def _normalize_sun_angles(v: Any) -> List[float]:
             "Bank is omitted because suns are rotationally symmetric."
         )
     try:
-        return [float(items[0]), float(items[1])]
+        return [float(_reject_boolean(item)) for item in items]
     except (ValueError, TypeError) as e:
         raise ValueError(
             f"Sun angle values must be numbers, got: {v!r}"
@@ -137,16 +149,10 @@ def _normalize_orientation(v: Any) -> List[float]:
             "Author orientation as a YAML list of 9 floats, e.g. [1, 0, 0, 0, 1, 0, 0, 0, 1]."
         )
 
-    # Handle nested 3×3 form: each element must also be a list/tuple (not a string/dict/etc.)
-    flat: List[float] = []
-    if len(v) > 0 and isinstance(v[0], (list, tuple)):
-        for row in v:
-            if not isinstance(row, (list, tuple)):
-                raise ValueError(
-                    f"orientation 3×3 rows must each be a list or tuple of 3 numbers, "
-                    f"got row {row!r}."
-                )
-            flat.extend(row)
+    if v and isinstance(v[0], (list, tuple)):
+        if len(v) != 3 or any(not isinstance(row, (list, tuple)) or len(row) != 3 for row in v):
+            raise ValueError("orientation must have three rows of three numbers.")
+        flat = [coordinate for row in v for coordinate in row]
     else:
         flat = list(v)
 
@@ -155,9 +161,30 @@ def _normalize_orientation(v: Any) -> List[float]:
             f"orientation must have exactly 9 elements, got {len(flat)}: {v!r}"
         )
     try:
-        return [float(x) for x in flat]
+        return [float(_reject_boolean(x)) for x in flat]
     except (TypeError, ValueError) as e:
         raise ValueError(f"orientation elements must be numbers, got: {v!r}") from e
+
+
+SunAngles = Annotated[List[FiniteFloat], BeforeValidator(_normalize_sun_angles)]
+Orientation = Annotated[List[FiniteFloat], BeforeValidator(_normalize_orientation)]
+
+
+def _normalize_map_position(value: Any) -> List[float]:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise ValueError("Briefing icon map_position must be a two-coordinate [x, z] list.")
+    try:
+        return [float(_reject_boolean(coordinate)) for coordinate in value]
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"Briefing icon coordinates must be numbers, got {value!r}.") from exc
+
+
+MapPosition = Annotated[List[FiniteFloat], BeforeValidator(_normalize_map_position)]
+
+
+def _check_secondary_ammo_counts(ammo, secondary):
+    if ammo and len(ammo) != len(secondary or ()):
+        raise ValueError("secondary_ammo_counts must contain one percentage per assigned secondary bank.")
 
 
 def _none_to_empty_list(v: Any) -> list:
@@ -285,8 +312,8 @@ class NebulaInput(BaseModel):
 class BoundsInput(BaseModel):
     """Authored bounding box for asteroid fields. Loader converts to min_vec/max_vec."""
     model_config = ConfigDict(extra='forbid')
-    min: Optional[List[FiniteFloat]] = None
-    max: Optional[List[FiniteFloat]] = None
+    min: Optional[Vector3] = None
+    max: Optional[Vector3] = None
 
 
 class AsteroidFieldInput(BaseModel):
@@ -299,7 +326,7 @@ class AsteroidFieldInput(BaseModel):
     object_type: Optional[str] = None
     behavior: Optional[str] = None
     num_objects: Optional[int] = None
-    average_speed: Optional[FiniteFloat] = None
+    average_speed: Optional[FiniteFloat] = Field(None, ge=0)
     bounds: Optional[BoundsInput] = None
     object_variants: Optional[List[str]] = None
     target_ships: Optional[List[str]] = None
@@ -308,11 +335,12 @@ class AsteroidFieldInput(BaseModel):
 class SunInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     texture: str
-    angles: List[FiniteFloat]
+    angles: SunAngles
     scale: Optional[FiniteFloat] = None
 
 
 class BackgroundBitmapInput(SunInput):
+    angles: Vector3
     scale: Optional[Union[FiniteFloat, XYFloat]] = None
 
 
@@ -352,7 +380,7 @@ class DockInput(BaseModel):
 class SubsystemStatusInput(BaseModel):
     """Raw authored subsystem name + optional health override for a single subsystem."""
     model_config = ConfigDict(extra='forbid')
-    name: str
+    name: NonBlankName
     health: Optional[int] = None
 
 
@@ -368,7 +396,12 @@ class WeaponsInput(BaseModel):
     model_config = ConfigDict(extra='forbid')
     primary: Optional[List[str]] = None
     secondary: Optional[List[str]] = None
-    secondary_ammo_counts: Optional[List[int]] = None
+    secondary_ammo_counts: Optional[List[AmmoPercentage]] = None
+
+    @model_validator(mode="after")
+    def check_ammo_count(self):
+        _check_secondary_ammo_counts(self.secondary_ammo_counts, self.secondary)
+        return self
 
 
 class ShipTemplateInput(BaseModel):
@@ -403,8 +436,8 @@ class ShipInput(BaseModel):
     template: Optional[str] = None
     ship_class: Optional[str] = Field(None, alias='class')
     team: Optional[str] = None
-    position: Optional[List[FiniteFloat]] = None
-    orientation: Optional[Union[str, List[FiniteFloat]]] = None
+    position: Optional[Vector3] = None
+    orientation: Optional[Union[str, Orientation]] = None
     ai_class: Optional[str] = None
     cargo: Optional[str] = None
     initial_speed_percent: Optional[int] = None
@@ -454,8 +487,8 @@ class WingInput(BaseModel):
     name: str
     template: str
     count: int
-    position: Optional[List[FiniteFloat]] = None
-    orientation: Optional[Union[str, List[FiniteFloat]]] = None
+    position: Optional[Vector3] = None
+    orientation: Optional[Union[str, Orientation]] = None
     wave_count: Optional[int] = None
     next_wave_threshold: Optional[int] = None
     next_wave_delay_min: Optional[int] = None
@@ -492,7 +525,7 @@ class JumpNodeInput(BaseModel):
     """Raw FSIF jump node entry; name and world-space position as authored."""
     model_config = ConfigDict(extra='forbid')
     name: str
-    position: List[FiniteFloat]
+    position: Vector3
 
 
 class ReinforcementWingInput(BaseModel):
@@ -502,7 +535,7 @@ class ReinforcementWingInput(BaseModel):
     (maps to ``$Num times`` in the FS2 file, which FSO respects for wings).
     """
     model_config = ConfigDict(extra='forbid')
-    name: str
+    name: NonBlankName
     max_uses: Optional[int] = None
     arrival_delay: Optional[int] = None
 
@@ -514,7 +547,7 @@ class ReinforcementShipInput(BaseModel):
     no-op for single-ship reinforcements, so the writer hardcodes it to 1.
     """
     model_config = ConfigDict(extra='forbid')
-    name: str
+    name: NonBlankName
     arrival_delay: Optional[int] = None
 
 
@@ -567,7 +600,7 @@ class BriefingIconInput(BaseModel):
     team: str
     # Authors write [x, z] (2 elements). Normalization to [x, 0.0, z] is done
     # by the runtime BriefingIcon validator, not here.
-    map_position: Optional[List[FiniteFloat]] = None
+    map_position: Optional[MapPosition] = None
     label: Optional[str] = None
     display_class: Optional[str] = None
     highlighted: Optional[bool] = None
@@ -668,7 +701,7 @@ class FSIFDocument(BaseModel):
 class SubsystemStatus(BaseModel):
     """Runtime subsystem health record; name validated against per-ship canonical lists."""
     model_config = ConfigDict(extra='forbid')
-    name: str
+    name: NonBlankName
     health: int = Field(100, ge=0, le=100)
 
 class Subsystems(BaseModel):
@@ -682,7 +715,12 @@ class Weapons(BaseModel):
     model_config = ConfigDict(extra='forbid')
     primary: List[str] = Field(default_factory=list)
     secondary: List[str] = Field(default_factory=list)
-    secondary_ammo_counts: List[int] = Field(default_factory=list)
+    secondary_ammo_counts: List[AmmoPercentage] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_ammo_count(self):
+        _check_secondary_ammo_counts(self.secondary_ammo_counts, self.secondary)
+        return self
 
 class ShipChoice(BaseModel):
     """Runtime alternative player ship pool entry for the loadout screen."""
@@ -694,13 +732,8 @@ class Sun(BaseModel):
     """Runtime background sun; angles normalized to ``[pitch, heading]`` (bank omitted; suns are rotationally symmetric)."""
     model_config = ConfigDict(extra='forbid')
     texture: str
-    angles: List[FiniteFloat]
+    angles: SunAngles
     scale: FiniteFloat = 1.0
-
-    @field_validator('angles', mode='before')
-    @classmethod
-    def validate_angles(cls, v):
-        return _normalize_sun_angles(v)
 
 class XYFloat(BaseModel):
     """Helper model for a 2D float scale value (used by ``BackgroundBitmap.scale`` when x/y differ)."""
@@ -718,13 +751,8 @@ class BackgroundBitmap(BaseModel):
     """Runtime background bitmap; angles normalized to ``[pitch, bank, heading]`` in radians."""
     model_config = ConfigDict(extra='forbid')
     texture: str
-    angles: List[FiniteFloat]
+    angles: Vector3
     scale: Union[FiniteFloat, XYFloat] = 1.0
-    
-    @field_validator('angles', mode='before')
-    @classmethod
-    def validate_angles(cls, v):
-        return _normalize_vector(v)
 
 class Nebula(BaseModel):
     """Runtime normalized nebula settings; defaults applied by loader when fields are absent."""
@@ -755,15 +783,16 @@ class AsteroidField(BaseModel):
         # Default is asteroid variants; mission_loader overrides per object_type.
         default_factory=lambda: list(fs_data.ASTEROID_FIELD_VARIANTS)
     )
-    average_speed: FiniteFloat = 20.0
-    min_vec: List[FiniteFloat] = Field(default_factory=lambda: [-1000.0, -1000.0, -1000.0])
-    max_vec: List[FiniteFloat] = Field(default_factory=lambda: [1000.0, 1000.0, 1000.0])
+    average_speed: FiniteFloat = Field(20.0, ge=0)
+    min_vec: Vector3 = Field(default_factory=lambda: [-1000.0, -1000.0, -1000.0])
+    max_vec: Vector3 = Field(default_factory=lambda: [1000.0, 1000.0, 1000.0])
     target_ships: List[str] = Field(default_factory=list)
 
-    @field_validator('min_vec', 'max_vec', mode='before')
-    @classmethod
-    def validate_vec(cls, v):
-        return _normalize_vector(v)
+    @model_validator(mode="after")
+    def check_bounds(self):
+        if any(low > high for low, high in zip(self.min_vec, self.max_vec)):
+            raise ValueError("Asteroid field bounds.min must be at or below bounds.max on each axis.")
+        return self
 
 class Environment(BaseModel):
     """Runtime normalized environment; all sub-models fully hydrated with defaults by the loader."""
@@ -851,22 +880,15 @@ class BriefingIcon(BaseModel):
     @field_validator('map_position', mode='before')
     @classmethod
     def validate_map_position(cls, v):
-        # Icons are on XZ plane. Input [x, z] ONLY.
-        # Normalized to [x, 0.0, z] for internal use.
-        if not v:
+        if v is None:
             return [0.0, 0.0, 0.0]
-
-        # Enforce list/tuple type
-        if not isinstance(v, (list, tuple)):
-             raise ValueError(f"Briefing icon map_position must be a list [x, z], got {type(v)}")
-
-        if len(v) != 2:
-             raise ValueError(f"Briefing icon map_position must be [x, z] (2 coordinates), got {len(v)}. 3D coordinates are not supported.")
-
-        try:
-            return [float(v[0]), 0.0, float(v[1])]
-        except (ValueError, TypeError):
-             raise ValueError(f"Briefing icon coordinates must be numbers, got {v}")
+        if isinstance(v, (list, tuple)) and len(v) == 3:
+            position = _normalize_vector(v)
+            if position[1] != 0:
+                raise ValueError("Briefing icons must lie on the XZ plane.")
+            return position
+        x, z = _normalize_map_position(v)
+        return [x, 0.0, z]
 
 class BriefingStage(BaseModel):
     """Runtime briefing stage; ``camera_pos``/``camera_orient`` are loader-computed from icon positions, excluded from serialization."""
@@ -939,7 +961,7 @@ class CommandBriefing(BaseModel):
 class Reinforcement(BaseModel):
     """Runtime reinforcement entry; loader injects the ``'reinforcement'`` flag onto the referenced ship/wing object."""
     model_config = ConfigDict(extra='forbid')
-    name: str
+    name: NonBlankName
     max_uses: int = Field(1, ge=1)
     arrival_delay: int = Field(0, ge=0)
 
@@ -947,12 +969,7 @@ class JumpNode(BaseModel):
     """Runtime jump node with validated world-space position vector."""
     model_config = ConfigDict(extra='forbid')
     name: str
-    position: List[FiniteFloat]
-
-    @field_validator('position', mode='before')
-    @classmethod
-    def validate_pos(cls, v):
-        return _normalize_vector(v)
+    position: Vector3
 
 class Ship(BaseModel):
     """Normalized runtime ship used for FS2 emission; covers both standalone ships and expanded wing members.
@@ -965,12 +982,8 @@ class Ship(BaseModel):
     name: str
     ship_class: str = Field(..., alias='class') # Required field
     team: Literal['Friendly', 'Hostile', 'Unknown']
-    position: List[FiniteFloat] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
-    orientation: List[FiniteFloat] = Field(default_factory=lambda: [
-        1.0, 0.0, 0.0,
-        0.0, 1.0, 0.0,
-        0.0, 0.0, 1.0
-    ])
+    position: Vector3 = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    orientation: Orientation = Field(default_factory=DEFAULT_ORIENTATION.copy)
     
     # Optional props with defaults
     ai_class: Optional[str] = None
@@ -1013,16 +1026,6 @@ class Ship(BaseModel):
     # that a deliberate facing was requested and suppress the default-orientation
     # advisory. Never authored directly; never serialized.
     orientation_target: Optional[str] = Field(default=None, exclude=True, repr=False)
-
-    @field_validator('position', mode='before')
-    @classmethod
-    def validate_position(cls, v):
-        return _normalize_vector(v)
-
-    @field_validator('orientation', mode='before')
-    @classmethod
-    def validate_orient(cls, v):
-        return _normalize_orientation(v)
 
     @field_validator('flags', mode='before')
     @classmethod
@@ -1071,11 +1074,11 @@ class Wing(BaseModel):
     initial_orders: Optional[str] = Field(None)
 
     # Wing centroid position
-    position: Optional[List[FiniteFloat]] = None
+    position: Optional[Vector3] = None
     member_spacing: FiniteFloat = Field(50.0, gt=0)
 
     # Shared orientation for all wing members (None = identity default on each Ship)
-    orientation: Optional[List[FiniteFloat]] = None
+    orientation: Optional[Orientation] = None
 
     # Internal: set by the loader when orientation was authored as a target name
     # ("face this object"). Wing members also receive individual orientation_target
@@ -1087,17 +1090,16 @@ class Wing(BaseModel):
     # Template reference (used during expansion, kept for record)
     template: Optional[str] = None
 
-    @field_validator('position', mode='before')
-    @classmethod
-    def validate_pos(cls, v):
-        if v is None: return None
-        return _normalize_vector(v)
-
-    @field_validator('orientation', mode='before')
-    @classmethod
-    def validate_orient(cls, v):
-        if v is None: return None
-        return _normalize_orientation(v)
+    @model_validator(mode="after")
+    def check_wave_bounds(self):
+        if self.next_wave_threshold >= self.count:
+            raise ValueError("next_wave_threshold must be less than the wing's ship count.")
+        if self.next_wave_delay_min is not None:
+            if self.next_wave_delay_max is None:
+                self.next_wave_delay_max = self.next_wave_delay_min
+            elif self.next_wave_delay_min > self.next_wave_delay_max:
+                raise ValueError("next_wave_delay_min must be at or below next_wave_delay_max.")
+        return self
 
     @field_validator('flags', mode='before')
     @classmethod

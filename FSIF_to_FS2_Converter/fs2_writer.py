@@ -534,11 +534,7 @@ class FS2Writer:
                 
                 ammo = weapons.secondary_ammo_counts
                 if ammo:
-                    percentages = []
-                    for index in range(len(weapons.secondary)):
-                        value = ammo[index] if index < len(ammo) else 0
-                        percentages.append(str(max(0, value)))
-                    self._write(f'+Sbank Ammo: ( {" ".join(percentages)} )')
+                    self._write(f'+Sbank Ammo: ( {" ".join(map(str, ammo))} )')
 
             if ship.subsystems.status == 'custom':
                 for subsystem in ship.subsystems.list:

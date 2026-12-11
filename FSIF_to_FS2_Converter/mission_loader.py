@@ -25,8 +25,8 @@ from common.utils import calculate_briefing_camera_height
 logger = logging.getLogger(__name__)
 
 
-def _omit_optional_nulls(raw, parsed):
-    """Keep authored values for runtime checks and let omitted fields use their defaults."""
+def _normalize_authored_fields(raw, parsed):
+    """Keep authored values, omit optional nulls, and use the schema's field aliases."""
     if isinstance(parsed, BaseModel):
         result = raw.copy()
         for name in parsed.model_fields_set:
@@ -35,13 +35,16 @@ def _omit_optional_nulls(raw, parsed):
             value = raw[key]
             if value is None and not field.is_required():
                 del result[key]
-            elif isinstance(value, (dict, list)):
-                result[key] = _omit_optional_nulls(value, getattr(parsed, name))
+                continue
+            canonical_key = field.alias or name
+            if canonical_key != key:
+                del result[key]
+            result[canonical_key] = _normalize_authored_fields(value, getattr(parsed, name))
         return result
-    if isinstance(raw, list):
-        return [_omit_optional_nulls(value, item) for value, item in zip(raw, parsed)]
-    if isinstance(raw, dict):
-        return {key: _omit_optional_nulls(value, parsed[key]) for key, value in raw.items()}
+    if isinstance(raw, list) and isinstance(parsed, list) and len(raw) == len(parsed):
+        return [_normalize_authored_fields(value, item) for value, item in zip(raw, parsed)]
+    if isinstance(raw, dict) and isinstance(parsed, dict):
+        return {key: _normalize_authored_fields(value, parsed[key]) for key, value in raw.items()}
     return raw
 
 
@@ -174,7 +177,7 @@ class MissionLoader:
         from pydantic import ValidationError
         try:
             document = FSIFDocument.model_validate(self.data)
-            self.data = _omit_optional_nulls(self.data, document)
+            self.data = _normalize_authored_fields(self.data, document)
         except ValidationError as e:
             raise ValueError(f"FSIF document validation error:\n{e}")
 
@@ -408,10 +411,9 @@ class MissionLoader:
              # authored value is ever overridden here.
              ship_props['arrival_cue'] = '( false )'
              
-             if ship_name == player_setup.start_ship:
-                 ship_props.setdefault('flags', []).append('player-start')
-             
              ship_obj = Ship(**ship_props)
+             if ship_name == player_setup.start_ship:
+                 ship_obj.flags.append('player-start')
              wing_ships_objs.append(ship_obj)
              self.all_ships.append(ship_obj)
 
@@ -461,13 +463,6 @@ class MissionLoader:
         
         if 'position' not in ship_props:
              raise ValueError(f"Ship '{ship_props.get('name')}' missing required 'position'.")
-        
-        # Normalize custom subsystems
-        subs = ship_props.get('subsystems', {})
-        if isinstance(subs, dict) and subs.get('status') == 'custom':
-             raw_list = subs.get('list', [])
-             valid_list = [item for item in raw_list if isinstance(item, dict) and item.get('name')]
-             subs['list'] = valid_list
         
         # Normalize Docking
         dock_src = ship_props.get('dock')
@@ -630,45 +625,26 @@ class MissionLoader:
         entities = self.data.get('entities', {})
         seen = set()
         
-        # Wings
-        for item in self._as_list(
-            entities.get('reinforcement_wings'), 'entities.reinforcement_wings'
-        ):
-            n = str(item.get('name', '')).strip()
-            if not n: continue
-            if n in seen:
-                raise ValueError(f"Duplicate reinforcement entry found for '{n}'. Each ship or wing can only be listed as a reinforcement once.")
-            
-            wing_obj = name_to_wing.get(n)
-            if not wing_obj: raise ValueError(f"Unknown reinforcement wing '{n}'")
-            
-            if 'reinforcement' not in [x.lower() for x in wing_obj.flags]:
-                wing_obj.flags.append('reinforcement')
-                
-            reinforcements.append(Reinforcement(**item))
-            seen.add(n)
-            
-        # Ships
-        for item in self._as_list(
-            entities.get('reinforcement_ships'), 'entities.reinforcement_ships'
-        ):
-            n = str(item.get('name', '')).strip()
-            if not n: continue
-            if n in seen:
-                raise ValueError(f"Duplicate reinforcement entry found for '{n}'. Each ship or wing can only be listed as a reinforcement once.")
-            
-            s_obj = name_to_ship.get(n)
-            if not s_obj: raise ValueError(f"Unknown reinforcement ship '{n}'")
-            
-            in_wing = any(s_obj in w.ships for w in self.all_wings)
-            if in_wing: raise ValueError(f"Reinforcement ship '{n}' is part of a wing.")
+        wing_members = {ship.name for wing in self.all_wings for ship in wing.ships}
+        for kind, targets in (("wing", name_to_wing), ("ship", name_to_ship)):
+            key = f"reinforcement_{kind}s"
+            for item in self._as_list(entities.get(key), f"entities.{key}"):
+                reinforcement = Reinforcement(**item)
+                name = reinforcement.name
+                if name in seen:
+                    raise ValueError(f"Duplicate reinforcement entry found for '{name}'. Each ship or wing can only be listed as a reinforcement once.")
 
-            if 'reinforcement' not in [x.lower() for x in s_obj.flags]:
-                s_obj.flags.append('reinforcement')
-                
-            reinforcements.append(Reinforcement(**item))
-            seen.add(n)
-            
+                target = targets.get(name)
+                if target is None:
+                    raise ValueError(f"Unknown reinforcement {kind} '{name}'")
+                if kind == "ship" and name in wing_members:
+                    raise ValueError(f"Reinforcement ship '{name}' is part of a wing.")
+
+                if not any(flag.lower() == "reinforcement" for flag in target.flags):
+                    target.flags.append("reinforcement")
+                reinforcements.append(reinforcement)
+                seen.add(name)
+
         return reinforcements
 
     def _resolve_orientation_targets(self, jump_nodes: List[JumpNode]):

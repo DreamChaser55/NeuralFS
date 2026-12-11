@@ -135,7 +135,7 @@ An optional field set to YAML `null` uses the same default or inherited value as
 - `flags` (List[String], optional, default: `["cargo-known"]`)
 - `respawn_priority` (Integer, optional, default: `0`)
 - `subsystems` (Mapping, optional). Keys: `status` (`"all_ok"` or `"custom"`), `list` (List of `{name, health}`). Names must match the per-ship canonical lists.
-- `weapons` (Mapping, optional). Keys: `primary` (List), `secondary` (List), `secondary_ammo_counts` (List[Integer]). `secondary_ammo_counts` gives percentages of bank capacity in the same order as `secondary`. For example, `[50, 100]` starts the first bank half full and the second full.
+- `weapons` (Mapping, optional). Keys are `primary`, `secondary`, and `secondary_ammo_counts`. When setting ammo levels, give one integer percentage from 0 to 100 for each entry in `secondary`. With two banks, `[50, 100]` starts the first bank half full and the second full.
 - `dock` (Mapping, optional). Keys: `dockee` (name of the ship being docked to), `docker_point`, `dockee_point`. Author only on the docker; pairs only; player ships cannot be pre-spawn docked.
 - `initial_orders` (String, optional). SEXP. Initial AI orders assigned at mission start. FSO SEXP docs commonly refer to these as "AI goals".
 - `escort_list_priority` (Integer, optional, default: `0`). Controls ordering/importance in the HUD escort list. Requires the `escort` flag.
@@ -148,9 +148,9 @@ An optional field set to YAML `null` uses the same default or inherited value as
 - `position` (List[Float], required). Format: `[x, y, z]`. Centroid of the wing's spawn line. Individual ship positions are computed along the X axis spaced `member_spacing` meters apart.
 - `orientation` (List[Float], optional, default: Identity matrix). Format: see the same field in the Ship Properties section.
 - `wave_count` (Integer, optional, default: `1`). Number of waves for this wing.
-- `next_wave_threshold` (Integer, optional, default: `0`). Minimum surviving ships before the next wave spawns.
-- `next_wave_delay_min` (Integer, optional). Minimum delay in seconds before next wave.
-- `next_wave_delay_max` (Integer, optional). Maximum delay in seconds before next wave.
+- `next_wave_threshold` (Integer, optional, default: `0`). The next wave can spawn once at most this many ships survive. The threshold must be less than `count`.
+- `next_wave_delay_min` (Integer, optional). Minimum delay in seconds before the next wave. Setting only the minimum gives a fixed delay.
+- `next_wave_delay_max` (Integer, optional). Maximum delay in seconds before the next wave. It must be at least as large as the minimum.
 - `arrival_method` (String, optional, default: `"Hyperspace"`). Enum: `"Hyperspace"`, `"Docking Bay"`, `"Near Ship"`, `"In front of ship"`, `"In back of ship"`, `"Above ship"`, `"Below ship"`, `"To left of ship"`, `"To right of ship"`.
 - `arrival_anchor` (String, optional)
 - `arrival_distance` (Integer, optional)
