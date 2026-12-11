@@ -39,7 +39,7 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151), [Vega_Requiem](file:///d:/Programming/Github_repos/NeuralFS/Vega_Requiem/) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; Zoo Code/OpenCode Single-Mission prompts instruct saving plan files *before* user approval and omit `runtime-playtesting.md` links for `.playtest.yaml`; typo `intented` in 6 prompt locations; `neuralfslogo.png` is 12.5 MB tracked in git. |
+| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151), [Vega_Requiem](file:///d:/Programming/Github_repos/NeuralFS/Vega_Requiem/) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
 
@@ -49,7 +49,7 @@ flowchart LR
 - **Unified ship-class metadata table in `common/fs_data.py`:** Replace fragmented hardcoded sets (`NON_COMBAT_SHIP_CLASSES`, `SENTRY_GUN_CLASSES`, `_SMALL_UTILITY_CLASSES`, `_TRANSPORT_CLASSES`, `_CARGO_CONTAINER_CLASSES`, `_get_ship_radius` prefixes) with one table generated directly from `ship_tables.txt` (role, playable flag, bounding box, hardpoints, sbank capacities).
 
 ### 2. Agentic Workflow & Token Efficiency
-- **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check (a) cross-surface workflow parity between `.agents/skills/neuralfs/references/*.md`, `.roomodes`, and `opencode.json`, (b) all Markdown links & heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and (c) `--validate-only` + `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions/stories.
+- **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check all Markdown links and heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and `--validate-only` plus `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions and stories.
 
 ### 3. Developer & User Experience
 - **Repo & UX polish:** Compress `neuralfslogo.png` (12.5 MB → ~200–400 KB lossless/WebP/optimized PNG), add a concise Quickstart in `README.md` featuring `Ships_in_Company/`, and update user manuals with real Knossos.NET / local mod folder install paths.
@@ -62,10 +62,9 @@ flowchart LR
 
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
-1. **Fix cross-editor prompt drift:** Fix Single-Mission Agent plan-before-approval contradiction, add `Documentation/runtime-playtesting.md#author-a-scenario` to FSIF/FCIF prompts, sync Runtime Playtesting Agent guidance (fresh-chat guard, `launch_ready`/`stop`, mission-clock warning), fix `intented` typos & leading `/` paths, and align generated-file inspection rule.
 2. **Update Documentation & User Manuals:** Sync `implementation_details.md`, `specification.md`, `authoring-guide.md`, `cli.md`, converter/validator READMEs, `playtest-cockpit.md`, `runtime-playtesting.md`, `index.md`, and User Manuals (fixing collaborative editing workflow, FSO Knossos paths, MCP `cwd` + approval timeouts).
 3. **Fix Example Missions & Stories:** Fix logic bugs in `general_demo.fsif`, `nebula_demo.fsif`, and `subspace_demo.fsif`. Resolve the Survey Pylon and Plover spawn overlap in `sic_1_3.fsif`; clean up the 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; optimize `neuralfslogo.png`.
-4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link/anchor verification across docs, cross-surface prompt parity checks, and clean validation assertions on `Ships_in_Company/` and demo missions.
+4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
 
 ---
 

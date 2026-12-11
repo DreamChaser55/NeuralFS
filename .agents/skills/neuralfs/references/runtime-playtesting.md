@@ -12,7 +12,7 @@ If the tools or game are unavailable, report the setup issue and leave the fligh
 
 ## In flight
 
-Use only `read_observation` and `submit_objective`. At each campaign briefing, wait for `launch_ready` and submit `launch` with the `briefing_id` as `observation`. Base bounded objectives on delivered briefing, cockpit, and radio cues. Follow the assignment and new withdrawal orders. Use the guide's tactical, inspection, and reinforcement controls and the displayed comm labels. Poll for receipts and changed cues until the flight ends. Refresh the observation promptly if an objective expires. Mission time advances while the agent thinks or waits for approval. Keep scenario assertions, source files, shell output, and diagnostic logs for post-flight review.
+Use only `read_observation` and `submit_objective`. At each campaign briefing, wait for `launch_ready` and submit `launch` with the `briefing_id` as `observation`. Give each objective a bounded duration and a short stop condition in the `stop` field. Base it on delivered briefing, cockpit, and radio cues. Follow the assignment and new withdrawal orders. Use the guide's tactical, inspection, and reinforcement controls and the displayed comm labels. Poll for receipts and changed cues until the flight ends. Refresh the observation promptly if an objective expires. Mission time advances while the agent thinks or waits for approval. Keep scenario assertions, source files, shell output, and diagnostic logs for post-flight review.
 
 ## After flight
 

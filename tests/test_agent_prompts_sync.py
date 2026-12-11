@@ -249,6 +249,44 @@ class AgentPromptSyncTests(unittest.TestCase):
         self.assertEqual(set(self.roomodes_by_slug), EXPECTED_AGENTS)
         self.assertEqual(set(self.opencode_by_slug), EXPECTED_AGENTS)
 
+    def workflow_versions(self, slug, *references):
+        skill_references = AGENT_SKILL_PATH.parent / "references"
+        skill = "\n".join((skill_references / name).read_text(encoding="utf-8") for name in references)
+        return (skill, self.roomodes_by_slug[slug], self.opencode_by_slug[slug])
+
+    def test_collaborative_editing_approves_the_chat_draft_before_writing_files(self):
+        slug = "single-fsif-mission-editing-agent"
+        for prompt in self.workflow_versions(slug, "standalone-editing.md"):
+            self.assertIn("draft the plan in chat", prompt.casefold())
+            self.assertIn("After the user approves, save the approved plan before editing the source.", prompt)
+            self.assertNotIn("may be implemented directly", prompt)
+
+    def test_authors_link_to_scenarios_and_reserve_generated_files_for_diagnosis(self):
+        for slug, role in (("fsif-fcif-writing-agent", "campaign-writing.md"),
+                           ("single-fsif-mission-editing-agent", "standalone-editing.md")):
+            for prompt in self.workflow_versions(slug, role, "fsif-fcif.md"):
+                with self.subTest(role=role):
+                    self.assertIn(".playtest.yaml", prompt)
+                    self.assertIn("Documentation/runtime-playtesting.md#author-a-scenario", prompt)
+                    self.assertIn("Reserve generated-file inspection for focused post-flight diagnosis.", prompt)
+
+    def test_runtime_prompts_use_the_same_preflight_inflight_and_repair_workflow(self):
+        slug = "runtime-playtesting-agent"
+        for prompt in self.workflow_versions(slug, "runtime-playtesting.md"):
+            for marker in ("fresh pilot chat", "sole preflight reading", "launch_ready", "briefing_id",
+                           "stop field", "Mission time advances while the agent thinks or waits for approval",
+                           "verify_adjacent_case", "apply_verified_repair"):
+                with self.subTest(marker=marker):
+                    self.assertIn(marker, prompt.replace("`", ""))
+        included_guide = "{file:./Documentation/playtest-cockpit.md}"
+        self.assertEqual(self.roomodes_by_slug[slug].strip(),
+                         self.opencode_by_slug[slug].removesuffix(included_guide).strip())
+
+    def test_editor_prompts_use_checkout_relative_paths(self):
+        for prompt in (*self.roomodes_by_slug.values(), *self.opencode_by_slug.values()):
+            self.assertNotIn("intented", prompt)
+            self.assertNotRegex(prompt, r"""['"`]/(?:Documentation|FSIF_to_FS2_Converter|FCIF_to_FC2_Converter|<campaign_folder>)/""")
+
     def test_creative_agent_uses_the_canonical_mission_design_path(self):
         slug = "freespace-creative-writing-agent"
         design = AGENT_SKILL_PATH.parent / "references" / "design.md"
