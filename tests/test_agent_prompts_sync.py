@@ -149,7 +149,7 @@ class AgentSkillTests(unittest.TestCase):
     def test_link_skill_helper_bridges_and_cleans_up(self):
         link_skill = load_link_skill_module()
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp) / "skill&review%case"
             canonical = root / ".agents" / "skills" / "neuralfs"
             (canonical / "references").mkdir(parents=True)
             (canonical / "SKILL.md").write_text("---\nname: neuralfs\ndescription: test\n---\n", encoding="utf-8")
@@ -188,6 +188,45 @@ class AgentSkillTests(unittest.TestCase):
             self.assertTrue((unrelated / "notes.txt").is_file())
             self.assertEqual(link_skill.main(["claude", "--remove", "--force", "--root", str(root)]), 0)
             self.assertFalse(unrelated.exists())
+
+    def test_link_skill_protects_the_canonical_tree(self):
+        link_skill = load_link_skill_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            canonical = Path(tmp) / ".agents" / "skills" / "neuralfs"
+            canonical.mkdir(parents=True)
+            skill_file = canonical / "SKILL.md"
+            skill_file.write_text("---\nname: neuralfs\n---\n", encoding="utf-8")
+            for dest in (canonical, canonical.parent, canonical / "nested"):
+                with self.subTest(dest=dest):
+                    with self.assertRaisesRegex(ValueError, "overlaps the canonical source"):
+                        link_skill.create_bridge(canonical, dest, copy=True, force=True)
+                    for force in (False, True):
+                        with self.assertRaisesRegex(ValueError, "overlaps the canonical source"):
+                            link_skill.remove_bridge(canonical, dest, force=force)
+                    self.assertTrue(skill_file.is_file())
+
+    def test_link_skill_checks_broken_bridge_targets(self):
+        link_skill = load_link_skill_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            canonical = root / "canonical"
+            unrelated = root / "unrelated"
+            for target in (canonical, unrelated):
+                target.mkdir()
+                (target / "SKILL.md").write_text("---\nname: neuralfs\n---\n", encoding="utf-8")
+            bridge = root / "bridge"
+            other_link = root / "other-link"
+            link_skill.create_bridge(canonical, bridge)
+            link_skill.create_bridge(unrelated, other_link)
+            canonical.rename(root / "old-canonical")
+            unrelated.rename(root / "old-unrelated")
+
+            with self.assertRaisesRegex(ValueError, "not a recognized NeuralFS skill bridge"):
+                link_skill.remove_bridge(canonical, other_link)
+            self.assertTrue(link_skill.is_link_or_junction(other_link))
+            link_skill.remove_bridge(canonical, other_link, force=True)
+            link_skill.remove_bridge(canonical, bridge)
+            self.assertFalse(link_skill.path_exists_or_link(bridge))
 
 
 class AgentPromptSyncTests(unittest.TestCase):

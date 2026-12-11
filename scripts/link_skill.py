@@ -9,7 +9,6 @@ import argparse
 import os
 import shutil
 import stat
-import subprocess
 import sys
 from pathlib import Path
 
@@ -68,22 +67,33 @@ def looks_like_neuralfs_copy(path: Path) -> bool:
     return "name: neuralfs" in head
 
 
+def validate_destination(source: Path, dest: Path) -> Path:
+    source_entry = source.parent.resolve() / source.name
+    source_resolved = source.resolve()
+    # Resolve parent aliases without dereferencing a bridge that we may remove.
+    dest_entry = dest.parent.resolve() / dest.name
+    for protected in (source_entry, source_resolved):
+        if dest_entry == protected or dest_entry in protected.parents or protected in dest_entry.parents:
+            raise ValueError(f"Destination overlaps the canonical source: {dest}")
+    return source_resolved
+
+
+def points_to_source(dest: Path, source: Path) -> bool:
+    try:
+        return dest.resolve() == source
+    except (OSError, RuntimeError):
+        return False
+
+
 def create_bridge(source: Path, dest: Path, *, copy: bool = False, force: bool = False) -> str:
     """Link (or copy) the canonical skill directory to dest. Returns a short status string."""
-    source_resolved = source.resolve(strict=True)
+    source_resolved = validate_destination(source, dest)
     if not (source_resolved / "SKILL.md").is_file():
         raise FileNotFoundError(f"Canonical skill not found at {source_resolved}")
 
-    if dest.resolve(strict=False) == source_resolved and not is_link_or_junction(dest):
-        raise ValueError(f"Destination resolves to canonical source: {dest}")
-
     if path_exists_or_link(dest):
-        if not copy and is_link_or_junction(dest):
-            try:
-                if dest.resolve(strict=True) == source_resolved:
-                    return f"Already linked: {dest} -> {source_resolved}"
-            except OSError:
-                pass
+        if not copy and is_link_or_junction(dest) and points_to_source(dest, source_resolved):
+            return f"Already linked: {dest} -> {source_resolved}"
         if not force:
             raise FileExistsError(
                 f"Destination already exists: {dest} (re-run with --force to replace)"
@@ -97,18 +107,15 @@ def create_bridge(source: Path, dest: Path, *, copy: bool = False, force: bool =
         return f"Copied: {dest} <- {source_resolved}"
 
     if os.name == "nt":
-        proc = subprocess.run(
-            ["cmd", "/c", "mklink", "/J", str(dest), str(source_resolved)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode != 0:
-            detail = (proc.stderr or proc.stdout).strip()
+        from _winapi import CreateJunction
+
+        try:
+            CreateJunction(str(source_resolved), str(dest.absolute()))
+        except OSError as exc:
             raise OSError(
-                f"Failed to create directory junction at {dest}: {detail} "
+                f"Failed to create directory junction at {dest}: {exc} "
                 "(try re-running with --copy)"
-            )
+            ) from exc
         return f"Linked (junction): {dest} -> {source_resolved}"
 
     rel_target = os.path.relpath(source_resolved, dest.parent.resolve())
@@ -118,17 +125,13 @@ def create_bridge(source: Path, dest: Path, *, copy: bool = False, force: bool =
 
 def remove_bridge(source: Path, dest: Path, *, force: bool = False) -> str:
     """Remove a previously linked or copied NeuralFS skill bridge at dest."""
+    source_resolved = validate_destination(source, dest)
     if not path_exists_or_link(dest):
         return f"Nothing to remove: {dest}"
 
-    source_resolved = source.resolve(strict=False)
     safe = False
     if is_link_or_junction(dest):
-        try:
-            safe = dest.resolve(strict=True) == source_resolved
-        except OSError:
-            # Broken link/junction is safe to clean up.
-            safe = True
+        safe = points_to_source(dest, source_resolved)
     elif dest.is_dir():
         safe = looks_like_neuralfs_copy(dest)
 
@@ -218,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
                 msg = remove_bridge(source, dest_path, force=args.force)
             else:
                 msg = create_bridge(source, dest_path, copy=args.copy, force=args.force)
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, RuntimeError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
         print(msg)

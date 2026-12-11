@@ -5,11 +5,11 @@
 NeuralFS is an ambitious and thoughtfully engineered framework combining multi-agent campaign authoring (`.agents/skills/neuralfs/`, Zoo Code `.roomodes`, OpenCode `opencode.json`), concise YAML intermediate formats (**FSIF** / **FCIF**), multi-layer static validation (Pydantic schemas, structural/spatial/balance validators, transpiled FSO SEXP type checker), multi-provider TTS, and a genuine closed-loop **FreeSpace Open (FSO)** runtime playtesting harness (`neuralfs_playtest` + `pilot.lua` + stdio MCP server).
 
 **Baseline health observed during this review:**
-- `python -m pytest` passes **846 tests** (16 native-FSO tests skipped without `NEURALFS_RUN_FSO_TESTS=1`), though `test_link_skill_helper_bridges_and_cleans_up` showed an intermittent Windows `[WinError 50]` failure and all 12 parameterized tests in [test_sounding_line_playtest.py](file:///d:/Programming/Github_repos/NeuralFS/tests/test_sounding_line_playtest.py) are broken because `The_Sounding_Line/` was deleted in commit `abdcf7c`.
+- `python -m pytest` skips native FSO tests without `NEURALFS_RUN_FSO_TESTS=1`. The tests in [test_sounding_line_playtest.py](tests/test_sounding_line_playtest.py) still refer to `The_Sounding_Line/`, which was deleted in commit `abdcf7c`.
 - `python -m neuralfs_playtest doctor` reports ready on this machine (`fsport25`, FSO 25.0.0).
 - `Ships_in_Company/` (Act I, 3 missions) validates with **0 errors and 0 warnings**, while `Vega_Requiem/`, `missions/battle_of_endor_style.fsif`, and `missions/Demo_missions/` carry **70+ text-styling warnings** plus several real logic bugs.
 
-A line-by-line audit across the entire repository uncovered **concrete engine-breaking `.fs2`/`.fc2` output bugs, a critical OBB rotation-matrix bug, SEXP validation gaps/false positives, an MCP/playtest deadlock & orphan-process leak, a canonical-skill data-loss bug in `link_skill.py`, and cross-editor prompt drift**.
+A line-by-line audit across the entire repository uncovered **concrete engine-breaking `.fs2`/`.fc2` output bugs, a critical OBB rotation-matrix bug, SEXP validation gaps/false positives, an MCP/playtest deadlock & orphan-process leak, and cross-editor prompt drift**.
 
 ```mermaid
 flowchart LR
@@ -100,9 +100,6 @@ flowchart LR
     - **Root cause:** `start_conversion()` disables the button before calling `DoubleVar.get()`, where empty/non-numeric input raises unhandled `tk.TclError` and leaves the button permanently disabled. Both GUIs call `root.after()` or `.get()` on Tk variables from worker threads without thread-safe queues or `TclError`/`RuntimeError` guards on window close.
 
 #### E. Runtime Playtesting, Lua, MCP Server & Scripts Bugs
-20. **Data-loss bug: `scripts/link_skill.py --remove` can delete the canonical `.agents/skills/neuralfs/` directory**
-    - **Location:** [link_skill.py](file:///d:/Programming/Github_repos/NeuralFS/scripts/link_skill.py#L119-L142)
-    - **Root cause:** Unlike `create_bridge()` (L77-78), `remove_bridge()` does not check whether `dest.resolve() == source_resolved`. Passing `--remove --dest .agents/skills/neuralfs` satisfies `looks_like_neuralfs_copy(dest)` and runs `shutil.rmtree()` on the canonical skill **without `--force`**. Also, Windows `cmd /c mklink /J` (L100) is vulnerable to `cmd.exe` metacharacters (`&`, `|`, `^`, `%VAR%`) when paths have no spaces.
 21. **MCP server crashes (`params: null`, `YAMLError`), double JSON-RPC responses, and orphan FSO process leaks**
     - **Location:** [tools.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L97-L162) & [L320-L366](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L320-L366)
     - **Root cause:** `"params": null` or `"arguments": null` raises uncaught `AttributeError`; `evidence()` doesn't catch `yaml.YAMLError` or `mission_flow: null`; errors inside `api.available()` *after* writing a response emit a second JSON-RPC response for the same `id`; detached FSO child processes (`start_new_session` / `CREATE_NEW_PROCESS_GROUP`) are never terminated or reaped when stdio closes (leaking FSO up to 90 min); and child stderr is sent to `DEVNULL`.
@@ -173,7 +170,6 @@ flowchart LR
 > Several fixes involve deliberate design choices (listed under **Open Decisions** below) where existing behavior or tests encode a previous convention. Confirming those choices upfront avoids unintended breaking changes.
 
 ### Phase 0 — High-Impact Safety, Packaging & Broken-Test Fixes (Fast Wins)
-1. **Fix `scripts/link_skill.py` canonical-source deletion bug** (`remove_bridge` rejects non-link `dest == source_resolved` even with `--force`, rejects `dest` inside `source` on `--copy`, validates broken link targets, and safely handles Windows junction creation without `cmd.exe` metacharacter hazards). Add regression tests in `tests/test_agent_prompts_sync.py`.
 2. **Fix stale `The_Sounding_Line` references & tests:** Retarget [test_sounding_line_playtest.py](file:///d:/Programming/Github_repos/NeuralFS/tests/test_sounding_line_playtest.py) to `Ships_in_Company/` (fixing `report.get("first_unmet")`) and move `test_native_cockpit_controls` to `tests/test_runtime_playtest.py`; update `README.md:112` and `Documentation/runtime-playtesting.md:22, 24`.
 3. **Fix packaging & IDE test discovery:** Add `__init__.py` to `FCIF_to_FC2_Converter/` and `Fiction_Viewer_Validator/`, add `fcif-convert` and `fiction-validate` to `pyproject.toml`, add `.neuralfs-playtests` to `norecursedirs`, replace `typing_extensions.Annotated` with `typing.Annotated` in `common/validation_utils.py`, and remove the restrictive `pytestArgs` in `.vscode/settings.json`.
 4. **Fix `parse_tables.py` `GTDr Amazon` regex (`(.+?)` → `(.*?)`)** and regenerate `secondary_bank_capacities.md` and `common/fs_data.py`.
