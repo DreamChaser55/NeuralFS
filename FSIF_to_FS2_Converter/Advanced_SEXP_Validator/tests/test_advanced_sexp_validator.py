@@ -41,6 +41,22 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         errors = self.validate_string('(when (true) (do-nothing))', SexpReturnType.NULL)
         self.assertEqual(errors, [])
 
+    def test_numeric_and_boolean_text_remains_string_when_quoted(self):
+        self.assertEqual(self.validate_string('(ship-change-callsign "42" "Alpha 1")'), [])
+        self.assertEqual(self.validate_string('(ship-change-callsign "true" "Alpha 1")'), [])
+        expression = '(has-primary-weapon "Alpha 1" "0" "Avenger")'
+        self.assertEqual(self.validate_string(expression, SexpReturnType.BOOL), [])
+        root, = self.parser.parse_field(expression)
+        self.assertTrue(root.children[1].is_quoted)
+        self.assertEqual(repr(root), expression)
+
+    def test_number_slots_accept_unquoted_integers(self):
+        self.assertEqual(self.validate_string('(set-object-position "Alpha 1" -20 0 +20)'), [])
+        for invalid in ("2.5", "nan", "inf", "1e2", '"42"'):
+            with self.subTest(invalid=invalid):
+                errors = self.validate_string(f'(set-object-position "Alpha 1" 0 {invalid} 0)')
+                self.assertTrue(any("Expected Number" in error for error in errors), errors)
+
     def test_valid_weapon_unlock(self):
         errors = self.validate_string('(allow-weapon "Prometheus")', SexpReturnType.NULL)
         self.assertEqual(errors, [])

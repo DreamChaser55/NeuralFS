@@ -226,14 +226,16 @@ class SexpNode:
     Represents a node in the Symbolic Expression (SEXP) tree.
     Mirrors the 'sexp_node' structure from FreeSpace Open's C++ engine.
     """
-    def __init__(self, text: str = "", is_list: bool = False):
+    def __init__(self, text: str = "", is_list: bool = False, is_quoted: bool = False):
         """
         Initialize a SEXP node.
         :param text: The raw string content of the node (e.g., operator name or atom value).
         :param is_list: True if this node is a container for a list of children (an operator call).
+        :param is_quoted: True if the atom came from a double-quoted string.
         """
         self.text = text          # The raw string (e.g., "when", "Alpha 1", "100")
         self.is_list = is_list    # True if this node wraps a list of children
+        self.is_quoted = is_quoted
         self.children: List['SexpNode'] = [] # List of child nodes
         self.parent: Optional['SexpNode'] = None # Reference to parent for traversal
 
@@ -254,7 +256,7 @@ class SexpNode:
         if self.is_list:
             children_str = " ".join([str(c) for c in self.children])
             return f"({self.text} {children_str})" if children_str else f"({self.text})"
-        return self.text
+        return f'"{self.text}"' if self.is_quoted else self.text
 
 class OperatorDef:
     """
@@ -524,7 +526,8 @@ class SexpParser:
         if token == ")":
             raise SyntaxError("Unexpected closing parenthesis")
         if token != "(":
-            return SexpNode(text=token[1:-1] if token.startswith('"') else token)
+            quoted = token.startswith('"')
+            return SexpNode(text=token[1:-1] if quoted else token, is_quoted=quoted)
 
         if self.cursor == len(self.tokens):
             raise SyntaxError("Missing closing parenthesis")
@@ -980,9 +983,7 @@ class SexpValidator:
         Classify a bare (non-list) atom node into its ``SexpReturnType``.
 
         Classification precedence:
-        1. If the text parses as a floating-point number via ``_is_number()``,
-           the atom is classified as ``NUMBER``.  This covers integers, floats,
-           and negative values (e.g. ``0``, ``89``, ``-1``, ``3.14``).
+        1. Quoted atoms are strings. An unquoted integer is a number.
         2. If the text is the literal string ``"true"`` or ``"false"``, the atom
            is classified as ``BOOL``.
         3. If the text matches a key in ``self.context.variables``, the stored
@@ -994,6 +995,8 @@ class SexpValidator:
         :param node: The atom ``SexpNode`` to classify.
         :return: The inferred ``SexpReturnType`` for this atom.
         """
+        if node.is_quoted:
+            return SexpReturnType.STRING
         if self._is_number(node.text):
             return SexpReturnType.NUMBER
         if node.text in ["true", "false"]:
@@ -1040,22 +1043,8 @@ class SexpValidator:
     # --- Helpers ---
 
     def _is_number(self, s):
-        """
-        Return ``True`` if *s* can be parsed as a floating-point number.
-
-        Uses Python's ``float()`` for parsing, which accepts integers, floats,
-        and values with a leading sign (e.g. ``"89"``, ``"-1"``, ``"3.14"``).
-        Intentionally permissive — negative values are allowed here; callers
-        such as ``_validate_positive`` apply range constraints as needed.
-
-        :param s: The string to test.
-        :return: ``True`` if *s* represents a number, ``False`` otherwise.
-        """
-        try:
-            float(s)
-            return True
-        except ValueError:
-            return False
+        """Check the syntax of an FSO integer atom."""
+        return re.fullmatch(r"[+-]?[0-9]+", s) is not None
 
     def _opr_name(self, t: Union[SexpReturnType, int]) -> str:
         """
