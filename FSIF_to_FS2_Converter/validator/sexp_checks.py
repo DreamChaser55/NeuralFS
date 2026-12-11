@@ -1,4 +1,4 @@
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from common.sexp import argument_values
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import (
@@ -218,7 +218,7 @@ class SexpChecksMixin:
             if ship.name and getattr(ship, "destroyed_before_mission_seconds", 0) > 0
         }
 
-        referenced_messages: Set[str | None] = set()
+        referenced_messages: Set[Optional[str]] = set()
         seen_speaker_warnings: Set[Tuple[str, str]] = set()
 
         for field in iter_mission_sexps(self.mission):

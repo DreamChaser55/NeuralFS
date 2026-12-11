@@ -1133,7 +1133,9 @@ class SexpValidator:
                 
         return None
 
-    def _subject_class(self, name: str | None) -> str | None:
+    def _subject_class(self, name: Optional[str]) -> Optional[str]:
+        if name is None:
+            return None
         return self.context.ship_to_class.get(name) or self.context.wing_to_template_class.get(name)
 
     def _validate_subsystem(self, text: str, context: str, node: SexpNode) -> List[str]:
@@ -1289,7 +1291,7 @@ class MissionSexpField:
     label: str
     formula: str
     expected_type: SexpReturnType
-    order_subject: str | None = None
+    order_subject: Optional[str] = None
     post_mission: bool = False
 
     def parse(self, cache: SexpCache):
@@ -1320,7 +1322,7 @@ def iter_mission_sexps(mission):
         )
 
 
-def validate_mission(mission, *, sexp_cache: SexpCache | None = None) -> bool:
+def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None) -> bool:
     """
     Main entry point for FSIF converter integration.
     :param mission: The hydrated Mission object (data_models.Mission)

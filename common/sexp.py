@@ -154,7 +154,7 @@ class SexpParser:
         raise SyntaxError("Missing closing parenthesis")
 
 
-def argument_provider_for(node: SexpNode) -> SexpNode | None:
+def argument_provider_for(node: SexpNode) -> Optional[SexpNode]:
     """Find the provider visible in an argument conditional's condition or actions."""
     while node.parent is not None:
         parent = node.parent
@@ -164,7 +164,7 @@ def argument_provider_for(node: SexpNode) -> SexpNode | None:
     return None
 
 
-def argument_values(node: SexpNode) -> Iterator[str | None]:
+def argument_values(node: SexpNode) -> Iterator[Optional[str]]:
     """Yield authored candidate values. None represents an unresolved runtime value."""
     text = node.text
     if node.is_list or text.startswith(("@", "&&")) or (text.startswith("&") and text.endswith("&")):
@@ -185,7 +185,7 @@ def argument_values(node: SexpNode) -> Iterator[str | None]:
 class ParsedSexp:
     roots: tuple[SexpNode, ...] = ()
     tokens: tuple[str, ...] = ()
-    error: str | None = None
+    error: Optional[str] = None
 
 
 class SexpCache:

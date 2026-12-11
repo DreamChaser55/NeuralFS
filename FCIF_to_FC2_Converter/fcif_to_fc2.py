@@ -162,7 +162,7 @@ class CampaignMission(BaseModel):
 
     @field_validator('success_goal', 'success_event', 'failure_goal', 'failure_event')
     @classmethod
-    def validate_condition_name(cls, value: str | None) -> str | None:
+    def validate_condition_name(cls, value: Optional[str]) -> Optional[str]:
         if value is not None and not value.strip():
             raise ValueError("An advance condition name must contain text. Omit the field for unconditional advancement.")
         return value
