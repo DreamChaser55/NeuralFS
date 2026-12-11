@@ -28,6 +28,8 @@ To also install optional TTS dependencies (all three providers):
 pip install -e ".[dev,google-tts,elevenlabs-tts,inworld-tts]"
 ```
 
+GUI editors can launch the playtest server directly from the virtual environment. Put the absolute interpreter path and `tools --root` arguments in your personal MCP config. [Editor configuration example](<Documentation/User manuals/Using NeuralFS with Agent Skills.md#connect-the-neuralfs-mcp-server>)
+
 ## 3. Run the test suite
 
 ```bash

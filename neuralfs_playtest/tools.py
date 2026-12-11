@@ -19,6 +19,10 @@ from .protocol import ACTIONS, MENUS, atomic_write, cache, observe, records, sav
 from .runner import check_setup, digest, load_yaml
 
 STRING = {"type": "string"}
+ENGINE_OPTIONS = {
+    "profile": {"type": "string", "description": "fsport25 or a profile YAML in this workspace"},
+    "speed": {"type": "integer", "enum": [1, 2, 4], "description": "In-game time compression"},
+}
 logger = logging.getLogger(__name__)
 
 
@@ -29,11 +33,11 @@ def tool(name, description, properties=None, required=()):
 
 
 START = tool("start_run", "Start a live FSO flight using the user's mission and case. Receive only the pilot assignment.",
-             {"mission": STRING, "case": STRING, "campaign": STRING}, ["mission", "case"])
+             {"mission": STRING, "case": STRING, "campaign": STRING, **ENGINE_OPTIONS}, ["mission", "case"])
 CAMPAIGN = tool("start_campaign", "Start a live campaign at its first briefing or at a verified saved briefing.",
-                {"campaign": STRING, "resume_run": STRING}, ["campaign"])
+                {"campaign": STRING, "resume_run": STRING, **ENGINE_OPTIONS}, ["campaign"])
 ATTACH = tool("attach_run", "Reconnect to a workspace playtest by its run directory name.", {"run": STRING}, ["run"])
-CHECK = tool("check_setup", "Check the configured FSO binary, retail data and mods before flying.")
+CHECK = tool("check_setup", "Check the configured FSO binary, retail data and mods before flying.", ENGINE_OPTIONS)
 OBS = tool("read_observation", "Read briefing, radio, cockpit information and objective receipts after a cursor.",
            {"after": {"type": "integer", "minimum": 0}, "wait": {"type": "integer", "minimum": 0, "maximum": 25},
             "events_only": {"type": "boolean", "description": "Wait for a cue or receipt between cockpit samples."}})
@@ -181,6 +185,24 @@ class FlightTools:
             raise ValueError("Select a run directory name from this workspace's .neuralfs-playtests")
         return run
 
+    def engine_options(self, args):
+        profile = args.get("profile", "fsport25")
+        speed = args.get("speed", 1)
+        if type(speed) is not int or speed not in (1, 2, 4):
+            raise ValueError("speed must be 1, 2, or 4")
+        if not isinstance(profile, str):
+            raise ValueError("Select fsport25 or a workspace profile YAML")
+        if profile != "fsport25":
+            suffix = Path(profile).suffix.casefold()
+            if suffix not in (".yaml", ".yml"):
+                raise ValueError("Select fsport25 or a workspace profile YAML")
+            profile = str(workspace_file(self.root, profile, suffix))
+        return SimpleNamespace(profile=profile, speed=speed, binary=None, fs2_root=None)
+
+    def engine_flags(self, args):
+        options = self.engine_options(args)
+        return [item for name in ENGINE_OPTIONS if name in args for item in (f"--{name}", getattr(options, name))]
+
     def launch(self, args, command="run"):
         self.close()
         directory = self.root / ".neuralfs-playtests" / uuid.uuid4().hex
@@ -307,6 +329,7 @@ class FlightTools:
             flags = [mission, "--case", args["case"], "--policy", "live"]
             if args.get("campaign"):
                 flags.extend(["--campaign", workspace_file(self.root, args["campaign"], ".fcif")])
+            flags.extend(self.engine_flags(args))
             response = self.launch(flags)
             self.trial = None
             return response
@@ -315,6 +338,7 @@ class FlightTools:
             flags = [campaign]
             if "resume_run" in args:
                 flags.extend(["--resume-run", self.workspace_run(args["resume_run"])])
+            flags.extend(self.engine_flags(args))
             response = self.launch(flags, "playthrough")
             self.trial = None
             return response
@@ -325,7 +349,8 @@ class FlightTools:
             view = self.call("read_observation", {})
             return {"run": self.run.name, **view}
         if name == "check_setup":
-            return check_setup(SimpleNamespace(profile="fsport25", binary=None, fs2_root=None))
+            options = self.engine_options(args)
+            return {**check_setup(options), "speed": options.speed}
         if name == "read_observation":
             deadline = time.monotonic() + min(25, max(0, args.get("wait", 0)))
             after = args.get("after", 0)
@@ -457,7 +482,7 @@ def _rpc_reply(request, api, static_catalog):
     return {"id": request_id, "result": result}
 
 
-def serve_stdio(run=None, instream=None, outstream=None, *, static_catalog=False):
+def serve_stdio(run=None, instream=None, outstream=None, *, root=None, static_catalog=False):
     """Serve MCP over newline-delimited JSON-RPC."""
     if instream is None and hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8-sig")
@@ -465,7 +490,11 @@ def serve_stdio(run=None, instream=None, outstream=None, *, static_catalog=False
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     stream = sys.stdin if instream is None else instream
     out = sys.stdout if outstream is None else outstream
-    api = FlightTools(Path.cwd(), run or os.environ.get("NEURALFS_PLAYTEST_RUN"))
+    workspace = Path(root).resolve(strict=True) if root is not None else Path.cwd()
+    if not workspace.is_dir():
+        raise ValueError("Select a workspace directory for --root")
+    target = run or os.environ.get("NEURALFS_PLAYTEST_RUN")
+    api = FlightTools(workspace, workspace / target if target else None)
 
     def write(value):
         out.write(json.dumps({"jsonrpc": "2.0", **value}, ensure_ascii=True) + "\n")

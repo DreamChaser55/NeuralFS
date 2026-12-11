@@ -37,7 +37,7 @@ From the repository root, activate a Python 3.9+ environment and install NeuralF
 python -m pip install -e .
 ```
 
-Open the checkout root as the workspace/project in your editor, or start your CLI from that directory. Make sure the same Python environment is available to your editor for the converters and the playtest MCP server. If you launch a GUI editor (such as VS Code, Cursor, Antigravity, Windsurf, or the Codex desktop app) outside an activated terminal, either start it from an activated shell or point the MCP config's `command` to `.venv/Scripts/python.exe` (Windows) or `.venv/bin/python` (macOS/Linux). [Python environment setup](../../developer_setup.md)
+Open the checkout root as the workspace in your editor. For a GUI editor launched outside your activated terminal, use the absolute path to the project's `.venv/Scripts/python.exe` (Windows) or `.venv/bin/python` (macOS and Linux) in your editor's personal MCP settings. [Python environment setup](../../developer_setup.md)
 
 ## Design a campaign
 
@@ -72,20 +72,20 @@ Live flight needs a working FSO installation, the supported mods, and a graphics
 ### Connect the `neuralfs` MCP server
 
 - **Editors with checked-in project configs** (Codex, Claude Code, VS Code Copilot, Cursor, Gemini CLI, OpenCode, Zoo Code): trust the workspace and enable the project's `neuralfs` MCP server when prompted.
-- **Editors with user-global or UI MCP configs** (such as Antigravity `~/.gemini/config/mcp_config.json`, Windsurf `~/.codeium/windsurf/mcp_config.json`, or Cline): register the local stdio server with the NeuralFS checkout as its working directory:
+- For a user-global or UI MCP config, register the local stdio server with the full interpreter path and the checkout as `--root`. Use your editor’s user settings for these machine-specific paths.
 
 ```json
 {
   "mcpServers": {
     "neuralfs": {
-      "command": "python",
-      "args": ["-m", "neuralfs_playtest", "tools", "--static-catalog"]
+      "command": "C:/Projects/NeuralFS/.venv/Scripts/python.exe",
+      "args": ["-m", "neuralfs_playtest", "tools", "--root", "C:/Projects/NeuralFS", "--static-catalog"]
     }
   }
 }
 ```
 
-If needed, add an `"env"` block for `NEURALFS_KNOSSOS` (or `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT`), or replace `"python"` with the path to your virtual environment's Python executable.
+On macOS or Linux, use paths like `/home/you/NeuralFS/.venv/bin/python` and `/home/you/NeuralFS`. Add an `"env"` block if the server needs `NEURALFS_KNOSSOS`, or `NEURALFS_FSO_BINARY` and `NEURALFS_FS2_ROOT`.
 
 ### Start a flight
 

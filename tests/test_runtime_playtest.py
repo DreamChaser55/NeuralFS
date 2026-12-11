@@ -304,6 +304,51 @@ def test_read_observation_keeps_report_published_as_the_launcher_exits(flight):
     api.process = process
     assert api.call("read_observation", {})["phase"] == "finished"
     assert json.loads((flight / "result.json").read_text(encoding="utf-8"))["proof"] == "verified"
+
+
+def test_stdin_mcp_uses_explicit_workspace_instead_of_editor_cwd(tmp_path, monkeypatch):
+    workspace = tmp_path / "mission workspace"
+    workspace.mkdir()
+    mission = workspace / "mission.fsif"
+    mission.touch()
+    monkeypatch.chdir(tmp_path)
+    launched = []
+
+    def launch(api, flags):
+        launched.append((api.root, flags[0]))
+        return {"run": "test-run"}
+
+    monkeypatch.setattr(FlightTools, "launch", launch)
+    request = {"jsonrpc": "2.0", "id": 6, "method": "tools/call",
+               "params": {"name": "start_run", "arguments": {"mission": mission.name, "case": "test"}}}
+    monkeypatch.setattr(tools.sys, "stdin", io.StringIO(json.dumps(request) + "\n"))
+    output = io.StringIO()
+    monkeypatch.setattr(tools.sys, "stdout", output)
+    assert main(["tools", "--root", str(workspace), "--static-catalog"]) == 0
+    assert json.loads(output.getvalue())["id"] == 6
+    assert launched == [(workspace, mission)]
+
+
+def test_mcp_uses_requested_profile_and_speed_for_both_run_types(tmp_path, monkeypatch):
+    api = FlightTools(tmp_path)
+    profile = tmp_path / "local.yaml"
+    profile.touch()
+    mission, campaign = tmp_path / "mission.fsif", tmp_path / "pair.fcif"
+    mission.touch()
+    campaign.touch()
+    seen = Mock(return_value={"ready": True})
+    monkeypatch.setattr(tools, "check_setup", seen)
+    launch = Mock(return_value={"run": "test-run"})
+    monkeypatch.setattr(api, "launch", launch)
+    options = {"profile": profile.name, "speed": 4}
+    assert api.call("check_setup", options) == {"ready": True, "speed": 4}
+    selected, = seen.call_args.args
+    assert (selected.profile, selected.speed) == (str(profile), 4)
+    api.call("start_run", {"mission": mission.name, "case": "test", **options})
+    api.call("start_campaign", {"campaign": campaign.name, **options})
+    assert [call.args[0][-4:] for call in launch.call_args_list] == [["--profile", str(profile), "--speed", 4]] * 2
+    with pytest.raises(ValueError, match="speed must be"):
+        api.call("check_setup", {"speed": True})
     config = json.loads((ROOT / "opencode.json").read_text(encoding="utf-8"))
     role = config["agent"]["runtime-playtesting-agent"]
     assert role["permission"]["*"] == "deny"

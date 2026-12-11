@@ -64,12 +64,9 @@ flowchart LR
 ### 2. Agentic Workflow & Token Efficiency
 - **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check (a) cross-surface workflow parity between `.agents/skills/neuralfs/references/*.md`, `.roomodes`, and `opencode.json`, (b) all Markdown links & heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and (c) `--validate-only` + `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions/stories.
 - **Smarter runtime playtest MCP & repair loop:**
-  - Add `--root PATH` to `neuralfs-playtest tools` so global MCP configs (Antigravity, Windsurf, Cline) work regardless of editor CWD, and optionally ship `.agents/mcp_config.json`.
-  - Expose optional `profile` and `speed` parameters on `start_run` / `start_campaign` / `check_setup`.
   - Add scenario pre-flight validation of scripted `rules[*].do` before launching FSO.
 
 ### 3. Developer & User Experience
-- **Zero-friction `.venv` MCP invocation:** Provide a tiny cross-platform `.venv`-aware launcher (or document `uv`/absolute interpreter setup without dirtying tracked MCP files) so GUI editors outside an activated shell don't fail on bare `python`.
 - **Repo & UX polish:** Compress `neuralfslogo.png` (12.5 MB → ~200–400 KB lossless/WebP/optimized PNG), add a concise Quickstart in `README.md` featuring `Ships_in_Company/`, and update user manuals with real Knossos.NET / local mod folder install paths.
 
 ---
@@ -79,7 +76,6 @@ flowchart LR
 
 
 ### Phase 4 — Runtime Playtesting (`neuralfs_playtest` & `pilot.lua`)
-2. **Add the MCP `--root` CLI option.**
 3. **Harden `runner.py` & `campaign.py`:** Fix `lua_literal(None)` → `"nil"` and tuple handling, validate `sample_seconds` (reject `bool`), `mission_timeout`, `markers`, and scripted `rules[*].do` pre-flight, guard `mission_flow: null` and `display_condition: null`, replace regex in `safeStages` with parsed SEXP AST + expanded `READ_ONLY`, scan tail of `fs2_open.log` after process exit, retry/guard `finally` `.exe`/`.dll` cleanup, add bounds checks in `campaign.py:130`, and support Linux/macOS Knossos & FSO discovery.
 4. **Fix `pilot.lua`:** Guard non-finite floats & `objectTag` in JSON, throttle `launchFromBriefing()` polling, fix same-frame `SQUADMSG_MENU` double-toggle, capture `action.handle` only for target-dependent comm orders, verify wing orders in `verifyOrder()`, track active escorts by handle rather than shifting `"Escort N"` index, add cycle caps to `acquireContact`/`selectSubsystem`/`selectBank`, and add `:isValid()` guards.
 

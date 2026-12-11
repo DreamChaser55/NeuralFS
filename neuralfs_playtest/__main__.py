@@ -78,6 +78,7 @@ def main(argv=None):
     act.add_argument("--threat", choices=("bomb", "asteroid"))
     serve = sub.add_parser("tools", help="Serve the agent's flight and post-flight tools over MCP stdio")
     serve.add_argument("--run", type=Path, help="Attach to this live run (or NEURALFS_PLAYTEST_RUN)")
+    serve.add_argument("--root", type=Path, help="Workspace for relative source and run paths (default: current directory)")
     serve.add_argument("--static-catalog", action="store_true", help="Advertise stable schemas for clients that cache tools")
     opts = parser.parse_args(argv)
     try:
@@ -93,7 +94,7 @@ def main(argv=None):
             return 0 if result["ready"] else 2
         if opts.command == "tools":
             from .tools import serve_stdio
-            return serve_stdio(opts.run, static_catalog=opts.static_catalog)
+            return serve_stdio(opts.run, root=opts.root, static_catalog=opts.static_catalog)
         if opts.command == "observe":
             result = observe(opts.run, opts.after)
         else:
