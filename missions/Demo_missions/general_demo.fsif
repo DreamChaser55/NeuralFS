@@ -401,7 +401,7 @@ mission_flow:
     - name: "SomersetArrived"
       formula: |
         ( when
-          ( true )
+          ( has-arrived-delay 0 "GTC Somerset" )
           ( send-message "GTC Somerset" "Normal" "SomersetArrivedMsg" )
         )
     - name: "TrentDeparted"
@@ -413,7 +413,11 @@ mission_flow:
     - name: "SomersetEngaging"
       formula: |
         ( when
-          ( has-arrived-delay 0 "SC Vinayaka" )
+          ( and
+            ( has-arrived-delay 2 "GTC Somerset" )
+            ( is-in-mission "GTC Somerset" )
+            ( is-in-mission "SC Vinayaka" )
+          )
           ( clear-goals "GTC Somerset" )
           ( add-goal "GTC Somerset" ( ai-waypoints-once "SomersetAttackPath" 89 ) )
           ( send-message "GTC Somerset" "High" "SomersetEngagingMsg" )

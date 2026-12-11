@@ -39,7 +39,7 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; `neuralfslogo.png` is 12.5 MB tracked in git. |
+| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
 2. **Update Documentation & User Manuals:** Sync `implementation_details.md`, `specification.md`, `authoring-guide.md`, `cli.md`, converter/validator READMEs, `playtest-cockpit.md`, `runtime-playtesting.md`, `index.md`, and User Manuals (fixing collaborative editing workflow, FSO Knossos paths, MCP `cwd` + approval timeouts).
-3. **Fix Example Missions & Stories:** Fix logic bugs in `general_demo.fsif`, `nebula_demo.fsif`, and `subspace_demo.fsif`. Optimize `neuralfslogo.png`.
+3. **Fix Example Missions & Stories:** Fix logic bugs in `nebula_demo.fsif` and `subspace_demo.fsif`. Optimize `neuralfslogo.png`.
 4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
 
 ---
