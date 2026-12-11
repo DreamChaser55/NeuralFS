@@ -1,5 +1,5 @@
 -- The runner prepends the per-run cfg table. All file reads are data, never Lua code.
-local clock, seq, decision, sample, poll = 0, 0, 0, -1, -1
+local clock, seq, decision, sample, poll, briefingPoll = 0, 0, 0, -1, -1, 0
 local state, mission, action, pulseFrame = "", "", nil, false
 local charted, escorts, lastGoals = {}, {}, {}
 local lastEvents = {}
@@ -10,6 +10,9 @@ local reinforcing = {}
 local fired = {}
 local goalNames = {[0]="failed", [1]="complete", [2]="incomplete"}
 local objectTag = {}
+local emptyObject = setmetatable({}, objectTag)
+local logQueue, firstRecord, lastRecord, published = {}, 1, 0, 0
+local retryAt, blockedSince, recordError, finishing = 0, nil, nil, false
 
 local function stringJSON(s)
     return '"' .. s:gsub('[%z\1-\31\\"]', function(c)
@@ -20,6 +23,7 @@ end
 local function json(v)
     local k = type(v)
     if k == "string" then return stringJSON(v) end
+    if k == "nil" or (k == "number" and (v ~= v or math.abs(v) == math.huge)) then return "null" end
     if k ~= "table" then return tostring(v) end
     local items = {}
     if (next(v) == nil and getmetatable(v) ~= objectTag) or v[1] ~= nil then
@@ -32,18 +36,45 @@ end
 
 local function append(file, line)
     local f = cf.openFile(file, "a", "data/cache")
-    if f:isValid() then f:write(line .. "\n"); f:close() end
+    if not f:isValid() then return false end
+    local written = f:write(line .. "\n") == 1 and f:flush()
+    f:close()
+    if not written then recordError = "could not append to " .. file end
+    return written
+end
+
+local function flushRecords(now)
+    if now < retryAt or recordError then return end
+    while firstRecord <= lastRecord do
+        local entry = logQueue[firstRecord]
+        if not entry.traced then entry.traced = append("trace.jsonl", entry.line) end
+        if not entry.traced or (entry.id and not append("cockpit.jsonl", entry.line)) then
+            blockedSince = blockedSince or now
+            if now - blockedSince >= 5 then recordError = "record files stayed locked" end
+            retryAt = now + 0.04
+            return
+        end
+        if entry.id then published = entry.id end
+        logQueue[firstRecord] = nil
+        firstRecord = firstRecord + 1
+        blockedSince = nil
+    end
+    firstRecord, lastRecord = 1, 0
 end
 
 local function record(kind, fields, public)
-    if quit then return end
+    if finishing or quit or recordError then return end
+    if lastRecord - firstRecord >= 1023 then
+        recordError = "record queue is full"
+        return
+    end
     local r = fields or {}
     r.kind, r.time, r.run = kind, math.floor(clock * 100 + 0.5) / 100, cfg.run
     r.mission, r.attempt = mission, attempt
     if public then seq = seq + 1; r.id = seq end
-    local line = json(r)
-    append("trace.jsonl", line)
-    if public then append("cockpit.jsonl", line) end
+    lastRecord = lastRecord + 1
+    logQueue[lastRecord] = {line=json(r), id=public and r.id or nil}
+    if firstRecord == lastRecord then flushRecords(time.getCurrentTime():getSeconds()) end
 end
 
 local function post(event)
@@ -51,12 +82,11 @@ local function post(event)
 end
 
 local function finish(reason)
-    if quit then return end
+    if finishing or quit then return end
     if reason then record("error", {reason=reason}) end
     if not ended then record("ended", {}, true); ended = true end
     record("finished")
-    quit = true
-    post("GS_EVENT_QUIT_GAME")
+    finishing = true
 end
 
 local function breed(h)
@@ -284,7 +314,7 @@ local function readDecision()
     local lines = {}
     for line in content:gmatch("([^\n]*)\n") do lines[#lines+1] = line:gsub("\r$", "") end
     local id, expiry = tonumber(lines[2]), tonumber(lines[7])
-    if lines[1] ~= cfg.run or not id or not expiry or id <= decision or id > seq then return end
+    if lines[1] ~= cfg.run or not id or not expiry or id <= decision or id > published then return end
     local options = {}
     if lines[10] == "2" then
         if tonumber(lines[11]) ~= attempt then return end
@@ -696,8 +726,9 @@ local function commitBriefing()
     if result ~= "COMMIT_SUCCESS" then finish("Briefing commit failed: " .. result) end
 end
 
-local function launchFromBriefing()
-    if not briefingGate then return end
+local function launchFromBriefing(now)
+    if not briefingGate or now < briefingPoll then return end
+    briefingPoll = now + 0.1
     local nextAction, id = readDecision()
     if not nextAction or id ~= briefingGate or nextAction.verb ~= "launch" then return end
     briefingGate, decision = nil, id
@@ -726,7 +757,7 @@ local function atBriefing()
         return
     end
     attempt = attempt + 1
-    clock, sample, poll, decision = 0, -1, -1, seq
+    clock, sample, poll, briefingPoll, decision = 0, -1, -1, 0, seq
     charted, escorts, lastGoals, lastEvents = {}, {}, {}, {}
     action, selected, issued, lastView = nil, nil, nil, nil
     started, atDebrief, pulseFrame = false, false, false
@@ -766,7 +797,7 @@ local function debrief()
     ba.setControlMode(NORMAL_CONTROLS)
     ba.getControlInfo().clearLuaButtonInfo()
     ba.setButtonControlMode(NORMAL_BUTTON_CONTROLS)
-    record("last_cockpit", {view=lastView or {}})
+    record("last_cockpit", {view=lastView or emptyObject})
     goals("debrief", true)
     local stages = ui.Debriefing.getDebriefing()
     for i = 1, #stages do
@@ -795,13 +826,22 @@ local function debrief()
 end
 
 engine.addHook("On Frame", function()
-    local s = ba.getCurrentGameState().Name
     if quit then return end
+    local now = time.getCurrentTime():getSeconds()
+    flushRecords(now)
+    if recordError or (finishing and firstRecord > lastRecord) then
+        if recordError then ba.println("FATAL ERROR: NeuralFS recorder " .. recordError) end
+        quit = true
+        post("GS_EVENT_QUIT_GAME")
+        return
+    end
+    if finishing then return end
+    local s = ba.getCurrentGameState().Name
     if s ~= state then
         state = s
         record("state", {name=s})
         if s == "GS_STATE_DEATH_DIED" or s == "GS_STATE_DEATH_BLEW_UP" then
-            record("pilot_lost", {view=lastView or {}})
+            record("pilot_lost", {view=lastView or emptyObject})
             finish()
         elseif s == "GS_STATE_INITIAL_PLAYER_SELECT" then
             if #ui.PilotSelect.enumeratePilots() == 0 then ui.PilotSelect.createPilot("NfsPilot", false) end
@@ -818,6 +858,7 @@ engine.addHook("On Frame", function()
         elseif s == "GS_STATE_BRIEFING" then atBriefing()
         elseif s == "GS_STATE_DEBRIEF" then debrief() end
     end
+    if finishing then return end
     if s == "GS_STATE_GAME_PLAY" then gameplay()
-    elseif s == "GS_STATE_BRIEFING" then launchFromBriefing() end
+    elseif s == "GS_STATE_BRIEFING" then launchFromBriefing(now) end
 end, {}, function() return cfg.campaign and ba.getCurrentGameState().Name == "GS_STATE_DEBRIEF" end)

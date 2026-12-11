@@ -798,6 +798,37 @@ def test_native_cockpit_controls(tmp_path):
 
 
 @REQUIRES_FSO
+def test_native_recorder_retries_locked_files_and_keeps_valid_json(tmp_path, monkeypatch):
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    script = (ROOT / "neuralfs_playtest/pilot.lua").read_text(encoding="utf-8")
+    simulate_lock = """
+local openFile = cf.openFile
+local locked = {["trace.jsonl"]=2, ["cockpit.jsonl"]=2}
+local cf = {}
+function cf.openFile(file, mode, path)
+    if locked[file] and locked[file] > 0 then
+        locked[file] = locked[file] - 1
+        return {isValid=function() return false end}
+    end
+    return openFile(file, mode, path)
+end
+"""
+    probe = 'record("recorder_probe", {nan=0/0, huge=math.huge, negative=-math.huge, view=emptyObject}, true)'
+    (assets / "pilot.lua").write_text(simulate_lock + script + "\n" + probe + "\n", encoding="utf-8")
+    monkeypatch.setattr("neuralfs_playtest.runner.ASSETS", assets)
+    out = tmp_path / "flight"
+    assert_native_case(SHIPS_IN_COMPANY / "fsif/sic_1_1.fsif", "early-jump", out)
+    private, _ = records(cache(out) / "trace.jsonl")
+    public, _ = records(cache(out) / "cockpit.jsonl")
+    assert [row["id"] for row in public] == list(range(1, len(public) + 1))
+    for rows in (private, public):
+        stored, = [row for row in rows if row["kind"] == "recorder_probe"]
+        assert [stored[key] for key in ("nan", "huge", "negative", "view")] == [None, None, None, {}]
+    assert private[-1]["kind"] == "finished"
+
+
+@REQUIRES_FSO
 def test_real_campaign_advances_on_each_authored_condition(tmp_path):
     template = ROOT / "campaigns/Demo_campaigns/fsif/demo_m01.fsif"
     initial = template.read_text(encoding="utf-8").replace("        ( true )", "        ( false )").rstrip()

@@ -34,10 +34,9 @@ flowchart LR
 
 
 #### E. Runtime Playtesting, Lua, MCP Server & Scripts Bugs
-24. **`pilot.lua` state-machine, JSON, comm-menu, escort, and record-drop bugs**
+24. **`pilot.lua` comm-menu, escort, and cycle-limit bugs**
     - **Location:** [pilot.lua](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L23-L36), [L91-L94](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L91-L94), [L179-L208](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L179-L208), [L311-L387](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L311-L387), [L606-L656](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L606-L656), [L694-L815](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L694-L815)
     - **Root cause:**
-      - Non-finite floats (`nan`/`inf`) break JSON parsing for the rest of the run; `lastView or {}` serializes as `[]` instead of `{}`; `append()` silently drops lines on Windows lock contention while incrementing `seq`; `launchFromBriefing()` polls `objective.txt` every frame without throttling.
       - Interrupting an `order` with another `order` sends two `SQUADMSG_MENU` toggles on the same frame (collapsing to one close).
       - Capturing `action.handle` for non-target comm orders (`"Cover me"`, `"Depart"`) aborts the order if an unrelated target dies during menu traversal.
       - `verifyOrder()` skips `menu: wings` orders (`breed ~= "Ship"`); positional `"Escort N"` breaks active escorts when an earlier escort ship dies or HUD toggles; `acquireContact`/`selectSubsystem`/`selectBank` lack cycle caps; missing `:isValid()` checks on `hv.Weapon`, `bank.WeaponClass`, and `Loadout_Ships[1]`.
@@ -70,7 +69,7 @@ flowchart LR
 
 
 ### Phase 4 — Runtime Playtesting (`neuralfs_playtest` & `pilot.lua`)
-4. **Fix `pilot.lua`:** Guard non-finite floats & `objectTag` in JSON, throttle `launchFromBriefing()` polling, fix same-frame `SQUADMSG_MENU` double-toggle, capture `action.handle` only for target-dependent comm orders, verify wing orders in `verifyOrder()`, track active escorts by handle rather than shifting `"Escort N"` index, add cycle caps to `acquireContact`/`selectSubsystem`/`selectBank`, and add `:isValid()` guards.
+4. **Fix `pilot.lua`:** Fix same-frame `SQUADMSG_MENU` double-toggle, capture `action.handle` only for target-dependent comm orders, verify wing orders in `verifyOrder()`, track active escorts by handle rather than shifting `"Escort N"` index, add cycle caps to `acquireContact`/`selectSubsystem`/`selectBank`, and add `:isValid()` guards.
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
 1. **Fix cross-editor prompt drift:** Fix Single-Mission Agent plan-before-approval contradiction, add `Documentation/runtime-playtesting.md#author-a-scenario` to FSIF/FCIF prompts, sync Runtime Playtesting Agent guidance (fresh-chat guard, `launch_ready`/`stop`, mission-clock warning), fix `intented` typos & leading `/` paths, and align generated-file inspection rule.
