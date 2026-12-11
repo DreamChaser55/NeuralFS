@@ -170,6 +170,9 @@ ARGUMENT_PROVIDER_PARENT_OPERATORS = frozenset({
     "every-time-argument",
 })
 
+DATA_ONLY_OPFS = frozenset({OPF_ANYTHING, OPF_CONTAINER_VALUE, OPF_DATA_OR_STR_CONTAINER})
+STRING_OR_INDEX_OPFS = frozenset({OPF_GAME_SND, OPF_FIREBALL, OPF_WEAPON_BANK_NUMBER})
+
 # Reverse map from OPF integer constant to a human-readable name string, built
 # lazily at module load time from the imported OPF_* constants.
 OPF_NAMES: Dict[int, str] = {}
@@ -376,71 +379,34 @@ for text, data in SEXP_DEFINITIONS.items():
 # HELPER FUNCTIONS
 # =============================================================================
 
-def map_opf_to_opr(opf_type):
-    """
-    Maps an argument type (OPF_*) to a required return type (OPR_*).
+OPF_RETURN_TYPES = {
+    OPF_BOOL: SexpReturnType.BOOL,
+    OPF_NUMBER: SexpReturnType.NUMBER,
+    OPF_POSITIVE: SexpReturnType.POSITIVE,
+    OPF_NULL: SexpReturnType.NULL,
+    OPF_AI_GOAL: SexpReturnType.AI_GOAL,
+    OPF_AMBIGUOUS: SexpReturnType.AMBIGUOUS,
+    OPF_FLEXIBLE_ARGUMENT: SexpReturnType.FLEXIBLE_ARGUMENT,
+}
 
-    This determines which return type a nested operator expression must have in
-    order to be accepted in a given argument slot.
 
-    **Explicit mappings** (structurally distinct types that the type-checking
-    system can enforce precisely):
-
-        OPF_BOOL     -> BOOL       (Boolean expression)
-        OPF_NUMBER   -> NUMBER     (Numeric expression, can be negative)
-        OPF_POSITIVE -> POSITIVE   (Non-negative numeric expression)
-        OPF_NULL     -> NULL       (Action/void expression)
-        OPF_AI_GOAL  -> AI_GOAL    (AI goal expression)
-
-    **String-like fallback** (all other OPF classes):
-        Everything else maps to SexpReturnType.STRING.
-
-    Design rationale and known limitation
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Most domain-specific OPF classes (e.g. OPF_SHIP, OPF_WING, OPF_MESSAGE,
-    OPF_WEAPON_NAME, OPF_SHIP_CLASS_NAME, OPF_MISSION_NAME, OPF_WAYPOINT_PATH,
-    OPF_CONTAINER_NAME, OPF_ANYTHING, OPF_FLEXIBLE_ARGUMENT, etc.) are collapsed
-    here into a single STRING return type.  This is pragmatic and intentional:
-    at the SEXP tree level, all of these are represented by quoted string atoms,
-    and no FSO operator produces a typed "Ship" or "Weapon" value that a parent
-    could use in a slot expecting one of those OPF classes.
-
-    However, this fallback means that **nested operator expressions** in
-    string-like argument slots receive only coarse return-type checking (i.e.,
-    "does the sub-expression return something string-like?") rather than
-    OPF-specific semantic checking (e.g., "does this operator actually produce a
-    ship name?").  In practice almost no FSO operators return a ship name or
-    message name as a value, so the practical impact is low; but the validator
-    cannot catch the case where an author accidentally places, say, a numeric
-    operator into a string-type slot.
-
-    Precise, domain-specific validation for string-like OPF types is instead
-    performed by the atom-content validators in ``_validate_atom_content()``
-    (e.g. _validate_ship, _validate_weapon_name), which run when the argument
-    is a literal atom.  That path *is* strict: it checks against known ships,
-    weapon lists, subsystem tables, etc.
-
-    In summary: for **literal atoms**, coverage is fine-grained and strict.
-    For **nested operator expressions** in string-like slots, the validator only
-    enforces STRING-level return type compatibility, not full OPF-semantic
-    equivalence.  Authors should not interpret a clean validation pass as a
-    guarantee that every argument semantically satisfies its FSO OPF contract.
-    """
-    if opf_type == OPF_BOOL:
-        return SexpReturnType.BOOL
-    if opf_type == OPF_NUMBER:
-        return SexpReturnType.NUMBER
-    if opf_type == OPF_POSITIVE:
+def map_opf_to_opr(opf_type: int) -> SexpReturnType:
+    """Map an argument slot to its expected type for a nested expression."""
+    if opf_type in DATA_ONLY_OPFS:
+        return SexpReturnType.NONE
+    if opf_type in STRING_OR_INDEX_OPFS:
         return SexpReturnType.POSITIVE
-    if opf_type == OPF_NULL:
-        return SexpReturnType.NULL
-    if opf_type == OPF_AI_GOAL:
-        return SexpReturnType.AI_GOAL
+    return OPF_RETURN_TYPES.get(opf_type, SexpReturnType.STRING)
 
-    # All remaining OPF classes (Ships, Wings, Messages, Weapon names, Containers,
-    # ANYTHING, FLEXIBLE_ARGUMENT, etc.) are treated as generic strings.
-    # See the docstring above for the implications of this choice.
-    return SexpReturnType.STRING
+
+def argument_provider_for(node: SexpNode) -> Optional[SexpNode]:
+    """Find the provider visible in an argument conditional's condition or actions."""
+    while node.parent is not None:
+        parent = node.parent
+        if parent.text in ARGUMENT_PROVIDER_PARENT_OPERATORS and parent.children[0] is not node:
+            return parent.children[0]
+        node = parent
+    return None
 
 # =============================================================================
 # PARSER (Mirrors missionparse.cpp / get_sexp_main)
@@ -691,7 +657,16 @@ class SexpValidator:
                 # but we cannot validate its arguments
                 return errors
         else:
-            # Atom
+            if node.text == "<argument>":
+                if argument_provider_for(node) is None:
+                    return [self._format_error(
+                        "<argument> requires a surrounding when-argument or every-time-argument "
+                        "condition or action.", context,
+                    )]
+                if expected_type not in {
+                    SexpReturnType.NULL, SexpReturnType.AI_GOAL, SexpReturnType.FLEXIBLE_ARGUMENT,
+                }:
+                    return []
             actual_type = self._get_atom_return_type(node)
 
         # 2. Check Type Match (Actual vs Expected)
@@ -772,6 +747,14 @@ class SexpValidator:
                     
                     # Map OPF (Argument Type) -> OPR (Return Type) for the child
                     child_expected_opr = map_opf_to_opr(arg_opf_type)
+                    if not child.is_list:
+                        if arg_opf_type in DATA_ONLY_OPFS:
+                            child_expected_opr = SexpReturnType.AMBIGUOUS
+                        elif (arg_opf_type in STRING_OR_INDEX_OPFS
+                              and self._get_atom_return_type(child) == SexpReturnType.STRING):
+                            child_expected_opr = SexpReturnType.STRING
+                        elif arg_opf_type == OPF_BOOL and not child.is_quoted and self._is_number(child.text):
+                            child_expected_opr = SexpReturnType.NUMBER
                     
                     # Context for child
                     child_context = f"Argument {i+1} of '{node.text}'"
@@ -781,21 +764,19 @@ class SexpValidator:
                     # in a domain-literal slot (ship, message, weapon, waypoint …).
                     # These operators supply <argument> expansion values and are not
                     # valid as concrete domain tokens in ordinary expression contexts.
-                    errors.extend(
-                        self._validate_nested_expression_allowed_for_opf(
-                            child, arg_opf_type, node.text, child_context
-                        )
+                    slot_errors = self._validate_nested_expression_allowed_for_opf(
+                        child, arg_opf_type, child_context
                     )
-
-                    # Recurse: Check if the child returns the correct OPR type
-                    errors.extend(self._validate_recursive(child, child_expected_opr, recursive, child_context))
+                    errors.extend(slot_errors or self._validate_recursive(
+                        child, child_expected_opr, recursive, child_context
+                    ))
                     
                     # Restore subject
                     self.current_subject = old_subject
 
                     # If the child is an atom, we also perform specific content validation
                     # (e.g. is "Alpha 1" actually a valid Ship name in this context?)
-                    if not child.is_list:
+                    if not child.is_list and child.text != "<argument>":
                         errors.extend(self._validate_atom_content(child, arg_opf_type, child_context))
         
         return errors
@@ -877,54 +858,24 @@ class SexpValidator:
         self,
         child: SexpNode,
         expected_opf: int,
-        parent_op: str,
         context: str,
     ) -> List[str]:
-        """
-        Argument-provider guard for domain-literal argument slots.
-
-        Rejects dynamic <argument>-expansion operators (any-of, for-players,
-        random-of, for-ship-class, etc.) when they are placed in a slot that
-        expects a concrete domain token (ship name, weapon name, message name,
-        waypoint path, etc.).
-
-        These operators are argument providers for the when-argument / every-time-
-        argument mechanism.  They supply <argument> expansion values at runtime,
-        not concrete literal tokens, so using them in ordinary domain-specific
-        slots is a type error in FSO/FRED.
-
-        The guard fires only for:
-        1. A nested list node (not a literal atom).
-        2. Whose operator name is in ARGUMENT_PROVIDER_OPERATORS.
-        3. Whose parent expects a domain-literal OPF (in DOMAIN_LITERAL_OPFS).
-        4. Whose parent operator is NOT one of the known argument-provider
-           parent contexts (ARGUMENT_PROVIDER_PARENT_OPERATORS).
-
-        Literal atoms are handled by _validate_atom_content(), not here.
-        Numeric/boolean/null/action slots are handled by the main type-match
-        logic and are not checked here.
-        """
-        # Only applies to nested operator expressions, not atoms
+        """Report expression errors specific to the argument's domain."""
         if not child.is_list:
             return []
-        # Only applies to known argument-provider operators
-        if child.text not in ARGUMENT_PROVIDER_OPERATORS:
-            return []
-        # Only applies to domain-literal slots
-        if expected_opf not in DOMAIN_LITERAL_OPFS:
-            return []
-        # Allow argument-provider operators when the parent is an explicit provider context
-        if parent_op in ARGUMENT_PROVIDER_PARENT_OPERATORS:
-            return []
-
         opf_label = self._opf_name(expected_opf)
-        return [self._format_error(
-            f"Invalid argument-provider operator '{child.text}' in domain-literal "
-            f"argument slot ({opf_label}). This slot expects a concrete token "
-            f"(e.g. a ship name, message name, or weapon name), not a dynamic "
-            f"<argument> provider. Use a literal quoted string instead.",
-            context,
-        )]
+        if expected_opf in DOMAIN_LITERAL_OPFS and child.text in ARGUMENT_PROVIDER_OPERATORS:
+            return [self._format_error(
+                f"Invalid argument-provider operator '{child.text}' in domain-literal "
+                f"argument slot ({opf_label}). Use a literal value or a scoped <argument>.",
+                context,
+            )]
+        if expected_opf in DATA_ONLY_OPFS:
+            return [self._format_error(
+                f"Argument slot {opf_label} requires data. Found operator '{child.text}'.",
+                context,
+            )]
+        return []
 
     def _query_operator_argument_type(self, op: OperatorDef, arg_index: int):
         """
@@ -951,8 +902,8 @@ class SexpValidator:
 
         Mirrors the ``sexp_query_type_match`` function in FSO's ``sexp.cpp``.
         Compatibility rules:
-        - ``AMBIGUOUS`` on either side always passes (one or both types are
-          unknown/flexible, so no constraint can be enforced).
+        - ``FLEXIBLE_ARGUMENT`` requires an exact match in either direction.
+        - ``AMBIGUOUS`` on either side accepts an ordinary value or expression.
         - ``NUMBER`` expected: accepts both ``NUMBER`` and ``POSITIVE`` (a
           non-negative number is a valid number).
         - ``POSITIVE`` expected: accepts both ``POSITIVE`` and ``NUMBER`` (FSO
@@ -965,6 +916,8 @@ class SexpValidator:
         :param actual_opr: The return type produced by the child node or atom.
         :return: ``True`` if the types are compatible, ``False`` otherwise.
         """
+        if SexpReturnType.FLEXIBLE_ARGUMENT in (expected_opr, actual_opr):
+            return expected_opr == actual_opr
         if expected_opr == SexpReturnType.AMBIGUOUS or actual_opr == SexpReturnType.AMBIGUOUS:
             return True
             

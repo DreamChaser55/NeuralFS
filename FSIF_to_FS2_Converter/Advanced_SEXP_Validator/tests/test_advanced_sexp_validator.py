@@ -41,6 +41,50 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         errors = self.validate_string('(when (true) (do-nothing))', SexpReturnType.NULL)
         self.assertEqual(errors, [])
 
+    def test_numeric_and_string_data_in_flexible_slots(self):
+        for expression in (
+            '(modify-variable "counter" 42)',
+            '(modify-variable "counter" (+ 40 2))',
+            '(modify-variable "label" "42")',
+            '(play-sound-from-table 0 0 0 1)',
+            '(play-sound-from-table 0 0 0 "None")',
+            '(play-sound-from-table 0 0 0 (+ 1 2))',
+        ):
+            with self.subTest(expression=expression):
+                self.assertEqual(self.validate_string(expression), [])
+
+    def test_argument_values_in_condition_and_actions(self):
+        for expression in (
+            '(when-argument (any-of "Alpha 1")'
+            ' (has-arrived-delay 0 "<argument>") (protect-ship "<argument>"))',
+            '(every-time-argument (any-of 1 2)'
+            ' (> <argument> 0) (modify-variable "counter" <argument>))',
+            '(when-argument (any-of "Alpha 1") (true)'
+            ' (when-argument (any-of "<argument>") (true) (protect-ship "<argument>")))',
+        ):
+            with self.subTest(expression=expression):
+                self.assertEqual(self.validate_string(expression), [])
+
+    def test_argument_requires_an_active_provider(self):
+        for expression in (
+            '(protect-ship "<argument>")',
+            '(when-argument (any-of "<argument>") (true) (do-nothing))',
+            '(when (true) (when-argument (any-of "Alpha 1") (true) (do-nothing))'
+            ' (protect-ship "<argument>"))',
+        ):
+            with self.subTest(expression=expression):
+                self.assertTrue(any("requires a surrounding" in error for error in self.validate_string(expression)))
+
+    def test_provider_return_type_has_its_own_slot(self):
+        for expression, expected in (
+            ('(when (any-of 1) (do-nothing))', "Boolean"),
+            ('(when (true) (any-of 1))', "Action/Void"),
+            ('(when-argument (true) (true) (do-nothing))', "Flexible Argument"),
+            ('(when-argument (any-of (+ 1 2)) (true) (do-nothing))', "requires data"),
+        ):
+            with self.subTest(expression=expression):
+                self.assertTrue(any(expected in error for error in self.validate_string(expression)))
+
     def test_numeric_and_boolean_text_remains_string_when_quoted(self):
         self.assertEqual(self.validate_string('(ship-change-callsign "42" "Alpha 1")'), [])
         self.assertEqual(self.validate_string('(ship-change-callsign "true" "Alpha 1")'), [])

@@ -114,54 +114,32 @@ The function `validate_mission(mission)` in `advanced_sexp_validator.py` serves 
 
 The Advanced SEXP Validator is a strong preflight checker that catches most real-world authoring errors, but it is **not** a formal proof of FSO/FRED acceptance. The following limitations should be understood to avoid overconfidence in a clean validation pass.
 
-### `map_opf_to_opr` string-like fallback
+### Argument and return types
 
-The core `map_opf_to_opr()` function maps each FSO Argument Type (`OPF_*`) to a Return Type (`OPR_*`) so the validator can check whether a nested operator expression produces the right kind of value for its parent's argument slot.
+`map_opf_to_opr()` maps an argument slot to the expected return type of a nested expression. Literal names also go through the slot's domain check. For example, a quoted ship name is looked up in the mission and a quoted weapon name is looked up in the game data.
 
-Only five OPF classes receive precise, structurally distinct mappings:
-
-| OPF class | Maps to OPR |
+| Argument slot | Accepted value |
 |---|---|
-| `OPF_BOOL` | `BOOL` |
-| `OPF_NUMBER` | `NUMBER` |
-| `OPF_POSITIVE` | `POSITIVE` |
-| `OPF_NULL` | `NULL` |
-| `OPF_AI_GOAL` | `AI_GOAL` |
+| Number or positive number | Numeric expression or integer |
+| Boolean | Boolean expression or numeric boolean atom |
+| Action or AI goal | Expression of the matching type |
+| Variable value in `modify-variable` | Numeric or string value |
+| Data in providers such as `any-of` | Literal data |
+| Game sound | Sound name or numeric table index |
+| First argument of `when-argument` or `every-time-argument` | Argument-provider expression |
 
-All other OPF classes — including `OPF_SHIP`, `OPF_WING`, `OPF_MESSAGE`, `OPF_WEAPON_NAME`, `OPF_SHIP_CLASS_NAME`, `OPF_WAYPOINT_PATH`, `OPF_JUMP_NODE_NAME`, `OPF_CONTAINER_NAME`, `OPF_ANYTHING`, `OPF_FLEXIBLE_ARGUMENT`, and many more — fall through to a generic **`STRING`** return type.
+### Scoped argument values
 
-**Why this is acceptable in practice:** FSO has no operators that produce a typed "Ship name" or "Message name" as a return value. In real missions, domain-specific argument slots are nearly always filled by literal quoted string atoms, not by nested operator calls. The STRING fallback therefore causes no false negatives for normal mission patterns.
+The condition and actions of `when-argument` and `every-time-argument` can use `<argument>` to refer to the current value from the first argument. For example, the following event protects each listed ship as it arrives:
 
-**Where coverage is reduced:** If a nested operator expression is placed in a string-like argument slot (e.g., a numeric expression where a ship name is expected), the validator will only check that the expression returns *something string-like* rather than catching the specific semantic mismatch. This is an inherent limitation of the flat OPF→STRING mapping.
+```lisp
+(every-time-argument
+  (any-of "Alpha 1" "Alpha 2")
+  (has-arrived-delay 0 "<argument>")
+  (protect-ship "<argument>"))
+```
 
-**Where coverage is precise:** When an argument is a **literal atom**, the validator's `_validate_atom_content()` dispatch table runs a dedicated, domain-specific validator (e.g., ship name lookup, weapon name lookup, subsystem name lookup). That path is strict and checks against the actual reference data. The coarser STRING fallback only applies to nested operator expressions in those slots.
-
-### Argument-provider guard (focused fix for the most dangerous false negatives)
-
-Although the STRING fallback cannot be fully eliminated without porting all of FSO's OPF/node-subtype validation logic, the most dangerous class of false negatives has been addressed by a targeted guard.
-
-**The problem it solves:** FSO has a family of *argument-provider* operators (`any-of`, `every-of`, `random-of`, `random-multiple-of`, `number-of`, `first-of`, `in-sequence`, `for-counter`, `for-ship-class`, `for-ship-type`, `for-ship-team`, `for-ship-species`, `for-players`, `for-subsystems`, `for-container-data`, `for-map-container-keys`) whose sole purpose is to supply `<argument>` expansion values for the `when-argument` / `every-time-argument` mechanism. They carry `AMBIGUOUS` return types, which previously caused them to silently pass the coarse STRING check when nested inside ordinary ship/message/weapon/waypoint/etc. slots — even though FSO/FRED would reject such constructs.
-
-For example, `( is-destroyed-delay 0 ( for-players ) )` previously passed validation silently. It now correctly produces an error.
-
-**How the guard works:** The method `_validate_nested_expression_allowed_for_opf()` is called for every nested list argument. If the child's operator name is in `ARGUMENT_PROVIDER_OPERATORS` and the parent argument slot is in `DOMAIN_LITERAL_OPFS` (ship, wing, message, weapon, waypoint, event name, etc.), an error is emitted — unless the parent operator is one of the known legitimate argument-provider contexts (`when-argument`, `every-time-argument`).
-
-**What remains out of scope:**
-- Full FSO container/variable/dynamic argument parity.
-- Arbitrary string-returning nested operators in domain-literal slots (only the named argument-provider set is blocked).
-- FSO runtime behavior (lua scripts, scripted SEXPs).
-
-### Summary
-
-| Scenario | Validation coverage |
-|---|---|
-| Structural type errors (wrong number type in bool slot, etc.) | ✔ Full coverage via explicit OPF→OPR mappings |
-| Literal atom content (ship names, weapon names, subsystems, events, etc.) | ✔ Full coverage via `_validate_atom_content()` |
-| Nested operator in numeric/boolean/null slot | ✔ Full coverage (precise mappings) |
-| Known argument-provider operators in domain-literal slots (ship, message, weapon, etc.) | ✔ Caught by `_validate_nested_expression_allowed_for_opf()` guard |
-| Other nested operators in string-like slots (non-argument-provider, non-numeric) | ⚠ Coarse — STRING-level return type only |
-| FSO container/variable/dynamic argument typing | ⚠ Partial — container and variable OPFs not fully modeled |
-| FSO runtime behavior (e.g., lua scripts, scripted SEXPs) | ✗ Out of scope |
+Nested argument conditionals use their own provider inside their condition and actions.
 
 ## **Extending the System**
 

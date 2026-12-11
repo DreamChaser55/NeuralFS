@@ -377,14 +377,9 @@ Unlike the standard validation which primarily checks structure (parentheses bal
     *   **Events/Goals/Messages:** Validates that event/goal/message names referenced in operators refer to valid entities.
 *   **Operator Signatures:** Enforces minimum and maximum argument counts for all 670+ supported FSO operators.
 
-**Coverage caveat — `map_opf_to_opr` string-like fallback:**
+**Argument and return types**
 
-The type-checking system maps each FSO Argument Type (`OPF_*`) to a Return Type (`OPR_*`) via `map_opf_to_opr()`. Only five OPF classes receive precise, structurally distinct mappings: `OPF_BOOL → BOOL`, `OPF_NUMBER → NUMBER`, `OPF_POSITIVE → POSITIVE`, `OPF_NULL → NULL`, and `OPF_AI_GOAL → AI_GOAL`. All other OPF classes — including `OPF_SHIP`, `OPF_WING`, `OPF_MESSAGE`, `OPF_WEAPON_NAME`, `OPF_WAYPOINT_PATH`, `OPF_CONTAINER_NAME`, `OPF_ANYTHING`, `OPF_FLEXIBLE_ARGUMENT`, and many more — map to a generic `STRING` return type.
-
-*   **For literal atoms**, this has no negative impact: the validator's dedicated atom-content checkers (`_validate_atom_content`) run separately and enforce domain-specific rules (ship name lookup, weapon name lookup, subsystem validation, etc.) with full precision.
-*   **For nested operator expressions** placed in string-like argument slots, the validator only confirms that the expression returns *something string-like* rather than checking full OPF-semantic equivalence. In practice FSO has no operators that return a typed "Ship name" or "Weapon name" as a value, so this case almost never arises in real missions — but it is possible to author a nested expression that passes validation here yet fails in FRED or at FSO runtime.
-
-**Conclusion:** A clean Advanced SEXP validation pass is strong evidence of correctness and will catch nearly all real-world authoring errors. It is not, however, a formal guarantee that FRED or FSO will accept every SEXP. When in doubt, open the converted `.fs2` in FRED to perform a final check.
+The validator checks nested expressions against the type their slot expects. It accepts both numeric and string data in `modify-variable` and checks sound arguments as names or numeric indexes. In `when-argument` and `every-time-argument`, the first slot requires an argument provider such as `any-of`. The condition and actions may refer to that provider's values with `<argument>`. For literal ship, wing, weapon, and message names, the validator checks the mission and table data.
 
 For full details on the validator architecture and the complete coverage table, see `FSIF_to_FS2_Converter/Advanced_SEXP_Validator/README and Documentation.md`.
 
