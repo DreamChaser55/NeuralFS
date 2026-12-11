@@ -83,7 +83,6 @@ flowchart LR
 ## Part 2 — Brainstorming: High-Impact Improvements
 
 ### 1. Architecture & Maintainability
-- **Single-pass parsed SEXP AST cache:** Today, every mission SEXP is parsed **6+ separate times** across `sexp_checks.py`, `spatial.py` (regex), and `advanced_sexp_validator.py`. Parsing once into a shared AST eliminates duplicate parsing, removes regex fragility in `spatial.py`, and lets `Validator` and `Advanced_SEXP_Validator` share one operator DB (`SEXP_DEFINITIONS`) and one player-terminal check.
 - **Unified ship-class metadata table in `common/fs_data.py`:** Replace fragmented hardcoded sets (`NON_COMBAT_SHIP_CLASSES`, `SENTRY_GUN_CLASSES`, `_SMALL_UTILITY_CLASSES`, `_TRANSPORT_CLASSES`, `_CARGO_CONTAINER_CLASSES`, `_get_ship_radius` prefixes) with one table generated directly from `ship_tables.txt` (role, playable flag, bounding box, hardpoints, sbank capacities).
 - **Unify TTS provider logic:** Hoist shared TTS logic (key stripping/lookup, atomic WAV writes, retry/backoff, provider registry) into `BaseTTSProvider`.
 

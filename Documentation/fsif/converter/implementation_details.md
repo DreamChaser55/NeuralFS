@@ -368,7 +368,7 @@ The converter checks weapon names and bank types for every ship. When specifying
 
 The converter includes an **Advanced SEXP Validator** that is enabled by default.
 
-Unlike the standard validation which primarily checks structure (parentheses balance, token length), this layer performs deep **semantic analysis** using rules derived from the FSO engine source code.
+The structural, spatial, and advanced SEXP checks share each parsed formula during a conversion. The advanced validator checks argument types and references using rules derived from the FSO source.
 
 **Capabilities:**
 *   **Recursive Type Checking:** It validates that every argument provided to a SEXP operator matches the expected type (e.g., ensuring `ai-chase` receives a Ship/Wing, a Priority number, and a Boolean, in that order). It understands return types (e.g., `when` returns Action/Void, `distance` returns Number) and enforces type safety throughout the formula tree.

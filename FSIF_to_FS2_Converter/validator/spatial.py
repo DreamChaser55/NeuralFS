@@ -571,19 +571,16 @@ class SpatialChecksMixin:
         Returns an empty list when *initial_orders* is None or contains
         no such orders.
         """
-        import re
         if not initial_orders:
             return []
-        wp_regex = re.compile(
-            r'\(\s*ai-waypoints(?:-once)?\s+(?:"([^"]+)"|([^"\s)]+))',
-            re.IGNORECASE,
-        )
-        paths = []
-        for m in wp_regex.finditer(initial_orders):
-            path_name = m.group(1) if m.group(1) is not None else m.group(2)
-            if path_name:
-                paths.append(path_name)
-        return list(dict.fromkeys(paths))
+        parsed = self.sexp_cache.parse(initial_orders, multiple=True)
+        return list(dict.fromkeys(
+            node.children[0].text
+            for root in parsed.roots
+            for node in root.walk()
+            if node.is_list and node.text.casefold() in {"ai-waypoints", "ai-waypoints-once"}
+            and node.children and not node.children[0].is_list and node.children[0].text
+        ))
 
     def validate_shared_waypoint_orders(self):
         """Warn when multiple ships or wings are ordered to move along the

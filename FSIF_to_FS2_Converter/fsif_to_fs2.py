@@ -206,7 +206,7 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     # Advanced SEXP Validation (Core Feature)
     logger.info("[INFO] Running Advanced SEXP Validation...")
     try:
-        if not advanced_sexp_validator.validate_mission(mission):
+        if not advanced_sexp_validator.validate_mission(mission, sexp_cache=validator.sexp_cache):
             is_valid = False
     except Exception as e:
         logger.exception(f"[ERROR] Advanced SEXP validation crashed: {e}")

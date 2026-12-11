@@ -10,7 +10,7 @@ from typing import List, Dict, Any, Optional, Tuple
 
 from pydantic import BaseModel
 
-from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser
+from common.sexp import SexpParser
 from FSIF_to_FS2_Converter.data_models import (
     Mission, Ship, Wing, Environment, MissionInfo, PlayerSetup,
     Event, Goal, Message, Reinforcement, JumpNode,

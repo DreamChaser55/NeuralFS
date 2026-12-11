@@ -5,6 +5,7 @@ import pytest
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser
 from FSIF_to_FS2_Converter.data_models import Event
 from FSIF_to_FS2_Converter.fsif_to_fs2 import process_mission
+from common.sexp import SexpParser as SharedSexpParser
 from _fsif_test_helpers import make_valid_mission, make_validator
 
 
@@ -99,3 +100,34 @@ def test_multiple_ai_orders_survive_conversion(tmp_path):
     assert process_mission(source)
     output = source.with_suffix(".fs2").read_text(encoding="utf-8")
     assert "( ai-chase-any 80 )\n( ai-play-dead 40 )" in output
+
+
+def test_conversion_parses_an_event_once_across_validation_passes(tmp_path, monkeypatch):
+    source = tmp_path / "cache.fsif"
+    formula = '( when ( true ) ( ship-vanish "Alpha 2" ) )'
+    source.write_text(DEMO.read_text(encoding="utf-8").replace("      count: 1", "      count: 2") + f"""
+  events:
+    - name: Example
+      hud_directive_text: Wait.
+      formula: |
+        {formula}
+""", encoding="utf-8")
+
+    calls = []
+    parse = SharedSexpParser.parse
+
+    def record_parse(self, text):
+        calls.append(text.strip())
+        return parse(self, text)
+
+    monkeypatch.setattr(SharedSexpParser, "parse", record_parse)
+    assert process_mission(source, validate_only=True)
+    assert calls.count(formula) == 1
+
+
+def test_waypoint_extraction_ignores_order_text_in_strings_and_comments():
+    validator = make_validator(make_valid_mission())
+    assert validator._extract_waypoint_paths(
+        '( goals ( ai-chase "( ai-waypoints QuotedPath 80 )" 20 ) '
+        '; (ai-waypoints CommentedPath 80)\n( ai-waypoints "Real Path" 80 ) )'
+    ) == ["Real Path"]

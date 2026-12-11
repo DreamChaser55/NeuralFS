@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 from typing import Set, Dict, List, Optional
 from common import fs_data
+from common.sexp import SexpCache
 import yaml
 from FSIF_to_FS2_Converter.data_models import Mission
 from FSIF_to_FS2_Converter import briefing_icon_types
@@ -64,6 +65,7 @@ class Validator(
         
         self.errors: List[str] = []
         self.warnings: List[str] = []
+        self.sexp_cache = SexpCache()
         
         # Reference Data Containers (Dynamic)
         self.non_ship_icon_types = briefing_icon_types.NON_SHIP_ICON_TYPES
@@ -175,6 +177,7 @@ class Validator(
         """
         self.errors.clear()
         self.warnings.clear()
+        self.sexp_cache = SexpCache()
         logger.info("[INFO] [Validator] Starting validation...")
         
         self.validate_global_names()

@@ -3,7 +3,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
-from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser
+from common.sexp import SexpParser
 
 
 GRANT_OPERATORS = {"allow-ship", "allow-weapon"}

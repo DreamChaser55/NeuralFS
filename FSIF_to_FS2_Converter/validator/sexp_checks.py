@@ -2,7 +2,6 @@ from typing import Dict, List, Set, Tuple
 
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import (
     OPERATORS,
-    SexpParser,
     iter_mission_sexps,
     player_outcome_checks,
 )
@@ -26,18 +25,17 @@ _DEPARTURE_CHECK_OPERATORS: Dict[str, Tuple[int, bool, bool]] = {
 class SexpChecksMixin:
     def validate_sexps(self):
         """Check field boundaries and engine token limits with the semantic validator's parser."""
-        parser = SexpParser()
-        for context, sexp, _, order_subject in iter_mission_sexps(self.mission):
-            try:
-                roots = parser.parse_field(sexp, multiple=order_subject is not None)
-            except SyntaxError as exc:
-                detail = f"Mismatched parentheses: {exc}" if "parenthesis" in str(exc) else str(exc)
+        for field in iter_mission_sexps(self.mission):
+            context = field.label
+            parsed = field.parse(self.sexp_cache)
+            if parsed.error:
+                detail = f"Mismatched parentheses: {parsed.error}" if "parenthesis" in parsed.error else parsed.error
                 self.log_error(f"SEXP error: {context}: {detail}")
                 continue
-            for root in roots:
+            for root in parsed.roots:
                 if root.text not in OPERATORS:
                     self.log_error(f"SEXP error: {context}: Unknown operator '{root.text}'.")
-            for token in parser.tokens:
+            for token in parsed.tokens:
                 if token.startswith('"'):
                     continue
                 if token == "#":
@@ -69,15 +67,14 @@ class SexpChecksMixin:
             "is-goal-false-delay",
         ]
 
-        parser = SexpParser()
         for i, event in enumerate(self.mission.events):
             if not event.hud_directive_text or not event.formula:
                 continue
 
-            try:
-                root, = parser.parse_field(event.formula)
-            except SyntaxError:
+            parsed = self.sexp_cache.parse(event.formula)
+            if not parsed.roots:
                 continue  # validate_sexps reports structural errors with the field name.
+            root, = parsed.roots
             operators = {node.text for node in root.walk() if node.is_list}
             found_ops = [op for op in DIRECTIVE_INCOMPATIBLE_SEXPS if op in operators]
 
@@ -103,19 +100,13 @@ class SexpChecksMixin:
         operators such as ``has-departed-delay``, ``destroyed-or-departed-delay``,
         and ``percent-ships-departed`` will not count that ship as departed.
         """
-        parser = SexpParser()
-
         # Pass 1: Collect every ship targeted by (ship-vanish ...) across events.
         vanished_ships: Dict[str, List[str]] = {}
         for i, event in enumerate(self.mission.events):
             if not event.formula:
                 continue
             event_name = event.name if event.name else f"(unnamed, index {i})"
-            try:
-                roots = parser.parse(event.formula)
-            except SyntaxError:
-                continue
-            for root in roots:
+            for root in self.sexp_cache.parse(event.formula).roots:
                 for node in root.walk():
                     if node.is_list and node.text == "ship-vanish":
                         for arg in node.children:
@@ -136,40 +127,12 @@ class SexpChecksMixin:
                     if member.name not in members_list:
                         members_list.append(member.name)
 
-        # Pass 2: Gather all SEXP fields where departure checks can appear.
-        sexp_fields: List[Tuple[str, str]] = []
-        for i, event in enumerate(self.mission.events):
-            if event.formula:
-                event_name = event.name if event.name else f"(unnamed, index {i})"
-                sexp_fields.append((f"Event '{event_name}' formula", event.formula))
-        for goal in self.mission.goals:
-            if goal.formula:
-                sexp_fields.append((f"Goal '{goal.name}' formula", goal.formula))
-        for ship in self.mission.ships:
-            if ship.arrival_cue:
-                sexp_fields.append((f"Ship '{ship.name}' arrival_cue", ship.arrival_cue))
-            if ship.departure_cue:
-                sexp_fields.append((f"Ship '{ship.name}' departure_cue", ship.departure_cue))
-        for wing in self.mission.wings:
-            if wing.arrival_cue:
-                sexp_fields.append((f"Wing '{wing.name}' arrival_cue", wing.arrival_cue))
-            if wing.departure_cue:
-                sexp_fields.append((f"Wing '{wing.name}' departure_cue", wing.departure_cue))
-        if getattr(self.mission, "debriefing", None) and self.mission.debriefing.stages:
-            for i, stage in enumerate(self.mission.debriefing.stages):
-                if stage.display_condition:
-                    sexp_fields.append(
-                        (f"Debriefing stage {i + 1} display_condition", stage.display_condition)
-                    )
-
+        # Pass 2: Inspect each SEXP field for departure checks.
         seen_warnings: Set[Tuple[str, str, str]] = set()
 
-        for ctx, sexp in sexp_fields:
-            try:
-                roots = parser.parse(sexp)
-            except SyntaxError:
-                continue
-            for root in roots:
+        for field in iter_mission_sexps(self.mission):
+            ctx = field.label
+            for root in field.parse(self.sexp_cache).roots:
                 for node in root.walk():
                     if not node.is_list or node.text not in _DEPARTURE_CHECK_OPERATORS:
                         continue
@@ -229,18 +192,13 @@ class SexpChecksMixin:
         if not player_ship:
             return
 
-        parser = SexpParser()
-        for ctx, sexp, _, order_subject in iter_mission_sexps(self.mission):
-            if ctx.startswith("Debriefing stage "):
+        for field in iter_mission_sexps(self.mission):
+            if field.post_mission:
                 continue
-            try:
-                roots = parser.parse_field(sexp, multiple=order_subject is not None)
-            except SyntaxError:
-                continue
-            nodes = (node for root in roots for node in root.walk())
+            nodes = (node for root in field.parse(self.sexp_cache).roots for node in root.walk())
             for operator in dict.fromkeys(player_outcome_checks(nodes, player_ship)):
                 self.log_warning(
-                    f"{ctx} uses '{operator}' to check player ship '{player_ship}'. "
+                    f"{field.label} uses '{operator}' to check player ship '{player_ship}'. "
                     f"FreeSpace ends the mission when the player ship is destroyed or departs. "
                     f"Use this check in a debriefing stage."
                 )
@@ -255,8 +213,6 @@ class SexpChecksMixin:
         2. Pre-destroyed speakers: warn if any ``send-message*`` SEXP uses a
            ship with ``destroyed_before_mission_seconds > 0`` as the sender.
         """
-        parser = SexpParser()
-
         pre_destroyed_ships: Dict[str, int] = {
             ship.name: ship.destroyed_before_mission_seconds
             for ship in self.mission.ships
@@ -270,12 +226,7 @@ class SexpChecksMixin:
             if not event.formula:
                 continue
             event_name = event.name if event.name else f"(unnamed, index {i})"
-            try:
-                roots = parser.parse(event.formula)
-            except SyntaxError:
-                continue
-
-            for root in roots:
+            for root in self.sexp_cache.parse(event.formula).roots:
                 for node in root.walk():
                     if not node.is_list:
                         continue

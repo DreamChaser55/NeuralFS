@@ -8,7 +8,6 @@ from typing import Set, Dict, List
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 DOC_DIR = ROOT_DIR / "Documentation"
 FSO_DOC_DIR = DOC_DIR / "FSO and fs2 format"
-SEXP_DOC_DIR = DOC_DIR / "FSO SEXPs"
 # Output to common/fs_data.py
 OUTPUT_FILE = Path(__file__).resolve().parent.parent.parent / "common" / "fs_data.py"
 
@@ -216,17 +215,6 @@ def parse_subsystems():
                 
     return subsystems
 
-def parse_sexps():
-    path = SEXP_DOC_DIR / "INDEX.md"
-    operators = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        # Format: - `operator-name`
-        match = re.match(r"-\s*`([^`]+)`", line)
-        if match:
-            operators.add(match.group(1))
-    return operators
-
 def parse_voices(doc_dir: Path, provider_folder: str) -> Set[str]:
     """
     Parses voice files from the given provider folder in Documentation directory.
@@ -382,8 +370,6 @@ def generate_file():
     ships = parse_ship_classes()
     docks = parse_dockpoints()
     subs = parse_subsystems()
-    sexps = parse_sexps()
-    sexps.add('goals') # Manually add 'goals' as it is a special top-level container not in INDEX.md
     
     voices_google = parse_voices(DOC_DIR, 'Google TTS')
     voices_elevenlabs = parse_voices(DOC_DIR, 'ElevenLabs TTS')
@@ -398,7 +384,7 @@ def generate_file():
     backgrounds = tokens["suns"] | tokens["planets"] | tokens["nebulae_bitmaps"]
     weapons = tokens["primary_weapons"] | tokens["secondary_weapons"]
     
-    print(f"Found {len(ships)} ships, {len(sexps)} SEXPs, {len(subs)} subsystem entries, "
+    print(f"Found {len(ships)} ships, {len(subs)} subsystem entries, "
           f"{len(voices_google)} Google voices, {len(voices_elevenlabs)} ElevenLabs voices, "
           f"{len(voices_inworld)} Inworld voices, {len(hardpoints)} hardpoint definitions.")
     
@@ -495,11 +481,6 @@ def generate_file():
         f.write("    ship_class for ship_class, subsystems in ALLOWED_SUBSYSTEMS.items()\n")
         f.write('    if any("fighterbay" in name.casefold() for name in subsystems)\n')
         f.write("}\n\n")
-        
-        # SEXPs
-        f.write("# --- 4. SEXP Operators ---\n")
-        f.write("# Exhaustive list of standard FSO/Retail SEXP operators.\n")
-        f.write(f"ALLOWED_SEXP_OPERATORS = {fmt_set(sexps)}\n\n")
         
         # Voices
         f.write("# --- 5. Voices ---\n")
