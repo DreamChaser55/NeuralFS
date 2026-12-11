@@ -14,18 +14,32 @@ from pathlib import Path
 
 import yaml
 
+from common.sexp import SexpParser
 from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
 
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
-from .protocol import EXIT_CODES, assertion_window, cache, evaluate, matches, records, replay_rules, save_json, submit
+from .protocol import (
+    DECISION_FIELDS, EXIT_CODES, assertion_window, cache, evaluate, finite_number,
+    matches, records, replay_rules, save_json, submit, validate_condition, validate_objective,
+)
 
 ASSETS = Path(__file__).parent
 PROFILE_MODS = ["fsport-mediavps-4.7.2", "fsport-3.7.3", "MVPS-4.7.3", "MjnMHs-1.7.3"]
 RETAIL_FILES = {"root_fs2.vp", "smarty_fs2.vp", "sparky_fs2.vp", "stu_fs2.vp"}
-READ_ONLY = {"and", "or", "not", "true", "false", "=", ">", "<", "has-arrived-delay",
-             "has-departed-delay", "is-destroyed-delay", "is-goal-true", "is-goal-false",
-             "is-goal-incomplete", "is-event-true-delay", "is-event-false-delay",
-             "is-event-incomplete", "is-goal-true-delay", "is-goal-false-delay"}
+# Debriefing visibility is evaluated a second time for evidence. Only inspect
+# expressions made entirely of queries and computations with no gameplay effects.
+READ_ONLY = {
+    "and", "or", "not", "true", "false", "=", "!=", ">", "<", ">=", "<=",
+    "+", "-", "*", "min", "max", "abs", "string-equals", "string-less-than", "string-greater-than",
+    "mission-time", "mission-time-msecs", "has-time-elapsed", "has-time-elapsed-msecs",
+    "has-arrived", "has-arrived-delay", "has-departed", "has-departed-delay",
+    "has-docked", "has-docked-delay", "has-undocked", "has-undocked-delay",
+    "is-destroyed", "is-destroyed-delay", "is-goal-incomplete", "is-goal-true-delay", "is-goal-false-delay",
+    "is-event-true", "is-event-false", "is-event-incomplete", "is-event-true-delay", "is-event-false-delay",
+    "is-event-true-msecs-delay", "is-event-false-msecs-delay",
+    "is-previous-goal-true", "is-previous-goal-false", "is-previous-goal-incomplete",
+    "is-previous-event-true", "is-previous-event-false", "is-previous-event-incomplete",
+}
 
 
 def load_yaml(path):
@@ -38,7 +52,7 @@ def load_yaml(path):
 def briefing_markers(mission, allowed):
     """Only mark navigation symbols on a stage whose text FSO actually delivers."""
     chart = {}
-    briefing = mission.get("mission_flow", {}).get("briefing") or {}
+    briefing = (mission.get("mission_flow") or {}).get("briefing") or {}
     for stage in briefing.get("stages") or []:
         text = render_fso_punctuation(flatten_fso_text(stage["text"]))
         labels = []
@@ -52,18 +66,35 @@ def briefing_markers(mission, allowed):
     return chart
 
 
+def safe_stages(mission):
+    debriefing = (mission.get("mission_flow") or {}).get("debriefing") or {}
+    parser = SexpParser()
+    result = []
+    for stage in debriefing.get("stages") or []:
+        condition = stage.get("display_condition")
+        try:
+            root, = parser.parse_field("( true )" if condition is None else condition)
+        except (SyntaxError, RecursionError):
+            result.append(False)
+        else:
+            result.append(all(node.text.casefold() in READ_ONLY for node in root.walk() if node.is_list))
+    return result
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def lua_literal(value):
+    if value is None:
+        return "nil"
     if isinstance(value, str):
         return '"' + "".join(chr(c) if 32 <= c < 127 and c not in (34, 92)
                              else f"\\{c:03}" for c in value.encode("utf-8")) + '"'
     if isinstance(value, dict):
         return "{" + ",".join("[" + lua_literal(k) + "]=" + lua_literal(v)
                               for k, v in value.items()) + "}"
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return "{" + ",".join(map(lua_literal, value)) + "}"
     return json.dumps(value, allow_nan=False)
 
@@ -138,7 +169,7 @@ def convert(source, dest, log, validate_first=False):
 
 def stage_assets(source, data, mission):
     # FSIF fiction references are resolved relative to the source campaign.
-    name = mission.get("mission_flow", {}).get("fiction_viewer")
+    name = (mission.get("mission_flow") or {}).get("fiction_viewer")
     if name:
         filename = Path(name).name
         campaign = source.parent.parent if source.parent.name.lower() == "fsif" else source.parent
@@ -155,6 +186,22 @@ def stage_assets(source, data, mission):
             shutil.copytree(folder, data / "voice", dirs_exist_ok=True)
 
 
+def validate_rules(rules):
+    if not isinstance(rules, list):
+        raise ValueError("Scripted rules must be a list")
+    for index, rule in enumerate(rules, start=1):
+        try:
+            if not isinstance(rule, dict) or not isinstance(rule.get("do"), dict):
+                raise ValueError("Each policy rule requires a cockpit condition and an objective")
+            validate_condition(rule.get("when"))
+            objective = rule["do"]
+            if "action" not in objective or set(objective) - set(DECISION_FIELDS):
+                raise ValueError("Supply an action and supported objective fields")
+            validate_objective(**objective)
+        except ValueError as exc:
+            raise ValueError(f"Rule {index} {exc}") from exc
+
+
 def case_policy(opts, run, src):
     saved_spec = Path(opts.replay) / "scenario.yaml" if opts.replay else None
     spec_file = Path(opts.scenario).resolve() if opts.scenario else (
@@ -166,37 +213,46 @@ def case_policy(opts, run, src):
     if not isinstance(cases, dict) or not isinstance(cases.get(opts.case), dict):
         raise ValueError(f"Unknown playtest case {opts.case!r} in {spec_file}")
     case = cases[opts.case]
-    if not isinstance(case.get("assignment"), str) or not isinstance(case.get("checks"), list):
+    assignment = case.get("assignment")
+    if not isinstance(assignment, str) or not assignment.strip() or not isinstance(case.get("checks"), list):
         raise ValueError("A case needs a pilot assignment and a list of checks")
     sample_seconds = spec.get("sample_seconds", 0.5)
-    if not isinstance(sample_seconds, (int, float)) or not 0.1 <= sample_seconds <= 5:
+    if not finite_number(sample_seconds) or not 0.1 <= sample_seconds <= 5:
         raise ValueError("sample_seconds must be between 0.1 and 5 mission seconds")
+    limit = case.get("mission_timeout", 420)
+    if not finite_number(limit) or limit <= 0:
+        raise ValueError("mission_timeout must be a positive, finite number of mission seconds")
+    markers = spec.get("markers", [])
+    if not isinstance(markers, list) or not all(isinstance(n, str) and n.strip()
+            and n.isprintable() for n in markers):
+        raise ValueError("markers must be a list of non-blank navigation labels")
     watched = spec.get("watch_events", [])
     if not isinstance(watched, list) or not all(isinstance(n, str) and n and len(n) <= 64
             and all(c.isprintable() and c not in ('"', "\\") for c in n) for n in watched):
         raise ValueError("watch_events must contain named mission events")
-    checks = list(case["checks"])
-    if opts.campaign:
-        checks.extend(case.get("campaign_checks", []))
-    if opts.resume_run:
-        checks = [dict(c, after={"kind": "state", "name": "GS_STATE_BRIEFING"})
-                  for c in case.get("campaign_checks", [])]
-    rules = case.get("rules", []) if opts.policy == "scripted" else []
+    campaign_checks = case.get("campaign_checks", []) if opts.campaign else []
+    if not isinstance(campaign_checks, list):
+        raise ValueError("campaign_checks must be a list")
+    checks = campaign_checks if opts.resume_run else [*case["checks"], *campaign_checks]
+    authored_rules = case.get("rules", [])
+    validate_rules(authored_rules)
+    rules = authored_rules if opts.policy == "scripted" else []
     if opts.replay:
         rules = replay_rules(Path(opts.replay) / "decisions")
-    for rule in rules:
-        if not isinstance(rule, dict) or not isinstance(rule.get("when"), dict) or not isinstance(rule.get("do"), dict):
-            raise ValueError("Each policy rule requires a cockpit condition and an objective")
+        validate_rules(rules)
     if not checks:
         raise ValueError("A case needs at least one assertion")
     for check in checks:
-        if (not isinstance(check, dict) or not check.get("name") or not check.get("source")
-            or not isinstance(check.get("after"), dict) or ("expect" in check) == ("forbid" in check)
-            or not isinstance(check.get("expect", check.get("forbid")), dict)
-            or check.get("on_miss", "mission assertion failed") not in ("mission assertion failed", "inconclusive")):
+        if (not isinstance(check, dict) or ("expect" in check) == ("forbid" in check)
+                or not all(isinstance(check.get(k), str) and check[k].strip() for k in ("name", "source"))
+                or check.get("on_miss", "mission assertion failed") not in ("mission assertion failed", "inconclusive")):
             raise ValueError("Each assertion needs a name, source, after, and one expected or forbidden condition")
+        validate_condition(check.get("after"))
+        validate_condition(check.get("expect", check.get("forbid")))
         assertion_window(check)
-    return case, spec.get("markers", []), sample_seconds, watched, rules, checks, spec_file, snapshot
+    if opts.resume_run:
+        checks = [dict(c, after={"kind": "state", "name": "GS_STATE_BRIEFING"}) for c in checks]
+    return case, markers, sample_seconds, watched, rules, checks, spec_file, snapshot
 
 
 def mission_sources(paths, start, opts):
@@ -228,6 +284,7 @@ def setup_run(opts, run, info):
                 "mission_timeout": 1500}
         markers, sample_seconds, watched, checks = None, 0.5, [], []
         rules = replay_rules(Path(opts.replay) / "decisions") if opts.replay else []
+        validate_rules(rules)
     else:
         case, markers, sample_seconds, watched, rules, checks, spec_file, snapshot = case_policy(opts, run, src)
         info.update(scenario=str(spec_file), scenario_sha256=digest(snapshot))
@@ -279,11 +336,7 @@ def setup_run(opts, run, info):
         key = path.stem.lower()
         player_ship[key] = parsed["player_setup"]["start_ship"]
         charts[key] = briefing_markers(parsed, markers)
-        debriefing = parsed["mission_flow"].get("debriefing") or {}
-        stage_defs = debriefing.get("stages") or []
-        stages[key] = [bool(ops) and all(op in READ_ONLY for op in ops) for ops in
-                       (re.findall(r"\(\s*([^\s()]+)", str(s.get("display_condition", "( true )")))
-                        for s in stage_defs)]
+        stages[key] = safe_stages(parsed)
         stage_assets(path, data, parsed)
         info["files"][path.name] = {"path": str(path), "source": str(authored),
                                     "sha256": digest(authored), "generated": digest(dest)}

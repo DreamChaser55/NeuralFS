@@ -18,7 +18,7 @@ except ModuleNotFoundError:  # Python 3.9 and 3.10
 from neuralfs_playtest.__main__ import main
 from neuralfs_playtest import protocol, tools
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
-from neuralfs_playtest.runner import briefing_markers, digest, setup_run, stage_assets
+from neuralfs_playtest.runner import briefing_markers, digest, lua_literal, safe_stages, setup_run, stage_assets
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -412,6 +412,62 @@ cases:
     result = json.loads((out / "result.json").read_text(encoding="utf-8"))
     assert "Assertion 'No premature warp' needs a finite, non-negative number" in result["reason"]
     assert not (out / "process.log").exists()
+
+
+@pytest.mark.parametrize(("path", "value", "error"), [
+    (("sample_seconds",), True, "sample_seconds"),
+    (("sample_seconds",), float("nan"), "sample_seconds"),
+    (("case", "mission_timeout"), 0, "mission_timeout"),
+    (("case", "mission_timeout"), float("inf"), "mission_timeout"),
+    (("markers",), "Nav One", "markers"),
+    (("markers",), ["\n"], "markers"),
+    (("case", "rules"), {}, "rules must be a list"),
+    (("rule", "when"), {"time__gte": "soon"}, "requires a finite number"),
+    (("rule", "do"), {"action": "invent"}, "Invalid objective"),
+    (("rule", "do"), {"action": "hold", "duration": True}, "Invalid objective or duration"),
+    (("rule", "do"), {"action": "hold", "stop": ""}, "Specify a stop condition"),
+    (("rule", "do"), {"action": "hold", "observation": 5}, "supported objective fields"),
+    (("rule", "do"), {"action": "order", "menu": "wings", "order": "Cover me"}, "Supply the recipient"),
+])
+def test_scenario_rejects_invalid_policy_before_launch(tmp_path, monkeypatch, path, value, error):
+    rule = {"when": {"kind": "cockpit"}, "do": {"action": "hold"}}
+    case = {"assignment": "Hold position.", "rules": [rule],
+            "checks": [{"name": "Reach debriefing", "source": "trace",
+                        "after": {"kind": "debrief"}, "expect": {"kind": "finished"}}]}
+    spec = {"cases": {"preflight": case}}
+    containers = {"case": case, "rule": rule}
+    container = spec if len(path) == 1 else containers[path[0]]
+    container[path[-1]] = value
+    scenario = tmp_path / "preflight.playtest.yaml"
+    scenario.write_text(yaml.safe_dump(spec), encoding="utf-8")
+    monkeypatch.setattr("neuralfs_playtest.runner.profile_paths", lambda _: (None, tmp_path, []))
+    launch = Mock()
+    monkeypatch.setattr("neuralfs_playtest.runner.supervise", launch)
+    out = tmp_path / "run"
+    assert main(["run", str(MISSION), "--case", "preflight", "--scenario", str(scenario), "--output", str(out)]) == 2
+    assert error in json.loads((out / "result.json").read_text(encoding="utf-8"))["reason"]
+    launch.assert_not_called()
+
+
+def test_lua_literal_uses_lua_null_and_sequence_syntax():
+    assert lua_literal((True, None, [2, False])) == "{true,nil,{2,false}}"
+
+
+def test_safe_stages_ignore_operators_in_strings_and_reject_effectful_calls():
+    stages = [{"display_condition": condition} for condition in [
+        None, '( and ( >= ( mission-time ) 5 ) ( string-equals "Contact (south)" "Contact (south)" ) )',
+        '( perform-actions ( true ) ( modify-variable "Result" 1 ) )',
+        '( or ( true ) ( send-message "#Command" "High" "Stand by" ) )',
+        '( true ) ( true )',
+    ]]
+    assert safe_stages({"mission_flow": {"debriefing": {"stages": stages}}}) == [True, True, False, False, False]
+
+
+def test_runner_treats_null_mission_flow_as_empty_for_evidence(tmp_path):
+    mission = {"mission_flow": None}
+    assert briefing_markers(mission, None) == {}
+    assert safe_stages(mission) == []
+    stage_assets(tmp_path / "nullable.fsif", tmp_path / "data", mission)
 
 
 def test_only_navigation_icons_on_delivered_stages_qualify_as_markers():

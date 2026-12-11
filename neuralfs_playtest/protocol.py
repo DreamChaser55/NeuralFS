@@ -46,7 +46,7 @@ def records(path, offset=0):
                 row = json.loads(line)
             except (ValueError, RecursionError):
                 continue
-            if not isinstance(row, dict) or not isinstance(row.get("kind"), str) or not _finite_number(row.get("time")):
+            if not isinstance(row, dict) or not isinstance(row.get("kind"), str) or not finite_number(row.get("time")):
                 continue
             if cockpit and (type(row.get("id")) is not int or row["id"] <= 0):
                 continue
@@ -54,8 +54,23 @@ def records(path, offset=0):
     return result, offset
 
 
-def _finite_number(value):
+def finite_number(value):
     return type(value) in (int, float) and -float_info.max <= value <= float_info.max
+
+
+def validate_condition(condition):
+    if not isinstance(condition, dict):
+        raise ValueError("A condition must be a mapping of evidence fields")
+    for key, wanted in condition.items():
+        if not isinstance(key, str):
+            raise ValueError("Condition field names must be text")
+        field, sep, operator = key.partition("__")
+        if not all(field.split(".")) or (sep and operator not in ("contains", "gte", "lte")):
+            raise ValueError(f"Invalid condition field {key!r}")
+        if operator == "contains" and not isinstance(wanted, str):
+            raise ValueError(f"Condition {key!r} requires text")
+        if operator in ("gte", "lte") and not finite_number(wanted):
+            raise ValueError(f"Condition {key!r} requires a finite number")
 
 
 def matches(record, condition):
@@ -71,7 +86,7 @@ def matches(record, condition):
             if not isinstance(actual, str) or not isinstance(wanted, str) or wanted.casefold() not in actual.casefold():
                 return False
         elif operator in ("gte", "lte"):
-            if not _finite_number(actual) or not _finite_number(wanted):
+            if not finite_number(actual) or not finite_number(wanted):
                 return False
             if (operator == "gte" and actual < wanted) or (operator == "lte" and actual > wanted):
                 return False
@@ -168,14 +183,9 @@ def validate_options(action, target, recipient, order, options):
         raise ValueError("Select a bomb or asteroid threat")
 
 
-def submit(run, observation, action, target="", recipient="", order="", duration=60,
-           stop="objective reached", until_radio="", trigger=None, **options):
-    if type(observation) is not int or observation <= 0:
-        raise ValueError("observation must be a positive integer")
-    assignment = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
-    if trigger is None and assignment.get("policy", "live") != "live":
-        raise ValueError("This flight is running a recorded or scripted policy")
-    if not isinstance(action, str) or action not in ACTIONS or not _finite_number(duration) or not 1 <= duration <= 600:
+def validate_objective(action, target="", recipient="", order="", duration=60,
+                       stop="objective reached", until_radio="", **options):
+    if not isinstance(action, str) or action not in ACTIONS or not finite_number(duration) or not 1 <= duration <= 600:
         raise ValueError("Invalid objective or duration (1–600 mission seconds)")
     for value in (target, recipient, order, stop, until_radio, options.get("weapon", "")):
         if not isinstance(value, str) or len(value) > 250 or any(ord(c) < 32 for c in value):
@@ -183,6 +193,16 @@ def submit(run, observation, action, target="", recipient="", order="", duration
     if not stop.strip():
         raise ValueError("Specify a stop condition")
     validate_options(action, target, recipient, order, options)
+
+
+def submit(run, observation, action, target="", recipient="", order="", duration=60,
+           stop="objective reached", until_radio="", trigger=None, **options):
+    if type(observation) is not int or observation <= 0:
+        raise ValueError("observation must be a positive integer")
+    assignment = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
+    if trigger is None and assignment.get("policy", "live") != "live":
+        raise ValueError("This flight is running a recorded or scripted policy")
+    validate_objective(action, target, recipient, order, duration, stop, until_radio, **options)
     modern = assignment.get("wire_version") == 2
     if not modern and (action not in LEGACY_ACTIONS or options):
         raise ValueError("This run predates the new cockpit controls")
@@ -269,7 +289,7 @@ def replay_rules(directory):
 
 def assertion_window(check):
     window = check.get("within")
-    if window is not None and (not _finite_number(window) or window < 0):
+    if window is not None and (not finite_number(window) or window < 0):
         raise ValueError(f"Assertion {check['name']!r} needs a finite, non-negative number of seconds for 'within'")
     return window
 
