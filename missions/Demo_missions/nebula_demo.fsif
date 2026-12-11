@@ -49,7 +49,7 @@ entities:
   ships:
     - name: "Nav Buoy"
       class: "Terran NavBuoy"
-      team: "Hostile"
+      team: "Friendly"
       position: [0.0, 100.0, 1500.0]
 
     - name: "SC Dakini"
@@ -115,7 +115,7 @@ mission_flow:
         voice_style_instructions: "Military briefing, directive"
         icons:
           - { icon_type: "Player Fighter Wing", team: "Friendly", display_class: "GTF Ulysses", map_position: [0, 0], label: "Alpha" }
-          - { icon_type: "Waypoint", team: "Hostile", map_position: [0, 1500], label: "Nav Buoy" }
+          - { icon_type: "Waypoint", team: "Friendly", map_position: [0, 1500], label: "Nav Buoy" }
       - text: "$R{ Visibility is low. $} Keep your eyes open for $R ambushes."
         voice_name: "Achernar"
         voice_style_instructions: "Cautionary, serious"
@@ -125,15 +125,26 @@ mission_flow:
   debriefing:
     stages:
       - display_condition: |
-          ( is-destroyed-delay 0 "SC Dakini" )
+          ( is-event-true-delay "CainDestroyed" 0 )
         text: "$W{ Excellent work, $}$rank $callsign. The $h{ Shivan cruiser $} has been $G neutralized."
         voice_name: "Achernar"
         voice_style_instructions: "Commendatory, relieved"
       - display_condition: |
-          ( not ( is-destroyed-delay 0 "SC Dakini" ) )
-        text: "The $h{ Shivan cruiser $} $R escaped. $e{ We will have to deal with it later.$}"
+          ( and
+            ( is-event-true-delay "AmbushWarning" 0 )
+            ( is-event-false-delay "CainDestroyed" 0 )
+          )
+        text: "You reported the ambush, but the $h{ SC Dakini $} is still operational. $e{ We'll warn the next patrol.$}"
         voice_name: "Achernar"
         voice_style_instructions: "Disappointed, serious"
+      - display_condition: |
+          ( and
+            ( is-event-false-delay "AmbushWarning" 0 )
+            ( is-event-false-delay "CainDestroyed" 0 )
+          )
+        text: "You returned before investigating the signal at the $y{ Nav Buoy$}. $R{ Command is sending another patrol.$}"
+        voice_name: "Achernar"
+        voice_style_instructions: "Firm, disappointed"
 
   events:
     - name: "MissionStart"
