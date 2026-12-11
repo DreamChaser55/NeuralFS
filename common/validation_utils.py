@@ -6,35 +6,26 @@ from pydantic import AfterValidator
 MAX_FSO_FILENAME_LENGTH = 30
 
 def find_non_ascii_characters(value: Union[str, bytes]) -> Optional[str]:
-    """
-    Checks a string or byte array for non-ASCII characters (> 127).
-    Returns a formatted string describing the offenders if any are found, or None if the value is purely ASCII.
-    """
-    if isinstance(value, str) and value.isascii():
+    """Report up to five non-ASCII values and count any remaining ones."""
+    if value.isascii():
         return None
-        
-    offenders: List[str] = []
-    
-    if isinstance(value, bytes):
-        for index, byte_val in enumerate(value):
-            if byte_val > 127:
-                offenders.append(f"0x{byte_val:02X} (byte offset {index})")
-    else:
-        # value is narrowed to str here, but cast to satisfy type checkers
-        for index, ch in enumerate(str(value)):
-            if ord(ch) > 127:
-                offenders.append(f"{repr(ch)} (U+{ord(ch):04X}, index {index})")
-                
-    if not offenders:
-        return None
-        
-    if isinstance(value, bytes):
-        return ", ".join(offenders)
-    details = ", ".join(offenders[:5])
-    if len(offenders) > 5:
-        details += f", ... (+{len(offenders) - 5} more)"
-        
-    return details
+
+    sample: List[str] = []
+    count = 0
+    for index, item in enumerate(value):
+        byte = isinstance(item, int)
+        code = item if byte else ord(item)
+        if code < 128:
+            continue
+        count += 1
+        if len(sample) < 5:
+            if byte:
+                sample.append(f"0x{code:02X} (byte offset {index})")
+            else:
+                sample.append(f"{item!r} (U+{code:04X}, index {index})")
+    if count > len(sample):
+        sample.append(f"... (+{count - len(sample)} more)")
+    return ", ".join(sample)
 
 def _ascii_check(v: str) -> str:
     """AfterValidator: raises ValueError if *v* contains any non-ASCII character."""
@@ -50,8 +41,11 @@ AsciiStr = Annotated[str, AfterValidator(_ascii_check)]
 
 def validate_fso_text(value: str) -> str:
     """Allow layout whitespace while rejecting control characters in FSO text."""
-    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", value):
-        raise ValueError("must not contain ASCII control characters other than tabs and line breaks")
+    control = re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", value)
+    if control:
+        raise ValueError(
+            f"contains an unsupported ASCII control character (0x{ord(control[0]):02X}, offset {control.start()})"
+        )
     return value
 
 

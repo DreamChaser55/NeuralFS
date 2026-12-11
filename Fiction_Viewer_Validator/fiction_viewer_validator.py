@@ -15,19 +15,11 @@ if str(root_dir) not in sys.path:
 
 from common.text_styling_utils import validate_span_style_tags
 from common.utils import sanitize_path
+from common.validation_utils import MAX_FSO_FILENAME_LENGTH, find_non_ascii_characters, validate_fso_text
 
 
 class FictionViewerValidator:
-    """
-    Validates a single fiction viewer text file for FSO compatibility.
-
-    Checks performed:
-    1. Non-ASCII characters (error) — FSO does not support non-ASCII reliably.
-    2. "fiction viewer" string (warning) — internal feature name, should not
-       appear in player-facing text.
-    3. Span-style color tag closure (warning) — unclosed $c{ ... $} spans
-       will produce incorrect colors in-game.
-    """
+    """Check a story's filename, ASCII text, and display markup."""
 
     def __init__(self, file_path: Path):
         self.file_path = file_path
@@ -48,6 +40,13 @@ class FictionViewerValidator:
         the file passes (no errors), False otherwise.
         Warnings do not cause a failure (exit code stays 0 if no errors).
         """
+        self.errors.clear()
+        self.warnings.clear()
+        if len(self.file_path.name) > MAX_FSO_FILENAME_LENGTH:
+            self.log_error(
+                f"Fiction filename '{self.file_path.name}' exceeds {MAX_FSO_FILENAME_LENGTH} characters "
+                "(including the .txt extension)."
+            )
         try:
             # Read raw bytes so _check_non_ascii can report the actual byte
             # values and byte offsets. Using read_text with errors='replace'
@@ -61,12 +60,16 @@ class FictionViewerValidator:
 
         self._check_non_ascii(raw)
 
-        # Decode for the remaining text-based checks.
-        # errors='replace' is acceptable here because non-ASCII bytes have
-        # already been caught and reported by _check_non_ascii above.
-        text = raw.decode('utf-8', errors='replace')
-        self._check_fiction_viewer_string(text)
-        self._validate_span_tags(text)
+        # ASCII decoding preserves byte offsets even when a byte is replaced.
+        text = raw.decode('ascii', errors='replace')
+        try:
+            validate_fso_text(text)
+        except ValueError as exc:
+            self.log_error(f"Fiction text {exc}.")
+
+        if not self.errors:
+            self._check_fiction_viewer_string(text)
+            self._validate_span_tags(text)
 
         self._print_results()
         return len(self.errors) == 0
@@ -84,7 +87,6 @@ class FictionViewerValidator:
         FSO only supports the 7-bit ASCII range reliably; non-ASCII bytes will
         appear garbled or cause parsing issues in the engine.
         """
-        from common.validation_utils import find_non_ascii_characters
         offenders_details = find_non_ascii_characters(data)
         
         if offenders_details:
@@ -180,8 +182,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=(
             "Validate fiction viewer text files for FSO compatibility. "
-            "Checks for non-ASCII characters, accidental internal feature names, "
-            "and unclosed span-style color tags."
+            "Checks filename length, ASCII text, internal feature names, and span-style color tags."
         )
     )
     parser.add_argument(

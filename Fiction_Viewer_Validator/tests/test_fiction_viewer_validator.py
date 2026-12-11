@@ -16,7 +16,7 @@ from Fiction_Viewer_Validator.fiction_viewer_validator import FictionViewerValid
 from Fiction_Viewer_Validator import fiction_viewer_validator
 
 
-def test_cli_checks_extension_and_reports_all_byte_offsets(tmp_path, monkeypatch, capsys):
+def test_cli_checks_extension_and_limits_non_ascii_byte_reports(tmp_path, monkeypatch, capsys):
     import pytest
 
     wrong = tmp_path / "story.md"
@@ -34,8 +34,29 @@ def test_cli_checks_extension_and_reports_all_byte_offsets(tmp_path, monkeypatch
         fiction_viewer_validator.main()
     assert failure.value.code == 1
     output = capsys.readouterr().out
-    for offset in range(1, 14, 2):
+    for offset in range(1, 10, 2):
         assert f"(byte offset {offset})" in output
+    assert "(byte offset 11)" not in output
+    assert "(+2 more)" in output
+
+
+def test_fiction_accepts_layout_spaces_and_rejects_control_bytes(tmp_path, capsys):
+    story = tmp_path / "story.txt"
+    validator = FictionViewerValidator(story)
+    for character in (b"\x00", b"\x1b", b"\x7f"):
+        story.write_bytes(b"Title\r\n" + character + b"\tText")
+        assert not validator.validate()
+        assert f"0x{character[0]:02X}, offset 7" in capsys.readouterr().out
+    story.write_bytes(b"Title\r\n\tText\n")
+    assert validator.validate()
+
+
+def test_fiction_filename_limit_includes_extension(tmp_path, capsys):
+    for size, valid in ((30, True), (31, False)):
+        story = tmp_path / ("a" * (size - 4) + ".txt")
+        story.write_text("Title\nStory\n", encoding="ascii")
+        assert FictionViewerValidator(story).validate() is valid
+        assert ("exceeds 30 characters" in capsys.readouterr().out) is not valid
 
 
 class TestNonAsciiDetection(unittest.TestCase):
