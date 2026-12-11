@@ -162,7 +162,7 @@ class ShipWingChecksMixin:
             # 3. Flags
             all_flags = ship.flags
             for f in all_flags:
-                if f not in fs_flags_constants.SHIP_FLAGS_BUCKET:
+                if fs_flags_constants.SHIP_FLAG_ALIASES.get(f, f) not in fs_flags_constants.SHIP_FLAGS_BUCKET:
                     self.log_error(f"Ship '{ship.name}' has unknown flag '{f}'")
 
             # escort_list_priority requires the 'escort' flag

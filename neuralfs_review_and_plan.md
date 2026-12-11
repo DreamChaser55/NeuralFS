@@ -31,13 +31,6 @@ flowchart LR
 ### 1. Critical & High-Severity Bugs
 
 #### A. Engine-Breaking `.fs2` / `.fc2` Output & Flag Fidelity
-3. **Ship, wing, and mission flag tables drift from FSO `missionparse.cpp`**
-   - **Location:** [fs_flags_constants.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs_flags_constants.py#L6-L172)
-   - **Root cause:** Diffing against `Parse_object_flags[]`, `Parse_wing_flags[]`, and `Parse_mission_flags[]` in `missionparse.cpp` reveals:
-     - **10 misspelled ship flags** silently dropped by FSO with debug warnings (e.g., `beam-protected` → `beam-protect-ship`, `flak-protected` → `flak-protect-ship`, `laser-protected` → `laser-protect-ship`, `missile-protected` → `missile-protect-ship`, `dont-collide-invis` → `don't-collide-invisible`, `dont-change-position` → `don't-change-position`, `dont-change-orientation` → `don't-change-orientation`, `hide-mission-log` → `hide-in-mission-log`, `attackable-if-no-collide` → `ai-attackable-if-no-collide`, `lock-all-turrets-initially` → `lock-all-turrets`).
-     - **33 non-parseable/internal-only ship flags** not accepted in `.fs2` `+Flags`/`+Flags2`.
-     - **2 invalid wing flags** (`departure-ordered`, `waypoints-no-formation`) and 3 missing valid wing flags (`nav-carry-status`, `same-arrival-warp-when-docked`, `same-departure-warp-when-docked`).
-     - **Mission flag bit 28** labeled `unused_6` instead of `fullneb_background_bitmaps`, and `unused_1`..`unused_6` accepted as valid flags.
 4. **Case-sensitivity split silently drops `fullneb` and `subspace` mission flags**
    - **Location:** [mission_loader.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/mission_loader.py#L247), [environment.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/environment.py#L33-L34), [fs_flags_constants.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs_flags_constants.py#L165-L172), [fcif_to_fc2.py](file:///d:/Programming/Github_repos/NeuralFS/FCIF_to_FC2_Converter/fcif_to_fc2.py#L699)
    - **Root cause:** `mission_loader.py` checks `fullneb` case-insensitively before auto-injecting it, while `resolve_mission_flag()` and `FS2Writer` are strictly case-sensitive. Authoring `flags: ["FullNeb"]` with `nebula.enabled: true` prevents auto-injection and emits `+Flags: 0`, silently disabling full nebula in-game.
@@ -133,7 +126,7 @@ flowchart LR
 
 ### 1. Architecture & Maintainability
 - **Single-pass parsed SEXP AST cache:** Today, every mission SEXP is parsed **6+ separate times** across `sexp_checks.py`, `spatial.py` (regex), and `advanced_sexp_validator.py`. Parsing once into a shared AST (preserving `is_quoted`) eliminates duplicate parsing, removes regex fragility in `spatial.py`, and lets `Validator` and `Advanced_SEXP_Validator` share one operator DB (`SEXP_DEFINITIONS`) and one player-terminal check.
-- **Unified ship-class metadata table in `common/fs_data.py`:** Replace fragmented hardcoded sets (`NON_COMBAT_SHIP_CLASSES`, `SENTRY_GUN_CLASSES`, `_SMALL_UTILITY_CLASSES`, `_TRANSPORT_CLASSES`, `_CARGO_CONTAINER_CLASSES`, `_get_ship_radius` prefixes) with one table generated directly from `ship_tables.txt` (role, playable flag, bounding box, hardpoints, sbank capacities). Also add a regression test verifying `fs_flags_constants.py` directly against `missionparse.cpp`.
+- **Unified ship-class metadata table in `common/fs_data.py`:** Replace fragmented hardcoded sets (`NON_COMBAT_SHIP_CLASSES`, `SENTRY_GUN_CLASSES`, `_SMALL_UTILITY_CLASSES`, `_TRANSPORT_CLASSES`, `_CARGO_CONTAINER_CLASSES`, `_get_ship_radius` prefixes) with one table generated directly from `ship_tables.txt` (role, playable flag, bounding box, hardpoints, sbank capacities).
 - **Unify atomic file writing & TTS provider base:** Merge `common/utils.py:atomic_text_output` and `neuralfs_playtest/protocol.py:atomic_write` into one helper (Windows `PermissionError` retry, POSIX `umask`-respecting permissions, `parent.mkdir`), and hoist shared TTS logic (key stripping/lookup, atomic WAV writes, retry/backoff, provider registry) into `BaseTTSProvider`.
 - **Simplify `data_models.py` dual-model drift:** Consolidate `*Input` vs runtime null/alias normalization so YAML `null`, vector length, and bounds invariants live in one place.
 
@@ -161,9 +154,7 @@ flowchart LR
    - Include `additional_ship_choices` in `write_player_setup()` weapon pool calculation and prevent `0`-count entries for explicitly authored `additional_weapons`.
    - Fix `_sanitize_xstr_text` (remove broken `\\`/`\"` escaping; preserve coordination with `runner.py:42` for briefing line flattening) and sanitize single-line FS2 fields against newlines.
    - Reset `self.file = None` in `finally:`.
-2. **Align [fs_flags_constants.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs_flags_constants.py) with `missionparse.cpp`:**
-   - Correct the 10 misspelled ship flags, remove the 33 non-parseable internal ship flags and 2 invalid wing flags, add missing valid wing flags, map mission flag bit 28 to `fullneb_background_bitmaps`, exclude `unused_*` from `MISSION_FLAG_BITS`, and add a unit test validating flag tables against `missionparse.cpp`.
-   - Standardize mission-flag resolution (`fullneb`, `subspace`, `red_alert`) across `mission_loader.py`, `environment.py`, `misc.py`, and `fcif_to_fc2.py` via `resolve_mission_flag()`.
+2. **Standardize mission flag handling:** Resolve mission-flag resolution (`fullneb`, `subspace`, `red_alert`) across `mission_loader.py`, `environment.py`, `misc.py`, and `fcif_to_fc2.py` via `resolve_mission_flag()`.
 3. **Schema, Loader & CLI hardening (`data_models.py`, `mission_loader.py`, `fsif_to_fs2.py`, `validate_sexp_scalar_styles.py`, `common/utils.py`):**
    - Strip explicit `None` on optional defaulted scalars in `_omit_null_collections()` and guard `mission_loader.py` (`member_spacing`, `object_type`, `behavior`, `display_class`, `Alpha 1` `'cargo-known'`, reinforcement names, symmetric subsystem validation).
    - Validate 3D `[x, y, z]` waypoint coordinates, `secondary_ammo_counts` (`0..100` & bank count), `AsteroidField` bounds/speed, `Wing` wave delays/threshold, and reject `bool` in numeric vectors/angles/orientations; fix `populate_by_name` mismatch and `BriefingIcon.map_position: []`.

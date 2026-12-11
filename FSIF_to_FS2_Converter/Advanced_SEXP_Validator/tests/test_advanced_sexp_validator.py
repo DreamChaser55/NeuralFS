@@ -82,6 +82,12 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         errors = self.validate_string('(alter-ship-flag "invalid-flag" (true) (true) "Alpha 1")', SexpReturnType.NULL)
         self.assertTrue(any("Invalid Ship Flag" in e for e in errors))
 
+    def test_runtime_flags_are_available_to_sexps(self):
+        ship = '(alter-ship-flag "glowmaps-disabled" (true) (true) "Alpha 1")'
+        wing = '(alter-wing-flag "waypoints-no-formation" (true) "Alpha")'
+        self.assertEqual(self.validate_string(ship), [])
+        self.assertEqual(self.validate_string(wing), [])
+
     def test_valid_music(self):
         errors = self.validate_string('(change-soundtrack "1: Genesis")', SexpReturnType.NULL)
         self.assertEqual(errors, [])

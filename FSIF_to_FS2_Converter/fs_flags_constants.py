@@ -32,12 +32,14 @@ MISSION_FLAGS_ORDER = [
     "override_hashcommand",
     "toggle_start_chase_view",
     "neb2_fog_color_override",
-    "unused_6",
+    "fullneb_background_bitmaps",
     "preload_subspace",
 ]
 
 # Precompute bit values
-MISSION_FLAG_BITS = {name: (1 << idx) for idx, name in enumerate(MISSION_FLAGS_ORDER)}
+MISSION_FLAG_BITS = {
+    name: 1 << idx for idx, name in enumerate(MISSION_FLAGS_ORDER) if not name.startswith("unused_")
+}
 
 # Ship/Object flags mapping
 # Maps flag name to the FS2 section ("flags" or "flags2")
@@ -61,21 +63,16 @@ SHIP_FLAGS_BUCKET = {
     "special-warp": "flags",
     "stealth": "flags",
     "friendly-stealth-invisible": "flags",
+    "locked": "flags",
     "player-start": "flags",
-    # +Flags (primary object flags - Extended)
     "no-arrival-warp": "flags",
     "no-departure-warp": "flags",
-    "beam-protected": "flags",
-    "flak-protected": "flags",
-    "laser-protected": "flags",
-    "missile-protected": "flags",
+    "beam-protect-ship": "flags",
+    "flak-protect-ship": "flags",
+    "laser-protect-ship": "flags",
+    "missile-protect-ship": "flags",
     "vaporize": "flags",
-    "dont-collide-invis": "flags",
-    "use-unique-orders": "flags",
-    "dock-leader": "flags",
-    "cannot-arrive": "flags",
-    "warp-broken": "flags",
-    "warp-never": "flags",
+    "don't-collide-invisible": "flags",
     "nav-carry-status": "flags",
     "affected-by-gravity": "flags",
     "targetable-as-bomb": "flags",
@@ -84,26 +81,21 @@ SHIP_FLAGS_BUCKET = {
     "always-death-scream": "flags",
     "nav-needslink": "flags",
     "set-class-dynamically": "flags",
-    "lock-all-turrets-initially": "flags",
     "force-shields-on": "flags",
     "immobile": "flags",
-    "dont-change-position": "flags",
-    "dont-change-orientation": "flags",
+    "don't-change-position": "flags",
+    "don't-change-orientation": "flags",
     "no-ets": "flags",
-    "red-alert-deleted": "flags",
-    "already-handled": "flags",
     "no-disabled-self-destruct": "flags",
-    "has-display-name": "flags",
-    "hide-mission-log": "flags",
+    "hide-in-mission-log": "flags",
     "same-arrival-warp-when-docked": "flags",
     "same-departure-warp-when-docked": "flags",
-    "attackable-if-no-collide": "flags",
+    "ai-attackable-if-no-collide": "flags",
     "fail-sound-locked-primary": "flags",
     "fail-sound-locked-secondary": "flags",
     "aspect-immune": "flags",
     "cannot-perform-scan": "flags",
     "no-targeting-limits": "flags",
-    "from-player-wing": "flags",
 
     # +Flags2 (secondary object flags)
     "primitive-sensors": "flags2",
@@ -119,31 +111,6 @@ SHIP_FLAGS_BUCKET = {
     "ship-locked": "flags2",
     "afterburners-locked": "flags2",
     "lock-all-turrets": "flags2",
-    # +Flags2 (secondary object flags - Extended)
-    "primary-linked": "flags2",
-    "secondary-dual-fire": "flags2",
-    "navpoint-carry": "flags2",
-    "glowmaps-disabled": "flags2",
-    "no-secondary-lockon": "flags2",
-    "subsystem-movement-locked": "flags2",
-    "draw-as-wireframe": "flags2",
-    "render-without-diffuse": "flags2",
-    "render-without-glowmap": "flags2",
-    "render-without-specmap": "flags2",
-    "render-without-normalmap": "flags2",
-    "render-without-heightmap": "flags2",
-    "render-without-ambientmap": "flags2",
-    "render-without-miscmap": "flags2",
-    "render-without-reflectmap": "flags2",
-    "render-full-detail": "flags2",
-    "render-without-light": "flags2",
-    "render-without-weapons": "flags2",
-    "render-with-alpha-mult": "flags2",
-    "no-passive-lightning": "flags2",
-    "maneuver-despite-engines": "flags2",
-    "force-primary-unlinking": "flags2",
-    "no-scanned-cargo": "flags2",
-    "no-insignias": "flags2",
 }
 
 # Wing flags mapping
@@ -157,10 +124,53 @@ WING_FLAGS_BUCKET = {
     "no-arrival-warp": "flags",
     "no-departure-warp": "flags",
     "no-dynamic": "flags",
-    "departure-ordered": "flags",
     "no-first-wave-message": "flags",
-    "waypoints-no-formation": "flags",
+    "nav-carry-status": "flags",
+    "same-arrival-warp-when-docked": "flags",
+    "same-departure-warp-when-docked": "flags",
 }
+
+# Legacy FSIF spellings accepted for authored ship flags. Always emit canonical tokens.
+SHIP_FLAG_ALIASES = {
+    "beam-protected": "beam-protect-ship",
+    "flak-protected": "flak-protect-ship",
+    "laser-protected": "laser-protect-ship",
+    "missile-protected": "missile-protect-ship",
+    "dont-collide-invis": "don't-collide-invisible",
+    "dont-change-position": "don't-change-position",
+    "dont-change-orientation": "don't-change-orientation",
+    "hide-mission-log": "hide-in-mission-log",
+    "attackable-if-no-collide": "ai-attackable-if-no-collide",
+    "lock-all-turrets-initially": "lock-all-turrets",
+}
+
+# OPF_SHIP_FLAG also reads Object_flag_names, Ship_flag_names and Ai_flag_names
+# in FSO's object.cpp, ship.cpp and aicode.cpp. OPF_WING_FLAG reads Wing_flag_names.
+SEXP_SHIP_FLAGS = SHIP_FLAGS_BUCKET.keys() | {
+    "break-warp",
+    "collides",
+    "emp-doesn't-scramble-messages",
+    "free-afterburner-use",
+    "glowmaps-disabled",
+    "maneuver-despite-engines",
+    "never-warp",
+    "no-scanned-cargo",
+    "no-secondary-lock-on",
+    "no-ship-passive-lightning",
+    "no-thrusters",
+    "waypoints-no-formation",
+}
+SEXP_WING_FLAGS = {
+    "no-arrival-music",
+    "no-arrival-message",
+    "no-first-wave-message",
+    "no-arrival-warp",
+    "no-departure-warp",
+    "same-arrival-warp-when-docked",
+    "same-departure-warp-when-docked",
+    "waypoints-no-formation",
+}
+
 
 def resolve_mission_flag(name: str):
     """Resolve a mission flag token to its canonical form."""

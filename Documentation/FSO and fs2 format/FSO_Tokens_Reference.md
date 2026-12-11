@@ -120,6 +120,7 @@ This section lists a subset of canonical flags generally useful for mission auth
 *   `all_attack` — All teams at war
 *   `toggle_showing_goals` — Show mission goals for training missions, hide otherwise
 *   `end_to_mainhall` — Return to the mainhall after debriefing
+*   `fullneb_background_bitmaps` — Show background bitmaps in a full nebula
 *   `preload_subspace` — Preload the subspace tunnel for both the sexp and specs checkbox (for scripts)
 
 ### Ship flags (`entities.ships[*].flags`)
@@ -130,6 +131,7 @@ This section lists a subset of canonical flags generally useful for mission auth
 *   `reinforcement` — (Deprecated; use `reinforcement_ships` list instead)
 *   `no-shields` — Disables shields for this ship. Only valid on fighters and bombers, as these are the only ship types that can carry a shield mesh in FSO.
 *   `escort` — Ship shown in the HUD escort overview table
+*   `locked` — Keep the ship in its slot on the Ship Loadout screen
 *   `no-arrival-music` — Don't play arrival music when ship arrives
 *   `invulnerable` — Ship cannot be damaged
 *   `hidden-from-sensors` — Ship doesn't show up on sensors, blinks in/out on radar
@@ -143,28 +145,24 @@ This section lists a subset of canonical flags generally useful for mission auth
 *   `friendly-stealth-invisible` — When stealth, don't appear on radar even if friendly
 *   `no-arrival-warp` — No arrival warp effect
 *   `no-departure-warp` — No departure warp effect
-*   `beam-protected` — Protected against beams
-*   `flak-protected` — Protected against flaks
-*   `laser-protected` — Protected against lasers (primaries)
-*   `missile-protected` — Protected against missiles (secondaries)
+*   `beam-protect-ship` — Protected against beams
+*   `flak-protect-ship` — Protected against flaks
+*   `laser-protect-ship` — Protected against lasers (primaries)
+*   `missile-protect-ship` — Protected against missiles (secondaries)
 *   `vaporize` — Ship is vaporized when destroyed - alternative, quick death sequence
-*   `dont-collide-invis` — Does not collide with invisible ships
-*   `cannot-arrive` — Used to indicate that this ship's arrival cue will never be true
-*   `warp-broken` — Warp engine should be broken for this ship
-*   `warp-never` — Warp drive is destroyed
+*   `don't-collide-invisible` — Does not collide with invisible ships
 *   `targetable-as-bomb` — Targetable as bomb
 *   `no-builtin-messages` — Ship should not send built-in messages
 *   `no-death-scream` — Ship has no death scream
 *   `always-death-scream` — Ship always screams on death
-*   `lock-all-turrets-initially` — Lock all turrets on this ship at mission start or on arrival
+*   `lock-all-turrets` — Lock all turrets on this ship at mission start or on arrival
 *   `force-shields-on` — Force shields on
-*   `dont-change-position` — Don't change position
-*   `dont-change-orientation` — Don't change orientation
+*   `don't-change-position` — Don't change position
+*   `don't-change-orientation` — Don't change orientation
 *   `immobile` — Encompasses both `don't-change-position` and `don't-change-orientation`
 *   `no-disabled-self-destruct` — Ship will not self-destruct after 90 seconds if engines or weapons destroyed
-*   `has-display-name` — Has display name
-*   `hide-mission-log` — Mission log events generated for this ship will not be viewable
-*   `attackable-if-no-collide` — Prevents turrets from ignoring this ship even if it has `no_collide` set
+*   `hide-in-mission-log` — Mission log events generated for this ship will not be viewable
+*   `ai-attackable-if-no-collide` — Prevents turrets from ignoring this ship even if it has `no_collide` set
 *   `fail-sound-locked-primary` — Plays fail sound when firing with locked weapons (primary)
 *   `fail-sound-locked-secondary` — Plays fail sound when firing with locked weapons (secondary)
 *   `aspect-immune` — Ship cannot be locked onto by aspect seeking weapons
@@ -182,28 +180,6 @@ This section lists a subset of canonical flags generally useful for mission auth
 *   `weapons-locked` — Prevents the player from changing the weapons on the ship on the loadout screen
 *   `ship-locked` — Prevents the player from changing the ship class on loadout screen
 *   `afterburners-locked` — This ship can't use its afterburners
-*   `lock-all-turrets` — Lock all turrets on this ship at mission start or on arrival
-*   `primary-linked` — Ship's primary weapons are linked together
-*   `secondary-dual-fire` — Ship is firing two missiles from the current secondary bank
-*   `glowmaps-disabled` — To disable glow maps
-*   `no-secondary-lockon` — Secondary weapons lock-on disabled
-*   `subsystem-movement-locked` — Rotating subsystems are locked in place
-*   `draw-as-wireframe` — Ship will be rendered in wireframe mode
-*   `render-without-diffuse` — Ship will be rendered without diffuse map
-*   `render-without-glowmap` — Ship will be rendered without glow map
-*   `render-without-specmap` — Ship will be rendered without spec map
-*   `render-without-normalmap` — Ship will be rendered without normal map
-*   `render-without-heightmap` — Ship will be rendered without height map
-*   `render-without-ambientmap` — Ship will be rendered without ambient map
-*   `render-without-miscmap` — Ship will be rendered without misc map
-*   `render-without-reflectmap` — Ship will be rendered without reflect map
-*   `render-full-detail` — Render full detail
-*   `render-without-light` — Render without light
-*   `render-without-weapons` — Skip weapon model rendering
-*   `render-with-alpha-mult` — Render with alpha mult
-*   `no-passive-lightning` — Disables ship passive lightning
-*   `maneuver-despite-engines` — Ship can move even when engines are disabled or disrupted
-*   `no-scanned-cargo` — The cargo will never be revealed, instead always returning "Scanned" or "Not Scanned"
 
 Ancillary per-ship fields frequently seen with flags:
 - `escort_list_priority` (Integer; used with `escort`)
@@ -217,9 +193,12 @@ Ancillary per-ship fields frequently seen with flags:
 *   `no-arrival-warp` — Don't play warp effect for any arriving ships in this wing
 *   `no-departure-warp` — Don't play warp effect for any departing ships in this wing
 *   `no-dynamic` — Members of this wing relentlessly pursue their AI goals
-*   `departure-ordered` — Departure of this wing was ordered by player
 *   `no-first-wave-message` — Don't play arrival message for the first wave
-*   `waypoints-no-formation` — Wing will not try to form up when running a waypoint together
+*   `nav-carry-status` — Carry this wing along with the player in autopilot
+*   `same-arrival-warp-when-docked` — Keep each ship's own arrival warp effect size in a docked wing
+*   `same-departure-warp-when-docked` — Keep each ship's own departure warp effect size in a docked wing
+
+Use `alter-wing-flag` with `waypoints-no-formation` to let a wing follow waypoints without forming up during a mission.
 
 ## Waypoints and Jump Nodes
 

@@ -607,18 +607,15 @@ class FS2Writer:
             out_flags = []
             out_flags2 = []
 
-            def _route_flag(tok):
-                bucket = fs_flags_constants.SHIP_FLAGS_BUCKET.get(tok)
+            for token in ship.flags:
+                flag = fs_flags_constants.SHIP_FLAG_ALIASES.get(token, token)
+                bucket = fs_flags_constants.SHIP_FLAGS_BUCKET.get(flag)
                 if bucket == "flags":
-                    out_flags.append(str(tok))
+                    out_flags.append(flag)
                 elif bucket == "flags2":
-                    out_flags2.append(str(tok))
+                    out_flags2.append(flag)
                 else:
-                    logger.warning(f'[WARNING] [FSIF->FS2] Unknown ship flag "{tok}" on {ship.name}; emitting in +Flags.')
-                    out_flags.append(str(tok))
-
-            for t in ship.flags:
-                _route_flag(t)
+                    logger.warning("Skipping unknown ship flag %r on %s.", token, ship.name)
 
             if out_flags:
                 flags_str = " ".join([f'"{f}"' for f in out_flags])
@@ -678,8 +675,13 @@ class FS2Writer:
             if wing.initial_orders:
                 self._write(f'$AI Goals: {wing.initial_orders}')
             
-            if wing.flags:
-                flags_formatted = [f'"{flag}"' for flag in wing.flags]
+            flags_formatted = []
+            for flag in wing.flags:
+                if flag in fs_flags_constants.WING_FLAGS_BUCKET:
+                    flags_formatted.append(f'"{flag}"')
+                else:
+                    logger.warning("Skipping unknown wing flag %r on %s.", flag, wing.name)
+            if flags_formatted:
                 flags_str = " ".join(flags_formatted)
                 self._write(f'+Flags: ( {flags_str} )')
 

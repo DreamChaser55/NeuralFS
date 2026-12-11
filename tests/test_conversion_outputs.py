@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from FCIF_to_FC2_Converter import fcif_to_fc2
-from FSIF_to_FS2_Converter import fsif_to_fs2
+from FSIF_to_FS2_Converter import fs_flags_constants, fsif_to_fs2
 
 
 DEMO = Path(__file__).resolve().parents[1] / "campaigns/Demo_campaigns/fsif/demo_m01.fsif"
@@ -103,3 +103,20 @@ def test_weapon_banks_and_damage_belong_to_separate_subsystems(tmp_path):
     assert "+Sbank Ammo: ( 50 100 )" in pilot
     assert "$Damage:" not in pilot
     assert engine.lstrip().startswith("$Damage: 20\n")
+
+
+def test_legacy_ship_flags_emit_canonical_engine_tokens(tmp_path):
+    source = tmp_path / "flags.fsif"
+    aliases = fs_flags_constants.SHIP_FLAG_ALIASES
+    text = DEMO.read_text(encoding="utf-8").replace(
+        '      team: "Friendly"\n',
+        f'      team: "Friendly"\n      flags: {list(aliases)!r}\n',
+    )
+    source.write_text(text, encoding="utf-8")
+
+    assert fsif_to_fs2.process_mission(source)
+
+    output = source.with_suffix(".fs2").read_text(encoding="utf-8")
+    for legacy, canonical in aliases.items():
+        assert f'"{canonical}"' in output
+        assert f'"{legacy}"' not in output
