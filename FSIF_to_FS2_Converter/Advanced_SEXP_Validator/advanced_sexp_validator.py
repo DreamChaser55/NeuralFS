@@ -172,6 +172,10 @@ ARGUMENT_PROVIDER_PARENT_OPERATORS = frozenset({
 
 DATA_ONLY_OPFS = frozenset({OPF_ANYTHING, OPF_CONTAINER_VALUE, OPF_DATA_OR_STR_CONTAINER})
 STRING_OR_INDEX_OPFS = frozenset({OPF_GAME_SND, OPF_FIREBALL, OPF_WEAPON_BANK_NUMBER})
+TEAM_NAMES = frozenset(team.casefold() for team in fs_data.ALLOWED_TEAMS)
+SHIP_TYPE_NAMES = frozenset(ship_type.casefold() for ship_type in fs_data.ALLOWED_SHIP_TYPES)
+_POINT_COMPONENT = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
+_POINT_VECTOR = re.compile(rf"\([ \t]?{_POINT_COMPONENT}(?:[ \t]{_POINT_COMPONENT}){{2}}[ \t]?\)")
 
 # Reverse map from OPF integer constant to a human-readable name string, built
 # lazily at module load time from the imported OPF_* constants.
@@ -536,10 +540,15 @@ class SexpValidator:
         self._atom_validators = {
             OPF_BOOL: self._validate_bool,
             OPF_SHIP: self._validate_ship,
+            OPF_SHIP_OR_NONE: self._validate_ship_or_none,
+            OPF_SHIP_NOT_PLAYER: self._validate_ship_not_player,
+            OPF_SHIP_WITH_BAY: self._validate_ship_with_bay,
             OPF_WING: self._validate_wing,
             OPF_SHIP_WING: self._validate_ship_wing,
+            OPF_SHIP_WING_WHOLETEAM: self._validate_ship_wing_whole_team,
             OPF_SHIP_WING_POINT: self._validate_ship_wing_point,
-            OPF_SHIP_WING_SHIPONTEAM_POINT: self._validate_ship_wing_point, # Alias for now
+            OPF_SHIP_WING_POINT_OR_NONE: self._validate_ship_wing_point_or_none,
+            OPF_SHIP_WING_SHIPONTEAM_POINT: self._validate_ship_wing_ship_on_team_point,
             OPF_POINT: self._validate_point,
             OPF_SHIP_POINT: self._validate_ship_point,
             OPF_WHO_FROM: self._validate_who_from,
@@ -548,7 +557,7 @@ class SexpValidator:
             OPF_IFF: self._validate_iff,
             OPF_WEAPON_NAME: self._validate_weapon_name,
             OPF_SHIP_CLASS_NAME: self._validate_ship_class_name,
-            OPF_SHIP_TYPE: self._validate_ship_class_name, # Handles both
+            OPF_SHIP_TYPE: self._validate_ship_type_name,
             OPF_SUBSYSTEM: self._validate_subsystem,
             OPF_SUBSYS_OR_GENERIC: self._validate_subsystem,
             OPF_DOCKER_POINT: self._validate_dockpoint,
@@ -1043,12 +1052,33 @@ class SexpValidator:
             return [self._format_error(f"Invalid boolean value: '{text}'. Expected 'true', 'false', or a number.", context)]
         return []
 
-    def _validate_ship(self, text: str, context: str, node: SexpNode) -> List[str]:
-        if self._is_valid_special_token(text): return []
+    def _validate_ship(self, text: str, context: str, node: SexpNode, *, allow_wildcard=True) -> List[str]:
+        if allow_wildcard and self._is_valid_special_token(text): return []
         if text in self.context.ships: return []
         if text in self.context.wings:
             return [self._format_error(f"Argument '{text}' is a Wing, but Operator expects a Ship.", context)]
         return [self._format_error(f"Invalid Ship name: '{text}'", context)]
+
+    def _validate_ship_or_none(self, text: str, context: str, node: SexpNode) -> List[str]:
+        if text.casefold() == "<none>":
+            return []
+        return self._validate_ship(text, context, node, allow_wildcard=False)
+
+    def _validate_ship_not_player(self, text: str, context: str, node: SexpNode) -> List[str]:
+        if self.context.player_start_ship and text.casefold() == self.context.player_start_ship.casefold():
+            return [self._format_error(f"Expected a non-player ship. '{text}' is the player ship.", context)]
+        return self._validate_ship(text, context, node, allow_wildcard=False)
+
+    def _validate_ship_with_bay(self, text: str, context: str, node: SexpNode) -> List[str]:
+        if text.casefold() == "<no anchor>":
+            return []
+        errors = self._validate_ship(text, context, node, allow_wildcard=False)
+        if errors:
+            return errors
+        ship_class = self.context.ship_to_class.get(text)
+        if ship_class and ship_class not in fs_data.SHIP_CLASSES_WITH_FIGHTERBAY:
+            return [self._format_error(f"Ship '{text}' (class '{ship_class}') has no fighter bay.", context)]
+        return []
 
     def _validate_wing(self, text: str, context: str, node: SexpNode) -> List[str]:
         if self._is_valid_special_token(text): return []
@@ -1062,6 +1092,11 @@ class SexpValidator:
         if text in self.context.ships: return []
         if text in self.context.wings: return []
         return [self._format_error(f"Invalid Ship/Wing name: '{text}'", context)]
+
+    def _validate_ship_wing_whole_team(self, text: str, context: str, node: SexpNode) -> List[str]:
+        if text in self.context.ships or text in self.context.wings or text.casefold() in TEAM_NAMES:
+            return []
+        return [self._format_error(f"Invalid Ship/Wing/Team name: '{text}'", context)]
 
     def _validate_specific_point(self, text: str, context: str) -> List[str]:
         """
@@ -1105,15 +1140,25 @@ class SexpValidator:
         return []
 
     def _validate_ship_wing_point(self, text: str, context: str, node: SexpNode) -> List[str]:
-        if self._is_valid_special_token(text): return []
-        if text in self.context.ships: return []
-        if text in self.context.wings: return []
+        if text in self.context.ships or text in self.context.wings or _POINT_VECTOR.fullmatch(text):
+            return []
         
         # Check waypoint path reference (PathName:Index)
         if ":" in text:
             return self._validate_specific_point(text, context)
             
         return [self._format_error(f"Invalid Ship/Wing/Point name: '{text}'", context)]
+
+    def _validate_ship_wing_point_or_none(self, text: str, context: str, node: SexpNode) -> List[str]:
+        if text.casefold() == "<none>":
+            return []
+        return self._validate_ship_wing_point(text, context, node)
+
+    def _validate_ship_wing_ship_on_team_point(self, text: str, context: str, node: SexpNode) -> List[str]:
+        token = text.casefold()
+        if token.startswith("<any ") and token.endswith(">") and token[5:-1] in TEAM_NAMES:
+            return []
+        return self._validate_ship_wing_point(text, context, node)
 
     def _validate_point(self, text: str, context: str, node: SexpNode) -> List[str]:
         if self._is_valid_special_token(text): return []
@@ -1174,8 +1219,13 @@ class SexpValidator:
         return []
 
     def _validate_ship_class_name(self, text: str, context: str, node: SexpNode) -> List[str]:
-        if text not in fs_data.ALLOWED_SHIP_CLASSES and text != "fighter/bomber":
+        if text not in fs_data.ALLOWED_SHIP_CLASSES:
             return [self._format_error(f"Invalid Ship Class: '{text}'", context)]
+        return []
+
+    def _validate_ship_type_name(self, text: str, context: str, node: SexpNode) -> List[str]:
+        if text.casefold() not in SHIP_TYPE_NAMES:
+            return [self._format_error(f"Invalid Ship Type: '{text}'", context)]
         return []
 
     def _get_associated_ship_node(self, node: SexpNode) -> Optional[SexpNode]:

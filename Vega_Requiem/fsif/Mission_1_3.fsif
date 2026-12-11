@@ -322,7 +322,7 @@ mission_flow:
         ( when
           ( has-time-elapsed 22 )
           ( send-message "PVD Vigil" "High" "Msg1" )
-          ( set-support-ship "Hyperspace" "GTS Casca" "Hyperspace" "GTS Casca" "GTS Centaur" 0 1 )
+          ( set-support-ship "Hyperspace" "<no anchor>" "Hyperspace" "<no anchor>" "GTS Centaur" 0 1 )
         )
     - name: "BrahmaEngage"
       formula: |
@@ -418,7 +418,7 @@ mission_flow:
       formula: |
         ( when
           ( has-time-elapsed 360 )
-          ( set-support-ship "Hyperspace" "GTS Casca" "Hyperspace" "GTS Casca" "GTS Centaur" 1 1 )
+          ( set-support-ship "Hyperspace" "<no anchor>" "Hyperspace" "<no anchor>" "GTS Centaur" 1 1 )
         )
     - name: "Theta1NavAlpha"
       formula: |

@@ -60,6 +60,9 @@ ALLOWED_WEAPONS = ALLOWED_PRIMARY_WEAPONS | ALLOWED_SECONDARY_WEAPONS
 # --- 1. Spacecraft Classes ---
 ALLOWED_SHIP_CLASSES = {'GTB Athena', 'GTB Medusa', 'GTB Ursa', 'GTB Zeus', 'GTC Fenris', 'GTC Leviathan', 'GTD Hades', 'GTD Orion', 'GTDr Amazon', 'GTDr Amazon Advanced', 'GTEP Hermes', 'GTF Apollo', 'GTF Hercules', 'GTF Loki', 'GTF Ulysses', 'GTF Valkyrie', 'GTFr Chronos', 'GTFr Poseidon', 'GTI Arcadia', 'GTI Polaris Pylon', 'GTS Centaur', 'GTSC Faustus', 'GTSG Cerberus', 'GTSG Watchdog', 'GTT Elysium', 'PVB Amun', 'PVB Osiris', 'PVC Aten', 'PVD Typhon', 'PVEP Ra', 'PVF Anubis', 'PVF Horus', 'PVF Seth', 'PVF Thoth', 'PVFr Bast', "PVFr Ma'at", 'PVFr Satis', 'PVI Karnak', 'PVS Scarab', 'PVSG Ankh', 'PVT Isis', 'SAC 2', 'SB Nephilim', 'SB Seraphim', 'SB Shaitan', 'SC 5', 'SC Cain', 'SC Lilith', 'SD Demon', 'SD Lucifer', 'SF Basilisk', 'SF Dragon', 'SF Manticore', 'SF Scorpion', 'SFr Asmodeus', 'SFr Mephisto', 'SSG Trident', 'ST Azrael', 'TAC 1', 'TC 2', 'TSC 2', 'TTC 1', 'Terran NavBuoy', 'Terran Probe', 'VAC 4', 'VC 3'}
 
+# Object types used by SEXPs such as is-ship-type.
+ALLOWED_SHIP_TYPES = {'AWACS', 'Bomber', 'Capital', 'Cargo', 'Corvette', 'Cruiser', 'Drydock', 'Escape Pod', 'Fighter', 'Fighter/Bomber', 'Freighter', 'Gas Miner', 'Knossos Device', 'Navbuoy', 'Sentry Gun', 'Super Cap', 'Support', 'Transport'}
+
 # --- 2. Dockpoints (Mapping Class -> Set of Points) ---
 ALLOWED_DOCKPOINTS = {
     'GTB Athena': {'rearming dock'},
@@ -203,6 +206,11 @@ ALLOWED_SUBSYSTEMS = {
     'Terran Asteroid Base': {'Asteroid01a', 'Asteroid02a', 'bunker01a', 'bunker02a', 'communications', 'comtowera', 'engine01a', 'engine02a', 'engine03', 'engine04', 'engine05', 'fighterbaya', 'navigation', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'turret13', 'turret14', 'turret15', 'turret16', 'turret17', 'turret18', 'turret19', 'turret20', 'turret21a', 'turret22a', 'turret23a', 'turret24a', 'turret25a', 'turret26a', 'turret27a', 'turret28', 'turret29', 'turret30', 'turret31', 'turret32', 'turret33', 'turret34', 'turret35', 'turret36', 'turret37', 'turret38', 'turret39', 'turret40', 'weapons'},
     'Vasudan Asteroid Base': {'array', 'communications', 'fighterbay', 'sensors', 'turret01', 'turret02', 'turret03', 'turret04', 'turret05', 'turret06', 'turret07', 'turret08', 'turret09', 'turret10', 'turret11', 'turret12', 'weapons'},
     'Vasudan Probe': {'communication', 'engine', 'navigation', 'sensors'},
+}
+
+SHIP_CLASSES_WITH_FIGHTERBAY = {
+    ship_class for ship_class, subsystems in ALLOWED_SUBSYSTEMS.items()
+    if any("fighterbay" in name.casefold() for name in subsystems)
 }
 
 # --- 4. SEXP Operators ---

@@ -19,6 +19,7 @@ def parse_tokens_reference():
     
     data = {
         "teams": set(),
+        "ship_types": set(),
         "priorities": set(),
         "ai_classes": set(),
         "mission_music": set(),
@@ -46,6 +47,9 @@ def parse_tokens_reference():
         for line in match.group(1).splitlines():
             if line.strip().startswith("- "):
                 data["teams"].add(line.strip()[2:].strip())
+
+    if match := re.search(r"### Ship Types\n(.*?)\n\n", content, re.DOTALL):
+        data["ship_types"].update(line[2:] for line in match.group(1).splitlines() if line.startswith("- "))
 
     # Priorities
     if match := re.search(r"### Message priorities\n(.*?)\n\n", content, re.DOTALL):
@@ -467,6 +471,8 @@ def generate_file():
         # Ship Classes
         f.write("# --- 1. Spacecraft Classes ---\n")
         f.write(f"ALLOWED_SHIP_CLASSES = {fmt_set(ships)}\n\n")
+        f.write("# Object types used by SEXPs such as is-ship-type.\n")
+        f.write(f"ALLOWED_SHIP_TYPES = {fmt_set(tokens['ship_types'])}\n\n")
         
         # Dockpoints
         f.write("# --- 2. Dockpoints (Mapping Class -> Set of Points) ---\n")
@@ -484,6 +490,10 @@ def generate_file():
         for ship, sub_set in sorted(subs.items()):
             if sub_set:
                 f.write(f"    {ship!r}: {fmt_set(sub_set)},\n")
+        f.write("}\n\n")
+        f.write("SHIP_CLASSES_WITH_FIGHTERBAY = {\n")
+        f.write("    ship_class for ship_class, subsystems in ALLOWED_SUBSYSTEMS.items()\n")
+        f.write('    if any("fighterbay" in name.casefold() for name in subsystems)\n')
         f.write("}\n\n")
         
         # SEXPs

@@ -33,9 +33,6 @@ flowchart LR
 #### B. Spatial, Schema & Validator Bugs
 
 #### C. Advanced SEXP Validator & Transpiler Bugs
-15. **5 domain-literal ship OPFs have no atom validator; `OPF_SHIP_TYPE` validates ship classes instead of ship types**
-    - **Location:** [advanced_sexp_validator.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py#L103-L141) vs [L567-L603](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py#L567-L603)
-    - **Root cause:** `OPF_SHIP_WING_WHOLETEAM`, `OPF_SHIP_OR_NONE`, `OPF_SHIP_WITH_BAY`, `OPF_SHIP_WING_POINT_OR_NONE`, and `OPF_SHIP_NOT_PLAYER` are missing from `_atom_validators`, leaving bogus ship names in `change-iff`, `alter-ship-flag`, `weapon-create`, `num-ships-in-battle`, etc. unvalidated. Meanwhile `OPF_SHIP_TYPE` calls `_validate_ship_class_name`, rejecting valid `( is-ship-type "Fighter" "Alpha 1" )`.
 16. **Player-ship outcome check wrongly errors on Debriefing stages; `sexp_checks.py` rejects 5 valid 30–31 char FSO operators and drifts from `SEXP_DEFINITIONS`**
     - **Location:** [advanced_sexp_validator.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py#L729-L751), [sexp_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/sexp_checks.py#L40-L49) & [L247-L286](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/sexp_checks.py#L247-L286)
     - **Root cause:** Both validators fire on `Debriefing stage N display_condition` (where `( has-departed-delay 0 "Alpha 1" )` is valid and recommended by [briefing.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/briefing.py#L242-L243)), with conflicting severities (error vs warning). `sexp_checks.py` also enforces `len(token) >= 30` (breaking 5 valid 30–31 char FSO operators) and uses `fs_data.ALLOWED_SEXP_OPERATORS`, which disagrees with `SEXP_DEFINITIONS` on 45 tokens (32 valid SEXPs missing, 13 non-SEXP player AI order strings erroneously included).
@@ -114,7 +111,7 @@ flowchart LR
 
 ### Phase 2 — Validators, Advanced SEXP Validator, FCIF & Fiction Viewer
 3. **Fix `Advanced_SEXP_Validator` & `generation_tools/`:**
-   - Register atom validators for the 5 missing ship OPFs + `OPF_SHIP_TYPE` (ship types, not classes), track `current_subject` on `add-ship-goal`/`add-wing-goal`/`remove-goal`, restrict `#Command` to `WHO_FROM`, exclude debriefing stages from player-terminal errors, and unify `sexp_checks.py` onto `SEXP_DEFINITIONS` with a `<= 31`-char token limit + `send-message-chain`/`training-msg` arg 1 coverage.
+   - Track `current_subject` on `add-ship-goal`/`add-wing-goal`/`remove-goal`, restrict `#Command` to `WHO_FROM`, exclude debriefing stages from player-terminal errors, and unify `sexp_checks.py` onto `SEXP_DEFINITIONS` with a `<= 31`-char token limit + `send-message-chain`/`training-msg` arg 1 coverage.
 4. **Fix `FCIF_to_FC2_Converter` & `Fiction_Viewer_Validator`:**
    - Reject empty `""` advance conditions, empty `missions: []`, filenames over 30 characters, and coerce `StartingLoadout` `null` lists to `[]`.
    - Separate missing-file (`unavailable=True`) from corrupt YAML (fatal error) in `campaign_missions.py`; mark `on-mission-skip` grants unreachable on normal advancement; expand `<argument>` in `campaign_unlocks.py`; warn/error on `red_alert` on Mission 1 and on `every-time` advance events.

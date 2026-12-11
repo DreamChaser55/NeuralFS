@@ -33,6 +33,28 @@ The FSO engine theoretically supports a "Neutral" IFF team, but its implementati
 
 Context: `team`.
 
+### Ship Types
+- AWACS
+- Bomber
+- Capital
+- Cargo
+- Corvette
+- Cruiser
+- Drydock
+- Escape Pod
+- Fighter
+- Fighter/Bomber
+- Freighter
+- Gas Miner
+- Knossos Device
+- Navbuoy
+- Sentry Gun
+- Super Cap
+- Support
+- Transport
+
+These are the default FSO object types and the combined Fighter/Bomber type. Use a type such as `Fighter` in `is-ship-type` and a class such as `GTF Ulysses` in `is-ship-class`. [FSO objecttypes.tbl](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/def_files/data/tables/objecttypes.tbl)
+
 ### Arrival/Departure Methods
 
 Context: FSIF `arrival_method`, `departure_method`.

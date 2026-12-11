@@ -52,16 +52,6 @@ class ShipWingChecksMixin:
         r'^(' + '|'.join(re.escape(n) for n in sorted(fs_data.COMMON_WING_NAMES)) + r') \d+$'
     )
 
-    def _ship_has_fighterbay(self, ship_class: str) -> bool:
-        """Check if a ship class has a fighterbay subsystem."""
-        if ship_class not in self.subsystems:
-            return False  # Unknown class, can't verify
-        
-        for subsys_name in self.subsystems[ship_class]:
-            if "fighterbay" in subsys_name.lower():
-                return True
-        return False
-
     def validate_fs1_shield_weapon_canon(self):
         """
         Check for FS1 timeline canon inconsistency:
@@ -495,7 +485,7 @@ class ShipWingChecksMixin:
                 anchor_ship = name_to_ship.get(anchor)
                 if anchor_ship is None:
                     self.log_error(f"{label} '{name}' uses Docking Bay {operation} but anchor '{anchor}' is not a valid ship.")
-                elif not self._ship_has_fighterbay(anchor_ship.ship_class):
+                elif anchor_ship.ship_class not in fs_data.SHIP_CLASSES_WITH_FIGHTERBAY:
                     self.log_error(f"{label} '{name}' uses Docking Bay {operation} at '{anchor}', but class '{anchor_ship.ship_class}' does not have a fighterbay subsystem.")
 
     def validate_anchors(self):

@@ -14,6 +14,7 @@ repo_root = converter_dir.parent
 sys.path.insert(0, str(repo_root))
 
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser, SexpValidator, MissionContext, SexpReturnType
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code.opf_definitions import OPF_SHIP_NOT_PLAYER
 from common import fs_data
 
 class TestAdvancedSexpValidator(unittest.TestCase):
@@ -104,6 +105,45 @@ class TestAdvancedSexpValidator(unittest.TestCase):
     def test_valid_weapon_unlock(self):
         errors = self.validate_string('(allow-weapon "Prometheus")', SexpReturnType.NULL)
         self.assertEqual(errors, [])
+
+    def test_ship_type_uses_object_type_names(self):
+        for ship_type in ("Fighter", "fighter", "Fighter/Bomber"):
+            self.assertEqual(self.validate_string(f'(is-ship-type "{ship_type}" "Alpha 1")', SexpReturnType.BOOL), [])
+        self.assertIn("Invalid Ship Type", self.validate_string(
+            '(is-ship-type "GTF Ulysses" "Alpha 1")', SexpReturnType.BOOL
+        )[0])
+
+    def test_ship_slot_special_values_are_specific_to_the_slot(self):
+        self.ctx.ships.add("Carrier")
+        self.ctx.ship_to_class.update({"Carrier": "GTD Orion", "Alpha 1": "GTF Apollo"})
+        self.ctx.waypoints["Path1"] = 2
+        for template, expected_type, valid, invalid in (
+            ('(change-iff "Hostile" "{}")', SexpReturnType.NULL,
+             ("Alpha", "Alpha 1", "Friendly"), ("Missing", "<any friendly>", "<none>")),
+            ('(weapon-create "{}" "Avenger" 0 0 0)', SexpReturnType.NULL,
+             ("<none>", "Alpha 1"), ("Alpha", "Missing", "#Command")),
+            ('(set-departure-info "Alpha 1" "Hyperspace" "{}")', SexpReturnType.NULL,
+             ("<no anchor>", "Carrier"), ("Alpha 1", "Missing", "<none>")),
+            ('(set-camera-target "{}")', SexpReturnType.NULL,
+             ("Alpha", "Path1:1", "(1 2.5 3)", "<none>"), ("Missing", "Path1:3", "<any friendly>")),
+            ('(distance "Alpha 1" "{}")', SexpReturnType.NUMBER,
+             ("<any friendly>", "Path1:1"), ("<any wingman>", "<none>", "Hostile")),
+        ):
+            for value in valid:
+                with self.subTest(template=template, value=value):
+                    self.assertEqual(self.validate_string(template.format(value), expected_type), [])
+            for value in invalid:
+                with self.subTest(template=template, value=value):
+                    self.assertTrue(self.validate_string(template.format(value), expected_type))
+
+    def test_non_player_ship_slot_rejects_the_player(self):
+        self.ctx.ships.add("Alpha 2")
+        self.ctx.player_start_ship = "Alpha 1"
+        root, = self.parser.parse_field('(protect-ship "Alpha 1" "Alpha 2" "Missing")')
+        player, wingman, missing = root.children
+        self.assertIn("is the player ship", self.validator._validate_atom_content(player, OPF_SHIP_NOT_PLAYER)[0])
+        self.assertEqual(self.validator._validate_atom_content(wingman, OPF_SHIP_NOT_PLAYER), [])
+        self.assertIn("Invalid Ship name", self.validator._validate_atom_content(missing, OPF_SHIP_NOT_PLAYER)[0])
 
     def test_valid_subsystem(self):
         errors = self.validate_string('(when (is-subsystem-destroyed-delay "Alpha 1" "navigation" 0) (do-nothing))', SexpReturnType.NULL)
