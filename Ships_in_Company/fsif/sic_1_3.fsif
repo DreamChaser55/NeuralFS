@@ -96,7 +96,7 @@ entities:
     - name: "Plover"
       class: "GTC Fenris"
       team: "Friendly"
-      position: [1100, 360, 450]
+      position: [1300, 360, 450]
       orientation: "Antares Node"
       initial_speed_percent: 0
       flags: ["cargo-known", "no-builtin-messages", "no-death-scream", "escort", "no-dynamic"]
@@ -293,7 +293,7 @@ mission_flow:
           - label: "Plover"
             icon_type: "Cruiser"
             team: "Friendly"
-            map_position: [1200, 650]
+            map_position: [1400, 650]
             display_class: "GTC Fenris"
             highlighted: true
           - label: "Antares Node"

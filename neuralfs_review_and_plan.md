@@ -7,7 +7,7 @@ NeuralFS is an ambitious and thoughtfully engineered framework combining multi-a
 **Baseline health observed during this review:**
 - `python -m pytest` skips native FSO tests without `NEURALFS_RUN_FSO_TESTS=1`.
 - `python -m neuralfs_playtest doctor` reports ready on this machine (`fsport25`, FSO 25.0.0).
-- The converters validate all 26 example files. Example cleanup includes text styling, mission logic, and the Survey Pylon and Plover spawn overlap in the third Ships in Company mission.
+- The converters validate all 26 example files. Example cleanup includes text styling and mission logic.
 
 A line-by-line audit across the entire repository uncovered **concrete engine-breaking `.fs2`/`.fc2` output bugs, SEXP validation gaps/false positives, an MCP/playtest deadlock & orphan-process leak, and cross-editor prompt drift**.
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
 2. **Update Documentation & User Manuals:** Sync `implementation_details.md`, `specification.md`, `authoring-guide.md`, `cli.md`, converter/validator READMEs, `playtest-cockpit.md`, `runtime-playtesting.md`, `index.md`, and User Manuals (fixing collaborative editing workflow, FSO Knossos paths, MCP `cwd` + approval timeouts).
-3. **Fix Example Missions & Stories:** Fix logic bugs in `general_demo.fsif`, `nebula_demo.fsif`, and `subspace_demo.fsif`. Resolve the Survey Pylon and Plover spawn overlap in `sic_1_3.fsif`; clean up the 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; optimize `neuralfslogo.png`.
+3. **Fix Example Missions & Stories:** Fix logic bugs in `general_demo.fsif`, `nebula_demo.fsif`, and `subspace_demo.fsif`. Clean up the 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; optimize `neuralfslogo.png`.
 4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
 
 ---
