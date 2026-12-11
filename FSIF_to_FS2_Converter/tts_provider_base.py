@@ -4,14 +4,25 @@
 import os
 import logging
 import time
+import wave
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
 from typing import Dict, Any, List, Optional
-from common.utils import slugify_filename, ensure_wav_extension
+from common.utils import atomic_binary_output, ensure_wav_extension
 from common.text_styling_utils import strip_text_styling_tags
 
 logger = logging.getLogger(__name__)
+
+_PROVIDERS = {
+    "google": ("tts_google", "GoogleTTSProvider"),
+    "elevenlabs": ("tts_elevenlabs", "ElevenLabsTTSProvider"),
+    "inworld": ("tts_inworld", "InworldTTSProvider"),
+}
+TTS_PROVIDERS = frozenset(_PROVIDERS)
+_RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+_RETRY_DELAYS = (2, 4)
 
 _SECTION_SUBFOLDER = {
     'command_briefing': 'command_briefings',
@@ -36,6 +47,10 @@ class TTSConfig:
 class BaseTTSProvider(ABC):
     """Abstract base class for TTS providers."""
 
+    api_key_environment = ()
+    api_key_filename = ""
+    request_timeout_seconds = 60
+
     def __init__(self, config: TTSConfig):
         self.config = config
 
@@ -49,10 +64,56 @@ class BaseTTSProvider(ABC):
         """Synthesize text to a WAV file using the provider's API. Returns True on success, False on failure."""
         pass
     
-    @abstractmethod
     def read_api_key_from_file(self) -> Optional[str]:
-        """Attempt to read API key from a provider-specific file."""
-        pass
+        """Read the provider's repository key file if present."""
+        if not self.api_key_filename:
+            return None
+        path = Path(__file__).resolve().parents[1] / "API_keys" / self.api_key_filename
+        try:
+            return path.read_text(encoding="utf-8").strip() or None
+        except FileNotFoundError:
+            return None
+        except (OSError, UnicodeError) as exc:
+            logger.warning("[TTS] Could not read %s (%s).", path, type(exc).__name__)
+            return None
+
+    def resolve_api_key(self) -> Optional[str]:
+        for value in (self.config.api_key, *(os.getenv(name) for name in self.api_key_environment)):
+            if value and value.strip():
+                return value.strip()
+        return self.read_api_key_from_file()
+
+    def request_with_retry(self, request, output_path: Path, network_errors=()):
+        """Retry transient HTTP and transport failures within a fixed budget."""
+        for delay in (*_RETRY_DELAYS, None):
+            try:
+                return request()
+            except Exception as exc:
+                status = (
+                    getattr(exc, "status_code", None)
+                    or getattr(exc, "code", None)
+                    or getattr(getattr(exc, "response", None), "status_code", None)
+                )
+                if delay is None or (status not in _RETRYABLE_STATUSES and not isinstance(exc, network_errors)):
+                    raise
+                logger.warning("[TTS] Request for %s failed (%s). Retrying in %s seconds.",
+                               output_path, status or type(exc).__name__, delay)
+                time.sleep(delay)
+
+    def write_pcm_wav(self, output_path: Path, pcm: bytes, sample_rate: int) -> None:
+        """Write mono 16-bit samples to a WAV and publish it after it closes."""
+        if not pcm:
+            raise ValueError("No audio samples returned.")
+        if len(pcm) % 2:
+            raise ValueError("TTS returned an incomplete PCM sample.")
+        if pcm[:4] == b"RIFF" and pcm[8:12] == b"WAVE":
+            raise ValueError("Expected headerless PCM audio.")
+        with atomic_binary_output(output_path) as stream, wave.open(stream, "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(sample_rate)
+            wav.writeframes(pcm)
+        logger.info("[TTS] Wrote %s", output_path)
 
     def collect_items_from_mission(self, mission, fsif_dir: Path) -> List[Dict[str, Any]]:
         """Extract all TTS work items from a Mission object (Provider-agnostic logic)."""
@@ -88,7 +149,7 @@ class BaseTTSProvider(ABC):
 
         for idx, msg in enumerate(msgs):
             # Check if this message should be voiced (has voice_name and text)
-            text_str = str(msg.text).strip() if msg.text else ""
+            text_str = strip_text_styling_tags(msg.text)
             if not text_str:
                 continue
 
@@ -106,7 +167,7 @@ class BaseTTSProvider(ABC):
                 "section": "messages",
                 "index": idx,
                 "node": msg,
-                "text": strip_text_styling_tags(text_str),
+                "text": text_str,
                 "style": str(msg.voice_style_instructions or ""),
                 "voice_filename": vf_str,
                 "out_path": out_path,
@@ -136,7 +197,7 @@ class BaseTTSProvider(ABC):
         for idx, stage in enumerate(stages):
             # Get text
             text_val = getattr(stage, text_key, None)
-            text_str = str(text_val).strip() if text_val else ""
+            text_str = strip_text_styling_tags(text_val)
             
             if not text_str:
                 continue
@@ -155,7 +216,7 @@ class BaseTTSProvider(ABC):
                 "section": section_key,
                 "index": idx,
                 "node": stage,
-                "text": strip_text_styling_tags(text_str),
+                "text": text_str,
                 "style": str(getattr(stage, 'voice_style_instructions', "") or ""),
                 "voice_filename": vf_str,
                 "out_path": out_path,
@@ -225,30 +286,7 @@ class BaseTTSProvider(ABC):
 def get_provider(config: TTSConfig) -> BaseTTSProvider:
     """Factory function to return the correct TTS provider."""
     provider_name = config.provider.lower()
-    
-    if provider_name == 'google':
-        try:
-            from FSIF_to_FS2_Converter.tts_google import GoogleTTSProvider
-        except ImportError as exc:
-            # Only raised when the tts_google module file itself cannot be found
-            raise ImportError("Could not import GoogleTTSProvider. Ensure tts_google.py exists.") from exc
-        return GoogleTTSProvider(config)
-
-    elif provider_name == 'elevenlabs':
-        try:
-            from FSIF_to_FS2_Converter.tts_elevenlabs import ElevenLabsTTSProvider
-        except ImportError as exc:
-            raise ImportError("Could not import ElevenLabsTTSProvider. Ensure tts_elevenlabs.py exists.") from exc
-        return ElevenLabsTTSProvider(config)
-
-    elif provider_name == 'inworld':
-        try:
-            from FSIF_to_FS2_Converter.tts_inworld import InworldTTSProvider
-        except ImportError as exc:
-            raise ImportError("Could not import InworldTTSProvider. Ensure tts_inworld.py exists.") from exc
-        # Construction may raise ImportError if the `requests` library is missing;
-        # let it propagate with its own clear message.
-        return InworldTTSProvider(config)
-    
-    else:
+    if provider_name not in _PROVIDERS:
         raise ValueError(f"Unknown TTS provider: {provider_name}")
+    module, class_name = _PROVIDERS[provider_name]
+    return getattr(import_module(f".{module}", __package__), class_name)(config)

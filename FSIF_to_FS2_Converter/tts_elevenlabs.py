@@ -1,15 +1,14 @@
 # tts_elevenlabs.py
 # ElevenLabs TTS Provider Implementation
 
-import os
-import wave
 import logging
 from pathlib import Path
-from typing import Optional, Dict
+from typing import Dict
 
 logger = logging.getLogger(__name__)
 
 try:
+    import httpx
     from elevenlabs.client import ElevenLabs
 except ImportError:
     ElevenLabs = None
@@ -19,6 +18,9 @@ from FSIF_to_FS2_Converter.tts_provider_base import BaseTTSProvider, TTSConfig
 
 class ElevenLabsTTSProvider(BaseTTSProvider):
     """Handles ElevenLabs TTS synthesis."""
+
+    api_key_environment = ("ELEVENLABS_API_KEY",)
+    api_key_filename = "Elevenlabs_API_key.txt"
 
     # Hardcoded Name -> ID mapping
     # This keeps the FSIF authoring experience clean (using names) while using IDs internally.
@@ -61,52 +63,19 @@ class ElevenLabsTTSProvider(BaseTTSProvider):
         """Check if elevenlabs library is available."""
         return ElevenLabs is not None
 
-    def read_api_key_from_file(self) -> Optional[str]:
-        """
-        Attempt to read ElevenLabs API key from API_keys/Elevenlabs_API_key.txt in the project root.
-        Returns the key string, or None if file not found/empty.
-        """
-        candidates = [
-            Path(__file__).resolve().parent.parent / "API_keys" / "Elevenlabs_API_key.txt",
-        ]
-
-        for key_file in candidates:
-            if key_file.exists():
-                try:
-                    key = key_file.read_text(encoding='utf-8').strip()
-                    if key:
-                        return key
-                except Exception as e:
-                    logger.warning(f"[TTS] Warning: Could not read {key_file}: {e}")
-        return None
-
     def _ensure_client(self):
         """Lazy-initialize the ElevenLabs client."""
-        if self.client is None and not self.config.dry_run:
-            if ElevenLabs is None:
-                raise ImportError(
-                    "elevenlabs library is not installed. "
-                    "Install it with: pip install elevenlabs"
-                )
-            
-            # Priority 1: Explicit API Key (from config)
-            api_key = self.config.api_key
-
-            # Priority 2: Environment Variable
-            if not api_key:
-                api_key = os.environ.get("ELEVENLABS_API_KEY")
-
-            # Priority 3: File-based API Key
-            if not api_key:
-                api_key = self.read_api_key_from_file()
-
-            if not api_key:
-                 raise ValueError(
-                     "No ElevenLabs API key found. Please provide it via argument, "
-                     "ELEVENLABS_API_KEY env var, or an API_keys/Elevenlabs_API_key.txt file."
-                 )
-
-            self.client = ElevenLabs(api_key=api_key)
+        if self.client is not None:
+            return
+        if ElevenLabs is None:
+            raise ImportError("Install the elevenlabs-tts extra to generate ElevenLabs audio.")
+        api_key = self.resolve_api_key()
+        if not api_key:
+            raise ValueError(
+                "Provide an ElevenLabs API key via --elevenlabs-api-key, ELEVENLABS_API_KEY, "
+                "or API_keys/Elevenlabs_API_key.txt."
+            )
+        self.client = ElevenLabs(api_key=api_key, timeout=self.request_timeout_seconds)
 
     def synthesize_to_wav(self, voice_name: str, style: str, text: str, output_path: Path) -> bool:
         """Synthesize text to WAV using ElevenLabs."""
@@ -132,32 +101,17 @@ class ElevenLabsTTSProvider(BaseTTSProvider):
             if style:
                 prompt_text = f"[{style}] {text}"
 
-            # Call API
-            # Returns a generator of bytes (chunks)
-            audio_stream = self.client.text_to_speech.convert(
-                text=prompt_text,
-                voice_id=voice_id,
-                model_id=model_id,
-                output_format="pcm_24000" # 24kHz 16-bit mono PCM (raw bytes, no header)
-            )
+            def request_audio():
+                return b"".join(self.client.text_to_speech.convert(
+                    text=prompt_text,
+                    voice_id=voice_id,
+                    model_id=model_id,
+                    output_format="pcm_24000",
+                    request_options={"max_retries": 0},
+                ))
 
-            # Collect all chunks
-            pcm_data = b"".join(chunk for chunk in audio_stream)
-
-            if not pcm_data:
-                 logger.error(f"[ERROR] No audio content returned for {output_path}")
-                 return False
-
-            # Save to WAV
-            # ElevenLabs pcm_24000 is raw PCM, so we must wrap it in a WAV container manually.
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            with wave.open(str(output_path), "wb") as wf:
-                wf.setnchannels(1)
-                wf.setsampwidth(2)  # 16-bit
-                wf.setframerate(24000)
-                wf.writeframes(pcm_data)
-
-            logger.info(f"[TTS] Wrote {output_path}")
+            pcm_data = self.request_with_retry(request_audio, output_path, (httpx.TransportError,))
+            self.write_pcm_wav(output_path, pcm_data, 24000)
             return True
 
         except Exception as exc:

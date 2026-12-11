@@ -6,6 +6,7 @@ from common.sexp import SexpCache
 import yaml
 from FSIF_to_FS2_Converter.data_models import Mission
 from FSIF_to_FS2_Converter import briefing_icon_types
+from FSIF_to_FS2_Converter.tts_provider_base import TTS_PROVIDERS
 from FSIF_to_FS2_Converter.validate_sexp_scalar_styles import validate_sexp_styles
 
 from .ascii_checks import AsciiChecksMixin
@@ -157,7 +158,7 @@ class Validator(
 
     def should_validate_voice_names(self) -> bool:
         """Return True when a real TTS provider was specified for voice validation."""
-        return self.tts_provider in {'google', 'elevenlabs', 'inworld'}
+        return self.tts_provider in TTS_PROVIDERS
 
 
     def log_error(self, msg: str):

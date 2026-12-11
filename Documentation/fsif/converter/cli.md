@@ -49,9 +49,12 @@ The converter supports automatic voice generation using Google GenAI, ElevenLabs
 - `--google-api-key <key>`: Provide a Google API key directly (overrides other key sources).
 - `--elevenlabs-api-key <key>`: Provide an ElevenLabs API key directly (overrides other key sources).
 - `--inworld-api-key <key>`: Provide an Inworld API key directly (overrides other key sources).
+- `--google-model <id>` selects the Google TTS model. The default is `gemini-3.1-flash-tts-preview`.
 - `--elevenlabs-model <id>`: ElevenLabs model ID (default: `eleven_v3`).
 - `--inworld-model <id>`: Inworld model ID (default: `inworld-tts-1.5-max`).
 - `--tts-rate-limit-delay <seconds>`: Delay in seconds between consecutive TTS API calls (default: `0.0`).
+
+Each provider sets a 60-second request timeout and retries transient failures up to twice. A voice file replaces an existing WAV only after synthesis and WAV writing finish.
 
 ### Effective TTS Provider Resolution
 

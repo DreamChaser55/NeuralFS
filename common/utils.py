@@ -38,24 +38,33 @@ def conversion_output(source: Path, requested: str, suffix: str) -> Path:
     return output
 
 
-@contextmanager
 def atomic_text_output(destination):
     """Publish a complete UTF-8/LF file, leaving the previous output intact on failure."""
+    return _atomic_output(destination, "x", encoding="utf-8", newline="\n")
+
+
+def atomic_binary_output(destination):
+    """Publish a complete binary file, leaving the previous output intact on failure."""
+    return _atomic_output(destination, "xb")
+
+
+@contextmanager
+def _atomic_output(destination, mode, **open_options):
     target = Path(destination).absolute()
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_name(f".neuralfs-{uuid.uuid4().hex}.tmp")
     # Exclusive creation gives new files the regular mode set by the process umask.
-    stream = temporary.open("x", encoding="utf-8", newline="\n")
+    stream = temporary.open(mode, **open_options)
     try:
         with stream:
             yield stream
         if os.name != "nt":
             try:
-                mode = stat.S_IMODE(target.stat().st_mode)
+                existing_mode = stat.S_IMODE(target.stat().st_mode)
             except FileNotFoundError:
                 pass
             else:
-                temporary.chmod(mode)
+                temporary.chmod(existing_mode)
         for attempt in range(_REPLACE_ATTEMPTS):
             try:
                 temporary.replace(target)

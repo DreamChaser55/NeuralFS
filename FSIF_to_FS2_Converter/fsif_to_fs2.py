@@ -14,6 +14,7 @@ if not __package__:  # Direct invocation from a source checkout.
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator import advanced_sexp_validator
 from FSIF_to_FS2_Converter.mission_loader import load_mission_with_yaml_root
 from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
+from FSIF_to_FS2_Converter.tts_provider_base import TTS_PROVIDERS as _REAL_TTS_PROVIDERS
 from FSIF_to_FS2_Converter.validator import Validator
 from FSIF_to_FS2_Converter.voice_manager import VoiceManager
 from common.utils import conversion_output, sanitize_path
@@ -24,8 +25,7 @@ logger = logging.getLogger(__name__)
 
 # Valid explicit TTS provider names accepted by the CLI and the tts_settings dict.
 # The special sentinel value None means "defer to the FSIF file setting".
-_KNOWN_PROVIDERS = frozenset({'google', 'elevenlabs', 'inworld', 'none'})
-_REAL_TTS_PROVIDERS = _KNOWN_PROVIDERS - {'none'}
+_KNOWN_PROVIDERS = _REAL_TTS_PROVIDERS | {'none'}
 
 
 def _compute_intended_provider(cli_provider, fsif_provider) -> str:
@@ -313,7 +313,7 @@ def main():
                         help="[Deprecated] Alias for --tts-mode overwrite")
     
     # Provider selection
-    parser.add_argument("--tts-provider", dest="tts_provider", choices=['google', 'elevenlabs', 'inworld', 'none'],
+    parser.add_argument("--tts-provider", dest="tts_provider", choices=sorted(_KNOWN_PROVIDERS),
                         default=None, help="TTS Provider to use (overrides FSIF setting)")
 
     parser.add_argument("--tts-dry-run", dest="tts_dry_run", action="store_true",
@@ -327,7 +327,8 @@ def main():
     parser.add_argument("--inworld-api-key", dest="inworld_api_key",
                         help="Inworld API Key for TTS generation")
     
-    # ElevenLabs / Inworld specific
+    parser.add_argument("--google-model", dest="google_model",
+                        help="Google TTS model ID (default: gemini-3.1-flash-tts-preview)")
     parser.add_argument("--elevenlabs-model", dest="elevenlabs_model",
                         help="ElevenLabs model ID (default: eleven_v3)")
     parser.add_argument("--inworld-model", dest="inworld_model",
@@ -359,7 +360,7 @@ def main():
         'mode': mode,
         'dry_run': args.tts_dry_run,
         'api_keys': {'google': args.google_api_key, 'elevenlabs': args.elevenlabs_api_key, 'inworld': args.inworld_api_key},
-        'model_ids': {'elevenlabs': args.elevenlabs_model, 'inworld': args.inworld_model},
+        'model_ids': {'google': args.google_model, 'elevenlabs': args.elevenlabs_model, 'inworld': args.inworld_model},
         'rate_limit_delay': args.tts_rate_limit_delay
     }
 
