@@ -3,7 +3,7 @@ import logging
 import pytest
 import yaml
 
-from FCIF_to_FC2_Converter.fcif_to_fc2 import process_campaign
+from FCIF_to_FC2_Converter.fcif_to_fc2 import StartingLoadout, process_campaign
 
 
 def campaign(tmp_path, first, second, *, advance=None, starting_loadout=None):
@@ -39,6 +39,8 @@ def test_only_event_actions_grant_items_to_later_missions(tmp_path, caplog):
 
 @pytest.mark.parametrize("formula", [
     "( when ( false ) {grant} )",
+    "( on-mission-skip {grant} )",
+    "( when ( true ) ( on-mission-skip {grant} ) )",
     "( when ( true ) ( every-time ( and ( true ) ( not ( true ) ) ) {grant} ) )",
     "( cond ( ( true ) ( do-nothing ) ) ( ( true ) {grant} ) )",
     "( if-then-else ( false ) {grant} ( do-nothing ) )",
@@ -128,6 +130,47 @@ def test_failure_goal_blocks_grants_that_require_its_success(tmp_path, caplog):
     second = {"player_setup": {"additional_weapons": ["Hornet"]}}
     assert not campaign(tmp_path, first, second, advance={"failure_goal": "Recover"})
     assert "Grant for 'Hornet' is unreachable" in caplog.text
+
+
+def test_argument_grants_are_expanded_to_each_explicit_item(tmp_path, caplog):
+    first = {"mission_flow": {"events": [{"name": "Unlock", "formula": """
+        ( when-argument ( number-of 1 "Hornet" "Fury" ) ( true ) ( allow-weapon "<argument>" ) )
+    """}]}}
+    second = {"player_setup": {"additional_weapons": ["Hornet", "Fury"]}}
+    assert campaign(tmp_path, first, second)
+    for weapon in ("Hornet", "Fury"):
+        assert f"needs '{weapon}', which has only conditional grants" in caplog.text
+
+
+@pytest.mark.parametrize("advance_field", ["success_event", "failure_event"])
+@pytest.mark.parametrize(("operator", "provider"), [("every-time", ""), ("every-time-argument", "( any-of 1 )")])
+def test_repeating_events_cannot_drive_campaign_advancement(tmp_path, caplog, advance_field, operator, provider):
+    first = {"mission_flow": {"events": [{
+        "name": "Repeat", "formula": f"( {operator} {provider} ( true ) ( do-nothing ) )",
+    }]}}
+    assert not campaign(tmp_path, first, {}, advance={advance_field: "Repeat"})
+    assert f"repeating event 'Repeat' ({operator}) for '{advance_field}'" in caplog.text
+
+
+def test_first_mission_red_alert_has_no_carry_source(tmp_path, caplog):
+    assert campaign(tmp_path, {"mission_info": {"flags": ["RED_ALERT"]}}, {})
+    assert "first mission 'first.fsif' has red_alert and no preceding mission" in caplog.text
+
+
+def test_starting_loadout_accepts_null_lists():
+    assert StartingLoadout(ships=None, weapons=None).model_dump() == {"ships": [], "weapons": []}
+
+
+def test_empty_campaign_cannot_write_an_fc2(tmp_path, caplog):
+    path = tmp_path / "empty.fcif"
+    path.write_text(yaml.safe_dump({
+        "campaign": {"name": "Empty", "description": "Empty."},
+        "starting_loadout": {},
+        "missions": [],
+    }), encoding="utf-8")
+    assert not process_campaign(path)
+    assert not path.with_suffix(".fc2").exists()
+    assert "at least 1 item" in caplog.text
 
 
 def test_starting_wing_team_limits_loadout_check(tmp_path):

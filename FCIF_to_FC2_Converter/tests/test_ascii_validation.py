@@ -221,6 +221,18 @@ class TestCampaignMissionFilenameValidation(unittest.TestCase):
         m = CampaignMission(filename="m01.Fs2")
         self.assertEqual(m.filename, "m01.Fs2")
 
+    def test_filename_limit_includes_extension(self):
+        self.assertEqual(len(CampaignMission(filename="a" * 26 + ".fs2").filename), 30)
+        with self.assertRaisesRegex(ValidationError, "at most 30 characters"):
+            CampaignMission(filename="a" * 27 + ".fs2")
+
+    def test_advance_condition_names_must_contain_text(self):
+        for field in ("success_goal", "success_event", "failure_goal", "failure_event"):
+            for value in ("", "   "):
+                with self.subTest(field=field, value=value):
+                    with self.assertRaisesRegex(ValidationError, f"{field}.*\n.*name must contain text"):
+                        CampaignMission(filename="test.fs2", **{field: value})
+
     # -- Forward-slash path separator ----------------------------------------
 
     def test_forward_slash_prefix_raises(self):

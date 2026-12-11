@@ -15,23 +15,11 @@ The converter always emits `+Flags: 0` and an empty `+Main Hall:` for every miss
 
 ### Mission Filename Validation
 
-The `filename` field on each `CampaignMission` entry is validated by a Pydantic `@field_validator` that enforces three constraints, checked in order:
-
-1. **No path separators**: The filename must not contain `/` or `\`. If either character is present the validator raises a `ValueError` with a message that includes the phrase `path separators` and shows the offending value. This catches a common AI agent mistake of writing `fsif/missionname.fs2` instead of `missionname.fs2`.
-
-2. **`.fs2` extension required**: After the path-separator check passes, the filename must end with `.fs2` (case-insensitive). If it does not, the validator raises a `ValueError` whose message includes `.fs2` and shows a correct-usage example.
-
-3. **No double quotes**: After both structural checks pass, the filename must not contain `"`. The filename is emitted verbatim inside a quoted SEXP string in the `.fc2` output; an embedded `"` would break the FC2 parser.
-
-All three violations are fatal: `load_fcif()` catches the resulting `ValidationError` and logs `[ERROR] Validation Error: ...`, after which `process_campaign()` returns `False` and the converter exits non-zero.
+Each mission entry has a bare filename of up to 30 characters including its case-insensitive `.fs2` extension. The model rejects path separators and applies the same identifier rules used by the FSIF converter. An empty mission list fails validation.
 
 ### Advance Condition Field Validation
 
-The four advance condition fields (`success_goal`, `success_event`, `failure_goal`, `failure_event`) are validated by a shared Pydantic `@field_validator` that enforces:
-
-- **No double quotes**: The value must not contain `"`. Each condition name is emitted inside a quoted SEXP string in the `.fc2` formula (e.g., `( is-previous-goal-true "mission.fs2" "Goal Name" )`); an embedded `"` would break the FC2 parser.
-
-This violation is fatal and follows the same error path as the filename validation above.
+All four advance condition fields use the same identifier rules. A supplied name must contain text. An event used for advancement must have a final outcome. The converter rejects references to events rooted in `every-time` or `every-time-argument`.
 
 ## Logic Generation
 
@@ -166,10 +154,11 @@ The converter compares each mission's loadout with `starting_loadout` and grants
 
 A later mission can rely on a grant when the analysis proves that the item is awarded on every normal advancing sortie. A `when` event that must fail on advancement cannot contribute its success actions when the event cannot be reset. A runtime predicate or state reset can leave coverage conditional. Native verification can check those paths, including timing and the loadout actually offered at the next briefing. The analysis covers normal advancement and leaves manual mission skips and script-driven state changes to playtesting. [Runtime playtesting](../../runtime-playtesting.md#author-a-scenario)
 
+The audit reports `on-mission-skip` grants as unreachable on normal advancement. For `allow-ship` and `allow-weapon` actions that take `<argument>`, it reports individual items supplied by literal providers such as `any-of`.
+
 ### Output
 
-- If the inferred `.fsif` file for a mission is missing, unreadable, or does not parse as a YAML mapping, a `[WARNING]` is emitted and that mission is skipped — this is non-fatal and does not abort conversion.
-- Malformed fields in a readable mission are errors. The diagnostic includes the source mission and the field path.
+- A missing `.fsif` yields a loadout warning. An unreadable or malformed file stops conversion with an error that identifies the mission.
 - If a required ship or weapon has no reachable earlier grant and is absent from `starting_loadout`, an `[ERROR]` lists the missing item and any unreachable grant events. Conversion stops.
 - If a required item has only conditional grants, a `[WARNING]` lists the item and grant events. Conversion proceeds so the handoff can be checked in FreeSpace Open.
 
@@ -178,7 +167,7 @@ A later mission can rely on a grant when the analysis proves that the item is aw
 After the fatal reference and loadout checks pass, `check_campaign_consistency()` runs three non-fatal cross-mission checks across all readable `.fsif` files in campaign order:
 
 1. **TTS Provider Consistency (`[WARNING]`)**: Collects all real `audio.tts_provider` values (`google`, `elevenlabs`, `inworld`; ignoring omitted/`none`) across campaign missions. If more than one real provider is mixed in the same campaign, emits a warning listing each provider and its missions.
-2. **Red-Alert Carry Parity (`[WARNING]`)**: For every mission (after the first) carrying the `red_alert` mission flag, compares the names of individual ships with the effective `red-alert-carry` flag, including members expanded from wing templates (for example `Alpha 1` and `Alpha 2`), against the immediately preceding mission. Warns if a `red_alert` mission has no `red-alert-carry` entries or references `red-alert-carry` names not also flagged in the preceding mission.
+2. **Red-alert carry parity**. The first mission produces a warning if it has `red_alert` because there is no preceding mission. For later red-alert missions, the converter checks that each ship or expanded wing member with `red-alert-carry` has the same flag in the preceding mission.
 3. **Unlock-Event Audit (`[INFO]`)** identifies grant events and marks whether the item is covered, conditional, or unreachable on advancement.
 
 ## Validation-Only (Log-Only) Mode

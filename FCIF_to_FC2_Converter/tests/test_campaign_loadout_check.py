@@ -329,12 +329,11 @@ player_setup:
         self.assertTrue(any("[WARNING]" in m and "file not found" in m.lower() for m in msgs), msgs)
         self.assertFalse(any("[ERROR]" in m for m in msgs), msgs)
 
-    def test_invalid_yaml_warns_and_continues(self):
-        """A file with invalid YAML content returns True and emits a [WARNING]."""
+    def test_invalid_yaml_fails_the_loadout_check(self):
         result, msgs = self._run_check({"mission_01.fsif": "{ invalid yaml: [unclosed"}, fcif_ships=[], fcif_weapons=[])
 
-        self.assertTrue(result)
-        self.assertTrue(any("[WARNING]" in m for m in msgs), msgs)
+        self.assertFalse(result)
+        self.assertTrue(any("[ERROR]" in m and "mission_01.fsif" in m for m in msgs), msgs)
 
 
 # ---------------------------------------------------------------------------

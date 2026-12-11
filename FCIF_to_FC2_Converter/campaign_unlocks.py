@@ -3,7 +3,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
-from common.sexp import SexpParser
+from common.sexp import argument_values
 
 
 GRANT_OPERATORS = {"allow-ship", "allow-weapon"}
@@ -94,8 +94,10 @@ def _action_grants(node, impossible):
     if not node.is_list:
         return {}
     op, args = node.text.casefold(), node.children
+    if op == "on-mission-skip":
+        return {}
     if op in GRANT_OPERATORS:
-        return {(op, args[0].text): True}
+        return {(op, value): True for value in argument_values(args[0]) if value is not None}
     if op == "cond":
         return _cond_grants(args, impossible)
     if op == "if-then-else" and len(args) >= 3:
@@ -120,24 +122,23 @@ def _action_grants(node, impossible):
     return dict.fromkeys(_sequence_grants(args, impossible), False)
 
 
-def analyze_unlocks(events, goals, advance):
-    parser = SexpParser()
+def analyze_unlocks(events, goals, advance, cache):
     parsed_events = []
     named_events = {}
     for index, event in enumerate(events):
         if event.formula is None:
             continue
-        try:
-            root, = parser.parse_field(event.formula)
-        except SyntaxError as exc:
-            raise ValueError(f"mission_flow.events[{index}].formula: {exc}") from exc
+        parsed = cache.parse(event.formula)
+        if parsed.error:
+            raise ValueError(f"mission_flow.events[{index}].formula: {parsed.error}")
+        root, = parsed.roots
         grants = set()
         for node in root.walk():
             operator = node.text.casefold()
             if node.is_list and operator in GRANT_OPERATORS:
                 if len(node.children) != 1 or node.children[0].is_list:
                     raise ValueError(f"mission_flow.events[{index}].formula: {operator} needs one item name")
-                grants.add((operator, node.children[0].text))
+                grants.update((operator, value) for value in argument_values(node.children[0]) if value is not None)
         key = ("events", event.name.casefold()) if event.name else None
         if key is not None:
             named_events.setdefault(key, root)
@@ -153,10 +154,10 @@ def analyze_unlocks(events, goals, advance):
     goal_roots = []
     for goal in goals:
         if goal.name and goal.formula is not None:
-            try:
-                root, = parser.parse_field(goal.formula)
-            except SyntaxError:
+            parsed = cache.parse(goal.formula)
+            if parsed.error:
                 continue  # The FSIF converter diagnoses invalid goal formulas.
+            root, = parsed.roots
             goal_roots.append(root)
             guards.setdefault(("goals", goal.name.casefold()), root)
 

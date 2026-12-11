@@ -47,7 +47,8 @@ starting_loadout:
   weapons:
     - "ML-16 Laser"
     - "MX-50"
-missions: []
+missions:
+  - filename: "test.fs2"
 """
 
 # Invalid FCIF: the required 'campaign' field is missing, which causes a
@@ -58,7 +59,8 @@ fcif_version: "1.0"
 starting_loadout:
   ships: []
   weapons: []
-missions: []
+missions:
+  - filename: "test.fs2"
 """
 
 

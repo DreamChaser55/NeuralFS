@@ -47,20 +47,22 @@ The campaign type is always `single` (hardcoded by the converter).
 - **ships**: A list of ship classes available to the player at the start of the campaign (e.g., `GTF Apollo`).
 - **weapons**: A list of weapons available to the player at the start (e.g., `ML-16 Laser`).
 
+Each list defaults to empty when omitted or set to YAML `null`.
+
 Important: any ship or weapon used in the campaign must be either listed here or explicitly allowed with the appropriate SEXP (`allow-ship` or `allow-weapon`) during the campaign; otherwise it will not appear in the game even if it is defined in the mission files. By default, all ships and weapons are unavailable at campaign start.
 
-The campaign loadout check covers Friendly Alpha, Beta, and Gamma wings and their weapons, plus the named player ship and the `additional_ship_choices` and `additional_weapons` fields. The converter tracks earlier grants in campaign order and checks them against each mission's normal advance condition. A required item with only conditional grants produces a warning. A required item with no reachable grant causes conversion to fail. If the inferred `.fsif` file is missing, unreadable, or does not parse as a YAML mapping, the converter skips that mission with a warning.
+The campaign loadout check covers Friendly Alpha, Beta, and Gamma wings and their weapons, plus the named player ship and the `additional_ship_choices` and `additional_weapons` fields. The converter tracks earlier grants in campaign order and checks them against each mission's normal advance condition. A required item with only conditional grants produces a warning. A required item with no reachable grant causes conversion to fail. A missing `.fsif` produces a warning for the loadout check. A present file must be readable and parse as a YAML mapping.
 
 ### Missions Section
-An ordered list of missions. The order of entries determines campaign progression. Each mission filename must be unique within the campaign, regardless of case.
+List at least one mission in play order. Each mission filename must be unique within the campaign, regardless of case.
 
-- **filename**: The bare `.fs2` filename of the mission file (e.g., `m01.fs2`). **Must end with the `.fs2` extension**, **must not contain any path separators** (`/` or `\`), and **must not contain double quotes** (`"`). Only the plain filename is allowed — no directory components. For example: writing `fsif/missionname.fs2` instead of just `missionname.fs2` is a mistake. The converter enforces all three constraints as a fatal error.
+- **filename** is the bare mission filename, such as `m01.fs2`. It can contain up to 30 characters including the `.fs2` extension. Path separators and double quotes are invalid.
 
 #### Advance Condition Fields
 
 Each mission may optionally specify **one** advance condition that determines whether the campaign progresses to the next mission or repeats the current one. If no condition is set, the campaign advances unconditionally.
 
-**At most one** of the following four fields may be set per mission. They are mutually exclusive.
+Set at most one of the following fields per mission and give it a name containing text. For an event condition, use an event that can reach a final outcome, such as a `when` event. Repeating `every-time` and `every-time-argument` events cannot drive advancement.
 
 - **success_goal**: The name of a **goal** in the mission that must be **true** (succeeded) to advance.
   - Emits `is-previous-goal-true` in the fc2 formula.

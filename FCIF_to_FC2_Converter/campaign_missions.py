@@ -8,7 +8,9 @@ import yaml
 from pydantic import BaseModel, Field
 
 from FSIF_to_FS2_Converter.data_models import AudioSettingsInput, PlayerSetupInput, ShipInput, ShipTemplateInput
+from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
 from common.fs_data import PLAYER_START_WING_NAMES
+from common.sexp import SexpCache
 
 from .campaign_unlocks import Unlock, analyze_unlocks
 
@@ -50,6 +52,10 @@ class MissionData(BaseModel):
     mission_flow: Optional[_Flow] = None
     mission_info: Optional[_MissionInfo] = None
     audio: Optional[AudioSettingsInput] = None
+
+    def is_red_alert(self):
+        flags = self.mission_info.flags if self.mission_info else None
+        return any(resolve_mission_flag(flag) == "red_alert" for flag in flags or [])
 
     def player_loadout(self):
         setup = self.player_setup or _PlayerSetup()
@@ -98,6 +104,7 @@ class MissionFile:
     guaranteed_unlocks: set[tuple[str, str]] = field(default_factory=set)
     error: str = ""
     unavailable: bool = False
+    sexp_cache: SexpCache = field(default_factory=SexpCache)
 
     @classmethod
     def read(cls, path, advance=(None, None, None)):
@@ -106,13 +113,14 @@ class MissionFile:
         except FileNotFoundError:
             return cls(path, error=f"file not found at '{path}'", unavailable=True)
         except (OSError, UnicodeError, yaml.YAMLError) as exc:
-            return cls(path, error=f"could not load '{path}': {exc}", unavailable=True)
+            return cls(path, error=f"could not load '{path}': {exc}")
         if not isinstance(raw, dict):
-            return cls(path, error=f"'{path}' did not parse as a YAML mapping", unavailable=True)
+            return cls(path, error=f"'{path}' did not parse as a YAML mapping")
         try:
             data = MissionData.model_validate(raw)
             flow = data.mission_flow or _Flow()
-            guaranteed, unlocks = analyze_unlocks(flow.events or [], flow.goals or [], advance)
-            return cls(path, data, unlocks=unlocks, guaranteed_unlocks=guaranteed)
+            cache = SexpCache()
+            guaranteed, unlocks = analyze_unlocks(flow.events or [], flow.goals or [], advance, cache)
+            return cls(path, data, unlocks=unlocks, guaranteed_unlocks=guaranteed, sexp_cache=cache)
         except ValueError as exc:
             return cls(path, error=f"'{path}': {exc}")

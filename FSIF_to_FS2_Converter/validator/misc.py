@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Dict
 from FSIF_to_FS2_Converter import fs_flags_constants
+from common.validation_utils import MAX_FSO_FILENAME_LENGTH
 
 class MiscChecksMixin:
     def validate_global_names(self):
@@ -106,11 +107,11 @@ class MiscChecksMixin:
         if destination is None:
             return
         fs2_name = Path(destination).name
-        if len(fs2_name) > 30:
+        if len(fs2_name) > MAX_FSO_FILENAME_LENGTH:
             self.log_error(
                 f"Output mission filename '{fs2_name}' is {len(fs2_name)} characters long, "
-                f"which exceeds the FSO limit of 30 characters (including the .fs2 extension). "
-                f"Rename the file to shorten it to 30 characters or fewer."
+                f"which exceeds the FSO limit of {MAX_FSO_FILENAME_LENGTH} characters "
+                f"(including the .fs2 extension)."
             )
 
     def validate_goals_and_directives(self):

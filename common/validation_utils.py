@@ -3,6 +3,8 @@ from typing import Annotated, List, Optional, Union
 
 from pydantic import AfterValidator
 
+MAX_FSO_FILENAME_LENGTH = 30
+
 def find_non_ascii_characters(value: Union[str, bytes]) -> Optional[str]:
     """
     Checks a string or byte array for non-ASCII characters (> 127).

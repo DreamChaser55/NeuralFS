@@ -11,10 +11,9 @@ if not __package__:  # Direct invocation from a source checkout.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from FCIF_to_FC2_Converter.campaign_missions import MissionFile
-from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
 from common.text_styling_utils import format_xstr
 from common.utils import atomic_text_output, conversion_output, sanitize_path
-from common.validation_utils import AsciiStr, FsoIdentifier, XstrText
+from common.validation_utils import AsciiStr, FsoIdentifier, MAX_FSO_FILENAME_LENGTH, XstrText
 from common.fs_data import ALLOWED_SHIP_CLASSES, ALLOWED_WEAPONS
 
 SUCCESS_LEVEL = 25
@@ -80,6 +79,11 @@ class StartingLoadout(BaseModel):
     ships: List[AsciiStr] = Field(default_factory=list)
     weapons: List[AsciiStr] = Field(default_factory=list)
 
+    @field_validator('ships', 'weapons', mode='before')
+    @classmethod
+    def null_as_empty(cls, value):
+        return [] if value is None else value
+
     @field_validator('ships')
     @classmethod
     def validate_ships(cls, v: List[str]) -> List[str]:
@@ -134,7 +138,7 @@ class CampaignMission(BaseModel):
     Unrecognized extra fields are rejected (``extra='forbid'``).
     """
     model_config = ConfigDict(extra='forbid')
-    filename: FsoIdentifier
+    filename: FsoIdentifier = Field(max_length=MAX_FSO_FILENAME_LENGTH)
     success_goal: Optional[FsoIdentifier] = None
     success_event: Optional[FsoIdentifier] = None
     failure_goal: Optional[FsoIdentifier] = None
@@ -155,6 +159,13 @@ class CampaignMission(BaseModel):
                 f"Example of a correct value: 'missionname.fs2'."
             )
         return v
+
+    @field_validator('success_goal', 'success_event', 'failure_goal', 'failure_event')
+    @classmethod
+    def validate_condition_name(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("An advance condition name must contain text. Omit the field for unconditional advancement.")
+        return value
 
     @model_validator(mode='after')
     def check_mutual_exclusivity(self) -> 'CampaignMission':
@@ -206,7 +217,7 @@ class FCIF(BaseModel):
 
     campaign: CampaignInfo
     starting_loadout: StartingLoadout
-    missions: List[CampaignMission]
+    missions: List[CampaignMission] = Field(min_length=1)
 
     @field_validator('missions')
     @classmethod
@@ -423,8 +434,8 @@ def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path, sources=None)
     """Check required loadouts against starting equipment and earlier grants.
 
     A required item with only conditional grants produces a warning. A
-    required item without a possible grant produces an error. Missing or
-    unreadable FSIF files still produce a warning and are skipped.
+    required item without a possible grant produces an error. A missing
+    FSIF file yields a warning. A present file must parse successfully.
     """
     guaranteed = {("allow-ship", ship) for ship in fcif.starting_loadout.ships}
     guaranteed.update(("allow-weapon", weapon) for weapon in fcif.starting_loadout.weapons)
@@ -578,11 +589,11 @@ def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path, 
             continue
         flow = source.data.mission_flow
         collection = getattr(flow, collection_key, None) or []
-        defined_names = {item.name for item in collection if item.name}
+        defined_items = {item.name: item for item in collection if item.name}
 
-        if referenced_name not in defined_names:
-            if defined_names:
-                available = ", ".join(f"'{n}'" for n in sorted(defined_names))
+        if referenced_name not in defined_items:
+            if defined_items:
+                available = ", ".join(f"'{n}'" for n in sorted(defined_items))
                 available_hint = f"\n  Available {collection_key}: {available}"
             else:
                 available_hint = f"\n  No {collection_key} are defined in mission_flow.{collection_key} of '{fsif_path.name}'."
@@ -597,6 +608,17 @@ def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path, 
                 f"{collection_key[:-1]} in the FSIF mission file."
             )
             ok = False
+            continue
+
+        reference = defined_items[referenced_name]
+        if collection_key == "events" and reference.formula:
+            roots = source.sexp_cache.parse(reference.formula).roots
+            if roots and roots[0].text.casefold() in {"every-time", "every-time-argument"}:
+                logger.error(
+                    "Mission '%s' uses repeating event '%s' (%s) for '%s'. Choose a one-shot event or a goal.",
+                    mission.filename, referenced_name, roots[0].text, field_name,
+                )
+                ok = False
 
     if ok:
         logger.info("Campaign advance condition reference check passed: all referenced goals and events exist.")
@@ -630,9 +652,14 @@ def check_campaign_consistency(fcif: FCIF, input_path: Path, sources=None):
     if sources is None:
         sources = _read_sources(fcif, input_path)
     providers_by_type: dict[str, list[str]] = {}
-    for source in sources:
+    for index, source in enumerate(sources):
         if source.data is None:
             continue
+        if index == 0 and source.data.is_red_alert():
+            logger.warning(
+                "Campaign consistency check: first mission '%s' has red_alert and no preceding mission to carry from.",
+                source.path.name,
+            )
         audio = source.data.audio
         if audio and audio.tts_provider:
             provider = audio.tts_provider.strip().lower()
@@ -666,8 +693,7 @@ def check_campaign_consistency(fcif: FCIF, input_path: Path, sources=None):
     for previous, current in zip(sources, sources[1:]):
         if previous.data is None or current.data is None:
             continue
-        info = current.data.mission_info
-        if not info or not any(resolve_mission_flag(flag) == "red_alert" for flag in info.flags or []):
+        if not current.data.is_red_alert():
             continue
         curr_name, prev_name = current.path.name, previous.path.name
         curr_carry = current.data.carry_names()
@@ -756,14 +782,13 @@ def process_campaign(
     if not fcif_data:
         return False
 
-    if fcif_data.missions:
-        sources = _read_sources(fcif_data, input_path)
-        check_campaign_advance_conditions(fcif_data)
-        if not check_campaign_advance_condition_references(fcif_data, input_path, sources):
-            return False
-        if not check_campaign_player_loadouts(fcif_data, input_path, sources):
-            return False
-        check_campaign_consistency(fcif_data, input_path, sources)
+    sources = _read_sources(fcif_data, input_path)
+    check_campaign_advance_conditions(fcif_data)
+    if not check_campaign_advance_condition_references(fcif_data, input_path, sources):
+        return False
+    if not check_campaign_player_loadouts(fcif_data, input_path, sources):
+        return False
+    check_campaign_consistency(fcif_data, input_path, sources)
 
     # Validation-only / log-only mode: return here without writing FC2.
     if validate_only:

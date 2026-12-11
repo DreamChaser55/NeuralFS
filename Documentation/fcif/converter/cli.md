@@ -63,7 +63,7 @@ The first mission of a campaign is special: no `allow-ship` or `allow-weapon` SE
 
 The converter checks Friendly Alpha, Beta and Gamma wings, the named player ship, additional ship choices and additional weapons against starting equipment and grants from earlier missions. A grant behind an always-false condition cannot cover a later loadout. A grant on the successful advance event, or on an event required by the successful advance goal, can cover a later loadout when its action is guaranteed to run.
 
-If the only possible grants for a required item depend on runtime conditions, the converter emits a `[WARNING]` that names the item and grant events. Check availability at the next briefing on the relevant routes, including early departure when it can advance the campaign. A required item with no reachable grant causes an `[ERROR]`. Missing, unreadable, or non-mapping FSIF files are skipped with a warning. [Runtime playtesting](../../runtime-playtesting.md#author-a-scenario)
+If the only possible grants for a required item depend on runtime conditions, the converter emits a `[WARNING]` that names the item and grant events. Check availability at the next briefing on the relevant routes, including early departure when it can advance the campaign. A required item with no reachable grant causes an `[ERROR]`. A missing FSIF file yields a warning during the loadout check. A present file must be readable and parse as a YAML mapping. [Runtime playtesting](../../runtime-playtesting.md#author-a-scenario)
 
 ## Output
 The output must identify a different file from the input. The converter replaces the destination after the complete campaign has been written successfully.
