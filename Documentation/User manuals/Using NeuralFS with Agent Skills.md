@@ -63,7 +63,7 @@ Start a new chat for the writer. It validates fiction, critiques a plan for each
 Make a standalone copy of missions/Demo_missions/general_demo.fsif called missions/convoy_training.fsif and change its mission title to Convoy Training.
 ```
 
-The editor explains the impact and asks for your approval before changing files. For substantial edits it reviews a written plan with you. After approval, it validates and converts the edited source. It also checks the parent FCIF when an edit affects campaign references or loadouts.
+The editor explains the impact and asks for your approval before changing files. For substantial edits it drafts a plan in chat. After approval, it saves the plan, edits the source, runs validation, and converts the result. It checks the parent FCIF when an edit affects campaign references or loadouts and asks again before changing the approved design or scope.
 
 ## Fly a runtime case
 
@@ -103,7 +103,14 @@ After flight, the pilot reports the outcome and first unmet expectation, if any.
 
 ## Play the finished campaign
 
-1. Move the generated `.fs2` and `.fc2` files into your `/FSO/fsport-mediavps/data/missions/` folder.
-2. If your campaign includes Fiction Viewer files (`*_story.txt`), move them into `/FSO/fsport-mediavps/data/fiction/`.
-3. If you enabled voice generation, move the generated `voice/` folder into `/FSO/fsport-mediavps/data/`.
-4. Launch FreeSpace Open with FreeSpace Port MediaVPs and select your campaign.
+In Knossos.NET Settings, find the library containing the retail `FS2` directory. The launcher can use locations like these. [Knossos.NET launcher](https://knossoslauncher.com/)
+
+- Windows — `C:/Games/KnossosNET/FreespaceOpen/FS2`
+- macOS — `~/Library/Application Support/io.github.KnossosNET.Knossos_NET/FreespaceOpen/FS2`
+- Linux — `~/KnossosNET/FreespaceOpen/FS2`
+
+1. In Developer, choose **Create New Mod** and select retail FreeSpace 2 as its parent. For Ships in Company, use a mod ID such as `ships-in-company` and version `1.0.0`.
+2. Add a required package named `campaign`. Add FreeSpace Port MediaVPs as a dependency for that package. Use the package's **Open Folder** action. For the example ID and version, this opens `<library>/FS2/ships-in-company-1.0.0/campaign/`. [Knossos.NET mod folder layout](https://github.com/KnossosNET/Knossos.NET/blob/main/Knossos.NET/ViewModels/Windows/DevModCreateNewViewModel.cs)
+3. Into that package, copy your `.fs2` and `.fc2` files under `data/missions/`, your Fiction Viewer `*_story.txt` files under `data/fiction/`, and any generated voice subfolders under `data/voice/`. Launch your mod from Knossos.NET and select the campaign in FSO.
+
+For a direct FSO launch, a loose mod can live in `<library>/FS2/Ships_in_Company/` with the same `data/` layout. Start FSO from the `FS2` directory and put the loose mod first in the `-mod` list, followed by the installed FSPort dependencies. For the default playtest profile, the arguments are `-mod Ships_in_Company,fsport-mediavps-4.7.2,fsport-3.7.3,MVPS-4.7.3,MjnMHs-1.7.3 -campaign Ships_in_Company`. [Verified profile and dependency order](../runtime-playtesting.md#configure-the-game)

@@ -17,7 +17,7 @@ Note: Using AI for this phase is optional. If you prefer to write your own Campa
 2. Copy the initial prompt from `VS Code prompts/fsif+fcif writing agent.txt` and paste it into Zoo Code.
 3. Replace the `<write_campaign_folder_name_here>` placeholder in the prompt with the name of the campaign folder created by the creative writing agent.
 4. Send the prompt and wait until the agent finishes its work. For each mission, it plans, self-critiques the plan, writes `.fsif`, runs `--validate-only` plus a 5-path mental playtest, converts to `.fs2`, and cleans up the transient plan file; after all missions convert, it writes and cross-audits the `.fcif` campaign file. When it is done, there should be:
-   - A new `/fsif/` folder inside your campaign folder, containing the `.fsif` files and converted `.fs2` files for all the missions.
+   - A new `fsif/` folder inside your campaign folder, containing the `.fsif` files and converted `.fs2` files for all the missions.
    - A `.fcif` campaign definition file and a converted `.fc2` campaign file inside your campaign folder.
 
 Note: You can optionally do a final conversion pass using the GUI converter with voice generation enabled.
@@ -27,7 +27,7 @@ If you want to edit an existing FSIF mission or create a single standalone missi
 1. Start a new task in Zoo Code. Switch the interaction mode to "Single FSIF Mission Editing Agent".
 2. Copy the initial prompt from `VS Code prompts/single fsif mission editing agent.txt` and paste it into Zoo Code.
 3. Provide your instructions (e.g. what mission to edit and how, or the details for a new mission) at the end of the prompt.
-4. Send the prompt and wait until the agent finishes its work. It will write the FSIF file and run it through the converter to validate it and convert it to `.fs2`.
+4. Review the proposed changes before approving any file edits. For substantial work, the agent drafts a plan in chat and saves it after you approve. It then validates and converts the edited FSIF or FCIF. It asks again before changing the approved design or scope.
 
 ## Runtime playtesting
 
@@ -36,7 +36,5 @@ Use the Runtime Playtesting Agent to fly a generated mission in FreeSpace Open. 
 The Zoo Code starter is [runtime playtesting agent.txt](<../../VS Code prompts/runtime playtesting agent.txt>).
 
 ## Phase 3: Final Steps
-1. Move the `.fs2` and `.fc2` files into your `/FSO/fsport-mediavps/data/missions/` folder.
-2. If there are any fiction viewer files created by the first agent (located alongside the mission design documents, named as `missionname_story.txt`), move them into your `/FSO/fsport-mediavps/data/fiction/` folder.
-3. If you enabled voice generation, move the created `voice` folder to `/FSO/fsport-mediavps/data/`.
-4. You can now play the campaign.
+
+Install the converted missions, campaign, fiction, and optional voices in a local FreeSpace Port mod. [Knossos.NET and loose-mod installation](<Using NeuralFS with Agent Skills.md#play-the-finished-campaign>)

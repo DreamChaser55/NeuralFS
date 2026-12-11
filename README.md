@@ -10,6 +10,25 @@ NeuralFS is an agentic AI framework that can create fully playable original camp
 - Visual Studio Code (using the Zoo Code extension with `.roomodes`)
 - OpenCode (using `opencode.json` custom agents or the repository skill)
 
+## Quickstart
+
+From the checkout, install NeuralFS and validate the first Ships in Company mission and its campaign. [Python environment setup](developer_setup.md)
+
+```sh
+python -m pip install -e .
+fsif-convert Ships_in_Company/fsif/sic_1_1.fsif --validate-only
+fcif-convert Ships_in_Company/Ships_in_Company.fcif --validate-only
+```
+
+With FreeSpace Open and FreeSpace Port MediaVPs installed, run the prepared `early-jump` case. The runner stages the campaign and leaves its report under `.neuralfs-playtests/`. [Game and mod setup](Documentation/runtime-playtesting.md#configure-the-game)
+
+```sh
+neuralfs-playtest doctor
+neuralfs-playtest run Ships_in_Company/fsif/sic_1_1.fsif --case early-jump --campaign Ships_in_Company/Ships_in_Company.fcif
+```
+
+To play the whole act yourself, convert the three FSIF files and the FCIF without `--validate-only`, then install the generated files in a local mod. [Ships in Company sources](Ships_in_Company/) [Local mod installation](<Documentation/User manuals/Using NeuralFS with Agent Skills.md#play-the-finished-campaign>)
+
 ## Main Components
 
 ### AI Agents

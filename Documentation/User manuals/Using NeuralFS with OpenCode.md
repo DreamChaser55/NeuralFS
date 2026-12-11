@@ -15,7 +15,7 @@ Note: Using AI for this phase is optional. If you prefer to write your own Campa
 1. Start a new OpenCode session to clear the context window. Use the **Tab** key to switch to the "FSIF+FCIF Writing Agent".
 2. Reference the campaign folder created by the creative writing agent using an `@` mention and ask the agent to write the FSIF and FCIF files based on the existing documents.
 3. Send the prompt and wait until the agent finishes its work. For each mission, it plans, self-critiques the plan, writes `.fsif`, runs `--validate-only` plus a 5-path mental playtest, converts to `.fs2`, and cleans up the transient plan file; after all missions convert, it writes and cross-audits the `.fcif` campaign file. When it is done, there should be:
-   - A new `/fsif/` folder inside your campaign folder, containing the `.fsif` files and converted `.fs2` files for all the missions.
+   - A new `fsif/` folder inside your campaign folder, containing the `.fsif` files and converted `.fs2` files for all the missions.
    - A `.fcif` campaign definition file and a converted `.fc2` campaign file inside your campaign folder.
 
 Note: You can optionally do a final conversion pass using the GUI converter with voice generation enabled.
@@ -24,14 +24,12 @@ Note: You can optionally do a final conversion pass using the GUI converter with
 If you want to edit an existing FSIF mission or create a single standalone mission without going through the full campaign creation process:
 1. Start a new OpenCode session. Use the **Tab** key to switch to the "Single FSIF Mission Editing Agent".
 2. Provide your instructions (e.g. what mission to edit and how, or the details for a new mission). If you have reference documents or notes, you can point the agent to them using the `@` mention feature.
-3. Send the prompt and wait until the agent finishes its work. It will write the FSIF file and run it through the converter to validate it and convert it to `.fs2`.
+3. Review the proposed changes before approving any file edits. For substantial work, the agent drafts a plan in chat and saves it after you approve. It then validates and converts the edited FSIF or FCIF. It asks again before changing the approved design or scope.
 
 ## Runtime playtesting
 
 Use the Runtime Playtesting Agent to fly a generated mission in FreeSpace Open. Activate the project Python environment and configure the local game installation before opening the editor. Start a fresh playtester chat with the FSIF path, scenario name and optional FCIF campaign path. The local NeuralFS MCP server supplies the flight tools. After the run the agent can review the trace, test a scoped repair in a disposable copy and present the before/after reports. [Setup, cases and replay](../runtime-playtesting.md)
 
 ## Phase 3: Final Steps
-1. Move the `.fs2` and `.fc2` files into your `/FSO/fsport-mediavps/data/missions/` folder.
-2. If there are any fiction viewer files created by the first agent (located alongside the mission design documents, named as `missionname_story.txt`), move them into your `/FSO/fsport-mediavps/data/fiction/` folder.
-3. If you enabled voice generation, move the created `voice` folder to `/FSO/fsport-mediavps/data/`.
-4. You can now play the campaign.
+
+Install the converted missions, campaign, fiction, and optional voices in a local FreeSpace Port mod. [Knossos.NET and loose-mod installation](<Using NeuralFS with Agent Skills.md#play-the-finished-campaign>)

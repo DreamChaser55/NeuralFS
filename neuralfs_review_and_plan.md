@@ -39,7 +39,7 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **Documentation and assets** | User manuals and README | `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `neuralfslogo.png` is 12.5 MB tracked in git. |
+| **Logo** | `neuralfslogo.png` | `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
 
@@ -50,7 +50,7 @@ flowchart LR
 - **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check all Markdown links and heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and `--validate-only` plus `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions and stories.
 
 ### 3. Developer & User Experience
-- **Repo & UX polish:** Compress `neuralfslogo.png` (12.5 MB → ~200–400 KB lossless/WebP/optimized PNG), add a concise Quickstart in `README.md` featuring `Ships_in_Company/`, and update user manuals with real Knossos.NET / local mod folder install paths.
+- **Logo:** Compress `neuralfslogo.png` from 12.5 MB to roughly 200–400 KB.
 
 ---
 
@@ -60,7 +60,6 @@ flowchart LR
 
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
-2. **Update User Manuals:** Explain collaborative editing approval and how to install generated files in a local Knossos.NET mod.
 3. **Optimize the logo.**
 4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
 
