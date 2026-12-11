@@ -140,11 +140,11 @@ def transpile_cpp_to_python(cpp_code):
 
 def create_block(labels, lines):
     block = CaseBlock(list(labels))
-    block.lines = list(lines)
+    block.lines = lower_argument_switches(lines)
     
     # Analyze for fallthrough
-    for i in range(len(lines) - 1, -1, -1):
-        s = lines[i].strip()
+    for line in reversed(block.lines):
+        s = line.strip()
         s = s.split("//")[0].strip()
         if not s: continue
         
@@ -157,6 +157,43 @@ def create_block(labels, lines):
             break
         
     return block
+
+
+def lower_argument_switches(lines):
+    """Turn inner switches with returning cases into flat conditional statements."""
+    output = []
+    remaining = iter(lines)
+    for line in remaining:
+        if not re.match(r"\s*switch\s*\(\s*argnum\s*\)\s*\{", line):
+            output.append(line)
+            continue
+
+        body = []
+        for line in remaining:
+            statement = line.split("//", 1)[0].strip()
+            if statement == "}":
+                break
+            body.append(statement)
+        else:
+            raise ValueError("Unclosed argument-index switch")
+
+        source = " ".join(body).strip()
+        branch = re.compile(
+            r"((?:(?:case\s+\d+|default)\s*:\s*)+)"
+            r"(?:UNREACHABLE\([^;]*\);\s*)?(return\s+OPF_\w+;)"
+        )
+        while source:
+            match = branch.match(source)
+            if not match:
+                raise ValueError(f"Unsupported argument-index switch body: {source}")
+            labels, returned = match.groups()
+            if "default" not in labels:
+                tests = (f"argnum == {value}" for value in re.findall(r"case\s+(\d+)", labels))
+                output.append(f'if ({" || ".join(tests)})')
+            output.append(returned)
+            source = source[match.end():].lstrip()
+    return output
+
 
 def generate_block_code(py_lines, labels, body_lines):
     # Condition
@@ -287,8 +324,7 @@ def process_cpp_line(s):
     s = s.replace("&&", "and")
     s = s.replace("||", "or")
     
-    if "!" in s and "=\"" not in s: # Rough check to avoid replacing inside strings?
-        s = s.replace("!", "not ")
+    s = re.sub(r'"(?:\\.|[^"\\])*"|!(?!=)', lambda match: "not " if match[0] == "!" else match[0], s)
     
     s = re.sub(r'->', '.', s)
     s = re.sub(r'::', '.', s)
@@ -313,33 +349,6 @@ def process_cpp_line(s):
         true_val = ternary_match.group(2)
         false_val = ternary_match.group(3)
         s = f"return {true_val} if {cond} else {false_val}"
-
-    # Convert inner switch to if/elif chain logic
-    if s.startswith("switch"):
-        return ["# switch detected"]
-    
-    if s.startswith("case "):
-        # Check for inline return: case X: return Y;
-        # Split by :
-        parts = s.split(":", 1)
-        case_part = parts[0]
-        rest = parts[1].strip()
-        
-        match = re.match(r"case\s+(.+)", case_part)
-        if match:
-            val = match.group(1)
-            lines = [f"if arg_index == {val}:"]
-            if rest:
-                processed_rest = process_cpp_line(rest)
-                lines.extend(processed_rest)
-            return lines
-    
-    if s.startswith("default:"):
-        rest = s[len("default:"):].strip()
-        lines = ["else:"]
-        if rest:
-             lines.extend(process_cpp_line(rest))
-        return lines
 
     # Handle C++ if/else with braces
     if s.endswith("{"): s = s[:-1].strip()

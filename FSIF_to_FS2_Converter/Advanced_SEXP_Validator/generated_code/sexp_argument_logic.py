@@ -834,16 +834,14 @@ def get_argument_type(op, arg_index):
         else:
             return OPF_MESSAGE
     if op == "OP_SEND_BUILTIN_MESSAGE":
-        # switch detected
-        if arg_index == 0 :
+        if arg_index == 0:
             return OPF_MESSAGE_TYPE
-        if arg_index == 1 :
+        if arg_index == 1:
             return OPF_SHIP_OR_NONE
-        if arg_index == 2 :
+        if arg_index == 2:
             return OPF_BOOL
-        else:
-            return OPF_WHO_FROM
-    if op in ["OP_SEND_MESSAGE_LIST", "OP_SEND_MESSAGE_CHAIN", "OP_SEND_BUILTIN_MESSAGE"]:
+        return OPF_WHO_FROM
+    if op in ["OP_SEND_MESSAGE_LIST", "OP_SEND_MESSAGE_CHAIN"]:
         if op == "OP_SEND_MESSAGE_CHAIN":
             if arg_index == 0:
                 return OPF_EVENT_NAME
@@ -1136,7 +1134,6 @@ def get_argument_type(op, arg_index):
         else:
             return OPF_NUMBER
     if op == "OP_BEAM_FIRE":
-        # switch detected
         if arg_index == 0:
             return OPF_SHIP
         if arg_index == 1:
@@ -1147,32 +1144,25 @@ def get_argument_type(op, arg_index):
             return OPF_SUBSYSTEM
         if arg_index == 4:
             return OPF_BOOL
-        else:
-            # UNREACHABLE
-            return OPF_NULL
+        return OPF_NULL
     if op == "OP_BEAM_FIRE_COORDS":
-        # switch detected
         if arg_index == 0:
             return OPF_SHIP
         if arg_index == 1:
             return OPF_SUBSYSTEM
         if arg_index == 5:
             return OPF_BOOL
-        else:
-            return OPF_NUMBER
+        return OPF_NUMBER
     if op == "OP_BEAM_FLOATING_FIRE":
-        # switch detected
         if arg_index == 0:
             return OPF_WEAPON_NAME
-        if arg_index == 1:
-            if arg_index == 6:
-                return OPF_SHIP_OR_NONE
-            if arg_index == 2:
-                return OPF_IFF
-            if arg_index == 7:
-                return OPF_SUBSYSTEM_OR_NONE
-        else:
-            return OPF_NUMBER
+        if arg_index == 1 or arg_index == 6:
+            return OPF_SHIP_OR_NONE
+        if arg_index == 2:
+            return OPF_IFF
+        if arg_index == 7:
+            return OPF_SUBSYSTEM_OR_NONE
+        return OPF_NUMBER
     if op == "OP_IS_TAGGED":
         return OPF_SHIP
     if op == "OP_IS_PLAYER":

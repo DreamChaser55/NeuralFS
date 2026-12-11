@@ -27,9 +27,31 @@ CATEGORY_MAP = {
     "SEXP_CONDITIONAL_OPERATOR": 2, # NULL
     "SEXP_INTEGER_OPERATOR": 4,     # NUMBER
     "SEXP_GOAL_OPERATOR": 11,       # AI_GOAL
-    "SEXP_ARGUMENT_OPERATOR": 17,   # AMBIGUOUS
+    "SEXP_ARGUMENT_OPERATOR": 18,   # FLEXIBLE_ARGUMENT
     "SEXP_STRING_OPERATOR": 12,     # STRING
 }
+
+# The operator menus categorize these as integer operators. The engine's
+# query_operator_return_type() classifies them as Boolean.
+BOOLEAN_OVERRIDES = {
+    "is-in-box", "is-nan", "directive-value", "is-container-empty",
+    "list-has-data", "map-has-key", "map-has-data-item", "primary-fired-since",
+    "secondary-fired-since", "turret-fired-since", "shield-quad-low", "time-elapsed-last-order",
+}
+
+# FSO 25.0.0 globalincs/globals.h and ship/ship.h.
+ARGUMENT_LIMITS = {
+    "INT_MAX": 9999,
+    "MAX_COMPLETE_ESCORT_LIST": 20,
+    "MAX_SQUADRON_WINGS": 5,
+    "NUM_TURRET_ORDER_TYPES": 3,
+}
+
+
+def parse_argument_limit(expression):
+    terms = [term.strip() for term in expression.split("+")]
+    return sum(ARGUMENT_LIMITS[term] if term in ARGUMENT_LIMITS else int(term) for term in terms)
+
 
 def generate():
     print(f"Reading from {SOURCE_FILE}...")
@@ -43,29 +65,12 @@ def generate():
     # Matches: { "text", OP_ID, min, max, CATEGORY, }
     # We must be careful with whitespace and comments.
     # The pattern looks for the curly braces and the string literal.
-    pattern = re.compile(r'\{\s*"([^"]+)"\s*,\s*([A-Z0-9_]+)\s*,\s*(-?\d+|INT_MAX)\s*,\s*(-?\d+|INT_MAX|MAX_COMPLETE_ESCORT_LIST|MAX_SQUADRON_WINGS|\d+\s*\+\s*[A-Z_]+)\s*,\s*([A-Z0-9_]+)\s*,')
+    pattern = re.compile(r'\{\s*"([^"]+)"\s*,\s*(OP_\w+)\s*,\s*([^,\n]+),\s*([^,\n]+),\s*(SEXP_\w+)\s*,')
     
     definitions = {}
     
     for match in pattern.finditer(content):
         text, op_id, min_args_str, max_args_str, category = match.groups()
-        
-        # Parse Min Args
-        if min_args_str == "INT_MAX": min_args = 9999
-        else: min_args = int(min_args_str)
-        
-        # Parse Max Args
-        if max_args_str == "INT_MAX": 
-            max_args = 9999
-        elif "MAX_" in max_args_str:
-            # Handle constants like MAX_COMPLETE_ESCORT_LIST
-            # We'll just default them to a large number for validation leniency, or 9999
-            max_args = 9999
-        elif "+" in max_args_str:
-             # Handle "1+ NUM_TURRET_ORDER_TYPES"
-             max_args = 9999 
-        else: 
-            max_args = int(max_args_str)
         
         # Map Category
         return_type = CATEGORY_MAP.get(category, 17) # Default to AMBIGUOUS if unknown
@@ -75,11 +80,13 @@ def generate():
             return_type = 17  # AMBIGUOUS (or FLEXIBLE_ARGUMENT) to allow in any context
         elif text in ["num-valid-arguments", "get-ets-value", "get-power-output", "get-collision-group"]:
             return_type = 4   # NUMBER
+        elif text in BOOLEAN_OVERRIDES:
+            return_type = 3
 
         definitions[text] = {
             "id": op_id,
-            "min_args": min_args,
-            "max_args": max_args,
+            "min_args": parse_argument_limit(min_args_str),
+            "max_args": parse_argument_limit(max_args_str),
             "return_type": return_type
         }
         
@@ -88,7 +95,7 @@ def generate():
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write("# sexp_definitions.py\n")
         f.write("# Auto-generated from FSO source code. Do not edit manually.\n\n")
-        f.write("INT_MAX = 9999\n\n")
+        f.write(f"INT_MAX = {ARGUMENT_LIMITS['INT_MAX']}\n\n")
         f.write("SEXP_DEFINITIONS = {\n")
         for text, data in sorted(definitions.items()):
             # Format nicely
