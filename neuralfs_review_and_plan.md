@@ -1,15 +1,8 @@
-# NeuralFS — Project Review, Bug Audit, Improvements & Implementation Plan
+# NeuralFS project review
 
-## Executive Summary
+All issues identified in this review have been addressed.
 
-NeuralFS is an ambitious and thoughtfully engineered framework combining multi-agent campaign authoring (`.agents/skills/neuralfs/`, Zoo Code `.roomodes`, OpenCode `opencode.json`), concise YAML intermediate formats (**FSIF** / **FCIF**), multi-layer static validation (Pydantic schemas, structural/spatial/balance validators, transpiled FSO SEXP type checker), multi-provider TTS, and a genuine closed-loop **FreeSpace Open (FSO)** runtime playtesting harness (`neuralfs_playtest` + `pilot.lua` + stdio MCP server).
-
-**Baseline health observed during this review:**
-- `python -m pytest` skips native FSO tests without `NEURALFS_RUN_FSO_TESTS=1`.
-- `python -m neuralfs_playtest doctor` reports ready on this machine (`fsport25`, FSO 25.0.0).
-- The converters validate all 26 example files.
-
-A line-by-line audit across the entire repository uncovered **concrete engine-breaking `.fs2`/`.fc2` output bugs, SEXP validation gaps/false positives, an MCP/playtest deadlock & orphan-process leak, and cross-editor prompt drift**.
+## Project workflow
 
 ```mermaid
 flowchart LR
@@ -24,42 +17,9 @@ flowchart LR
     style E fill:#5c4529,color:#fff
 ```
 
----
+## Verification
 
-
-
-
-
-
-
----
-
-
-
----
-
-## Part 2 — Brainstorming: High-Impact Improvements
-
-
-### 2. Agentic Workflow & Token Efficiency
-- **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check all Markdown links and heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and `--validate-only` plus `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions and stories.
-
-
----
-
-## Part 3 — Phased Implementation Plan
-
-
-
-
-### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
-4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
-
----
-
-### Verification Plan
-After each phase:
-1. Run `python -m pytest` (ensuring all existing 846+ tests plus new regression tests pass with 0 failures).
-2. Run `python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter neuralfs_playtest scripts`.
-3. Validate all `.fsif`, `.fcif`, and `*_story.txt` files in `Ships_in_Company/`, `Vega_Requiem/`, `missions/`, and `campaigns/`.
-4. For Phases 1 and 4, set `NEURALFS_RUN_FSO_TESTS=1` and run `python -m pytest tests/test_runtime_playtest.py` using the locally installed FSO 25.0.0 client.
+- Run `python -m pytest` for the converter, recorder, editor workflow, documentation link, and example corpus checks.
+- Run `python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter neuralfs_playtest scripts` for Python syntax checks.
+- Run the FSIF and FCIF converters with `--validate-only` and the Fiction Viewer validator on the example sources in `Ships_in_Company/`, `Vega_Requiem/`, `missions/`, and `campaigns/`.
+- For native runtime checks, set `NEURALFS_RUN_FSO_TESTS=1` and run `python -m pytest tests/test_runtime_playtest.py` using the FSO 25.0.0 profile. [Runtime setup](Documentation/runtime-playtesting.md#configure-the-game)

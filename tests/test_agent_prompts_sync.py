@@ -10,14 +10,19 @@ Ensures that:
 - The authors share a review rubric. The pilot gets a spoiler-free cockpit reference.
 - Core self-criticism gates and behavioral rules stay synchronized between
   ``.roomodes`` and ``opencode.json``.
+- Local documentation links resolve and example sources pass their validators.
 """
 
 import importlib.util
 import json
+import os
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import yaml
 
@@ -30,7 +35,14 @@ LINK_SKILL_SCRIPT = REPO_ROOT / "scripts" / "link_skill.py"
 GUIDE_REL_PATH = "Documentation/agent-self-criticism-guide.md"
 COCKPIT_REL_PATH = "Documentation/playtest-cockpit.md"
 OPENCODE_INCLUDE = re.compile(r"\{file:\./([^}\n]+)\}")
-MARKDOWN_LINK = re.compile(r"\[([^\]\n]+)\]\((?:<([^>\n]+)>|([^)\s]+))\)")
+MARKDOWN_LINK = re.compile(
+    r"""(?<!\\)\[([^\]\n]*)\]\(\s*(?:<([^>\n]*)>|((?:[^()\s]|\([^()\n]*\))*))"""
+    r"""\s*(?:(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\))\s*)?\)"""
+)
+MARKDOWN_DEFINITION = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(?:<([^>\n]+)>|(\S+))", re.M)
+HTML_LINK = re.compile(r"""<(?:a|img)\b[^>]*?\b(?:href|src)=["']([^"'\n]+)["']""", re.I)
+CODE_FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", re.M | re.S)
+HEADINGS = re.compile(r"^ {0,3}#{1,6}[ \t]+(.+)$|^ {0,3}(\S[^\n]*)\n {0,3}(?:=+|-+)[ \t]*$", re.M)
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata"}
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 EDITOR_SPECIFIC_RE = re.compile(
@@ -55,6 +67,21 @@ EXPECTED_SKILL_ROUTES = {
 
 def markdown_links(markdown):
     return [(label, delimited or bare) for label, delimited, bare in MARKDOWN_LINK.findall(markdown)]
+
+
+def heading_anchors(markdown):
+    markdown = CODE_FENCE.sub("", markdown)
+    anchors = set()
+    for atx, setext in HEADINGS.findall(markdown):
+        title = MARKDOWN_LINK.sub(r"\1", (atx or setext).strip())
+        slug = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+        base, index = slug, 1
+        while slug in anchors:
+            slug = f"{base}-{index}"
+            index += 1
+        anchors.add(slug)
+    anchors.update(re.findall(r"""<a\b[^>]*(?:id|name)=["']([^"']+)""", markdown, re.I))
+    return anchors
 
 
 def parse_frontmatter(markdown):
@@ -123,14 +150,7 @@ class AgentSkillTests(unittest.TestCase):
                     self.assertTrue(target.is_relative_to(REPO_ROOT), f"Link leaves checkout: {link}")
                     self.assertTrue(target.is_file(), f"Missing file: {target}")
                     if fragment:
-                        headings = re.findall(
-                            r"^#{1,6} (.+)$", target.read_text(encoding="utf-8"), flags=re.MULTILINE
-                        )
-                        anchors = [
-                            re.sub(r"[^\w -]", "", title).lower().replace(" ", "-")
-                            for title in headings
-                        ]
-                        self.assertIn(fragment, anchors)
+                        self.assertIn(fragment, heading_anchors(target.read_text(encoding="utf-8")))
 
     def test_cockpit_guide_is_the_only_reading_before_flight_review(self):
         pilot_path = AGENT_SKILL_PATH.parent / EXPECTED_SKILL_ROUTES["Runtime Playtesting Agent"]
@@ -414,6 +434,58 @@ class AgentPromptSyncTests(unittest.TestCase):
         ]:
             with self.subTest(source=GUIDE_REL_PATH, marker=marker):
                 self.assertIn(marker, guide_text)
+
+
+class DocumentationAndExampleTests(unittest.TestCase):
+    def test_documentation_links_resolve_inside_checkout(self):
+        docs = [REPO_ROOT / "README.md", REPO_ROOT / "developer_setup.md",
+                *sorted((REPO_ROOT / "Documentation").rglob("*.md"))]
+        for doc in docs:
+            markdown = CODE_FENCE.sub("", doc.read_text(encoding="utf-8"))
+            targets = [target for _, target in markdown_links(markdown)]
+            targets.extend(delimited or bare for delimited, bare in MARKDOWN_DEFINITION.findall(markdown))
+            targets.extend(HTML_LINK.findall(markdown))
+            for target in targets:
+                url = urlsplit(target)
+                with self.subTest(doc=doc.relative_to(REPO_ROOT), target=target):
+                    self.assertNotEqual(url.scheme, "file", "Use a repository-relative path")
+                    if url.scheme in ("http", "https"):
+                        self.assertTrue(url.netloc, "A web link requires a host")
+                    if url.scheme or url.netloc:
+                        continue
+                    relative = unquote(url.path)
+                    base = REPO_ROOT if relative.startswith("/") else doc.parent
+                    path = (base / relative.lstrip("/")).resolve() if relative else doc
+                    self.assertTrue(path.is_relative_to(REPO_ROOT), "Link leaves the checkout")
+                    self.assertTrue(path.exists(), f"Missing target {path}")
+                    if url.fragment and path.suffix.casefold() == ".md":
+                        frag = unquote(url.fragment)
+                        self.assertIn(frag, heading_anchors(path.read_text(encoding="utf-8")))
+
+    def test_example_missions_campaigns_and_stories_validate(self):
+        validators = {
+            ".fsif": ("FSIF_to_FS2_Converter.fsif_to_fs2", "--validate-only"),
+            ".fcif": ("FCIF_to_FC2_Converter.fcif_to_fc2", "--validate-only"),
+            ".txt": ("Fiction_Viewer_Validator.fiction_viewer_validator",),
+        }
+        for folder in ("Ships_in_Company", "Vega_Requiem", "missions", "campaigns"):
+            for source in sorted((REPO_ROOT / folder).rglob("*")):
+                if source.suffix not in (".fsif", ".fcif") and not source.name.endswith("_story.txt"):
+                    continue
+                with self.subTest(example=source.relative_to(REPO_ROOT)):
+                    module, *flags = validators[source.suffix]
+                    result = subprocess.run(
+                        [sys.executable, "-m", module, str(source), *flags],
+                        cwd=REPO_ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        encoding="utf-8", timeout=60,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    self.assertNotIn("Remove whitespace before '$}'", result.stdout)
+                    # The FCIF feature showcase uses deliberately minimal missions and placeholder slots.
+                    # Vega Requiem's balance and naming advisories are outside this clean-run check.
+                    if folder in ("Ships_in_Company", "missions") or source.suffix == ".txt":
+                        self.assertNotIn("[WARNING]", result.stdout)
 
 
 if __name__ == "__main__":
