@@ -26,7 +26,6 @@ flowchart LR
 
 ---
 
-## Part 1 — Verified Issues & Bugs
 
 
 
@@ -35,11 +34,7 @@ flowchart LR
 
 ---
 
-### 2. Medium-Severity Bugs & Inconsistencies
 
-| Area | File & Lines | Issue Summary |
-|---|---|---|
-| **Logo** | `neuralfslogo.png` | `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
 
@@ -49,8 +44,6 @@ flowchart LR
 ### 2. Agentic Workflow & Token Efficiency
 - **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check all Markdown links and heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and `--validate-only` plus `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions and stories.
 
-### 3. Developer & User Experience
-- **Logo:** Compress `neuralfslogo.png` from 12.5 MB to roughly 200–400 KB.
 
 ---
 
@@ -60,7 +53,6 @@ flowchart LR
 
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
-3. **Optimize the logo.**
 4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
 
 ---

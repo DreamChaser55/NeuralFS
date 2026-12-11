@@ -1,7 +1,7 @@
 # NeuralFS
 
 <p align="center">
-  <img src="neuralfslogo.png" alt="NeuralFS Logo" />
+  <img src="neuralfslogo.webp" alt="NeuralFS Logo" />
 </p>
 
 NeuralFS is an agentic AI framework that can create fully playable original campaigns for the FreeSpace Open (FSO) engine from text descriptions. It consists of four AI agents (LLMs with tool calling and custom system prompts) and specialized Python conversion and validation scripts. NeuralFS can be used with:
