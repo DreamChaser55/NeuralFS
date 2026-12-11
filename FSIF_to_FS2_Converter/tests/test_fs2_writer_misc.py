@@ -17,6 +17,7 @@ from FSIF_to_FS2_Converter.data_models import (
     MissionInfo,
     PlayerSetup,
     Ship,
+    ShipChoice,
     Weapons,
     Wing,
     pack_ambient_light_rgb,
@@ -119,6 +120,27 @@ class FS2WriterMiscTesting(SilencedTestCase):
 
         self.assertIn('"Harbinger"\t3', content)
         self.assertIn('"Tsunami"\t5', content)
+
+    def test_additional_weapons_use_optional_ships_and_default_hardpoints(self):
+        mission = make_valid_mission()
+        starting_ship = mission.wings[0].ships[0]
+        starting_ship.ship_class = "GTF Loki"
+        starting_ship.weapons = Weapons()
+        mission.player_setup.additional_weapons = ["Harbinger", "Avenger"]
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            output_path = Path(tmpdir) / "mission.fs2"
+            writer = FS2Writer(mission, str(output_path))
+            writer.write_mission()
+            starting_pool = output_path.read_text(encoding="utf-8")
+            mission.player_setup.additional_ship_choices = [ShipChoice(**{"class": "GTB Medusa", "count": 2})]
+            writer.write_mission()
+            replacement_pool = output_path.read_text(encoding="utf-8")
+
+        self.assertIn('"Harbinger"\t1\n', starting_pool)
+        self.assertIn('"Avenger"\t3\n', starting_pool)
+        self.assertIn('"Harbinger"\t13\n', replacement_pool)
+        self.assertIn('"Avenger"\t5\n', replacement_pool)
 
     def test_writer_always_emits_fixed_fog_multipliers(self):
         mission = make_valid_mission()

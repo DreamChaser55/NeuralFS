@@ -31,9 +31,6 @@ flowchart LR
 ### 1. Critical & High-Severity Bugs
 
 #### A. Engine-Breaking `.fs2` / `.fc2` Output & Flag Fidelity
-6. **`write_player_setup` can emit count `0` for `additional_weapons` and ignores `additional_ship_choices`**
-   - **Location:** [fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py#L475-L526)
-   - **Root cause:** Weapon pool demand only inspects starting wings' initial ship classes. If Alpha starts in light fighters (or omits explicit `weapons:`), offering bombers in `additional_ship_choices` with heavy bombs in `additional_weapons` computes `int(cap / cargo_size) == 0` and emits `"Harbinger" 0`.
 
 #### B. Spatial, Schema & Validator Bugs
 7. **OBB collision detector transposes FSO orientation matrices (rotates hulls backwards)**
@@ -145,7 +142,6 @@ flowchart LR
 
 ### Phase 1 — Critical `.fs2` / `.fc2` Output & Converter Correctness
 1. **`FS2Writer` engine compatibility fixes ([fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py)):**
-   - Include `additional_ship_choices` in `write_player_setup()` weapon pool calculation and prevent `0`-count entries for explicitly authored `additional_weapons`.
    - Reset `self.file = None` in `finally:`.
 3. **Schema, Loader & CLI hardening (`data_models.py`, `mission_loader.py`, `fsif_to_fs2.py`, `validate_sexp_scalar_styles.py`, `common/utils.py`):**
    - Strip explicit `None` on optional defaulted scalars in `_omit_null_collections()` and guard `mission_loader.py` (`member_spacing`, `object_type`, `behavior`, `display_class`, `Alpha 1` `'cargo-known'`, reinforcement names, symmetric subsystem validation).

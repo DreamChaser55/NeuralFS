@@ -3,12 +3,14 @@
 
 import textwrap
 import logging
+import math
+from collections import Counter
+
 from FSIF_to_FS2_Converter.data_models import Mission, DEFAULT_ORIENTATION, pack_ambient_light_rgb
 from common.text_styling_utils import format_xstr
 from common.utils import atomic_text_output, calculate_briefing_camera_height
 from FSIF_to_FS2_Converter import fs_flags_constants
 from common import fs_data
-import math
 
 logger = logging.getLogger(__name__)
 
@@ -423,8 +425,7 @@ class FS2Writer:
         
         Defines the starting ship, allowed ship choices, and automatically calculates
         and emits the weapon pool based on the demands of Friendly player starting wings.
-        Also calculates quantities for explicitly authored extra weapons based on maximum
-        possible demands across all player wings.
+        Sizes explicitly authored extra weapons for starting and optional ship banks.
         """
         self._write('\n#Players\t\t;! 1 total\n')
         setup = self.mission.player_setup
@@ -433,64 +434,43 @@ class FS2Writer:
         choices = '\n\t'.join([f'"{c.ship_class}"\t{c.count}' for c in setup.additional_ship_choices])
         self._write(f'$Ship Choices: (\n\t{choices}\n)')
         
-        # Calculate Weapon Pool automatically
-        # Only Alpha, Beta, and Gamma are shown on the FSO loadout screen.
-        friendly_starting_wings = fs_data.PLAYER_START_WING_NAMES
-        
-        # Track raw calculated demands
-        weapon_demand = {}
-        
-        # Track max possible capacities to satisfy 'additional_weapons'
-        total_primary_banks_demand = 0
-        all_secondary_bank_capacities = []
-        
-        for w in self.mission.wings:
-            if w.name not in friendly_starting_wings:
-                continue
-            if not w.ships:
-                continue
-            if w.ships[0].team != 'Friendly':
-                continue
-                
-            count = len(w.ships)
-            ship = w.ships[0]
-            
-            # Primary Banks (count banks)
-            total_primary_banks_demand += count * len(ship.weapons.primary)
-            for p in ship.weapons.primary:
-                if not p: continue
-                weapon_demand[p] = weapon_demand.get(p, 0) + count
-                
-            # Secondary Banks (calculate missile counts from capacity and size)
-            for i, sec in enumerate(ship.weapons.secondary):
-                # Default capacity if ship not in tables or bank index out of bounds
-                capacity = 50
-                if ship.ship_class in fs_data.SHIP_SBANK_CAPACITIES:
-                    caps = fs_data.SHIP_SBANK_CAPACITIES[ship.ship_class]
-                    if i < len(caps):
-                        capacity = caps[i]
-                
-                for _ in range(count):
-                    all_secondary_bank_capacities.append(capacity)
-                    
-                if not sec: continue
-                cargo_size = fs_data.WEAPON_CARGO_SIZES.get(sec, 1.0)
-                missile_count = int(capacity / cargo_size)
-                weapon_demand[sec] = weapon_demand.get(sec, 0) + (count * missile_count)
-                
-        # Process extra weapons
-        for ew in setup.additional_weapons:
-            if ew in fs_data.ALLOWED_PRIMARY_WEAPONS:
-                weapon_demand[ew] = max(weapon_demand.get(ew, 0), total_primary_banks_demand)
-            elif ew in fs_data.ALLOWED_SECONDARY_WEAPONS:
-                cargo_size = fs_data.WEAPON_CARGO_SIZES.get(ew, 1.0)
-                max_demand = sum(int(cap / cargo_size) for cap in all_secondary_bank_capacities)
-                weapon_demand[ew] = max(weapon_demand.get(ew, 0), max_demand)
-                
-        # Apply 25% safety factor and cast to int
+        weapon_demand = Counter()
+        secondary_capacities = Counter()
+        primary_banks = 0
+        starting_ships = (
+            ship for wing in self.mission.wings if wing.name in fs_data.PLAYER_START_WING_NAMES
+            for ship in wing.ships if ship.team == "Friendly"
+        )
+        for ship in starting_ships:
+            weapons = ship.weapons
+            caps = fs_data.SHIP_SBANK_CAPACITIES.get(ship.ship_class, [50] * len(weapons.secondary))
+            hardpoints = fs_data.NUM_OF_HARDPOINTS.get(ship.ship_class, {})
+            primary_banks += hardpoints.get("primary", len(weapons.primary))
+            secondary_capacities.update(caps)
+            weapon_demand.update(filter(None, weapons.primary))
+            for index, weapon in enumerate(weapons.secondary):
+                if weapon:
+                    capacity = caps[index] if index < len(caps) else 50
+                    weapon_demand[weapon] += int(capacity / fs_data.WEAPON_CARGO_SIZES.get(weapon, 1.0))
+
+        for choice in setup.additional_ship_choices:
+            primary_banks += choice.count * fs_data.NUM_OF_HARDPOINTS.get(choice.ship_class, {}).get("primary", 0)
+            for capacity in fs_data.SHIP_SBANK_CAPACITIES.get(choice.ship_class, ()):
+                secondary_capacities[capacity] += choice.count
+
+        for weapon in setup.additional_weapons:
+            if weapon in fs_data.ALLOWED_PRIMARY_WEAPONS:
+                weapon_demand[weapon] = max(weapon_demand[weapon], primary_banks)
+            elif weapon in fs_data.ALLOWED_SECONDARY_WEAPONS:
+                cargo_size = fs_data.WEAPON_CARGO_SIZES.get(weapon, 1.0)
+                demand = sum(count * int(cap / cargo_size) for cap, count in secondary_capacities.items())
+                weapon_demand[weapon] = max(weapon_demand[weapon], demand)
+
+        # Add a 25% margin and retain explicitly offered weapons even with no eligible banks.
+        extra_weapons = set(setup.additional_weapons)
         pool_lines = []
         for w_name, w_count in sorted(weapon_demand.items()):
-            safe_count = int(math.ceil(w_count * 1.25))
+            safe_count = max(math.ceil(w_count * 1.25), int(w_name in extra_weapons))
             pool_lines.append(f'"{w_name}"\t{safe_count}')
             
         if pool_lines:
