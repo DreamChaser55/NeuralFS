@@ -67,9 +67,6 @@ flowchart LR
 10. **Waypoint coordinates are never checked for 3D `[x, y, z]` length**
     - **Location:** [data_models.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/data_models.py#L518), [mission_loader.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/mission_loader.py#L741-L760)
     - **Root cause:** 2-element points like `[[0, 0]]` pass loading and crash with unhandled `IndexError` in `spatial.py`, `fs2_writer.py`, or `_resolve_orientation_targets()`; 4-element points silently drop the 4th coordinate.
-11. **`parse_tables.py` silently drops `GTDr Amazon` from `SHIP_SBANK_CAPACITIES`**
-    - **Location:** [parse_tables.py](file:///d:/Programming/Github_repos/NeuralFS/common/parsers_and_generators/parse_tables.py#L51) vs [ship_tables.txt](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/ship_tables.txt#L1308)
-    - **Root cause:** Regex `r'^\$SBank Capacity:\s*\(\s*(.+?)\s*\)$'` requires `>= 1` character inside `()`, dropping `GTDr Amazon` (`$SBank Capacity: ()`) from `secondary_bank_capacities.md` and [fs_data.py](file:///d:/Programming/Github_repos/NeuralFS/common/fs_data.py#L261-L293).
 
 #### C. Advanced SEXP Validator & Transpiler Bugs
 12. **Quoted numbers/booleans in string slots rejected (`SexpParser` discards quoting)**
@@ -164,9 +161,6 @@ flowchart LR
 
 > [!IMPORTANT]
 > Several fixes involve deliberate design choices (listed under **Open Decisions** below) where existing behavior or tests encode a previous convention. Confirming those choices upfront avoids unintended breaking changes.
-
-### Phase 0 — High-Impact Safety, Packaging & Broken-Test Fixes (Fast Wins)
-4. **Fix `parse_tables.py` `GTDr Amazon` regex (`(.+?)` → `(.*?)`)** and regenerate `secondary_bank_capacities.md` and `common/fs_data.py`.
 
 ### Phase 1 — Critical `.fs2` / `.fc2` Output & Converter Correctness
 1. **`FS2Writer` engine compatibility fixes ([fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py)):**

@@ -48,7 +48,7 @@ def parse_ship_tables(input_file, output_file):
                 continue
             
             # Match SBank Capacity — buffer it; only commit once flags confirm fighter/bomber
-            cap_match = re.match(r'^\$SBank Capacity:\s*\(\s*(.+?)\s*\)$', line)
+            cap_match = re.match(r'^\$SBank Capacity:\s*\(\s*(.*?)\s*\)$', line)
             if cap_match and current_ship:
                 # SBank Capacity: ( 40, 40 ) -> [40, 40]
                 caps_str = cap_match.group(1)

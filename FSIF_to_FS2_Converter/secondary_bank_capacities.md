@@ -8,6 +8,7 @@ Only fighters and bombers are included (ships with 'fighter' or 'bomber' flag).
 - GTB Medusa: [40, 80, 80]
 - GTB Ursa: [80, 80, 80]
 - GTB Zeus: [40, 40, 40]
+- GTDr Amazon: []
 - GTF Angel: [40]
 - GTF Apollo: [40, 40]
 - GTF Hercules: [60, 60]
