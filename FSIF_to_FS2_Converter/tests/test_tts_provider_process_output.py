@@ -1,9 +1,11 @@
 """Process-level tests for FSIF converter TTS provider behavior and log output."""
 
+import base64
 import logging
 import sys
 import tempfile
 import unittest
+import wave
 from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -12,6 +14,7 @@ import pytest
 
 from common import fs_data
 from FSIF_to_FS2_Converter import fsif_to_fs2, tts_elevenlabs, tts_inworld
+from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig
 
 _tests_dir = Path(__file__).resolve().parent
 _converter_dir = _tests_dir.parent
@@ -232,6 +235,21 @@ def test_offline_preview_requires_no_sdk_or_key(tmp_path, monkeypatch):
         credentials.assert_not_called()
     assert source.with_suffix(".fs2").is_file()
     assert not list(tmp_path.rglob("*.wav"))
+
+
+def test_inworld_wraps_headerless_pcm_once(tmp_path, monkeypatch):
+    samples = b"\x00\x00\x10\x00\xff\xff"
+    response = Mock(status_code=200)
+    response.json.return_value = {"audioContent": base64.b64encode(samples).decode("ascii")}
+    post = Mock(return_value=response)
+    monkeypatch.setattr(tts_inworld, "requests", Mock(post=post))
+    output = tmp_path / "voice" / "line.wav"
+    provider = tts_inworld.InworldTTSProvider(TTSConfig(provider="inworld", api_key="test-key"))
+    assert provider.synthesize_to_wav("Voice", "", "Orders received.", output)
+    assert post.call_args.kwargs["json"]["audioConfig"]["audioEncoding"] == "PCM"
+    with wave.open(str(output), "rb") as wav:
+        assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, 48000)
+        assert wav.readframes(wav.getnframes()) == samples
 
 
 def test_gui_batch_keeps_each_providers_key(tmp_path):

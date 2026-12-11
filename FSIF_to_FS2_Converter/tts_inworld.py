@@ -96,7 +96,7 @@ class InworldTTSProvider(BaseTTSProvider):
                 "modelId": model_id,
                 "audioConfig": {
                     "speakingRate": 1,
-                    "audioEncoding": "LINEAR16",
+                    "audioEncoding": "PCM",
                     "sampleRateHertz": 48000
                 }
             }
@@ -138,7 +138,7 @@ class InworldTTSProvider(BaseTTSProvider):
                  logger.error(f"[ERROR] Decoded audio content is empty for {output_path}")
                  return False
 
-            # Save to WAV (LINEAR16, 48000Hz)
+            # PCM is headerless. Add the WAV container once.
             output_path.parent.mkdir(parents=True, exist_ok=True)
             with wave.open(str(output_path), "wb") as wf:
                 wf.setnchannels(1)

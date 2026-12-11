@@ -33,9 +33,6 @@ flowchart LR
 
 
 #### D. TTS & GUI Bugs
-17. **Inworld TTS double-wraps WAV header on `LINEAR16`**
-    - **Location:** [tts_inworld.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/tts_inworld.py#L93-L147)
-    - **Root cause:** Requests `"audioEncoding": "LINEAR16"` (which returns a complete WAV with a 44-byte RIFF header) and writes it into `wave.open(..., "wb")` as raw PCM, prepending a click/pop artifact to every generated clip.
 18. **`VoiceManager` collides across different voices/styles & duplicates paid TTS calls**
     - **Location:** [voice_manager.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/voice_manager.py#L17-L148), [tts_provider_base.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/tts_provider_base.py#L84-L209)
     - **Root cause:** `reserved_filenames` keys only on `text_content`, ignoring `voice_name`, `voice_style_instructions`, and `section`. Two identical texts with different voices reuse one `.wav` filename, silently overwriting or playing the wrong voice; identical items are also synthesized twice in `overwrite` mode.
@@ -98,7 +95,7 @@ flowchart LR
 
 
 ### Phase 3 — TTS Pipeline & Tkinter GUIs
-1. **Fix Inworld TTS WAV double-wrapping** (`"audioEncoding": "PCM"` or RIFF detection/stripping) and implement shared atomic WAV writing + stripped API key resolution + retry/backoff + Google `model_id`/empty-PCM checks in `BaseTTSProvider` and all 3 providers.
+1. **Share atomic WAV writing, API key resolution, and retries across all three TTS providers.** Honor Google’s `model_id` and reject empty PCM.
 2. **Fix `VoiceManager` collision & cross-platform bugs:** Include `(section, voice_name, style, text)` in `reserved_filenames`, deduplicate identical `out_path` items in `BaseTTSProvider`, sanitize Windows reserved filenames (`con`/`aux`/`com1`...), strip color tags before slugifying, and use case-insensitive `.wav` scanning.
 3. **Fix both Tkinter GUIs (`fsif_converter_gui.py`, `fcif_converter_gui.py`, `converter_gui_base.py`):** Validate inputs before disabling the Convert button, move all Tk `.get()` calls to the main thread before launching worker threads, replace direct worker `root.after()` with a thread-safe `queue.Queue` + safe window-close handling, and replace `glob.glob()` with `Path.iterdir()`.
 
