@@ -31,9 +31,6 @@ flowchart LR
 ### 1. Critical & High-Severity Bugs
 
 #### A. Engine-Breaking `.fs2` / `.fc2` Output & Flag Fidelity
-5. **Unsanitized newlines/quotes corrupt `.fs2` and `.fc2` output; `_sanitize_xstr_text` corrupts `\` / `"`**
-   - **Location:** [fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py#L49-L66), [ascii_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/ascii_checks.py#L5-L35), [fcif_to_fc2.py](file:///d:/Programming/Github_repos/NeuralFS/FCIF_to_FC2_Converter/fcif_to_fc2.py#L64-L72)
-   - **Root cause:** Single-line identifiers (`$Name`, `$Author`, `$File`, `campaign.name`, `missions[*].filename`, advance condition names) do not reject `\r`/`\n`/`\x00` or `"` (in quoted lists). In `fcif_to_fc2.py:417`, a trailing `\` in `campaign.description` escapes the closing `"` of `XSTR(...)`. In `fs2_writer.py:64-65`, `\` → `\\` and `"` → `\"` is wrong for FSO's `stuff_string`.
 6. **`write_player_setup` can emit count `0` for `additional_weapons` and ignores `additional_ship_choices`**
    - **Location:** [fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py#L475-L526)
    - **Root cause:** Weapon pool demand only inspects starting wings' initial ship classes. If Alpha starts in light fighters (or omits explicit `weapons:`), offering bombers in `additional_ship_choices` with heavy bombs in `additional_weapons` computes `int(cap / cargo_size) == 0` and emits `"Harbinger" 0`.
@@ -149,7 +146,6 @@ flowchart LR
 ### Phase 1 — Critical `.fs2` / `.fc2` Output & Converter Correctness
 1. **`FS2Writer` engine compatibility fixes ([fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py)):**
    - Include `additional_ship_choices` in `write_player_setup()` weapon pool calculation and prevent `0`-count entries for explicitly authored `additional_weapons`.
-   - Fix `_sanitize_xstr_text` (remove broken `\\`/`\"` escaping; preserve coordination with `runner.py:42` for briefing line flattening) and sanitize single-line FS2 fields against newlines.
    - Reset `self.file = None` in `finally:`.
 3. **Schema, Loader & CLI hardening (`data_models.py`, `mission_loader.py`, `fsif_to_fs2.py`, `validate_sexp_scalar_styles.py`, `common/utils.py`):**
    - Strip explicit `None` on optional defaulted scalars in `_omit_null_collections()` and guard `mission_loader.py` (`member_spacing`, `object_type`, `behavior`, `display_class`, `Alpha 1` `'cargo-known'`, reinforcement names, symmetric subsystem validation).
@@ -165,12 +161,12 @@ flowchart LR
 2. **Fix `ship_wing_checks.py`, `balance.py`, `briefing.py`, `environment.py`, `ascii_checks.py`, `misc.py`, `core.py`:**
    - Validate weapon existence & primary/secondary slots for **all** ships (not just player wings).
    - Treat ship classes absent from `ALLOWED_SUBSYSTEMS`/`ALLOWED_DOCKPOINTS` as empty sets instead of bypassing checks.
-   - Fix `validate_docking` arrival-cue logic, exclude `#Command` from anchors and reject self-anchoring, add `'Terran Probe'` and `'GTI Polaris Pylon'` to non-combat/utility sets, fix invalid `icon_type` cascading error, validate `debriefing.recommendation`, reject `\x00`/`\r`/`\n`/`"` in identifier fields, make `validate_global_names` case-insensitive, and reset `self.errors`/`self.warnings` at start of `validate()`.
+   - Fix `validate_docking` arrival-cue logic, exclude `#Command` from anchors and reject self-anchoring, add `'Terran Probe'` and `'GTI Polaris Pylon'` to non-combat/utility sets, fix invalid `icon_type` cascading error, validate `debriefing.recommendation`, make `validate_global_names` case-insensitive, and reset `self.errors`/`self.warnings` at start of `validate()`.
 3. **Fix `Advanced_SEXP_Validator` & `generation_tools/`:**
    - Fix `generate_sexp_db.py` (correct 12 misclassified boolean operators, map `SEXP_ARGUMENT_OPERATOR` → `18`, resolve symbolic `max_args`) and `generate_argument_logic.py` (fix stacked inner `case` fallthrough for `beam-create`, inner-switch fallthrough for `OP_SEND_BUILTIN_MESSAGE`, and `!=` mangling) and regenerate `generated_code/`.
    - Preserve `node.is_quoted` in `SexpParser`, fix `map_opf_to_opr` (`AMBIGUOUS` / `FLEXIBLE_ARGUMENT`), add scoped `<argument>` support for `when-argument`/`every-time-argument`, register atom validators for the 5 missing ship OPFs + `OPF_SHIP_TYPE` (ship types, not classes), track `current_subject` on `add-ship-goal`/`add-wing-goal`/`remove-goal`, enforce integer-only `_is_number`, restrict `#Command` to `WHO_FROM`, exclude debriefing stages from player-terminal errors, and unify `sexp_checks.py` onto `SEXP_DEFINITIONS` with a `<= 31`-char token limit + `send-message-chain`/`training-msg` arg 1 coverage.
 4. **Fix `FCIF_to_FC2_Converter` & `Fiction_Viewer_Validator`:**
-   - Reject empty `""` advance conditions, empty `missions: []`, newlines/quotes/over-30-char filenames, and coerce `StartingLoadout` `null` lists to `[]`; escape `\` in `campaign.description`.
+   - Reject empty `""` advance conditions, empty `missions: []`, filenames over 30 characters, and coerce `StartingLoadout` `null` lists to `[]`.
    - Separate missing-file (`unavailable=True`) from corrupt YAML (fatal error) in `campaign_missions.py`; mark `on-mission-skip` grants unreachable on normal advancement; expand `<argument>` in `campaign_unlocks.py`; warn/error on `red_alert` on Mission 1 and on `every-time` advance events.
    - Add NUL/control-byte and filename-length checks to `Fiction_Viewer_Validator` and cap `find_non_ascii_characters(bytes)` output.
    - Resolve the `text_styling_guide.txt` vs `common/text_styling_utils.py` nested-span & `$quote` mismatch (per Decision #1 below).

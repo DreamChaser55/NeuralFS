@@ -231,7 +231,7 @@ The validator checks the following areas:
 #### **Double Quote Prohibition in XSTR Text**:
 *   The validator strictly forbids double quotes (`"`) in any text field that is emitted into the `.fs2` file wrapped in an `XSTR("...", -1)` macro (such as `mission_info.name`, `mission_info.description`, event/goal/message text, and briefing/debriefing text).
 *   This is because the FSO engine string parser does not properly handle escaped double quotes (`\"`) inside `XSTR` blocks, leading to "malformed string" debug errors.
-*   Authors must use single quotes (`'`) instead of double quotes for quoting text or dialogue.
+*   Authors can use single quotes or `$quote` in text or dialogue. Both converters write literal backslashes as `$backslash`, which FSO expands after parsing.
 *   Note: Double quotes are still allowed (and required) inside S-expression strings (e.g., `arrival_cue`, `formula`).
 
 #### **Text styling tags outside supported contexts**:

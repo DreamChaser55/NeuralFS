@@ -4,6 +4,7 @@
 import textwrap
 import logging
 from FSIF_to_FS2_Converter.data_models import Mission, DEFAULT_ORIENTATION, pack_ambient_light_rgb
+from common.text_styling_utils import format_xstr
 from common.utils import atomic_text_output, calculate_briefing_camera_height
 from FSIF_to_FS2_Converter import fs_flags_constants
 from common import fs_data
@@ -45,39 +46,6 @@ class FS2Writer:
         if self.file is None:
             raise RuntimeError("FS2 output file is not open for writing.")
         self.file.write(text + '\n')
-
-    def _sanitize_xstr_text(self, text: str) -> str:
-        """Prepare a player-facing string for safe embedding inside an XSTR macro.
-
-        Normalizes line endings to a single space, escapes backslashes, and
-        escapes double-quote characters so they do not break the FSO parser.
-
-        Args:
-            text: Raw text to sanitize. ``None`` is treated as an empty string.
-
-        Returns:
-            A stripped string safe to place inside ``XSTR("...", -1)``.
-        """
-        s = str(text) if text is not None else ""
-        s = s.replace('\r\n', '\n').replace('\r', '\n').replace('\n', ' ')
-        # Escape backslashes first, then quotes
-        s = s.replace('\\', '\\\\')
-        s = s.replace('"', '\\"')
-        return s.strip()
-
-    def _write_xstr(self, text: str):
-        """Return an XSTR localization macro wrapping *text*.
-
-        The text is sanitized via :meth:`_sanitize_xstr_text` before embedding.
-        The XSTR ID is always ``-1`` (unlocalized placeholder).
-
-        Args:
-            text: Player-facing string to wrap.
-
-        Returns:
-            A string of the form ``XSTR("...", -1)``.
-        """
-        return f'XSTR("{self._sanitize_xstr_text(text)}", -1)'
 
     def _format_vector(self, vec):
         """Format a 3-element position or direction as an FS2 coordinate triple.
@@ -238,12 +206,12 @@ class FS2Writer:
         info = self.mission.mission_info
         
         self._write(f'$Version: 23.1')
-        self._write(f'$Name:  {self._write_xstr(info.name)}')
+        self._write(f'$Name:  {format_xstr(info.name)}')
         self._write(f'$Author: {info.author}')
         self._write(f'$Created: {self.mission.created}')
         self._write(f'$Modified: {self.mission.modified}')
         self._write(f'$Notes:\n nothing \n$End Notes:')
-        self._write(f'$Mission Desc:\n {self._write_xstr(info.description)}\n$end_multi_text')
+        self._write(f'$Mission Desc:\n {format_xstr(info.description)}\n$end_multi_text')
 
         game_type_map = {'single': 1, 'multiplayer': 2, 'training': 4}
         self._write(f'+Game Type Flags: {game_type_map.get(info.game_type, 1)}')
@@ -361,7 +329,7 @@ class FS2Writer:
         stages = cb.stages
         for st in stages:
             self._write('$Stage Text:')
-            self._write(f' {self._write_xstr(st.text)}')
+            self._write(f' {format_xstr(st.text)}')
             self._write('$end_multi_text')
             self._write(f'$Ani Filename: <default>') # Must be emitted for a valid FS2 file
             self._write(f'+Wave Filename: {getattr(st, "voice_filename", None) or "none"}')
@@ -385,7 +353,7 @@ class FS2Writer:
         for stage in stages:
             self._write('$start_stage')
 
-            self._write(f'$multi_text\n {self._write_xstr(stage.text)}\n$end_multi_text')
+            self._write(f'$multi_text\n {format_xstr(stage.text)}\n$end_multi_text')
             self._write(f'$voice: {getattr(stage, "voice_filename", None) or "none.wav"}')
 
             # Determine camera and icons
@@ -411,7 +379,7 @@ class FS2Writer:
                 self._write(f'$team: {icon.team}')
                 self._write(f'$class: {icon.display_class}')
                 self._write(f'$pos: {self._format_vector(icon.map_position)}')
-                self._write(f'$label: {self._write_xstr(icon.label)}')
+                self._write(f'$label: {format_xstr(icon.label)}')
                 self._write(f'+id: {self._brief_icon_id}')
                 self._write(f'$hlight: {1 if icon.highlighted else 0}')
                 self._write(f'$mirror: 0')
@@ -439,13 +407,13 @@ class FS2Writer:
             self._write(f'$Formula: {stage.display_condition}')
 
             self._write('$Multi text')
-            self._write(f'    {self._write_xstr(stage.text)}')
+            self._write(f'    {format_xstr(stage.text)}')
             self._write('$end_multi_text')
 
             self._write(f'$Voice: {getattr(stage, "voice_filename", None) or "none.wav"}')
 
             self._write('$Recommendation text:')
-            self._write(f'    {self._write_xstr(stage.recommendation)}')
+            self._write(f'    {format_xstr(stage.recommendation)}')
             self._write('$end_multi_text')
             self._write('')
 
@@ -567,7 +535,7 @@ class FS2Writer:
             if ship.initial_orders:
                 self._write(f'$AI Goals: {ship.initial_orders}')
             
-            self._write(f'$Cargo 1:  {self._write_xstr(ship.cargo)}')
+            self._write(f'$Cargo 1:  {format_xstr(ship.cargo)}')
             self._write(f'+Initial Velocity: {ship.initial_speed_percent}')
             self._write(f'+Initial Hull: {ship.initial_hull_percent}')
             
@@ -705,7 +673,7 @@ class FS2Writer:
             if event.name:
                 self._write(f'+Name: {event.name}')
             if event.hud_directive_text:
-                self._write(f'+Objective:  {self._write_xstr(event.hud_directive_text)}')
+                self._write(f'+Objective:  {format_xstr(event.hud_directive_text)}')
             self._write('')
 
     def write_goals(self):
@@ -719,7 +687,7 @@ class FS2Writer:
         for goal in self.mission.goals:
             self._write(f'$Type: {goal.type}')
             self._write(f'+Name: {goal.name}')
-            self._write(f'$MessageNew:  {self._write_xstr(goal.objective_text)}\n$end_multi_text')
+            self._write(f'$MessageNew:  {format_xstr(goal.objective_text)}\n$end_multi_text')
             self._write(f'$Formula: {goal.formula}\n')
 
     def write_waypoints(self):
@@ -750,7 +718,7 @@ class FS2Writer:
         for msg in self.mission.messages:
             self._write(f'$Name: {msg.name}')
             self._write(f'$Team: -1')
-            self._write(f'$MessageNew:  {self._write_xstr(msg.text)}\n$end_multi_text')
+            self._write(f'$MessageNew:  {format_xstr(msg.text)}\n$end_multi_text')
             self._write(f'+AVI Name: <None>')
             vf = getattr(msg, "voice_filename", None)
             if vf:

@@ -12,8 +12,9 @@ if not __package__:  # Direct invocation from a source checkout.
 
 from FCIF_to_FC2_Converter.campaign_missions import MissionFile
 from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
+from common.text_styling_utils import format_xstr
 from common.utils import atomic_text_output, conversion_output, sanitize_path
-from common.validation_utils import AsciiStr
+from common.validation_utils import AsciiStr, FsoIdentifier, XstrText
 from common.fs_data import ALLOWED_SHIP_CLASSES, ALLOWED_WEAPONS
 
 SUCCESS_LEVEL = 25
@@ -22,24 +23,6 @@ logging.addLevelName(SUCCESS_LEVEL, "SUCCESS")
 logger = logging.getLogger(__name__)
 
 # --- FCIF Data Models ---
-
-def _check_no_double_quotes(field_name: str, v: str) -> str:
-    """Reject a string that contains double quotes.
-
-    All FCIF string fields that are emitted inside FC2 quoted strings must not
-    contain double-quote characters.  A ``"`` inside such a string would break the
-    FC2 SEXP parser.
-
-    Raises ValueError when a double quote is found.
-    """
-    if '"' in v:
-        raise ValueError(
-            f"'{field_name}' must not contain double quotes (\"), "
-            f"because the value is emitted inside a quoted string in the generated "
-            f".fc2 file and a '\"' would break its SEXP syntax."
-        )
-    return v
-
 
 class CampaignInfo(BaseModel):
     """Pydantic model for the ``campaign:`` section of an FCIF file.
@@ -63,13 +46,9 @@ class CampaignInfo(BaseModel):
     Unrecognized extra fields are rejected (``extra='forbid'``).
     """
     model_config = ConfigDict(extra='forbid')
-    name: AsciiStr
-    description: AsciiStr
+    name: FsoIdentifier
+    description: XstrText
 
-    @field_validator('description')
-    @classmethod
-    def no_double_quotes_in_description(cls, v: str) -> str:
-        return _check_no_double_quotes('campaign.description', v)
 
 class StartingLoadout(BaseModel):
     """Pydantic model for the ``starting_loadout:`` section of an FCIF file.
@@ -155,11 +134,11 @@ class CampaignMission(BaseModel):
     Unrecognized extra fields are rejected (``extra='forbid'``).
     """
     model_config = ConfigDict(extra='forbid')
-    filename: AsciiStr
-    success_goal: Optional[AsciiStr] = None
-    success_event: Optional[AsciiStr] = None
-    failure_goal: Optional[AsciiStr] = None
-    failure_event: Optional[AsciiStr] = None
+    filename: FsoIdentifier
+    success_goal: Optional[FsoIdentifier] = None
+    success_event: Optional[FsoIdentifier] = None
+    failure_goal: Optional[FsoIdentifier] = None
+    failure_event: Optional[FsoIdentifier] = None
 
     @field_validator('filename')
     @classmethod
@@ -175,15 +154,6 @@ class CampaignMission(BaseModel):
                 f"Mission filename must end with the '.fs2' extension. Found: '{v}'. "
                 f"Example of a correct value: 'missionname.fs2'."
             )
-        _check_no_double_quotes('missions[*].filename', v)
-        return v
-
-    @field_validator('success_goal', 'success_event', 'failure_goal', 'failure_event', mode='before')
-    @classmethod
-    def no_double_quotes_in_condition_fields(cls, v, info):
-        """Reject advance condition names that contain double quotes."""
-        if v is not None:
-            _check_no_double_quotes(f'missions[*].{info.field_name}', str(v))
         return v
 
     @model_validator(mode='after')
@@ -415,7 +385,7 @@ def write_fc2(fcif: FCIF, output_path: Path):
         # Description with XSTR
         # Using -1 for ID as per standard for non-localized text, or allow tool to handle IDs later
         f.write("+Description:\n")
-        f.write(f' XSTR("{fcif.campaign.description}", -1)\n')
+        f.write(f' {format_xstr(fcif.campaign.description, multiline=True)}\n')
         f.write("$end_multi_text\n\n")
         
         # Starting Loadout

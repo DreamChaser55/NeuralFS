@@ -246,6 +246,13 @@ def test_only_navigation_icons_on_delivered_stages_qualify_as_markers():
     assert briefing_markers(mission, None) == expected
 
 
+def test_briefing_markers_match_engine_text_after_punctuation_replacement():
+    stage = {"text": "Fly to\r\n$quoteNav $backslash 1$quote.", "icons": [
+        {"icon_type": "Waypoint", "label": "Nav $backslash 1"}]}
+    mission = {"mission_flow": {"briefing": {"stages": [stage]}}}
+    assert briefing_markers(mission, None) == {'Fly to "Nav \\ 1".': ["Nav \\ 1"]}
+
+
 @pytest.mark.parametrize("briefing", [
     "  briefing: null\n",
     "  briefing:\n    stages: null\n",

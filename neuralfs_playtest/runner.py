@@ -14,6 +14,8 @@ from pathlib import Path
 
 import yaml
 
+from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
+
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
 from .protocol import EXIT_CODES, assertion_window, cache, evaluate, matches, records, replay_rules, save_json, submit
 
@@ -38,11 +40,10 @@ def briefing_markers(mission, allowed):
     chart = {}
     briefing = mission.get("mission_flow", {}).get("briefing") or {}
     for stage in briefing.get("stages") or []:
-        # FS2Writer flattens authored line breaks before FSO delivers the stage.
-        text = stage["text"].replace("\r\n", "\n").replace("\r", "\n").replace("\n", " ").strip()
+        text = render_fso_punctuation(flatten_fso_text(stage["text"]))
         labels = []
         for icon in stage.get("icons") or []:
-            label = icon.get("label")
+            label = render_fso_punctuation(flatten_fso_text(icon.get("label") or ""))
             if (label and label in text and (allowed is None or label in allowed)
                     and icon["icon_type"].lower() in ("waypoint", "jump node")):
                 labels.append(label)

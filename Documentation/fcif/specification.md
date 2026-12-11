@@ -37,7 +37,9 @@ missions:
 
 ### Campaign Section
 - **name**: The display name of the campaign.
-- **description**: A description of the campaign. **Must not contain double quotes (`"`).** Any `"` inside the string would break the syntax of the generated `.fc2` file. The converter checks for this and raises an error if any double quotes are found. Use single quotes (`'`) as a replacement.
+- **description**: A description of the campaign. Use single quotes or the `$quote` placeholder for quotation marks in the displayed text.
+
+Keep the campaign name, mission filenames, and advance condition names on one line. These identifiers cannot contain control characters, double quotes, or FSO comment delimiters.
 
 The campaign type is always `single` (hardcoded by the converter).
 

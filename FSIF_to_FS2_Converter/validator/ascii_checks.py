@@ -1,38 +1,27 @@
 from typing import Optional, List
-from common.validation_utils import find_non_ascii_characters
+from common.validation_utils import (
+    find_non_ascii_characters,
+    validate_fso_identifier,
+    validate_fso_text,
+    validate_xstr_text,
+)
 
 class AsciiChecksMixin:
-    def _validate_ascii_text(self, path: str, text: Optional[str]):
-        """
-        Reject non-ASCII text in FSO-facing FSIF fields.
-
-        ASCII control characters such as '\n', '\r' and '\t' are allowed
-        naturally because they are part of the 7-bit ASCII range.
-        """
+    def _validate_ascii_text(self, path: str, text: Optional[str], check=validate_fso_identifier):
+        """Check ASCII and the syntax required by the emitted field."""
         if text is None:
             return
 
         offenders_details = find_non_ascii_characters(str(text))
         if offenders_details:
             self.log_error(f"{path} contains non-ASCII character(s): {offenders_details}")
+        try:
+            check(text)
+        except ValueError as exc:
+            self.log_error(f"{path} {exc}.")
 
     def _validate_xstr_text(self, path: str, text: Optional[str]):
-        """
-        Validates text that will be wrapped in XSTR("...", -1) in the emitted .fs2 file.
-        Rejects non-ASCII characters and double quotes (").
-        Double quotes break the FSO stuff_string parser when embedded inside an XSTR macro.
-        """
-        if text is None:
-            return
-            
-        self._validate_ascii_text(path, text)
-        
-        if '"' in text:
-            self.log_error(
-                f"{path} contains double quote (\") characters. "
-                f"These are not allowed in text fields displayed to the player, as they break "
-                f"the FSO engine parser when wrapped in XSTR. Please use single quotes (') instead."
-            )
+        self._validate_ascii_text(path, text, validate_xstr_text)
 
     def _validate_ascii_text_list(self, path: str, values: Optional[List[str]]):
         if not values:
@@ -96,12 +85,12 @@ class AsciiChecksMixin:
             self._validate_xstr_text(f'{prefix}.cargo', ship.cargo)
             self._validate_ascii_text(f'{prefix}.arrival_method', ship.arrival_method)
             self._validate_ascii_text(f'{prefix}.arrival_anchor', ship.arrival_anchor)
-            self._validate_ascii_text(f'{prefix}.arrival_cue', ship.arrival_cue)
+            self._validate_ascii_text(f'{prefix}.arrival_cue', ship.arrival_cue, validate_fso_text)
             self._validate_ascii_text(f'{prefix}.departure_method', ship.departure_method)
             self._validate_ascii_text(f'{prefix}.departure_anchor', ship.departure_anchor)
-            self._validate_ascii_text(f'{prefix}.departure_cue', ship.departure_cue)
+            self._validate_ascii_text(f'{prefix}.departure_cue', ship.departure_cue, validate_fso_text)
             self._validate_ascii_text_list(f'{prefix}.flags', ship.flags)
-            self._validate_ascii_text(f'{prefix}.initial_orders', ship.initial_orders)
+            self._validate_ascii_text(f'{prefix}.initial_orders', ship.initial_orders, validate_fso_text)
             self._validate_ascii_text(f'{prefix}.docked_with', ship.docked_with)
             self._validate_ascii_text(f'{prefix}.docker_point', ship.docker_point)
             self._validate_ascii_text(f'{prefix}.dockee_point', ship.dockee_point)
@@ -115,12 +104,12 @@ class AsciiChecksMixin:
             self._validate_ascii_text(f'{prefix}.name', wing.name)
             self._validate_ascii_text(f'{prefix}.arrival_method', wing.arrival_method)
             self._validate_ascii_text(f'{prefix}.arrival_anchor', wing.arrival_anchor)
-            self._validate_ascii_text(f'{prefix}.arrival_cue', wing.arrival_cue)
+            self._validate_ascii_text(f'{prefix}.arrival_cue', wing.arrival_cue, validate_fso_text)
             self._validate_ascii_text(f'{prefix}.departure_method', wing.departure_method)
             self._validate_ascii_text(f'{prefix}.departure_anchor', wing.departure_anchor)
-            self._validate_ascii_text(f'{prefix}.departure_cue', wing.departure_cue)
+            self._validate_ascii_text(f'{prefix}.departure_cue', wing.departure_cue, validate_fso_text)
             self._validate_ascii_text_list(f'{prefix}.flags', wing.flags)
-            self._validate_ascii_text(f'{prefix}.initial_orders', wing.initial_orders)
+            self._validate_ascii_text(f'{prefix}.initial_orders', wing.initial_orders, validate_fso_text)
 
         for waypoint_name in self.mission.waypoints.keys():
             self._validate_ascii_text(f'waypoints key {waypoint_name!r}', waypoint_name)
@@ -128,7 +117,7 @@ class AsciiChecksMixin:
         for i, event in enumerate(self.mission.events):
             prefix = f'events[{i}]'
             self._validate_ascii_text(f'{prefix}.name', event.name)
-            self._validate_ascii_text(f'{prefix}.formula', event.formula)
+            self._validate_ascii_text(f'{prefix}.formula', event.formula, validate_fso_text)
             self._validate_xstr_text(f'{prefix}.hud_directive_text', event.hud_directive_text)
 
         for i, goal in enumerate(self.mission.goals):
@@ -136,7 +125,7 @@ class AsciiChecksMixin:
             self._validate_ascii_text(f'{prefix}.name', goal.name)
             self._validate_ascii_text(f'{prefix}.type', goal.type)
             self._validate_xstr_text(f'{prefix}.objective_text', goal.objective_text)
-            self._validate_ascii_text(f'{prefix}.formula', goal.formula)
+            self._validate_ascii_text(f'{prefix}.formula', goal.formula, validate_fso_text)
 
         for i, message in enumerate(self.mission.messages):
             prefix = f'messages[{i}]'
@@ -160,7 +149,7 @@ class AsciiChecksMixin:
         for i, stage in enumerate(self.mission.debriefing.stages):
             prefix = f'debriefing.stages[{i}]'
             self._validate_xstr_text(f'{prefix}.text', stage.text)
-            self._validate_ascii_text(f'{prefix}.display_condition', stage.display_condition)
+            self._validate_ascii_text(f'{prefix}.display_condition', stage.display_condition, validate_fso_text)
             self._validate_xstr_text(f'{prefix}.recommendation', stage.recommendation)
 
         for i, reinforcement in enumerate(self.mission.reinforcements):

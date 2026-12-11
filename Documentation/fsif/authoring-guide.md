@@ -783,8 +783,7 @@ Use ASCII replacements when needed:
 - use `...` instead of the single-character ellipsis
 
 ## No double quotes allowed in FSO-facing strings
-Double quotes `"` are not allowed in FSO-facing text fields, as they break the FSO parser. Use single quotes `'` instead.
-Note: This rule does not apply to SEXP fields. Some SEXP tokens need to be wrapped in double quotes.
+Use single quotes or the `$quote` placeholder for quotation marks in player-facing text. Keep identifiers on one line and avoid control characters, double quotes, and FSO comment delimiters. Use double quotes around string arguments inside SEXP formulas.
 
 ## SEXP Authoring Guidelines
 

@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 from unittest.mock import patch
@@ -147,3 +148,49 @@ def test_mission_flags_use_the_same_spelling_during_validation_and_emission(
     assert f"+Flags: {mask}\n" in output
     if mask & (1 << 28):
         assert "$Starbitmap: neb02\n" in output
+
+
+@pytest.mark.parametrize("bad_character", ["\n", "\r", "\x00", '"', ";"])
+def test_invalid_fsif_identifier_cannot_reach_the_writer(tmp_path, caplog, bad_character):
+    source = tmp_path / "invalid_author.fsif"
+    author = json.dumps(f"Author{bad_character}Name")
+    text = DEMO.read_text(encoding="utf-8").replace("mission_info:\n", f"mission_info:\n  author: {author}\n")
+    source.write_text(text, encoding="utf-8")
+
+    assert not fsif_to_fs2.process_mission(source)
+    assert "mission_info.author must not contain" in caplog.text
+    assert not source.with_suffix(".fs2").exists()
+
+
+@pytest.mark.parametrize("bad_character", ["\n", "\r", "\x00", '"'])
+@pytest.mark.parametrize("field", ["name", "filename", "success_goal"])
+def test_invalid_fcif_identifier_cannot_reach_the_writer(tmp_path, caplog, bad_character, field):
+    source = tmp_path / "invalid.fcif"
+    value = json.dumps(f"example{bad_character}name.fs2")
+    if field == "name":
+        text = CAMPAIGN.replace("name: Test,", f"name: {value},")
+    elif field == "filename":
+        text = CAMPAIGN.replace("example.fs2", value)
+    else:
+        text = f"{CAMPAIGN}    success_goal: {value}\n"
+    source.write_text(text, encoding="utf-8")
+
+    assert not fcif_to_fc2.process_campaign(source)
+    assert f"{field}\n" in caplog.text and "must not contain" in caplog.text
+    assert not source.with_suffix(".fc2").exists()
+
+
+def test_generated_xstr_preserves_fso_punctuation_and_backslashes(tmp_path):
+    description = json.dumps('First line\r\n$quoteOrders$quote in A\\B\\')
+    source = tmp_path / "text.fsif"
+    text = DEMO.read_text(encoding="utf-8").splitlines()
+    text = [f"  description: {description}" if row.startswith("  description:") else row for row in text]
+    source.write_text("\n".join(text) + "\n", encoding="utf-8")
+    campaign = tmp_path / "text.fcif"
+    campaign.write_text(CAMPAIGN.replace("description: Test", f"description: {description}"), encoding="utf-8")
+
+    assert fsif_to_fs2.process_mission(source)
+    assert fcif_to_fc2.process_campaign(campaign)
+    expected = "$quoteOrders$quote in A$backslashB$backslash"
+    assert f'XSTR("First line {expected}", -1)' in source.with_suffix(".fs2").read_text(encoding="utf-8")
+    assert f'XSTR("First line\n{expected}", -1)' in campaign.with_suffix(".fc2").read_text(encoding="utf-8")

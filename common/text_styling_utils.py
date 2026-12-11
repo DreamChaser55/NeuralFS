@@ -1,6 +1,26 @@
 import re
 from typing import List, Optional
 
+from common.validation_utils import validate_xstr_text
+
+
+def flatten_fso_text(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", " ").strip()
+
+
+def format_xstr(text: Optional[str], *, multiline: bool = False) -> str:
+    """Write an unlocalized XSTR using FSO's replacement for backslashes."""
+    text = validate_xstr_text(text or "")
+    text = text.replace("\r\n", "\n").replace("\r", "\n") if multiline else flatten_fso_text(text)
+    escaped = text.replace("\\", "$backslash")
+    return f'XSTR("{escaped}", -1)'
+
+
+def render_fso_punctuation(text: str) -> str:
+    """Apply the localization substitutions independent of the pilot profile."""
+    return (text.replace("$quote", '"').replace("$semicolon", ";")
+            .replace("$slash", "/").replace("$backslash", "\\"))
+
 # Matches a span-opening tag: a '$' followed by a single color letter and '{'
 # e.g. $y{, $R{, $f{, $W{, etc.
 SPAN_OPEN_TAG_RE = re.compile(r'^\$([WwKkBbGgYyEeVvRrPpOoFfHhNn])\{$')
