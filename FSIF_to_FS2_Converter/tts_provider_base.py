@@ -24,7 +24,8 @@ TTS_PROVIDERS = frozenset(_PROVIDERS)
 _RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 _RETRY_DELAYS = (2, 4)
 
-_SECTION_SUBFOLDER = {
+VOICE_SUBFOLDERS = {
+    'messages': 'special',
     'command_briefing': 'command_briefings',
     'briefing': 'briefing',
     'debriefing': 'debriefing',
@@ -161,7 +162,7 @@ class BaseTTSProvider(ABC):
                 continue
 
             vf_str = ensure_wav_extension(vf_str)
-            out_path = base_out_dir / 'special' / vf_str
+            out_path = base_out_dir / VOICE_SUBFOLDERS["messages"] / vf_str
 
             items.append({
                 "section": "messages",
@@ -186,7 +187,7 @@ class BaseTTSProvider(ABC):
         items: List[Dict[str, Any]] = []
         
         # Determine subfolder
-        subfolder = _SECTION_SUBFOLDER.get(section_key, section_key)
+        subfolder = VOICE_SUBFOLDERS[section_key]
 
         # section_data is now an object (Briefing, Debriefing, etc.) with a .stages list
         if not section_data:
@@ -226,17 +227,18 @@ class BaseTTSProvider(ABC):
 
     def generate_all(self, items: List[Dict[str, Any]]) -> int:
         """Generate all voice files from collected items."""
-        if not items:
-            return 0
+        by_path = {}
+        for item in items:
+            by_path.setdefault(item["out_path"].absolute(), item)
+        unique_items = list(by_path.values())
 
-        # Generate each item
         generated_count = 0
-        for i, item in enumerate(items):
+        for i, item in enumerate(unique_items):
             if self._generate_one(item):
                 generated_count += 1
                 
                 # Apply rate limit delay if configured and it's not the last item
-                if not self.config.dry_run and self.config.rate_limit_delay > 0 and i < len(items) - 1:
+                if not self.config.dry_run and self.config.rate_limit_delay > 0 and i < len(unique_items) - 1:
                     time.sleep(self.config.rate_limit_delay)
 
         return generated_count

@@ -1,149 +1,95 @@
 from pathlib import Path
-from typing import Dict, Set, Optional, Union, List
+from typing import Optional, Union
 
-from FSIF_to_FS2_Converter.data_models import Mission, Message, BriefingStage, DebriefingStage, CommandBriefingStage
-from common.utils import slugify_filename, ensure_wav_extension
+from FSIF_to_FS2_Converter.data_models import BriefingStage, CommandBriefingStage, DebriefingStage, Message, Mission
+from FSIF_to_FS2_Converter.tts_provider_base import VOICE_SUBFOLDERS
+from common.text_styling_utils import strip_text_styling_tags
+from common.utils import slugify_filename
+
+
+_MAX_STEM_LENGTH = 25
+_RESERVED_STEMS = {
+    "none", "con", "aux", "prn", "nul",
+    *(f"com{i}" for i in range(1, 10)),
+    *(f"lpt{i}" for i in range(1, 10)),
+}
+_SILENT_FILENAMES = {
+    "messages": None,
+    "briefing": "none.wav",
+    "debriefing": "none.wav",
+    "command_briefing": "none",
+}
+VoiceIdentity = tuple[str, str, str, str]
+
 
 class VoiceManager:
     def __init__(self, mission: Mission, fsif_path: Path, tts_settings: dict):
         self.mission = mission
-        self.fsif_path = fsif_path
-        self.tts_settings = tts_settings
-        self.mode = str(tts_settings.get('mode', 'unique')).lower().strip()
-        
-        # Helper state
-        self.fsif_dir = fsif_path.parent.resolve()
-        self.existing_voice_files: Set[str] = set()
-        self.reserved_filenames: Dict[str, str] = {} # canonical_filename -> text_content
-        
+        self.mode = str(tts_settings.get("mode", "unique")).lower().strip()
+        self.voice_dir = fsif_path.parent.resolve() / "voice"
+        self.reserved_filenames: dict[str, VoiceIdentity] = {}
+        self.existing_voice_files: dict[str, dict[Path, str]] = {}
         self._initialize_existing_files()
 
     def _initialize_existing_files(self):
-        """Scans for existing voice files if using 'unique' mode."""
-        if self.mode == 'unique':
-            voice_dir = self.fsif_dir / 'voice'
-            if voice_dir.exists():
-                for f in voice_dir.rglob('*.wav'):
-                    self.existing_voice_files.add(f.name.lower())
+        for path in sorted(self.voice_dir.rglob("*")):
+            if path.suffix.casefold() != ".wav" or not path.is_file():
+                continue
+            folded = path.name.casefold()
+            matches = self.existing_voice_files.setdefault(folded, {})
+            if path.name == folded or path.parent not in matches:
+                matches[path.parent] = path.name
 
     def process(self) -> None:
-        """Iterates through the mission and normalizes voice filenames on the objects."""
-        # Messages
-        for msg in self.mission.messages:
-            self._process_node(msg, text_attr='text', name_attr='name', section='messages')
-
-        # Briefing Stages
+        """Assign portable, deterministic filenames to voiced mission text."""
+        self.reserved_filenames.clear()
+        for message in self.mission.messages:
+            self._process_node(message, "messages", message.name)
         for stage in self.mission.briefing.stages:
-            self._process_node(stage, text_attr='text', section='briefing')
-
-        # Debriefing Stages
+            self._process_node(stage, "briefing")
         for stage in self.mission.debriefing.stages:
-            self._process_node(stage, text_attr='text', section='debriefing')
-
-        # Command Briefing Stages
+            self._process_node(stage, "debriefing")
         for stage in self.mission.command_briefing.stages:
-            self._process_node(stage, text_attr='text', section='command_briefing')
+            self._process_node(stage, "command_briefing")
 
-    def _process_node(self, voiced_item: Union[Message, BriefingStage, DebriefingStage, CommandBriefingStage],
-                      text_attr: str, section: str, name_attr: Optional[str] = None):
-        
-        text = getattr(voiced_item, text_attr, '')
-        text_str = str(text) if text is not None else ''
-        
-        # If no text, it's effectively silent/skipped, but we leave defaults.
-        if not text_str.strip():
+    def _process_node(
+        self,
+        item: Union[Message, BriefingStage, DebriefingStage, CommandBriefingStage],
+        section: str,
+        name: Optional[str] = None,
+    ) -> None:
+        text = strip_text_styling_tags(item.text)
+        voice = (item.voice_name or "").strip()
+        if not text or not voice:
+            item.voice_filename = _SILENT_FILENAMES[section]
             return
 
-        voice_name = getattr(voiced_item, 'voice_name', None)
-        voice_name = str(voice_name).strip() if voice_name else None
+        identity = (section, voice, item.voice_style_instructions or "", text)
+        slug = slugify_filename(strip_text_styling_tags(name) or text)
+        filename = self._resolve_collision(slug, identity)
+        self.reserved_filenames[filename] = identity
+        if self.mode != "unique":
+            folder = self.voice_dir / VOICE_SUBFOLDERS[section]
+            filename = self.existing_voice_files.get(filename, {}).get(folder, filename)
+        item.voice_filename = filename
+        item.voice_name = voice
 
-        # If not voiced (no voice_name), enforce "none" values and return
-        if not voice_name:
-            if 'command_briefing' in section:
-                voiced_item.voice_filename = 'none'
-            elif 'briefing' in section or 'debriefing' in section:
-                voiced_item.voice_filename = 'none.wav'
-            # For Message, it's Optional[str] = None, so we leave it None
-            return
+    def _resolve_collision(self, slug: str, identity: VoiceIdentity) -> str:
+        stem = slug[:_MAX_STEM_LENGTH]
+        suffix_number = 1
+        while not self._is_available(stem, identity):
+            suffix = f"_{suffix_number}"
+            if len(suffix) >= _MAX_STEM_LENGTH:
+                raise RuntimeError(f"Unable to generate a unique voice filename for '{slug}'.")
+            stem = slug[:_MAX_STEM_LENGTH - len(suffix)] + suffix
+            suffix_number += 1
+        return stem + ".wav"
 
-        # Voiced line: Generate filename
-        base = ''
-        if name_attr and hasattr(voiced_item, name_attr):
-            base = str(getattr(voiced_item, name_attr, '')).strip()
-        
-        if not base:
-            base = text_str
-            
-        slug = slugify_filename(base)
-        
-        # Collision Handling
-        canonical = self._resolve_collision(slug, text_str)
-        canonical = ensure_wav_extension(canonical)
-
-        # Update Voiced Item
-        voiced_item.voice_filename = canonical
-        # Ensure voice_name is clean
-        voiced_item.voice_name = voice_name
-        
-        # Reserve it
-        self.reserved_filenames[canonical] = text_str
-
-    def _resolve_collision(self, original_slug: str, text_content: str) -> str:
-        """
-        Determines the final filename based on mode and collisions.
-        Uses deterministic numbering (e.g., _1, _2) for unique names.
-        Ensures the final stem length does not exceed 25 characters.
-        """
-        
-        # Max stem length to leave room for .wav (4 chars) -> 29 total
-        MAX_STEM_LEN = 25
-        
-        # 1. Try the original slug first (truncated to max length)
-        current_stem = original_slug[:MAX_STEM_LEN]
-        
-        if self._is_available(current_stem, text_content):
-            return current_stem
-            
-        # 2. Try with suffixes
-        counter = 1
-        while True:
-            suffix = f"_{counter}"
-            
-            # Safety check to prevent infinite loops or absurd filenames
-            if len(suffix) >= MAX_STEM_LEN:
-                 # This should technically never happen given reasonably small counters,
-                 # but if we run out of space for suffixes, raise a hard error.
-                 raise RuntimeError(f"Unable to generate unique voice filename for '{original_slug}'. Too many collisions.")
-            
-            # Truncate base to make room for suffix
-            base_len = MAX_STEM_LEN - len(suffix)
-            base = original_slug[:base_len]
-            candidate_stem = base + suffix
-            
-            if self._is_available(candidate_stem, text_content):
-                return candidate_stem
-                
-            counter += 1
-
-    def _is_available(self, stem: str, text_content: str) -> bool:
-        """Checks if a filename stem is available for use."""
+    def _is_available(self, stem: str, identity: VoiceIdentity) -> bool:
+        if stem in _RESERVED_STEMS:
+            return False
         filename = stem + ".wav"
-        
-        # Check in-memory reservation first (always applies)
-        if filename in self.reserved_filenames:
-            # If text content matches, we reuse this file
-            if self.reserved_filenames[filename] == text_content:
-                return True # Re-use same slug
-            else:
-                return False # Collision with different content
-        
-        # Check mode-specific availability
-        if self.mode == 'unique':
-            # In unique mode, we must not collide with existing files on disk
-            if filename.lower() in self.existing_voice_files:
-                return False
-        
-        # In 'overwrite' or 'keep' mode, disk collisions are allowed (we overwrite or skip later).
-        # We only care about in-memory collisions (handled above).
-        return True
-
+        reserved = self.reserved_filenames.get(filename)
+        if reserved is not None:
+            return reserved == identity
+        return self.mode != "unique" or filename not in self.existing_voice_files

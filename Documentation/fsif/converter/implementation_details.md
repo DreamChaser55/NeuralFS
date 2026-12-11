@@ -74,11 +74,9 @@ Versioning:
 
 The converter enforces automatic generation of voice filenames to ensure compatibility with FSO engine limits and filesystem uniqueness.
 
-**Generation Logic:**
-1.  **Source**: A "slug" is derived from the message name (if available) or the text content.
-2.  **Sanitization**: Text is converted to lowercase, and non-alphanumeric characters are replaced with underscores.
-3.  **Truncation**: The slug is strictly truncated to **25 characters**. This ensures that the final filename (including the `.wav` extension) never exceeds 29 characters, complying with the engine limit (< 30 chars).
-4.  **Collision Handling**: The behavior depends on the configured **Voice Filename Strategy** (see below). By default ("Unique" mode), the converter checks recursively for existing files and renames the new file to avoid collision.
+The stem comes from the message name or spoken text after removing color tags. It uses lowercase letters, digits, and underscores, with a suffix for reserved names such as `con` and `none`. The stem including any suffix can contain up to 25 characters.
+
+Lines that resolve to the same filename share a WAV only when their section, voice, delivery instructions, and spoken text match. The provider synthesizes each output path once per conversion. Existing `.wav` files are matched without regard to case. Keep and overwrite modes reuse the spelling on disk in the corresponding voice directory.
 
 ### Voice Filename Generation Strategies
 The converter supports three strategies for managing voice filename collisions (when a generated filename matches a file that already exists on disk). These can be selected via the CLI (`--tts-mode`) or the GUI.

@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from FSIF_to_FS2_Converter.data_models import Environment, Message, Mission, MissionInfo, PlayerSetup
+from FSIF_to_FS2_Converter.data_models import BriefingStage, Environment, Message, Mission, MissionInfo, PlayerSetup
 from FSIF_to_FS2_Converter.voice_manager import VoiceManager
 from _fsif_test_helpers import SilencedTestCase
 
@@ -67,6 +67,43 @@ class VoiceManagerTesting(SilencedTestCase):
         self.assertTrue(len(fname) <= 29, f"Filename '{fname}' exceeds 29 chars")
         self.assertTrue(fname.endswith(".wav"))
         self.assertEqual(fname, "this_is_a_very_long_name_.wav")
+
+    def test_voice_style_and_section_distinguish_identical_text(self):
+        self.mission.messages = [
+            Message(name="Alpha", text="Alpha", voice_name="Voice1"),
+            Message(name="Alpha!", text="Alpha", voice_name="Voice2"),
+            Message(name="Alpha?", text="Alpha", voice_name="Voice1", voice_style_instructions="Urgent"),
+            Message(name="Alpha.", text="Alpha", voice_name="Voice1"),
+        ]
+        briefing = BriefingStage(text="$f{ Alpha$}", voice_name="Voice1")
+        self.mission.briefing.stages.append(briefing)
+        VoiceManager(self.mission, self.fsif_path, self.tts_settings).process()
+
+        self.assertEqual([msg.voice_filename for msg in self.mission.messages],
+                         ["alpha.wav", "alpha_1.wav", "alpha_2.wav", "alpha.wav"])
+        self.assertEqual(briefing.voice_filename, "alpha_3.wav")
+
+    def test_reserved_names_and_style_only_text(self):
+        self.mission.messages = [
+            Message(name=name, text="Copy that.", voice_name="Voice1")
+            for name in ("con", "aux", "com1", "lpt9", "none")
+        ]
+        self.mission.briefing.stages.append(BriefingStage(text="$g{ $}", voice_name="Voice1"))
+        VoiceManager(self.mission, self.fsif_path, self.tts_settings).process()
+        self.assertEqual([msg.voice_filename for msg in self.mission.messages],
+                         ["con_1.wav", "aux_1.wav", "com1_1.wav", "lpt9_1.wav", "none_1.wav"])
+        self.assertEqual(self.mission.briefing.stages[0].voice_filename, "none.wav")
+
+    def test_uppercase_wav_extension_is_found_in_every_mode(self):
+        wav = self.fsif_path.parent / "voice" / "special" / "ALPHA.WAV"
+        wav.parent.mkdir(parents=True)
+        wav.write_bytes(b"existing audio")
+        message = Message(name="Alpha", text="Copy that.", voice_name="Voice1")
+        self.mission.messages = [message]
+        for mode, expected in (("unique", "alpha_1.wav"), ("overwrite", "ALPHA.WAV"), ("keep", "ALPHA.WAV")):
+            with self.subTest(mode=mode):
+                VoiceManager(self.mission, self.fsif_path, {"mode": mode}).process()
+                self.assertEqual(message.voice_filename, expected)
 
     def test_length_limit_collision(self):
         """Truncation still applies when a suffix is added for collision resolution."""

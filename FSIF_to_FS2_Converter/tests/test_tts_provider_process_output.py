@@ -341,6 +341,18 @@ def test_tts_collection_skips_text_that_contains_only_color_tags(tmp_path):
     assert provider.collect_items_from_mission(mission, tmp_path) == []
 
 
+def test_overwrite_synthesizes_each_output_path_once(tmp_path):
+    provider = tts_google.GoogleTTSProvider(TTSConfig(provider="google", skip_existing=False))
+    line = SimpleNamespace(voice_name="Voice")
+    output = tmp_path / "voice.wav"
+    output.write_bytes(b"existing audio")
+    item = {"section": "messages", "index": 0, "node": line, "text": "Orders received.", "style": "", "out_path": output}
+    repeat = {**item, "index": 1}
+    with patch.object(provider, "synthesize_to_wav", return_value=True) as synthesize:
+        assert provider.generate_all([item, repeat]) == 1
+    synthesize.assert_called_once_with("Voice", "", "Orders received.", output)
+
+
 def test_gui_batch_keeps_each_providers_key(tmp_path):
     pytest.importorskip("tkinter")
     from FSIF_to_FS2_Converter.fsif_converter_gui import ConverterGUI
