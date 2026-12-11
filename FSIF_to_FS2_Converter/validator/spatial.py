@@ -376,19 +376,16 @@ class SpatialChecksMixin:
         ey = (max_y - min_y) / 2.0 + padding
         ez = (max_z - min_z) / 2.0 + padding
 
-        # 3. Local axes in world space
-        axis_x = self._normalize([orientation[0], orientation[3], orientation[6]])
-        axis_y = self._normalize([orientation[1], orientation[4], orientation[7]])
-        axis_z = self._normalize([orientation[2], orientation[5], orientation[8]])
-
-        # 4. Transform local center to world space
-        world_cx = orientation[0] * cx + orientation[1] * cy + orientation[2] * cz + location[0]
-        world_cy = orientation[3] * cx + orientation[4] * cy + orientation[5] * cz + location[1]
-        world_cz = orientation[6] * cx + orientation[7] * cy + orientation[8] * cz + location[2]
+        # FS2 stores right, up and forward as rows in world coordinates.
+        right, up, forward = orientation[:3], orientation[3:6], orientation[6:9]
+        world_center = [
+            origin + r * cx + u * cy + f * cz
+            for origin, r, u, f in zip(location, right, up, forward)
+        ]
 
         return {
-            'center': [world_cx, world_cy, world_cz],
-            'axes': [axis_x, axis_y, axis_z],
+            'center': world_center,
+            'axes': [self._normalize(axis) for axis in (right, up, forward)],
             'extents': [ex, ey, ez]
         }
 

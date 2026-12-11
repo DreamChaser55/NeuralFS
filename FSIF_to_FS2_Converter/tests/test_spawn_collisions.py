@@ -22,6 +22,7 @@ Cases tested
 - Pre-spawn docked pair                                            -> no warning
 """
 
+import math
 import unittest
 import sys
 from pathlib import Path
@@ -149,6 +150,29 @@ def _alpha_player(position=None):
 
 class TestSpawnCollisionsStandaloneShips(unittest.TestCase):
     """validate_spawn_collisions: standalone ship vs standalone ship."""
+
+    def test_rotated_orion_detects_overlap_at_its_bow(self):
+        half_diagonal = math.sqrt(0.5)
+        ship = _large_ship("Orion", [0, 0, 0], ship_class="GTD Orion")
+        ship.orientation = [half_diagonal, 0, -half_diagonal, 0, 1, 0, half_diagonal, 0, half_diagonal]
+        bow_coordinate = 900 * half_diagonal
+        for x, should_warn in ((bow_coordinate, True), (-bow_coordinate, False)):
+            with self.subTest(x=x):
+                scout = _fighter_ship("Scout", [x, 0, bow_coordinate], arrival_cue="( true )")
+                validator = _make_validator(_make_mission([ship, scout]))
+                validator.validate_spawn_collisions()
+                self.assertEqual(any(_WARNING_FRAGMENT in warning for warning in validator.warnings), should_warn)
+
+    def test_asymmetric_bounds_center_rotates_with_the_hull(self):
+        validator = _make_validator(_make_mission([]))
+        validator.ship_bounding_boxes = {"Probe": {"min": [-1, -1, 0], "max": [1, 1, 100]}}
+        diagonal = math.sqrt(0.5)
+        rotation = [diagonal, 0, -diagonal, 0, 1, 0, diagonal, 0, diagonal]
+        bounds = validator._get_world_obb("Probe", rotation, [100, 25, -100])
+
+        self.assertAlmostEqual(bounds["center"][0], 100 + 50 * diagonal)
+        self.assertAlmostEqual(bounds["center"][1], 25)
+        self.assertAlmostEqual(bounds["center"][2], -100 + 50 * diagonal)
 
     def test_two_overlapping_standalone_ships_warns(self):
         """Two standalone cruisers at the same position must produce a warning."""

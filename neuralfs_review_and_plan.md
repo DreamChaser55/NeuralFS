@@ -9,7 +9,7 @@ NeuralFS is an ambitious and thoughtfully engineered framework combining multi-a
 - `python -m neuralfs_playtest doctor` reports ready on this machine (`fsport25`, FSO 25.0.0).
 - `Ships_in_Company/` (Act I, 3 missions) validates with **0 errors and 0 warnings**, while `Vega_Requiem/`, `missions/battle_of_endor_style.fsif`, and `missions/Demo_missions/` carry **70+ text-styling warnings** plus several real logic bugs.
 
-A line-by-line audit across the entire repository uncovered **concrete engine-breaking `.fs2`/`.fc2` output bugs, a critical OBB rotation-matrix bug, SEXP validation gaps/false positives, an MCP/playtest deadlock & orphan-process leak, and cross-editor prompt drift**.
+A line-by-line audit across the entire repository uncovered **concrete engine-breaking `.fs2`/`.fc2` output bugs, SEXP validation gaps/false positives, an MCP/playtest deadlock & orphan-process leak, and cross-editor prompt drift**.
 
 ```mermaid
 flowchart LR
@@ -31,9 +31,6 @@ flowchart LR
 ### 1. Critical & High-Severity Bugs
 
 #### B. Spatial, Schema & Validator Bugs
-7. **OBB collision detector transposes FSO orientation matrices (rotates hulls backwards)**
-   - **Location:** [spatial.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/spatial.py#L380-L387)
-   - **Root cause:** `_get_world_obb()` reads local axes from matrix **columns** (`[o[0], o[3], o[6]]`, etc.) and rotates the local center by **rows**. FSO `$Orientation` and [compute_facing_orientation()](file:///d:/Programming/Github_repos/NeuralFS/common/utils.py#L85-L146) store basis vectors (`rvec`, `uvec`, `fvec`) in **rows**. For a `GTD Orion` rotated +45° yaw, `_get_world_obb` places its bow at -45° (90° perpendicular to the true hull!), causing both false negatives on real bow collisions and false positives on clear space.
 8. **Non-player ships and Shivan fighters never have weapon names validated**
    - **Location:** [ship_wing_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/ship_wing_checks.py#L186-L226)
    - **Root cause:** Weapon-name validation only runs when `ship.name in player_starting_ship_names` AND `ship.ship_class in WEAPON_COMPATIBILITY`. All hostile/NPC ships and Shivan fighters (7 classes absent from `WEAPON_COMPATIBILITY`) bypass weapon existence and primary-vs-secondary slot checks completely.
@@ -131,7 +128,6 @@ flowchart LR
 
 ### Phase 2 — Validators, Advanced SEXP Validator, FCIF & Fiction Viewer
 1. **Fix [spatial.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/spatial.py):**
-   - Fix `_get_world_obb()` row-major orientation matrix bug (plus add non-axis-aligned 45° OBB collision unit tests!).
    - Fix Docking-Bay wing carrier exemption, deduplicate `validate_shared_waypoint_orders`, fix `'SC 5'` radius fallback, skip pre-destroyed ships in `validate_spawn_collisions`, and align Docking-Bay fallback & `arrival_method` guards.
 2. **Fix `ship_wing_checks.py`, `balance.py`, `briefing.py`, `environment.py`, `ascii_checks.py`, `misc.py`, `core.py`:**
    - Validate weapon existence & primary/secondary slots for **all** ships (not just player wings).
