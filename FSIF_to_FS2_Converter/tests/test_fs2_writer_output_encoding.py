@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 # FSIF_to_FS2_Converter/tests/ -> FSIF_to_FS2_Converter/ -> repo root
 _tests_dir = Path(__file__).resolve().parent
@@ -27,6 +28,8 @@ if str(_converter_dir) not in sys.path:
     sys.path.insert(0, str(_converter_dir))
 
 from FSIF_to_FS2_Converter.data_models import (
+    BriefingIcon,
+    BriefingStage,
     Environment,
     Mission,
     MissionInfo,
@@ -139,6 +142,26 @@ class TestFS2WriterOutputEncoding(unittest.TestCase):
                 f"FS2Writer output is not valid UTF-8: {exc}. "
                 "Use encoding='utf-8' in the open() call."
             )
+
+    def test_writer_clears_state_after_a_failed_write_and_retries_deterministically(self):
+        mission = _make_minimal_mission()
+        icon = BriefingIcon(type_id=0, icon_type="Waypoint", team="Friendly")
+        mission.briefing.stages = [BriefingStage(text="Fly to the waypoint.", icons=[icon])]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "mission.fs2"
+            writer = FS2Writer(mission, str(path))
+            writer.write_mission()
+            original = path.read_bytes()
+            self.assertIsNone(writer.file)
+            with patch.object(writer, "write_objects", side_effect=OSError("interrupted")):
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    writer.write_mission()
+            self.assertIsNone(writer.file)
+            self.assertEqual(original, path.read_bytes())
+
+            writer.write_mission()
+
+            self.assertEqual(original, path.read_bytes())
 
 
 if __name__ == "__main__":

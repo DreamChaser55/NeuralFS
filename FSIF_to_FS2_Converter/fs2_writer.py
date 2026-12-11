@@ -18,9 +18,8 @@ logger = logging.getLogger(__name__)
 class FS2Writer:
     """Serialize a hydrated Mission object into a FreeSpace Open .fs2 mission file.
 
-    The writer is used in a single-shot manner: construct with a ``Mission``
-    and an output path, then call :meth:`write_mission` once.  Internal state
-    (open file handle, running briefing icon counter) is managed automatically.
+    Construct the writer with a mission and an output path. Each call to
+    write_mission resets the file handle and briefing icon counter.
 
     All output is written with explicit UTF-8 encoding and LF-only line endings
     so that files are byte-identical on Windows and Linux.
@@ -179,23 +178,27 @@ class FS2Writer:
         """
         with atomic_text_output(self.output_path) as f:
             self.file = f
-            self.write_mission_info()
-            self.write_fiction_viewer()
-            self.write_command_briefing()
-            self.write_briefing()
-            self.write_debriefing()
-            self.write_player_setup()
-            self.write_objects()
-            self.write_wings()
-            self.write_events()
-            self.write_goals()
-            self.write_waypoints()
-            self.write_messages()
-            self.write_reinforcements()
-            self.write_environment()
-            self.write_asteroid_field()
-            self.write_music()
-            self._write('#End')
+            self._brief_icon_id = 1
+            try:
+                self.write_mission_info()
+                self.write_fiction_viewer()
+                self.write_command_briefing()
+                self.write_briefing()
+                self.write_debriefing()
+                self.write_player_setup()
+                self.write_objects()
+                self.write_wings()
+                self.write_events()
+                self.write_goals()
+                self.write_waypoints()
+                self.write_messages()
+                self.write_reinforcements()
+                self.write_environment()
+                self.write_asteroid_field()
+                self.write_music()
+                self._write('#End')
+            finally:
+                self.file = None
 
     def write_mission_info(self):
         """
