@@ -11,6 +11,7 @@ if not __package__:  # Direct invocation from a source checkout.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from FCIF_to_FC2_Converter.campaign_missions import MissionFile
+from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
 from common.utils import atomic_text_output, conversion_output, sanitize_path
 from common.validation_utils import AsciiStr
 from common.fs_data import ALLOWED_SHIP_CLASSES, ALLOWED_WEAPONS
@@ -696,7 +697,7 @@ def check_campaign_consistency(fcif: FCIF, input_path: Path, sources=None):
         if previous.data is None or current.data is None:
             continue
         info = current.data.mission_info
-        if not info or "red_alert" not in [flag.lower() for flag in info.flags or []]:
+        if not info or not any(resolve_mission_flag(flag) == "red_alert" for flag in info.flags or []):
             continue
         curr_name, prev_name = current.path.name, previous.path.name
         curr_carry = current.data.carry_names()

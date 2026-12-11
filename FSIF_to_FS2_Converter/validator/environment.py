@@ -1,3 +1,6 @@
+from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
+
+
 class EnvironmentChecksMixin:
     def validate_environment(self):
         """
@@ -27,12 +30,13 @@ class EnvironmentChecksMixin:
             if s.texture not in self.allowed_backgrounds:
                  self.log_error(f"Invalid background bitmap texture '{s.texture}' in environment.background_bitmaps[{i}]")
 
-        if env.nebula and env.nebula.enabled and env.background_bitmaps:
-            self.log_error(f"environment.background_bitmaps must be empty when full nebula is enabled (environment.nebula.enabled: true)")
-
-        mission_flags_lower = {str(flag).strip().lower() for flag in self.mission.mission_info.flags}
-        is_subspace_mission = 'subspace' in mission_flags_lower
+        mission_flags = {resolve_mission_flag(flag) for flag in self.mission.mission_info.flags}
+        is_subspace_mission = 'subspace' in mission_flags
         is_full_nebula_mission = bool(env.nebula and env.nebula.enabled)
+
+        if is_full_nebula_mission and env.background_bitmaps and "fullneb_background_bitmaps" not in mission_flags:
+            self.log_error("environment.background_bitmaps requires the fullneb_background_bitmaps flag "
+                           "when environment.nebula.enabled is true")
 
         if is_subspace_mission and env.background_bitmaps:
             self.log_error(f"environment.background_bitmaps must be empty in subspace missions (they are not visible in subspace)")

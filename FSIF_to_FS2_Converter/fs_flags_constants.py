@@ -176,7 +176,7 @@ def resolve_mission_flag(name: str):
     """Resolve a mission flag token to its canonical form."""
     if not isinstance(name, str):
         return None
-    token = name.strip()
+    token = name.strip().casefold()
     if token in MISSION_FLAG_BITS:
         return token
     return None

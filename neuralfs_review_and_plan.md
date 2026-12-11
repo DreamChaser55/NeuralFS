@@ -31,9 +31,6 @@ flowchart LR
 ### 1. Critical & High-Severity Bugs
 
 #### A. Engine-Breaking `.fs2` / `.fc2` Output & Flag Fidelity
-4. **Case-sensitivity split silently drops `fullneb` and `subspace` mission flags**
-   - **Location:** [mission_loader.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/mission_loader.py#L247), [environment.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/environment.py#L33-L34), [fs_flags_constants.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs_flags_constants.py#L165-L172), [fcif_to_fc2.py](file:///d:/Programming/Github_repos/NeuralFS/FCIF_to_FC2_Converter/fcif_to_fc2.py#L699)
-   - **Root cause:** `mission_loader.py` checks `fullneb` case-insensitively before auto-injecting it, while `resolve_mission_flag()` and `FS2Writer` are strictly case-sensitive. Authoring `flags: ["FullNeb"]` with `nebula.enabled: true` prevents auto-injection and emits `+Flags: 0`, silently disabling full nebula in-game.
 5. **Unsanitized newlines/quotes corrupt `.fs2` and `.fc2` output; `_sanitize_xstr_text` corrupts `\` / `"`**
    - **Location:** [fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py#L49-L66), [ascii_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/ascii_checks.py#L5-L35), [fcif_to_fc2.py](file:///d:/Programming/Github_repos/NeuralFS/FCIF_to_FC2_Converter/fcif_to_fc2.py#L64-L72)
    - **Root cause:** Single-line identifiers (`$Name`, `$Author`, `$File`, `campaign.name`, `missions[*].filename`, advance condition names) do not reject `\r`/`\n`/`\x00` or `"` (in quoted lists). In `fcif_to_fc2.py:417`, a trailing `\` in `campaign.description` escapes the closing `"` of `XSTR(...)`. In `fs2_writer.py:64-65`, `\` → `\\` and `"` → `\"` is wrong for FSO's `stuff_string`.
@@ -154,7 +151,6 @@ flowchart LR
    - Include `additional_ship_choices` in `write_player_setup()` weapon pool calculation and prevent `0`-count entries for explicitly authored `additional_weapons`.
    - Fix `_sanitize_xstr_text` (remove broken `\\`/`\"` escaping; preserve coordination with `runner.py:42` for briefing line flattening) and sanitize single-line FS2 fields against newlines.
    - Reset `self.file = None` in `finally:`.
-2. **Standardize mission flag handling:** Resolve mission-flag resolution (`fullneb`, `subspace`, `red_alert`) across `mission_loader.py`, `environment.py`, `misc.py`, and `fcif_to_fc2.py` via `resolve_mission_flag()`.
 3. **Schema, Loader & CLI hardening (`data_models.py`, `mission_loader.py`, `fsif_to_fs2.py`, `validate_sexp_scalar_styles.py`, `common/utils.py`):**
    - Strip explicit `None` on optional defaulted scalars in `_omit_null_collections()` and guard `mission_loader.py` (`member_spacing`, `object_type`, `behavior`, `display_class`, `Alpha 1` `'cargo-known'`, reinforcement names, symmetric subsystem validation).
    - Validate 3D `[x, y, z]` waypoint coordinates, `secondary_ammo_counts` (`0..100` & bank count), `AsteroidField` bounds/speed, `Wing` wave delays/threshold, and reject `bool` in numeric vectors/angles/orientations; fix `populate_by_name` mismatch and `BriefingIcon.map_position: []`.

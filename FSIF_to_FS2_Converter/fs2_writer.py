@@ -254,7 +254,7 @@ class FS2Writer:
         unknown = []
         for f in flags_in:
             canon = fs_flags_constants.resolve_mission_flag(f)
-            if canon and canon in fs_flags_constants.MISSION_FLAG_BITS:
+            if canon is not None:
                 mask |= fs_flags_constants.MISSION_FLAG_BITS[canon]
             else:
                 unknown.append(str(f))
@@ -805,7 +805,11 @@ class FS2Writer:
         # When full nebula is active, background_bitmaps are suppressed (the volumetric nebula
         # fills the background), but suns are still emitted and visible.
         neb = env.nebula
-        suppress_background_bitmaps = neb.enabled
+        keep_fullneb_bitmaps = any(
+            fs_flags_constants.resolve_mission_flag(flag) == "fullneb_background_bitmaps"
+            for flag in self.mission.mission_info.flags
+        )
+        suppress_background_bitmaps = neb.enabled and not keep_fullneb_bitmaps
         if suppress_background_bitmaps:
             total = len(env.suns)  # Only suns are emitted for fullneb; background_bitmaps are suppressed
         

@@ -18,6 +18,7 @@ from FSIF_to_FS2_Converter.data_models import (
     AudioSettings
 )
 from FSIF_to_FS2_Converter import briefing_icon_types as brief_types
+from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
 from common.utils import calculate_briefing_camera_height
 
 logger = logging.getLogger(__name__)
@@ -239,15 +240,10 @@ class MissionLoader:
         
         # Nebula Normalization
         neb_src = env_data.get('nebula')
-        if neb_src and isinstance(neb_src, dict):
-
-            if neb_src.get('enabled'):
-                 # Flags injection
-                 flags = mission_info.flags
-                 if not any(str(x).strip().lower() == 'fullneb' for x in flags):
-                     flags.append('fullneb')
-                 
-                 mission_info.flags = flags # Update model
+        if isinstance(neb_src, dict) and neb_src.get('enabled'):
+            flags = mission_info.flags
+            if not any(resolve_mission_flag(flag) == 'fullneb' for flag in flags):
+                flags.append('fullneb')
         
         # Asteroid Field Normalization
         #   Authored FSIF key  -> internal AsteroidField field

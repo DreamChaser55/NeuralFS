@@ -120,7 +120,7 @@ This section lists a subset of canonical flags generally useful for mission auth
 *   `all_attack` — All teams at war
 *   `toggle_showing_goals` — Show mission goals for training missions, hide otherwise
 *   `end_to_mainhall` — Return to the mainhall after debriefing
-*   `fullneb_background_bitmaps` — Show background bitmaps in a full nebula
+*   `fullneb_background_bitmaps` — Allow `environment.background_bitmaps` to show while `environment.nebula.enabled` is true
 *   `preload_subspace` — Preload the subspace tunnel for both the sexp and specs checkbox (for scripts)
 
 ### Ship flags (`entities.ships[*].flags`)

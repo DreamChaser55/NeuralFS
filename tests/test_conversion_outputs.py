@@ -120,3 +120,30 @@ def test_legacy_ship_flags_emit_canonical_engine_tokens(tmp_path):
     for legacy, canonical in aliases.items():
         assert f'"{canonical}"' in output
         assert f'"{legacy}"' not in output
+
+
+@pytest.mark.parametrize(("flags", "nebula", "mask"), [
+    ('"  FullNeb  "', True, 1 << 2),
+    ('" SubSpace ", " RED_ALERT "', False, 1 | (1 << 16)),
+    ('" FullNeb_Background_Bitmaps "', True, (1 << 2) | (1 << 28)),
+])
+def test_mission_flags_use_the_same_spelling_during_validation_and_emission(
+    tmp_path, caplog, flags, nebula, mask,
+):
+    source = tmp_path / "mission_flags.fsif"
+    text = DEMO.read_text(encoding="utf-8").replace("mission_info:\n", f"mission_info:\n  flags: [{flags}]\n")
+    if nebula:
+        text = text.replace("environment:\n", "environment:\n  nebula: {enabled: true}\n")
+    if mask & (1 << 28):
+        text = text.replace(
+            "environment:\n",
+            "environment:\n  background_bitmaps: [{texture: neb02, angles: [1, 0, 0]}]\n",
+        )
+    source.write_text(text, encoding="utf-8")
+
+    assert fsif_to_fs2.process_mission(source)
+    assert "Unknown mission flag" not in caplog.text
+    output = source.with_suffix(".fs2").read_text(encoding="utf-8")
+    assert f"+Flags: {mask}\n" in output
+    if mask & (1 << 28):
+        assert "$Starbitmap: neb02\n" in output

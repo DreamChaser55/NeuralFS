@@ -125,7 +125,7 @@ entities:
                 """
 mission_info:
   name: M2
-  flags: ["red_alert"]
+  flags: [" Red_Alert "]
 entities:
   ships:
     - name: GTC Fenris 1
