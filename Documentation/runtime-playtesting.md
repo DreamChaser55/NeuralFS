@@ -20,7 +20,7 @@ The writer prepares the scenario from the approved design and hands off the miss
 
 ## Fly a complete campaign
 
-Give a fresh pilot chat the FCIF path and ask it to fly through the ending. The pilot calls `start_campaign` with that path. The campaign runner uses the authored FCIF and FSIF files and checks each native debrief, next briefing and final ending. At every briefing, wait for `launch_ready` and use the `briefing_id` as the observation for a `launch` objective.
+Give a fresh pilot chat the FCIF path and ask it to fly through the ending. The pilot calls `start_campaign` with that path. The runner checks each native debrief, next briefing and final ending against the FCIF mission's success or failure condition. A mission without an advance condition advances unconditionally. The post-flight report records the advance separately from the primary objective results. At every briefing, wait for `launch_ready` and use the `briefing_id` as the observation for a `launch` objective.
 
 ```sh
 neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif

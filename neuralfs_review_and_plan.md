@@ -34,9 +34,6 @@ flowchart LR
 
 
 #### E. Runtime Playtesting, Lua, MCP Server & Scripts Bugs
-23. **Campaign advancement bounds**
-    - **Location:** `campaign.py`.
-    - `CampaignProgress` indexes the order without a bounds check.
 24. **`pilot.lua` state-machine, JSON, comm-menu, escort, and record-drop bugs**
     - **Location:** [pilot.lua](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L23-L36), [L91-L94](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L91-L94), [L179-L208](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L179-L208), [L311-L387](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L311-L387), [L606-L656](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L606-L656), [L694-L815](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L694-L815)
     - **Root cause:**
@@ -51,7 +48,6 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **Playtest Runner** | [runner.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L76-L101), [L258-L262](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L258-L262), [L348-L382](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L348-L382) | `CampaignProgress.succeeded()` cannot advance FCIF campaigns that intentionally use `failure_goal` or `success_event` without all primary goals complete. |
 | **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151), [Vega_Requiem](file:///d:/Programming/Github_repos/NeuralFS/Vega_Requiem/) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; Zoo Code/OpenCode Single-Mission prompts instruct saving plan files *before* user approval and omit `runtime-playtesting.md` links for `.playtest.yaml`; typo `intented` in 6 prompt locations; `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
@@ -74,7 +70,6 @@ flowchart LR
 
 
 ### Phase 4 — Runtime Playtesting (`neuralfs_playtest` & `pilot.lua`)
-3. **Harden `runner.py` & `campaign.py`:** Add bounds checks in `campaign.py`.
 4. **Fix `pilot.lua`:** Guard non-finite floats & `objectTag` in JSON, throttle `launchFromBriefing()` polling, fix same-frame `SQUADMSG_MENU` double-toggle, capture `action.handle` only for target-dependent comm orders, verify wing orders in `verifyOrder()`, track active escorts by handle rather than shifting `"Escort N"` index, add cycle caps to `acquireContact`/`selectSubsystem`/`selectBank`, and add `:isValid()` guards.
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
@@ -91,9 +86,3 @@ After each phase:
 2. Run `python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter neuralfs_playtest scripts`.
 3. Validate all `.fsif`, `.fcif`, and `*_story.txt` files in `Ships_in_Company/`, `Vega_Requiem/`, `missions/`, and `campaigns/`.
 4. For Phases 1 and 4, set `NEURALFS_RUN_FSO_TESTS=1` and run `python -m pytest tests/test_runtime_playtest.py` using the locally installed FSO 25.0.0 client.
-
----
-
-### Campaign advancement decision
-
-`CampaignProgress` should read each FCIF mission’s `success_goal`, `failure_goal`, `success_event`, or `failure_event` when deciding whether to advance a playthrough.

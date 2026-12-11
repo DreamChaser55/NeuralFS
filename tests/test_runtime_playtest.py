@@ -798,6 +798,61 @@ def test_native_cockpit_controls(tmp_path):
 
 
 @REQUIRES_FSO
+def test_real_campaign_advances_on_each_authored_condition(tmp_path):
+    template = ROOT / "campaigns/Demo_campaigns/fsif/demo_m01.fsif"
+    initial = template.read_text(encoding="utf-8").replace("        ( true )", "        ( false )").rstrip()
+    gates = [
+        {"failure_goal": "Complete Training"},
+        {"success_event": "Signal received!"},
+        {"failure_event": "Signal received!"},
+        {"success_goal": "Secondary proof"},
+        {},
+    ]
+    sources = tmp_path / "fsif"
+    sources.mkdir()
+    decisions = tmp_path / "policy" / "decisions"
+    decisions.mkdir(parents=True)
+    missions = []
+    for index, gate in enumerate(gates, start=1):
+        name = f"advance_{index}"
+        event_condition = "( has-time-elapsed 90 )" if "failure_event" in gate else "( true )"
+        (sources / f"{name}.fsif").write_text(f"""{initial}
+    - name: Secondary proof
+      type: Secondary
+      objective_text: Verify the secondary objective.
+      formula: |
+        ( true )
+  events:
+    - name: Signal received!
+      formula: |
+        ( when {event_condition} ( do-nothing ) )
+""", encoding="utf-8")
+        missions.append({"filename": f"{name}.fs2", **gate})
+        for offset, cue, action in (
+            (0, {"kind": "briefing_ready", "mission": name}, "launch"),
+            (1, {"kind": "cockpit", "mission": name, "time__gte": 5}, "jump"),
+        ):
+            save_json(decisions / f"{2 * index + offset:08}.json", {"when": cue, "action": action})
+
+    campaign = tmp_path / "advance.fcif"
+    campaign.write_text(yaml.safe_dump({
+        "fcif_version": "1.0", "campaign": {"name": "Advancement Check", "description": "Check authored campaign gates."},
+        "starting_loadout": {"ships": ["GTF Apollo"], "weapons": ["ML-16 Laser", "Avenger", "MX-50"]},
+        "missions": missions,
+    }), encoding="utf-8")
+    out = tmp_path / "flight"
+    args = ["playthrough", str(campaign), "--replay", str(decisions.parent), "--output", str(out), "--speed", "4",
+            "--timeout", "180"]
+    code = main(args)
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert code == 0, result.get("reason") or result.get("first_unmet")
+    assert result["completed"] == [f"advance_{index}" for index in range(1, len(gates) + 1)]
+    assert all(sortie["advances"] and not sortie["all_primary_complete"] for sortie in result["sorties"])
+    public, _ = records(cache(out) / "cockpit.jsonl")
+    assert all(row["kind"] != "campaign_advance" for row in public)
+
+
+@REQUIRES_FSO
 def test_strange_fires_in_real_game(tmp_path):
     out = tmp_path / "early"
     assert main(["run", str(MISSION), "--case", "early-jump", "--output", str(out)]) == 0

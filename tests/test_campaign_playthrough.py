@@ -45,6 +45,44 @@ def test_campaign_retries_and_advances_through_native_ending(campaign_run):
     progress.feed(debrief("two", 3))
     progress.feed({"kind": "campaign_terminal", "mission": "two", "state": "GS_STATE_MAIN_MENU"})
     assert progress.summary()["completed"] == ["one", "two"]
+    with pytest.raises(CampaignMismatch, match="after its final mission"):
+        progress.feed(briefing("two", 4))
+
+
+def test_campaign_repeats_until_the_authored_condition_passes(campaign_run):
+    run, report = campaign_run
+    gate = '( is-previous-event-true "one.fs2" "Release" )'
+    report["advance_conditions"] = {"one": gate, "two": None}
+    progress = CampaignProgress(run, report, ["one", "two"])
+    for attempt in (1, 2):
+        advances = attempt == 2
+        progress.feed(briefing("one", attempt))
+        progress.feed({"kind": "campaign_advance", "mission": "one", "attempt": attempt,
+                       "condition": gate, "satisfied": advances})
+        progress.feed({**debrief("one", attempt, False), "must_replay": not advances})
+    progress.feed(briefing("two", 3))
+    progress.feed({**debrief("two", 3, False), "must_replay": False})
+    progress.feed({"kind": "campaign_terminal", "mission": "two"})
+    assert progress.completed == ["one", "two"]
+    assert [row["advances"] for row in progress.sorties] == [False, True, True]
+    assert not any(row["all_primary_complete"] for row in progress.sorties)
+
+
+@pytest.mark.parametrize(("evidence", "reason"), [
+    (None, "No native result"),
+    (False, "disagrees"),
+])
+def test_campaign_refuses_to_advance_without_matching_native_evidence(campaign_run, evidence, reason):
+    run, report = campaign_run
+    gate = '( is-previous-goal-false "one.fs2" "Primary" )'
+    report["advance_conditions"] = {"one": gate}
+    progress = CampaignProgress(run, report, ["one"])
+    progress.feed(briefing("one", 1))
+    if evidence is not None:
+        progress.feed({"kind": "campaign_advance", "mission": "one", "attempt": 1,
+                       "condition": gate, "satisfied": evidence})
+    with pytest.raises(CampaignMismatch, match=reason):
+        progress.feed({**debrief("one", 1, False), "must_replay": False})
 
 
 @pytest.mark.parametrize("complete,next_mission", [(True, "one"), (True, "three"), (False, "two")])

@@ -359,22 +359,30 @@ def setup_run(opts, run, info):
     stages = {}
     charts = {}
     player_ship = {}
+    advance = {}
     paths = [src]
     if opts.campaign:
+        from FCIF_to_FC2_Converter.fcif_to_fc2 import CampaignMission, campaign_advance_condition
+
         campaign = Path(opts.campaign).resolve(strict=True)
         authored_campaign = Path(opts.campaign_variant).resolve(strict=True) if opts.campaign_variant else campaign
-        fcif = load_yaml(authored_campaign)
+        missions = load_yaml(authored_campaign).get("missions")
+        if not isinstance(missions, list) or not missions:
+            raise ValueError("A campaign requires at least one mission")
         paths = []
-        for slot in fcif["missions"]:
-            name = Path(slot["filename"]).with_suffix(".fsif").name
+        for authored_slot in missions:
+            slot = CampaignMission.model_validate(authored_slot)
+            name = Path(slot.filename).with_suffix(".fsif").name
             possible = [src] if src and name.casefold() == src.name.casefold() else []
             possible.extend([campaign.parent / "fsif" / name, campaign.parent / name])
-            paths.append(next((p for p in possible if p.is_file()), possible[-1]))
-        if not paths:
-            raise ValueError("A campaign requires at least one mission")
+            path = next((p for p in possible if p.is_file()), possible[-1])
+            paths.append(path)
+            if playthrough:
+                advance[path.stem.lower()] = campaign_advance_condition(slot)
         if playthrough:
             src = paths[0]
             info["expected_missions"] = [p.stem.lower() for p in paths]
+            info["advance_conditions"] = advance
         elif paths[0] != src:
             raise ValueError("A fresh campaign case must start with its first mission")
     sources = mission_sources(paths, src, opts)
@@ -408,7 +416,7 @@ def setup_run(opts, run, info):
               "safeStages": stages, "speed": opts.speed, "sampleSeconds": sample_seconds, "watch": watched,
               "limit": case.get("mission_timeout", 420), "campaign": bool(opts.campaign),
               "resume": bool(opts.resume_run) and not playthrough, "playthrough": playthrough,
-              "nextShip": case.get("next_ship", "")}
+              "nextShip": case.get("next_ship", ""), "advance": advance}
     script = (ASSETS / "pilot.lua").read_text(encoding="utf-8")
     (data / "tables" / "neuralfs-sct.lua").write_text("local cfg = " + lua_literal(config) + "\n" + script,
                                                        encoding="utf-8")

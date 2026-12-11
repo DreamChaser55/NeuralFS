@@ -88,6 +88,7 @@ class CampaignProgress:
         self.order = order
         self.current = None
         self.debrief = None
+        self.advance = None
         self.terminal = None
         self.completed = list((checkpoint or {}).get("completed", ()))
         self.sorties = list((checkpoint or {}).get("sorties", ()))
@@ -106,27 +107,56 @@ class CampaignProgress:
         kind = row["kind"]
         if kind == "briefing_ready":
             self.briefing(row)
+        elif kind == "campaign_advance":
+            if (not self.active_sortie(row) or self.debrief is not None or self.advance is not None):
+                self.mismatch("Campaign advance evidence does not belong to the active campaign sortie", row)
+            self.advance = row
         elif kind == "mission_debrief":
-            if (not self.current or self.debrief is not None or not row["campaign"]
-                    or (row["mission"], row["attempt"]) != (self.current["mission"], self.current["attempt"])):
+            if not self.active_sortie(row) or self.debrief is not None or not row["campaign"]:
                 self.mismatch("Debrief does not belong to the active campaign sortie", row)
-            self.debrief = {**row, "all_primary_complete": all(g["status"] == "complete" for g in row["primary"])}
+            all_primary_complete = all(g["status"] == "complete" for g in row["primary"])
+            advances = self.verified_advance(row, all_primary_complete)
+            self.debrief = {**row, "all_primary_complete": all_primary_complete, "advances": advances}
+            if self.advance is not None:
+                self.debrief["advance_condition"] = self.advance["condition"]
             self.sorties.append(self.debrief)
         elif kind == "campaign_terminal":
-            if (not self.debrief or not self.succeeded() or self.completed != self.order[:-1]
+            if (not self.order or self.terminal or not self.debrief or not self.succeeded()
+                    or self.completed != self.order[:-1]
                     or self.debrief["mission"] != self.order[-1]):
-                self.mismatch("The campaign reached its ending before all primary debriefs were verified", row)
+                self.mismatch("The campaign reached its ending before all mission advances were verified", row)
             self.completed.append(self.order[-1])
             self.terminal = row
 
+    def active_sortie(self, row):
+        return self.current and all(row.get(key) == self.current[key] for key in ("mission", "attempt"))
+
+    def verified_advance(self, row, all_primary_complete):
+        conditions = self.report.get("advance_conditions")
+        if conditions is None:
+            return all_primary_complete and not row["must_replay"]
+        condition = conditions[row["mission"]]
+        if condition is None:
+            satisfied = True
+        elif (self.advance is None or self.advance.get("condition") != condition
+                or type(self.advance.get("satisfied")) is not bool):
+            self.mismatch("No native result for the authored campaign advance condition", row)
+        else:
+            satisfied = self.advance["satisfied"]
+        if row["must_replay"] is not (not satisfied):
+            self.mismatch("The native replay requirement disagrees with the authored advance condition", row)
+        return satisfied
+
     def succeeded(self):
-        return self.debrief["all_primary_complete"] and not self.debrief["must_replay"]
+        return self.debrief["advances"]
 
     def briefing(self, row):
         mission = row["mission"]
         self.briefings.append(row)
         if not row["campaign"]:
             self.mismatch("The briefing was reached outside campaign mode", row)
+        if len(self.completed) >= len(self.order):
+            self.mismatch("The campaign reached a briefing after its final mission", row)
         expected = self.order[len(self.completed)]
         checkpoint_needed = self.resuming
         if self.current is not None:
@@ -146,7 +176,7 @@ class CampaignProgress:
             self.mismatch(f"Expected the {expected} briefing, reached {mission}", row)
         if checkpoint_needed:
             self.save_checkpoint(row)
-        self.current, self.debrief = row, None
+        self.current, self.debrief, self.advance = row, None, None
         self.resuming = False
         save_json(self.run / "briefing.json", {"observation": row["id"], "attempt": row["attempt"]})
 

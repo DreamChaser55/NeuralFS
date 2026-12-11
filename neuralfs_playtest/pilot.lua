@@ -256,12 +256,17 @@ local function loadout(ship)
                        difficulty=ba.getGameDifficulty(), campaign=mn.isInCampaign()})
 end
 
+local function evaluateCondition(condition)
+    -- Lua's evaluator treats single exclamation marks as quotes.
+    return mn.evaluateSEXP((condition:gsub("!", "!!")))
+end
+
 local function watchEvents()
     for _, name in ipairs(cfg.watch) do
         local status = "missing"
         if mn.Events[name]:isValid() then
-            if mn.evaluateSEXP('( is-event-true-delay "' .. name .. '" 0 )') then status = "true"
-            elseif mn.evaluateSEXP('( is-event-false-delay "' .. name .. '" 0 )') then status = "false"
+            if evaluateCondition('( is-event-true-delay "' .. name .. '" 0 )') then status = "true"
+            elseif evaluateCondition('( is-event-false-delay "' .. name .. '" 0 )') then status = "false"
             else status = "incomplete" end
         end
         if lastEvents[name] ~= status then
@@ -774,6 +779,8 @@ local function debrief()
     local mustReplay = ui.Debriefing.mustReplay()
     if warp then record("warp_debrief", {decision=warp.decision}, true) end
     if cfg.playthrough then
+        local gate = cfg.advance[mission]
+        if gate then record("campaign_advance", {condition=gate, satisfied=evaluateCondition(gate)}) end
         record("mission_debrief", {campaign=mn.isInCampaign(), must_replay=mustReplay, primary=primaryView()}, true)
         started = false
     else

@@ -284,7 +284,7 @@ def quote_string(s: str) -> str:
     """Formats a string for SEXP (quoted)."""
     return f'"{s}"'
 
-def _build_condition_sexp(mission: CampaignMission) -> Optional[str]:
+def campaign_advance_condition(mission: CampaignMission) -> Optional[str]:
     """
     Determines the advance condition SEXP for a mission based on its condition field.
 
@@ -344,7 +344,7 @@ def generate_formula(mission: CampaignMission, next_mission_filename: Optional[s
     branches = []
 
     # Branch 1: Advance condition check
-    condition = _build_condition_sexp(mission)
+    condition = campaign_advance_condition(mission)
     if condition:
         branches.append(f'( {condition} {next_action} )')
     else:
