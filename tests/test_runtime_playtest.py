@@ -798,6 +798,93 @@ def test_native_cockpit_controls(tmp_path):
 
 
 @REQUIRES_FSO
+def test_native_order_preemption_and_escort_tracking(tmp_path, monkeypatch):
+    source = tmp_path / "wing_controls.fsif"
+    template = (ROOT / "tests/fixtures/native_cockpit.fsif").read_text(encoding="utf-8")
+    template = template.replace("      count: 1", "      count: 3")
+    template = template.replace("( set-subspace-drive ( false )", "( set-subspace-drive ( true )")
+    source.write_text(template.replace("  ships:\n", """\
+  ships:
+    - name: First Escort
+      class: GTSC Faustus
+      team: Friendly
+      position: [-900, 200, 400]
+      flags: [escort, invulnerable]
+      escort_list_priority: 100
+"""), encoding="utf-8")
+
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    script = (ROOT / "neuralfs_playtest/pilot.lua").read_text(encoding="utf-8")
+    perturbation = """
+local clearedTarget, clearedEscort = false, false
+engine.addHook("On Frame", function()
+    if not action then return end
+    if action.verb == "order" and action.order == "Cover me" and not clearedTarget then
+        clearedTarget = true
+        mn.runSEXP('( ship-vanish "Range Tender" )')
+    elseif action.verb == "escort" and not clearedEscort then
+        clearedEscort = true
+        mn.runSEXP('( ship-vanish "First Escort" )')
+        record("escort_list_changed")
+    end
+end)
+"""
+    (assets / "pilot.lua").write_text(script + "\n" + perturbation, encoding="utf-8")
+    monkeypatch.setattr("neuralfs_playtest.runner.ASSETS", assets)
+
+    scenario = source.with_suffix(".playtest.yaml")
+    scenario.write_text("""\
+cases:
+  wing-controls:
+    assignment: Check the target, assign Alpha to cover, and follow Range Courier.
+    mission_timeout: 45
+    rules:
+      - when: {kind: cockpit}
+        do: {action: acquire, target: Range Tender, duration: 10, stop: tender targeted}
+      - when: {kind: target_selected, name: Range Tender}
+        do: {action: select_subsystem, target: absent subsystem, duration: 10, stop: selection sweep ends}
+      - when: {kind: objective, action: select_subsystem, status: blocked}
+        do: {action: order, menu: wings, recipient: Alpha, order: Destroy my target, duration: 10}
+      - when: {kind: menu_selection, menu: wings, label__contains: wing}
+        do: {action: order, menu: wings, recipient: Alpha, order: Cover me, duration: 10}
+      - when: {kind: objective, action: order, status: complete}
+        do: {action: escort, target: Escort 2, duration: 28, stop: clear to jump}
+      - when: {kind: cockpit, action: escort, time__gte: 18}
+        do: {action: jump, duration: 16}
+    checks:
+      - name: Subsystem control stops a full sweep.
+        source: Native subsystem controls
+        after: {kind: objective, action: select_subsystem, status: received}
+        expect: {kind: objective, action: select_subsystem, status: blocked, reason: subsystem unavailable on target}
+      - name: The new wing order supersedes the pending order.
+        source: Native comm controls
+        after: {kind: objective, action: order, status: interrupted}
+        expect: {kind: order_issued, recipient: Alpha, order: SQUAD_MESSAGE_COVER_ME}
+      - name: Alpha 2 received the wing order.
+        source: Native AI orders
+        after: {kind: order_issued, recipient: Alpha}
+        expect: {kind: recipient_order, recipient: Alpha, member: Alpha 2, order: ORDER_GUARD, target: Alpha 1}
+      - name: Alpha 3 received the wing order.
+        source: Native AI orders
+        after: {kind: order_issued, recipient: Alpha}
+        expect: {kind: recipient_order, recipient: Alpha, member: Alpha 3, order: ORDER_GUARD, target: Alpha 1}
+      - name: Escorting continues after the first slot disappears.
+        source: Native escort HUD
+        after: {kind: escort_list_changed}
+        forbid: {kind: objective, action: escort, status: blocked}
+      - name: Finish the flight.
+        source: Native warp
+        after: {kind: warp_request}
+        expect: {kind: warp_debrief}
+""", encoding="utf-8")
+    out = tmp_path / "flight"
+    code = main(["run", str(source), "--case", "wing-controls", "--output", str(out), "--timeout", "65"])
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert code == 0, result.get("reason") or result.get("first_unmet")
+
+
+@REQUIRES_FSO
 def test_native_recorder_retries_locked_files_and_keeps_valid_json(tmp_path, monkeypatch):
     assets = tmp_path / "assets"
     assets.mkdir()

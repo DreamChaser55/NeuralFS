@@ -118,7 +118,10 @@ end
 
 local function respond(status, reason)
     if not action then return end
-    if action.verb == "order" and status ~= "complete" and #mn.CommItems > 0 then send("SQUADMSG_MENU") end
+    if action.verb == "order" and status ~= "complete" and hu.isCommMenuOpen() then
+        send("SQUADMSG_MENU")
+        menuDue = clock + 0.18
+    end
     record("objective", {action=action.verb, decision=decision, status=status, reason=reason or ""}, true)
     action = nil
 end
@@ -159,6 +162,14 @@ local function matchesContact(other, name)
         or mentions(displayName(other), name)
 end
 
+local function cycleControl(button, limit, interval, reason)
+    if clock < nextTarget then return end
+    if action.cycles >= limit then respond("blocked", reason); return end
+    send(button)
+    action.cycles = action.cycles + 1
+    nextTarget = clock + interval
+end
+
 local function cargoRead(other)
     local name = shipName(other)
     return name ~= "" and not name:find('"', 1, true)
@@ -170,11 +181,9 @@ local function acquireContact(ship, wanted, hostile)
     if target and (not hostile or ship.Team:attacks(target.Team)) and matchesContact(target, wanted) then
         return target
     end
-    if clock >= nextTarget then
-        local closest = hostile and (wanted == "" or wanted == "selected hostile")
-        send(closest and "TARGET_NEXT_CLOSEST_HOSTILE" or "TARGET_NEXT")
-        nextTarget = clock + (closest and 0.8 or 0.35)
-    end
+    local closest = hostile and (wanted == "" or wanted == "selected hostile")
+    cycleControl(closest and "TARGET_NEXT_CLOSEST_HOSTILE" or "TARGET_NEXT",
+                 64, closest and 0.8 or 0.35, "no eligible contact after targeting sweep")
     return nil
 end
 
@@ -193,10 +202,17 @@ local function hullPercent(ship)
     return math.max(0, math.floor(100 * ship.HitpointsLeft / math.max(1, ship.Class.HitpointsMax) + 0.5))
 end
 
+local function bankWeapon(bank)
+    local weapon = bank.WeaponClass
+    return weapon and weapon:isValid() and weapon or nil
+end
+
 local function bankView(banks)
     local out = {}
     for i = 1, #banks do
-        out[i] = {weapon=tostring(banks[i].WeaponClass), armed=banks[i].Armed}
+        local bank = banks[i]
+        local weapon = bankWeapon(bank)
+        out[i] = {weapon=weapon and tostring(weapon) or "", armed=bank.Armed}
     end
     return out
 end
@@ -280,8 +296,14 @@ end
 
 local function loadout(ship)
     local primary, secondary = {}, {}
-    for i = 1, #ship.PrimaryBanks do primary[i] = ship.PrimaryBanks[i].WeaponClass.Name end
-    for i = 1, #ship.SecondaryBanks do secondary[i] = ship.SecondaryBanks[i].WeaponClass.Name end
+    for i = 1, #ship.PrimaryBanks do
+        local weapon = bankWeapon(ship.PrimaryBanks[i])
+        primary[i] = weapon and weapon.Name or ""
+    end
+    for i = 1, #ship.SecondaryBanks do
+        local weapon = bankWeapon(ship.SecondaryBanks[i])
+        secondary[i] = weapon and weapon.Name or ""
+    end
     record("loadout", {ship=ship.Class.Name, primary=primary, secondary=secondary,
                        difficulty=ba.getGameDifficulty(), campaign=mn.isInCampaign()})
 end
@@ -325,7 +347,7 @@ local function readDecision()
         end
     elseif #lines ~= 8 and #lines ~= 9 then return end
     return {verb=lines[3], target=lines[4], recipient=lines[5], order=lines[6], expires=expiry,
-            step=1, stop=lines[8], untilRadio=lines[9] or "", options=options}, id
+            step=1, cycles=0, stop=lines[8], untilRadio=lines[9] or "", options=options}, id
 end
 
 local function startObjective(ship)
@@ -340,15 +362,16 @@ local function startObjective(ship)
         if not action.handle then respond("blocked", "destination unavailable") end
     elseif action.verb == "escort" then
         action.handle = visibleEscort(action.target)
-        if not action.handle then respond("blocked", "escort unavailable") end
+        if not action.handle or not action.handle:isValid() then respond("blocked", "escort unavailable") end
     elseif action.verb == "order" then
         action.menu = action.options.menu or "ships"
-        action.handle = (action.menu == "ships" or action.menu == "wings") and availableTarget(ship) or nil
-        if action.order:lower():find("my target", 1, true) and not action.handle then
-            respond("blocked", "target unavailable"); return
+        local command = action.order:lower()
+        if (action.menu == "ships" or action.menu == "wings")
+                and (command:find("my target", 1, true) or command == "destroy subsystem") then
+            action.handle = availableTarget(ship)
+            if not action.handle then respond("blocked", "target unavailable"); return end
         end
-        send("SQUADMSG_MENU")
-        menuDue = clock + 0.18
+        action.step = 0
     elseif action.verb == "engage" or action.verb == "inspect" or action.verb == "acquire"
             or action.verb == "select_subsystem" or action.verb == "select_bank" or action.verb == "intercept" then
         selected = nil
@@ -385,10 +408,18 @@ local function steer(ship, destination, stopAt, aim)
 end
 
 local function commandWingman(ship)
-    if clock < menuDue then return end
+    if clock < menuDue or pulseFrame then return end
     if action.handle and action.handle ~= availableTarget(ship) then
         respond("blocked", "selected target changed"); return
     end
+    if action.step == 0 then
+        -- Restart at the root menu. A close and reopen require separate input frames.
+        if not hu.isCommMenuOpen() then action.step = 1 end
+        send("SQUADMSG_MENU")
+        menuDue = clock + 0.18
+        return
+    end
+    if not hu.isCommMenuOpen() then respond("blocked", "comm menu closed"); return end
     local group = action.menu
     local path = {group, action.recipient:lower(), action.order:lower()}
     if group == "support" then path = {action.order:lower()}
@@ -427,13 +458,15 @@ local function fireAt(ship, target, aim)
     if action.options.fire ~= "secondary" then
         for i = 1, #ship.PrimaryBanks do
             local bank = ship.PrimaryBanks[i]
-            if bank.Armed and range <= math.min(1800, bank.WeaponClass.Range) then ship:firePrimary(); break end
+            local weapon = bankWeapon(bank)
+            if bank.Armed and weapon and range <= math.min(1800, weapon.Range) then ship:firePrimary(); break end
         end
     end
     if action.options.fire ~= "primary" then
         for i = 1, #ship.SecondaryBanks do
             local bank = ship.SecondaryBanks[i]
-            if bank.Armed and bank.AmmoLeft > 0 and range <= math.min(1800, bank.WeaponClass.Range) then
+            local weapon = bankWeapon(bank)
+            if bank.Armed and weapon and bank.AmmoLeft > 0 and range <= math.min(1800, weapon.Range) then
                 ship:fireSecondary(); break
             end
         end
@@ -444,7 +477,7 @@ end
 local function navigate(ship)
     local other = action.handle
     local escort = action.verb == "escort"
-    if not other:isValid() or other:checkVisibility(ship) ~= 2 or (escort and visibleEscort(action.target) ~= other) then
+    if not other:isValid() or other:checkVisibility(ship) ~= 2 then
         respond("blocked", "contact lost"); return
     end
     local standoff = tonumber(action.options.standoff_m) or 450
@@ -462,12 +495,7 @@ end
 
 local function acquireBomb(ship)
     local target = threatTarget(ship, "bomb")
-    if not target and clock >= nextTarget then
-        if (action.cycles or 0) >= 5 then respond("blocked", "no eligible bomb target"); return nil end
-        send("TARGET_NEXT_BOMB")
-        action.cycles = (action.cycles or 0) + 1
-        nextTarget = clock + 0.35
-    end
+    if not target then cycleControl("TARGET_NEXT_BOMB", 5, 0.35, "no eligible bomb target") end
     return target
 end
 
@@ -513,31 +541,31 @@ local function selectSubsystem(ship)
     if subsystem and subsystem:isValid() and mentions(subsystem.NameOnHUD, action.target) then
         record("subsystem_selected", {target=displayName(action.handle), name=subsystem.NameOnHUD}, true)
         respond("complete", "subsystem selected")
-    elseif clock >= nextTarget then
-        send("TARGET_NEXT_SUBOBJECT")
-        nextTarget = clock + 0.3
+    else
+        cycleControl("TARGET_NEXT_SUBOBJECT", math.max(1, #action.handle), 0.3, "subsystem unavailable on target")
     end
 end
 
 local function selectBank(ship)
     local primary = action.options.bank == "primary"
     local banks = primary and ship.PrimaryBanks or ship.SecondaryBanks
-    local weapon, available = action.options.weapon:lower(), false
+    local wanted, available = action.options.weapon:lower(), false
     for i = 1, #banks do
         local bank = banks[i]
-        if tostring(bank.WeaponClass):lower() == weapon or bank.WeaponClass.Name:lower() == weapon then
+        local weapon = bankWeapon(bank)
+        if weapon and (tostring(weapon):lower() == wanted or weapon.Name:lower() == wanted) then
             available = true
             if bank.Armed then
-                record("bank_selected", {bank=action.options.bank, weapon=tostring(bank.WeaponClass)}, true)
+                record("bank_selected", {bank=action.options.bank, weapon=tostring(weapon)}, true)
                 respond("complete", "weapon bank armed")
                 return
             end
         end
     end
     if not available then respond("blocked", "weapon unavailable on this ship")
-    elseif clock >= nextTarget then
-        send(primary and "CYCLE_NEXT_PRIMARY" or "CYCLE_SECONDARY")
-        nextTarget = clock + 0.3
+    else
+        cycleControl(primary and "CYCLE_NEXT_PRIMARY" or "CYCLE_SECONDARY",
+                     2 * #banks, 0.3, "weapon bank could not be armed")
     end
 end
 
@@ -558,7 +586,9 @@ local function intercept(ship)
 end
 
 local function engage(ship)
-    local target = selected and availableTarget(ship) or acquireContact(ship, action.target, true)
+    local target
+    if selected then target = availableTarget(ship)
+    else target = acquireContact(ship, action.target, true) end
     if selected and selected ~= target then respond("blocked", "target changed"); return end
     if not target or not ship.Team:attacks(target.Team) then return end
     if not selected then
@@ -639,8 +669,12 @@ for hook, kind in pairs({["On Primary Fire"]="primary_fire", ["On Secondary Fire
     end)
 end
 engine.addHook("On Weapon Collision", function()
-    if started and hv.Ship and hv.Ship:isValid() and hv.Weapon.Parent == selfShip() then
-        record("weapon_hit", {shooter=cfg.player[mission], target=shipName(hv.Ship), weapon=hv.Weapon.Class.Name})
+    local hit, weapon = hv.Ship, hv.Weapon
+    if started and hit and hit:isValid() and weapon and weapon:isValid() and weapon.Parent == selfShip() then
+        local class = weapon.Class
+        if class and class:isValid() then
+            record("weapon_hit", {shooter=cfg.player[mission], target=shipName(hit), weapon=class.Name})
+        end
     end
 end)
 engine.addHook("On Mission Goal Status Changed", function()
@@ -653,11 +687,41 @@ engine.addHook("On Mission About To End", function()
         goals("leaving", true)
     end
 end)
+local nativeOrders = {
+    SQUAD_MESSAGE_ATTACK_TARGET="ORDER_ATTACK", SQUAD_MESSAGE_PROTECT_TARGET="ORDER_GUARD",
+    SQUAD_MESSAGE_DISABLE_TARGET="ORDER_DISABLE", SQUAD_MESSAGE_DISARM_TARGET="ORDER_DISARM",
+    SQUAD_MESSAGE_IGNORE_TARGET="ORDER_IGNORE_NEW", SQUAD_MESSAGE_CAPTURE_TARGET="ORDER_DOCK",
+    SQUAD_MESSAGE_FORMATION="ORDER_FORM_ON_WING", SQUAD_MESSAGE_COVER_ME="ORDER_GUARD",
+    SQUAD_MESSAGE_ENGAGE_ENEMY="ORDER_ATTACK_ANY", SQUAD_MESSAGE_DEPART="ORDER_DEPART",
+    SQUAD_MESSAGE_STAY_NEAR_ME="ORDER_STAY_NEAR", SQUAD_MESSAGE_STAY_NEAR_TARGET="ORDER_STAY_NEAR",
+    SQUAD_MESSAGE_KEEP_SAFE_DIST="ORDER_KEEP_SAFE_DISTANCE"
+}
+local ordersTargetingSender = {SQUAD_MESSAGE_FORMATION=true, SQUAD_MESSAGE_COVER_ME=true,
+                               SQUAD_MESSAGE_STAY_NEAR_ME=true}
+local targetlessOrders = {SQUAD_MESSAGE_DEPART=true, SQUAD_MESSAGE_ENGAGE_ENEMY=true,
+                          SQUAD_MESSAGE_KEEP_SAFE_DIST=true}
+
 engine.addHook("On HUD Comm Order Issued", function()
     local recipient = hv.Recipient:get()
-    issued = {ship=recipient, target=shipName(hv.Target), command=tostring(hv.Order), time=clock}
-    record("order_issued", {sender=shipName(hv.Sender), recipient=shipName(recipient),
-                            target=issued.target, order=tostring(hv.Order)})
+    local sender, name, command = shipName(hv.Sender), shipName(recipient), tostring(hv.Order)
+    local target = ordersTargetingSender[command] and sender or shipName(hv.Target)
+    if targetlessOrders[command] then target = "" end
+    record("order_issued", {sender=sender, recipient=name, target=target, order=command})
+    local members = {}
+    local kind = breed(recipient)
+    if kind == "Ship" then
+        members[name] = recipient
+    elseif kind == "Wing" then
+        for i = 1, #recipient do
+            local member = recipient[i]
+            local memberName = shipName(member)
+            if memberName ~= "" and memberName ~= sender then members[memberName] = member end
+        end
+    end
+    local expected = nativeOrders[command]
+    if expected and next(members) then
+        issued = {recipient=name, members=members, target=target, command=command, expected=expected, time=clock}
+    end
     if action and action.verb == "order" then respond("complete", "comm order issued") end
 end)
 engine.addHook("On Dialog Init", function()
@@ -670,18 +734,25 @@ engine.addHook("On Dialog Close", function() tip = false end)
 
 local function verifyOrder()
     if not issued then return end
-    if clock - issued.time > 4 or breed(issued.ship) ~= "Ship" then issued = nil; return end
-    for i = 1, #issued.ship.Orders do
-        local order = issued.ship.Orders[i]
-        local orderType = tostring(order:getType())
-        local matchingAttack = issued.command == "SQUAD_MESSAGE_ATTACK_TARGET" and orderType == "ORDER_ATTACK"
-        if shipName(order.Target) == issued.target and (matchingAttack or issued.command ~= "SQUAD_MESSAGE_ATTACK_TARGET") then
-            record(matchingAttack and "assigned_order" or "recipient_order",
-                   {recipient=shipName(issued.ship), target=issued.target, order=orderType, command=issued.command})
-            issued = nil
-            break
+    if clock - issued.time > 4 then issued = nil; return end
+    for name, ship in pairs(issued.members) do
+        if not ship:isValid() then
+            issued.members[name] = nil
+        else
+            for i = 1, #ship.Orders do
+                local order = ship.Orders[i]
+                local orderType = tostring(order:getType())
+                if orderType:gsub("_TACTICAL$", "") == issued.expected and shipName(order.Target) == issued.target then
+                    record(issued.expected == "ORDER_ATTACK" and "assigned_order" or "recipient_order",
+                           {recipient=issued.recipient, member=name, target=issued.target,
+                            order=orderType, command=issued.command})
+                    issued.members[name] = nil
+                    break
+                end
+            end
         end
     end
+    if not next(issued.members) then issued = nil end
 end
 
 local function gameplay()
@@ -740,7 +811,9 @@ end
 local function atBriefing()
     mission = mn.getMissionFilename():lower():gsub("%.fs2$", "")
     if not cfg.playthrough and (atDebrief or cfg.resume) then
-        local pool, playerSlot = setmetatable({}, objectTag), ui.ShipWepSelect.Loadout_Ships[1].ShipClassIndex
+        local pool = setmetatable({}, objectTag)
+        local slot = ui.ShipWepSelect.Loadout_Ships[1]
+        local playerSlot = slot and slot.ShipClassIndex
         for i = 1, #tb.ShipClasses do
             local sc = tb.ShipClasses[i]
             if cfg.nextShip ~= "" and sc.Name == cfg.nextShip then

@@ -11,7 +11,7 @@ For an FCIF playthrough, call `start_campaign`, then read the briefing and wait 
 | `acquire` | Give a named contact or set `selector` to `reticle` or `bomb`. Read the selected contact from the HUD. |
 | `inspect` | Give a named contact from the briefing, radar target display or radio. The objective approaches and stays aligned until the cargo scan is confirmed. |
 | `order` | Use `menu: ships` (the default) or `wings` with a recipient and order. Use `reinforcements` with a recipient, or `support` with the displayed command such as `Rearm/Repair Subsys`. Check for a separate arrival or docking event. |
-| `escort` | Supply an escort label. Optional `standoff_m` sets the following distance. `match_speed: true` adjusts throttle to stay with the escort. |
+| `escort` | Supply an escort label from the cockpit. The objective follows the selected ship while it remains visible, even if its HUD slot changes. Optional `standoff_m` sets the following distance. `match_speed: true` adjusts throttle to stay with the escort. |
 | `select_subsystem` and `select_bank` | Use the subsystem label on the selected ship or supply `bank: primary\|secondary` and the `weapon` name. Check the selection receipt. |
 | `engage` | Optionally identify the hostile by name and set `fire` to `primary`, `secondary` or `both`. A selected subsystem can be engaged until it is destroyed. |
 | `intercept` | Use `threat: bomb` for the native bomb target cycle or `threat: asteroid` for an asteroid already selected on the HUD. |
