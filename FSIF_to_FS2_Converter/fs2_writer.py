@@ -631,6 +631,10 @@ class FS2Writer:
             if ship.respawn_priority > 0:
                  self._write(f'+Respawn priority: {ship.respawn_priority}')
 
+            has_escort_flag = "escort" in ship.flags
+            if has_escort_flag or ship.escort_list_priority > 0:
+                 self._write(f'+Escort priority: {ship.escort_list_priority}')
+
             # Pre-spawn docking
             docked_with = ship.docked_with
             if docked_with and docked_with in _all_names:
@@ -643,11 +647,6 @@ class FS2Writer:
                  # See Documentation/fsif/converter/implementation_details.md for more details.
                  self._write(f'$Docker Point: {ship.dockee_point}')
                  self._write(f'$Dockee Point: {ship.docker_point}')
-            
-            # Escort
-            has_escort_flag = "escort" in ship.flags
-            if has_escort_flag or ship.escort_list_priority > 0:
-                 self._write(f'+Escort priority: {ship.escort_list_priority}')
             
             # Destroy Before Mission
             if ship.destroyed_before_mission_seconds > 0 and ship.name != player_start_ship:

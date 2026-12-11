@@ -27,6 +27,31 @@ from _fsif_test_helpers import SilencedTestCase, make_valid_mission
 
 class FS2WriterMiscTesting(SilencedTestCase):
 
+    def test_writer_emits_escort_priority_before_docking_fields(self):
+        mission = make_valid_mission()
+        mission.ships.append(Ship.model_validate({
+            "name": "Escort",
+            "class": "GTF Ulysses",
+            "team": "Friendly",
+            "respawn_priority": 2,
+            "escort_list_priority": 7,
+            "docked_with": "Alpha 1",
+            "docker_point": "dock A",
+            "dockee_point": "dock B",
+            "destroyed_before_mission_seconds": 5,
+        }))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            output_path = Path(tmpdir) / "mission.fs2"
+            FS2Writer(mission, str(output_path)).write_mission()
+            content = output_path.read_text(encoding="utf-8")
+
+        self.assertIn(
+            "+Respawn priority: 2\n+Escort priority: 7\n+Docked With: Alpha 1\n"
+            "$Docker Point: dock B\n$Dockee Point: dock A\n+Destroy At: 5\n",
+            content,
+        )
+
     def test_writer_weapon_pool_secondary_sizes(self):
         mission = make_valid_mission()
 
