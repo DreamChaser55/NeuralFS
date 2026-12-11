@@ -31,9 +31,6 @@ flowchart LR
 ### 1. Critical & High-Severity Bugs
 
 #### A. Engine-Breaking `.fs2` / `.fc2` Output & Flag Fidelity
-2. **`#Music` omits required `$Event Music:` or `$Briefing Music:`**
-   - **Location:** [fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py#L892-L911) vs [missionparse.cpp](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/Advanced_SEXP_Validator/FSO%20code%20excerpts/missionparse.cpp#L1374-L1386)
-   - **Root cause:** Once `#Music` is present, FSO's `parse_music()` runs `required_string` on **both** `$Event Music:` and `$Briefing Music:`. Authoring only one of `audio.mission_music` or `audio.briefing_music` produces an unparseable `.fs2` file; the omitted field must emit `None`.
 3. **Ship, wing, and mission flag tables drift from FSO `missionparse.cpp`**
    - **Location:** [fs_flags_constants.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs_flags_constants.py#L6-L172)
    - **Root cause:** Diffing against `Parse_object_flags[]`, `Parse_wing_flags[]`, and `Parse_mission_flags[]` in `missionparse.cpp` reveals:
@@ -161,7 +158,6 @@ flowchart LR
 
 ### Phase 1 — Critical `.fs2` / `.fc2` Output & Converter Correctness
 1. **`FS2Writer` engine compatibility fixes ([fs2_writer.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fs2_writer.py)):**
-   - Always emit both `$Event Music:` and `$Briefing Music:` (defaulting missing side to `None`) whenever `#Music` is written.
    - Include `additional_ship_choices` in `write_player_setup()` weapon pool calculation and prevent `0`-count entries for explicitly authored `additional_weapons`.
    - Fix `_sanitize_xstr_text` (remove broken `\\`/`\"` escaping; preserve coordination with `runner.py:42` for briefing line flattening) and sanitize single-line FS2 fields against newlines.
    - Reset `self.file = None` in `finally:`.

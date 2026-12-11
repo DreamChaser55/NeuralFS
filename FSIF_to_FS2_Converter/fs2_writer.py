@@ -891,20 +891,17 @@ class FS2Writer:
     def write_music(self):
         """Write the '#Music' section.
 
-        Emits ``$Event Music`` (in-mission music track) and/or ``$Briefing Music``
-        when at least one of these is set in the mission's audio settings.  The
-        section is omitted entirely when neither field is populated.
+        FSO requires both fields when the section is present. Use ``None`` for
+        an unspecified track and omit the section when neither track is set.
 
         Note: The FSIF field ``audio.mission_music`` maps to ``$Event Music`` in
         the FS2 format, not ``$Mission Music``.
         """
         audio = self.mission.audio
         
-        em = audio.mission_music # in-mission music is emitted as '$Event Music' in fs2
-        bm = audio.briefing_music
-        
-        if not em and not bm: return
-        
+        if not audio.mission_music and not audio.briefing_music:
+            return
+
         self._write('\n#Music\n')
-        if em: self._write(f'$Event Music: {em}')
-        if bm: self._write(f'$Briefing Music: {bm}')
+        self._write(f'$Event Music: {audio.mission_music or "None"}')
+        self._write(f'$Briefing Music: {audio.briefing_music or "None"}')

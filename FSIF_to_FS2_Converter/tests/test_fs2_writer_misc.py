@@ -52,6 +52,24 @@ class FS2WriterMiscTesting(SilencedTestCase):
             content,
         )
 
+    def test_music_section_includes_both_required_tracks(self):
+        for event, briefing in ((None, None), ("Battle", None), (None, "Planning"), ("Battle", "Planning")):
+            with self.subTest(event=event, briefing=briefing), tempfile.TemporaryDirectory() as tmpdir:
+                mission = make_valid_mission()
+                mission.audio.mission_music = event
+                mission.audio.briefing_music = briefing
+                output_path = Path(tmpdir) / "mission.fs2"
+                FS2Writer(mission, str(output_path)).write_mission()
+                content = output_path.read_text(encoding="utf-8")
+
+                if event is None and briefing is None:
+                    self.assertNotIn("#Music", content)
+                else:
+                    self.assertIn(
+                        f'#Music\n\n$Event Music: {event or "None"}\n$Briefing Music: {briefing or "None"}\n',
+                        content,
+                    )
+
     def test_writer_weapon_pool_secondary_sizes(self):
         mission = make_valid_mission()
 
