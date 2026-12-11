@@ -24,6 +24,7 @@ class BriefingChecksMixin:
 
         for i, stage in enumerate(self.mission.debriefing.stages, start=1):
             self._validate_span_style_tags(f"Debriefing stage {i} text", stage.text)
+            self._validate_span_style_tags(f"Debriefing stage {i} recommendation", stage.recommendation)
 
     def validate_briefing_text_styling_scope(self):
         """
@@ -99,6 +100,8 @@ class BriefingChecksMixin:
         for stage in self.mission.debriefing.stages:
             if stage.text:
                 all_texts.append(stage.text)
+            if stage.recommendation:
+                all_texts.append(stage.recommendation)
 
         if not all_texts:
             # No eligible text at all — skip the check (minimal/no-briefing mission).
@@ -161,12 +164,13 @@ class BriefingChecksMixin:
             # Validate icon properties
             if stage.icons:
                 for icon in stage.icons:
-                    if icon.icon_type not in self.allowed_icons:
-                        self.log_error(f"Briefing icon has invalid type '{icon.icon_type}'")
-
                     # Team check
                     if icon.team and icon.team not in self.allowed_teams:
                         self.log_error(f"Briefing icon has invalid team '{icon.team}'")
+
+                    if icon.icon_type not in self.allowed_icons:
+                        self.log_error(f"Briefing icon has invalid type '{icon.icon_type}'")
+                        continue
 
                     # Validate display_class based on icon type classification.
                     if icon.icon_type in self.non_ship_icon_types:

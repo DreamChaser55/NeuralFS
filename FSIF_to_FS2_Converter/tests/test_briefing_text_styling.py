@@ -78,6 +78,20 @@ def _has_styling_warning(validator: Validator) -> bool:
 
 class BriefingTextStylingValidationTesting(SilencedTestCase):
 
+    def test_debriefing_recommendation_is_checked_for_color_style(self):
+        mission = _make_base_mission()
+        stage = DebriefingStage(text="Report.", recommendation="Escort $f{ the convoy.")
+        mission.debriefing.stages.append(stage)
+        validator = Validator(mission, REPO_ROOT)
+
+        validator.validate_briefing_span_tags()
+        validator.validate_mission_has_briefing_text_styling()
+
+        self.assertFalse(_has_styling_warning(validator))
+        warning, = validator.warnings
+        self.assertIn("Debriefing stage 1 recommendation", warning)
+        self.assertIn("unclosed", warning)
+
     def test_padded_span_warns_before_attached_punctuation(self):
         mission = _make_base_mission()
         mission.command_briefing = CommandBriefing(stages=[CommandBriefingStage(text="Escort $f{ Tally $}.")])

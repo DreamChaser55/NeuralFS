@@ -27,6 +27,22 @@ from _fsif_test_helpers import SilencedTestCase, make_valid_mission, make_valida
 
 class MissionValidationWarningsTesting(SilencedTestCase):
 
+    def test_validation_reports_case_insensitive_conflicts_and_resets_results(self):
+        mission = make_valid_mission()
+        mission.waypoints = {"alpha": [[500, 300, 100]]}
+        validator = make_validator(mission)
+
+        self.assertFalse(validator.validate())
+        errors, warnings = validator.errors.copy(), validator.warnings.copy()
+        self.assertIn("Waypoint 'alpha' conflicts with existing Wing 'Alpha'", errors)
+        self.assertEqual(validator.validate(), False)
+        self.assertEqual(validator.errors, errors)
+        self.assertEqual(validator.warnings, warnings)
+
+        mission.waypoints.clear()
+        self.assertTrue(validator.validate())
+        self.assertFalse(validator.errors)
+
     # ------------------------------------------------------------------
     # ASCII validation
     # ------------------------------------------------------------------

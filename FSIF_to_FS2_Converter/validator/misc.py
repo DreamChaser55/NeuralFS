@@ -9,13 +9,13 @@ class MiscChecksMixin:
         
         Enforces:
         - Name length < 30 characters (FSO engine limit).
-        - Uniqueness within namespaces (Objects, Events, Goals, Messages).
+        - Case-insensitive uniqueness within namespaces (Objects, Events, Goals, Messages).
         """
         # Separate namespaces
-        objects: Dict[str, str] = {}
-        events: Dict[str, str] = {}
-        goals: Dict[str, str] = {}
-        messages: Dict[str, str] = {}
+        objects: Dict[str, tuple[str, str]] = {}
+        events: Dict[str, tuple[str, str]] = {}
+        goals: Dict[str, tuple[str, str]] = {}
+        messages: Dict[str, tuple[str, str]] = {}
         
         def check(name, type_, scope):
             if not name: return
@@ -25,10 +25,12 @@ class MiscChecksMixin:
                 self.log_error(f"{type_} '{name}' name length {len(name)} exceeds limit (<30).")
             
             # Duplicates in scope
-            if name in scope:
-                self.log_error(f"{type_} '{name}' conflicts with existing {scope[name]} '{name}'")
+            key = name.strip().casefold()
+            if key in scope:
+                existing_type, existing_name = scope[key]
+                self.log_error(f"{type_} '{name}' conflicts with existing {existing_type} '{existing_name}'")
             else:
-                scope[name] = type_
+                scope[key] = (type_, name)
 
         # Objects Scope
         for s in self.mission.ships: check(s.name, "Ship", objects)

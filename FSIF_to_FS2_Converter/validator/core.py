@@ -177,6 +177,8 @@ class Validator(
         logged after all checks run so the author receives a consolidated
         report.
         """
+        self.errors.clear()
+        self.warnings.clear()
         logger.info("[INFO] [Validator] Starting validation...")
         
         self.validate_global_names()

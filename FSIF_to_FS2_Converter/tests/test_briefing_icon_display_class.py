@@ -63,6 +63,16 @@ def _make_briefing_with_icon(icon_type: str, display_class=None, display_class_a
 
 class BriefingIconDisplayClassValidation(SilencedTestCase):
 
+    def test_invalid_type_does_not_trigger_display_class_validation(self):
+        mission = make_valid_mission()
+        mission.briefing = _make_briefing_with_icon("Waypoint")
+        mission.briefing.stages[0].icons[0].icon_type = "Invalid"
+        validator = _make_validator(mission)
+
+        validator.validate_briefing()
+
+        self.assertEqual(validator.errors, ["Briefing icon has invalid type 'Invalid'"])
+
     # -------------------------------------------------------------------------
     # Ship icon type tests
     # -------------------------------------------------------------------------
