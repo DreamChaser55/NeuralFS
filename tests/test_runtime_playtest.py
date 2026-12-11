@@ -18,7 +18,9 @@ except ModuleNotFoundError:  # Python 3.9 and 3.10
 from neuralfs_playtest.__main__ import main
 from neuralfs_playtest import protocol, tools
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
-from neuralfs_playtest.runner import briefing_markers, digest, lua_literal, safe_stages, setup_run, stage_assets
+from neuralfs_playtest.runner import (
+    briefing_markers, check_native_log, digest, lua_literal, safe_stages, setup_run, stage_assets, supervise,
+)
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -468,6 +470,48 @@ def test_runner_treats_null_mission_flow_as_empty_for_evidence(tmp_path):
     assert briefing_markers(mission, None) == {}
     assert safe_stages(mission) == []
     stage_assets(tmp_path / "nullable.fsif", tmp_path / "data", mission)
+
+
+def test_native_fatal_output_is_read_through_the_last_byte(tmp_path, monkeypatch):
+    log = tmp_path / "data" / "fs2_open.log"
+    log.parent.mkdir()
+    log.write_bytes(b"Starting FSO\r\nLUA ERROR: shutdown failure")
+    assert check_native_log(log, 0) == len(b"Starting FSO\r\n")
+    engine = Mock(returncode=0)
+    engine.poll.return_value = 0
+    monkeypatch.setattr("neuralfs_playtest.runner.subprocess.Popen", Mock(return_value=engine))
+    with pytest.raises(RuntimeError, match="LUA ERROR: shutdown failure"):
+        supervise(SimpleNamespace(), tmp_path, ["fso"], tmp_path, [])
+
+
+def test_engine_cleanup_retries_locks_and_preserves_the_run_result(tmp_path, monkeypatch):
+    out = tmp_path / "run"
+    attempts = {"fso.exe": 0, "locked.dll": 0}
+    original_unlink = Path.unlink
+
+    def stage_engine(_opts, run, _report):
+        copies = run / "engine"
+        copies.mkdir()
+        for name in attempts:
+            (copies / name).touch()
+        raise ValueError("Scenario could not finish staging")
+
+    def unlink_copy(path, *args, **kwargs):
+        if path.parent == out / "engine":
+            attempts[path.name] += 1
+            if path.name == "locked.dll" or attempts[path.name] == 1:
+                raise PermissionError("locked by another process")
+        return original_unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr("neuralfs_playtest.runner.setup_run", stage_engine)
+    monkeypatch.setattr("neuralfs_playtest.runner.time.sleep", Mock())
+    monkeypatch.setattr(Path, "unlink", unlink_copy)
+    assert main(["run", str(MISSION), "--case", "early-jump", "--output", str(out)]) == 2
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert result["reason"] == "Scenario could not finish staging"
+    assert result["cleanup_warnings"] == ["Could not remove locked.dll: locked by another process"]
+    assert not (out / "engine" / "fso.exe").exists()
+    assert attempts == {"fso.exe": 2, "locked.dll": 5}
 
 
 def test_only_navigation_icons_on_delivered_stages_qualify_as_markers():

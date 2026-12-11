@@ -34,9 +34,9 @@ flowchart LR
 
 
 #### E. Runtime Playtesting, Lua, MCP Server & Scripts Bugs
-23. **Campaign advancement bounds and locked engine copies**
-    - **Location:** `runner.py` and `campaign.py`.
-    - `CampaignProgress` indexes the order without a bounds check. Runner cleanup unlinks staged `.exe` and `.dll` files without handling Windows file locks.
+23. **Campaign advancement bounds**
+    - **Location:** `campaign.py`.
+    - `CampaignProgress` indexes the order without a bounds check.
 24. **`pilot.lua` state-machine, JSON, comm-menu, escort, and record-drop bugs**
     - **Location:** [pilot.lua](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L23-L36), [L91-L94](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L91-L94), [L179-L208](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L179-L208), [L311-L387](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L311-L387), [L606-L656](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L606-L656), [L694-L815](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/pilot.lua#L694-L815)
     - **Root cause:**
@@ -51,7 +51,7 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **Playtest Runner** | [runner.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L76-L101), [L258-L262](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L258-L262), [L348-L382](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L348-L382) | FSO/Knossos discovery hardcoded to Windows + `FSO-25.0.0` + `FASTDBG.exe`; `supervise()` misses exit-time `fs2_open.log` fatals; `CampaignProgress.succeeded()` cannot advance FCIF campaigns that intentionally use `failure_goal` or `success_event` without all primary goals complete. |
+| **Playtest Runner** | [runner.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L76-L101), [L258-L262](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L258-L262), [L348-L382](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L348-L382) | FSO/Knossos discovery hardcoded to Windows + `FSO-25.0.0` + `FASTDBG.exe`; `CampaignProgress.succeeded()` cannot advance FCIF campaigns that intentionally use `failure_goal` or `success_event` without all primary goals complete. |
 | **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151), [Vega_Requiem](file:///d:/Programming/Github_repos/NeuralFS/Vega_Requiem/) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; Zoo Code/OpenCode Single-Mission prompts instruct saving plan files *before* user approval and omit `runtime-playtesting.md` links for `.playtest.yaml`; typo `intented` in 6 prompt locations; `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
@@ -74,7 +74,7 @@ flowchart LR
 
 
 ### Phase 4 — Runtime Playtesting (`neuralfs_playtest` & `pilot.lua`)
-3. **Harden `runner.py` & `campaign.py`:** Scan tail of `fs2_open.log` after process exit, retry/guard `finally` `.exe`/`.dll` cleanup, add bounds checks in `campaign.py:130`, and support Linux/macOS Knossos & FSO discovery.
+3. **Harden `runner.py` & `campaign.py`:** Add bounds checks in `campaign.py:130`, and support Linux/macOS Knossos & FSO discovery.
 4. **Fix `pilot.lua`:** Guard non-finite floats & `objectTag` in JSON, throttle `launchFromBriefing()` polling, fix same-frame `SQUADMSG_MENU` double-toggle, capture `action.handle` only for target-dependent comm orders, verify wing orders in `verifyOrder()`, track active escorts by handle rather than shifting `"Escort N"` index, add cycle caps to `acquireContact`/`selectSubsystem`/`selectBank`, and add `:isValid()` guards.
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite

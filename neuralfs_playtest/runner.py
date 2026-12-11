@@ -26,6 +26,7 @@ from .protocol import (
 ASSETS = Path(__file__).parent
 PROFILE_MODS = ["fsport-mediavps-4.7.2", "fsport-3.7.3", "MVPS-4.7.3", "MjnMHs-1.7.3"]
 RETAIL_FILES = {"root_fs2.vp", "smarty_fs2.vp", "sparky_fs2.vp", "stu_fs2.vp"}
+NATIVE_FATAL = re.compile(rb"^(?:ASSERTION:|FATAL ERROR:|LUA ERROR:)[^\r\n]*", re.M)
 # Debriefing visibility is evaluated a second time for evidence. Only inspect
 # expressions made entirely of queries and computations with no gameplay effects.
 READ_ONLY = {
@@ -389,6 +390,25 @@ def setup_run(opts, run, info):
     return [str(binary), *flags], root, rules, checks
 
 
+def check_native_log(path, offset, *, final=False):
+    try:
+        with path.open("rb") as stream:
+            stream.seek(offset)
+            chunk = stream.read()
+    except FileNotFoundError:
+        return offset
+    except PermissionError:
+        if final:
+            raise
+        # Windows can temporarily deny reads while FSO holds the file.
+        return offset
+    complete = len(chunk) if final else chunk.rfind(b"\n") + 1
+    fatal = NATIVE_FATAL.search(chunk, endpos=complete)
+    if fatal:
+        raise RuntimeError(fatal.group().decode("utf-8", errors="replace"))
+    return offset + complete
+
+
 def supervise(opts, run, cmd, root, rules, campaign=None):
     env = dict(os.environ, FSO_PREFERENCES_PATH=str(run))
     startup = None
@@ -402,6 +422,7 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
     awaiting_launch = False
     remaining = list(rules)
     pending = []
+    native = run / "data" / "fs2_open.log"
     with (run / "process.log").open("wb") as out:
         proc = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out,
                                 stderr=subprocess.STDOUT, startupinfo=startup)
@@ -423,16 +444,7 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                 error = next((r["reason"] for r in trace if r["kind"] == "error"), None)
                 if error:
                     raise RuntimeError(error)
-                native = run / "data" / "fs2_open.log"
-                if native.is_file():
-                    with native.open("rb") as log:
-                        log.seek(log_offset)
-                        chunk = log.read()
-                        complete = chunk.rfind(b"\n") + 1
-                        log_offset += complete
-                    fatal = re.search(rb"^(?:ASSERTION:|FATAL ERROR:|LUA ERROR:)[^\r\n]*", chunk[:complete], re.M)
-                    if fatal:
-                        raise RuntimeError(fatal.group().decode("utf-8", errors="replace"))
+                log_offset = check_native_log(native, log_offset)
                 if now - start > opts.timeout:
                     raise RuntimeError(f"Wall-clock deadline exceeded in {last_state or 'startup'}")
                 if now - progress > opts.stall_timeout and not (awaiting_launch and last_state == "GS_STATE_BRIEFING"):
@@ -452,6 +464,7 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                         del remaining[:remaining.index(rule) + 1]
                     pending.pop(0)
                 time.sleep(0.06)
+            check_native_log(native, log_offset, final=True)
             if campaign:
                 tail, _ = records(cache(run) / "trace.jsonl", trace_offset)
                 for row in tail:
@@ -467,6 +480,27 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                     proc.kill()
                     proc.wait()
     return remaining
+
+
+def remove_engine_copies(engine):
+    """Best-effort cleanup of this run's staged binary and libraries."""
+    warnings = []
+    if not engine.is_dir():
+        return warnings
+    for copy in engine.iterdir():
+        if copy.suffix.casefold() not in (".dll", ".exe") or not copy.is_file():
+            continue
+        for attempt in range(5):
+            try:
+                copy.unlink(missing_ok=True)
+                break
+            except OSError as exc:
+                if isinstance(exc, PermissionError) and attempt < 4:
+                    time.sleep(0.05)
+                    continue
+                warnings.append(f"Could not remove {copy.name}: {exc}")
+                break
+    return warnings
 
 
 def run_case(opts):
@@ -532,12 +566,12 @@ def run_case(opts):
                 mission = (campaign.current or {}).get("mission")
                 report["first_unmet"] = {"name": "The campaign did not reach its native ending",
                                          "source": "FreeSpace Open campaign sequence", "mission": mission}
+        try:
+            warnings = remove_engine_copies(run / "engine")
+        except OSError as exc:
+            warnings = [f"Could not inspect staged engine copies: {exc}"]
+        if warnings:
+            report["cleanup_warnings"] = warnings
         save_json(run / "result.json", report)
-        # Remove only the runtime copies created in this uniquely owned directory.
-        engine = run / "engine"
-        if engine.is_dir():
-            for copy in engine.iterdir():
-                if copy.is_file() and copy.suffix.lower() in (".dll", ".exe"):
-                    copy.unlink()
     print(f"{report['status']}: {report.get('reason') or run / 'result.json'}", flush=True)
     return EXIT_CODES[report["status"]]
