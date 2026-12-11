@@ -470,5 +470,71 @@ class TestSpawnCollisionsLargeShipWings(unittest.TestCase):
         )
 
 
+def test_docking_bay_wing_path_ignores_only_its_own_carrier():
+    carrier = _large_ship("Carrier", [0, 0, 0], ship_class="GTD Orion")
+    obstruction = _large_ship("Obstruction", [1800, 0, 0])
+    wing = _make_large_ship_wing(
+        "Relief", "GTC Fenris", count=1, centroid=[0, 0, 0],
+        arrival_method="Docking Bay", arrival_anchor=carrier.name,
+    )
+    wing.initial_orders = '( goals ( ai-waypoints-once "Route" 89 ) )'
+    mission = _make_mission([carrier, obstruction, *wing.ships], [wing])
+    mission.waypoints = {"Route": [[2200, 0, 0]]}
+    validator = _make_validator(mission)
+
+    validator.validate_waypoint_collisions()
+
+    assert len(validator.warnings) == 1
+    assert "Obstruction" in validator.warnings[0]
+    assert "Carrier" not in validator.warnings[0]
+
+
+def test_unresolved_docking_bay_arrival_has_no_fixed_waypoint_origin():
+    moving = _large_ship("Moving", [0, 0, 0], arrival_method="Docking Bay", arrival_anchor="Missing")
+    moving.initial_orders = '( goals ( ai-waypoints-once "Route" 89 ) )'
+    obstacle = _large_ship("Obstacle", [200, 0, 0])
+    mission = _make_mission([moving, obstacle])
+    mission.waypoints = {"Route": [[500, 0, 0]]}
+    validator = _make_validator(mission)
+
+    validator.validate_waypoint_collisions()
+
+    assert not validator.warnings
+
+
+def test_spawn_collisions_skip_destroyed_standalone_ships_and_wing_members():
+    ship = _large_ship("Wreck", [0, 0, 0])
+    ship.destroyed_before_mission_seconds = 20
+    wing = _make_large_ship_wing("Destroyed", "GTC Fenris", count=1, centroid=[0, 0, 0])
+    wing.ships[0].destroyed_before_mission_seconds = 10
+    other = _large_ship("Intact", [0, 0, 0])
+    validator = _make_validator(_make_mission([ship, other, *wing.ships], [wing]))
+
+    validator.validate_spawn_collisions()
+
+    assert not validator.warnings
+    assert validator._get_ship_radius("SC 5") < validator._get_ship_radius("SC Cain")
+
+
+def test_repeated_waypoint_orders_count_each_entity_once():
+    ship = _large_ship("Convoy", [0, 0, 0])
+    ship.initial_orders = '( goals ( ai-waypoints "Route" 89 ) ( ai-waypoints-once "Route" 89 ) )'
+    mission = _make_mission([ship])
+    validator = _make_validator(mission)
+
+    validator.validate_shared_waypoint_orders()
+    assert not validator.warnings
+
+    wing = _make_large_ship_wing("Escort", "GTC Fenris", count=1, centroid=[100, 0, 0])
+    wing.initial_orders = ship.initial_orders
+    mission.wings.append(wing)
+    mission.ships.extend(wing.ships)
+    validator.validate_shared_waypoint_orders()
+
+    warning, = validator.warnings
+    assert warning.count("Ship 'Convoy'") == 1
+    assert warning.count("Wing 'Escort'") == 1
+
+
 if __name__ == '__main__':
     unittest.main()

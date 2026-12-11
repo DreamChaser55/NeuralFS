@@ -8,6 +8,26 @@ class SpatialChecksMixin:
     # tighter 10 km recommendation.
     _WING_ARRIVAL_DISTANCE_RECOMMENDATION_METERS = 10_000.0
 
+    @staticmethod
+    def _arrival_mode(entity):
+        return (entity.arrival_method or "Hyperspace").strip().lower()
+
+    def _docking_carrier(self, entity):
+        if self._arrival_mode(entity) == "docking bay":
+            return entity.arrival_anchor
+        return None
+
+    def _effective_arrival_position(self, entity, ships, position):
+        """Find a fixed arrival position, following docking bays to their carrier."""
+        visited = {entity.name}
+        while self._arrival_mode(entity) == "docking bay":
+            carrier = ships.get(entity.arrival_anchor)
+            if carrier is None or carrier.name in visited:
+                return None
+            visited.add(carrier.name)
+            entity, position = carrier, carrier.position
+        return position if self._arrival_mode(entity) == "hyperspace" else None
+
     def validate_mission_scale_recommendations(self):
         """
         Warn when authored mission geometry exceeds the recommended 20 km scale.
@@ -30,39 +50,6 @@ class SpatialChecksMixin:
         # Build a ship-name → Ship lookup for arrival_anchor resolution.
         ship_map = {s.name: s for s in self.mission.ships}
 
-        def resolve_effective_position(arrival_method, arrival_anchor, own_position, visited=None):
-            """
-            Return the effective starting position of a ship or wing, taking arrival_method
-            into account.  Returns None when the object has no definite initial position and
-            should therefore be excluded from distance checks.
-            """
-            arr_loc = (arrival_method or "Hyperspace").strip().lower()
-
-            if arr_loc == "hyperspace":
-                return own_position
-
-            if arr_loc == "docking bay":
-                if not arrival_anchor:
-                    return None  # Malformed; skip
-                if visited is None:
-                    visited = set()
-                if arrival_anchor in visited:
-                    return None  # Cycle guard
-                visited.add(arrival_anchor)
-                anchor_ship = ship_map.get(arrival_anchor)
-                if anchor_ship is None:
-                    return None  # Anchor not found; skip
-                return resolve_effective_position(
-                    anchor_ship.arrival_method,
-                    anchor_ship.arrival_anchor,
-                    anchor_ship.position,
-                    visited,
-                )
-
-            # Any other directional arrival_method (e.g. "Near Ship", "In front of ship"):
-            # the object spawns relative to a moving anchor — no definite initial position.
-            return None
-
         positioned_objects = []
         distance_violations = []
 
@@ -74,7 +61,7 @@ class SpatialChecksMixin:
         for ship in self.mission.ships:
             if ship.name in wing_member_names:
                 continue
-            eff_pos = resolve_effective_position(ship.arrival_method, ship.arrival_anchor, ship.position)
+            eff_pos = self._effective_arrival_position(ship, ship_map, ship.position)
             if eff_pos is not None:
                 positioned_objects.append(("Ship", ship.name, eff_pos))
 
@@ -84,7 +71,7 @@ class SpatialChecksMixin:
                 # Defensive fallback: use the leader position if the authored wing centroid is unexpectedly unavailable.
                 wing_own_position = wing.ships[0].position
 
-            eff_pos = resolve_effective_position(wing.arrival_method, wing.arrival_anchor, wing_own_position)
+            eff_pos = self._effective_arrival_position(wing, ship_map, wing_own_position)
             if eff_pos is not None:
                 positioned_objects.append(("Wing", wing.name, eff_pos))
 
@@ -202,10 +189,10 @@ class SpatialChecksMixin:
 
         # 1. Collect all standalone ships arriving via Hyperspace
         for s in self.mission.ships:
-            if s.name in wing_members:
+            if s.name in wing_members or s.destroyed_before_mission_seconds > 0:
                 continue
             
-            arr_loc = s.arrival_method.strip().lower()
+            arr_loc = self._arrival_mode(s)
             if arr_loc != "hyperspace":
                 continue
                 
@@ -226,11 +213,13 @@ class SpatialChecksMixin:
         # fixed padding.  Same-wing pairs are excluded in the pairwise check
         # below because intra-wing spacing is the author's deliberate choice.
         for w in self.mission.wings:
-            arr_loc = w.arrival_method.strip().lower()
+            arr_loc = self._arrival_mode(w)
             if arr_loc != "hyperspace":
                 continue
 
             for member in w.ships:
+                if member.destroyed_before_mission_seconds > 0:
+                    continue
                 obb = self._get_world_obb(
                     member.ship_class, member.orientation, member.position, padding=0.0
                 )
@@ -343,6 +332,8 @@ class SpatialChecksMixin:
                              max(abs(min_z), abs(max_z))**2)
             
         cls = ship_class.upper()
+        if cls == "SC 5":
+            return 50.0  # Shivan cargo container
         if any(p in cls for p in ['GTI', 'PVI', 'BASE', 'INSTALLATION']):
             return 1000.0
         if any(cls.startswith(p) for p in ['GTD', 'PVD', 'SD']):
@@ -401,8 +392,6 @@ class SpatialChecksMixin:
         their formation and collision-avoidance AI is sufficient for this
         advisory check.
         """
-        import math
-
         ships_with_waypoints = set()
         for w in self.mission.wings:
             if self._extract_waypoint_paths(w.initial_orders):
@@ -415,70 +404,9 @@ class SpatialChecksMixin:
 
         ship_map = {s.name: s for s in self.mission.ships}
 
-        def resolve_effective_initial_location(arrival_method, arrival_anchor, own_position, visited=None):
-            if visited is None:
-                visited = set()
-
-            arr_loc = (arrival_method or "Hyperspace").strip().lower()
-            if arr_loc == "hyperspace":
-                return own_position
-
-            if arr_loc == "docking bay":
-                if arrival_anchor:
-                    if arrival_anchor in visited:
-                        return own_position
-                    visited.add(arrival_anchor)
-                    anchor_ship = ship_map.get(arrival_anchor)
-                    if anchor_ship:
-                        anchor_loc = resolve_effective_initial_location(
-                            anchor_ship.arrival_method,
-                            anchor_ship.arrival_anchor,
-                            anchor_ship.position,
-                            visited,
-                        )
-                        if anchor_loc is not None:
-                            return anchor_loc
-                return own_position
-
-            return None
-
-        def get_effective_initial_location(ship_name, visited=None):
-            s = ship_map.get(ship_name)
-            if not s:
-                return None
-
-            if visited is None:
-                visited = set()
-            if ship_name in visited:
-                return None
-            visited.add(ship_name)
-
-            return resolve_effective_initial_location(
-                s.arrival_method,
-                s.arrival_anchor,
-                s.position,
-                visited,
-            )
-
-        def get_effective_wing_initial_location(wing):
-            wing_position = wing.position
-            if wing_position is None and wing.ships:
-                wing_position = wing.ships[0].position
-            if wing_position is None:
-                return None
-            return resolve_effective_initial_location(
-                wing.arrival_method,
-                wing.arrival_anchor,
-                wing_position,
-            )
-
-        # 1. Collect all stationary or existing objects to check against
+        # A wing's arrival settings govern every member.
+        wing_by_member = {ship.name: wing for wing in self.mission.wings for ship in wing.ships}
         obstacles = []
-        wing_members = set()
-        for w in self.mission.wings:
-            for s in w.ships:
-                wing_members.add(s.name)
-                
         for s in self.mission.ships:
             # Pre-destroyed ships only produce sparse debris at mission start and
             # do not present a physical collision hazard for passing ships.
@@ -489,7 +417,8 @@ class SpatialChecksMixin:
                 continue
             if s.name in ships_with_waypoints:
                 continue
-            eff_loc = get_effective_initial_location(s.name)
+            arrival = wing_by_member.get(s.name, s)
+            eff_loc = self._effective_arrival_position(arrival, ship_map, s.position)
             if eff_loc is None:
                 continue
             
@@ -500,7 +429,7 @@ class SpatialChecksMixin:
                 'pos': eff_loc,
                 'radius': radius,
                 'obb': obb,
-                'is_wing_member': s.name in wing_members
+                'carrier': self._docking_carrier(arrival)
             })
 
         def point_segment_distance(p, a, b):
@@ -560,16 +489,15 @@ class SpatialChecksMixin:
                 'extents': [ex, ey, ez + (dist / 2.0)]
             }
 
-        def check_path_for_collisions(entity_type, entity_name, start_pos, entity_class, path_name):
+        def check_path_for_collisions(entity_type, entity, start_pos, entity_class, path_name):
+            entity_name = entity.name
             formation_padding = 0.0
-            ignore_obstacle_names = set()
+            ignore_obstacle_names = {entity_name, self._docking_carrier(entity)}
 
             if entity_type == "Wing":
-                wing = next((w for w in self.mission.wings if w.name == entity_name), None)
-                if wing:
-                    member_count = len(wing.ships) if wing.ships else wing.count
-                    formation_padding = max(0.0, ((member_count - 1) * wing.member_spacing) / 2.0)
-                    ignore_obstacle_names = {member.name for member in wing.ships}
+                member_count = len(entity.ships)
+                formation_padding = max(0.0, ((member_count - 1) * entity.member_spacing) / 2.0)
+                ignore_obstacle_names.update(member.name for member in entity.ships)
 
             if path_name not in self.mission.waypoints:
                 return
@@ -584,24 +512,8 @@ class SpatialChecksMixin:
                 segment_obb = get_segment_obb(p1, p2, entity_class, padding=formation_padding)
                  
                 for obs in obstacles:
-                    # Don't collide with yourself
-                    if obs['name'] == entity_name:
-                        continue
-
-                    # Don't flag a wing-level path against its own members. Wing
-                    # movement AI is expected to handle intra-wing spacing.
-                    if obs['name'] in ignore_obstacle_names:
-                        continue
-                        
-                    # Exclude collision checks between a ship and its arrival anchor
-                    # if the ship starts in the anchor's docking bay
-                    entity_ship = ship_map.get(entity_name)
-                    obs_ship = ship_map.get(obs['name'])
-                    
-                    if entity_ship and entity_ship.arrival_method.strip().lower() == "docking bay" and entity_ship.arrival_anchor == obs['name']:
-                        continue
-                        
-                    if obs_ship and obs_ship.arrival_method.strip().lower() == "docking bay" and obs_ship.arrival_anchor == entity_name:
+                    # Treat the entity's own members and its docking carrier as part of the launch.
+                    if obs["name"] in ignore_obstacle_names or obs["carrier"] == entity_name:
                         continue
 
                     if self._obb_intersects(segment_obb, obs['obb']):
@@ -619,16 +531,16 @@ class SpatialChecksMixin:
 
         # 2. Check standalone ships
         for s in self.mission.ships:
-            if s.name in wing_members:
+            if s.name in wing_by_member or s.destroyed_before_mission_seconds > 0:
                 continue
             for path_name in self._extract_waypoint_paths(s.initial_orders):
                 my_radius = self._get_ship_radius(s.ship_class)
                 if my_radius <= 50.0:
                     continue
-                eff_loc = get_effective_initial_location(s.name)
+                eff_loc = self._effective_arrival_position(s, ship_map, s.position)
                 if eff_loc is None:
                     continue
-                check_path_for_collisions("Ship", s.name, eff_loc, s.ship_class, path_name)
+                check_path_for_collisions("Ship", s, eff_loc, s.ship_class, path_name)
 
         # 3. Check large-ship wings. NeuralFS wings are single-class because the
         # loader expands every member from one template, so the leader class is
@@ -640,12 +552,13 @@ class SpatialChecksMixin:
             if wing_class in self.fighter_bomber_classes:
                 continue
 
-            eff_loc = get_effective_wing_initial_location(w)
+            wing_position = w.position if w.position is not None else w.ships[0].position
+            eff_loc = self._effective_arrival_position(w, ship_map, wing_position)
             if eff_loc is None:
                 continue
 
             for path_name in self._extract_waypoint_paths(w.initial_orders):
-                check_path_for_collisions("Wing", w.name, eff_loc, wing_class, path_name)
+                check_path_for_collisions("Wing", w, eff_loc, wing_class, path_name)
 
     # ------------------------------------------------------------------
     # Shared-destination waypoint order helpers
@@ -670,7 +583,7 @@ class SpatialChecksMixin:
             path_name = m.group(1) if m.group(1) is not None else m.group(2)
             if path_name:
                 paths.append(path_name)
-        return paths
+        return list(dict.fromkeys(paths))
 
     def validate_shared_waypoint_orders(self):
         """Warn when multiple ships or wings are ordered to move along the
