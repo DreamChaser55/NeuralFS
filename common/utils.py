@@ -2,9 +2,13 @@ import os
 import re
 import math
 import stat
-import tempfile
+import time
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
+
+_REPLACE_ATTEMPTS = 5 if os.name == "nt" else 1
+
 
 def sanitize_path(arg: str) -> str:
     """
@@ -22,12 +26,13 @@ def sanitize_path(arg: str) -> str:
         p = p[1:-1]
 
     p = os.path.expandvars(os.path.expanduser(p))
-    return str(Path(p))
+    return str(Path(p)) if p.strip() else ""
 
 
 def conversion_output(source: Path, requested: str, suffix: str) -> Path:
     """Choose an output path before any side effects. Detect hard links as well as symlinks."""
-    output = Path(sanitize_path(requested)) if requested else source.with_suffix(suffix)
+    requested_path = sanitize_path(requested)
+    output = Path(requested_path) if requested_path else source.with_suffix(suffix)
     if output.exists() and output.samefile(source):
         raise ValueError(f"Output '{output}' identifies the input file. Choose a different output path.")
     return output
@@ -37,19 +42,35 @@ def conversion_output(source: Path, requested: str, suffix: str) -> Path:
 def atomic_text_output(destination):
     """Publish a complete UTF-8/LF file, leaving the previous output intact on failure."""
     target = Path(destination).absolute()
-    stream = tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", newline="\n", dir=target.parent,
-        prefix=f".{target.name}.", suffix=".tmp", delete=False,
-    )
-    temporary = Path(stream.name)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(f".neuralfs-{uuid.uuid4().hex}.tmp")
+    # Exclusive creation gives new files the regular mode set by the process umask.
+    stream = temporary.open("x", encoding="utf-8", newline="\n")
     try:
         with stream:
             yield stream
-        if os.name != "nt" and target.exists():
-            temporary.chmod(stat.S_IMODE(target.stat().st_mode))
-        temporary.replace(target)
+        if os.name != "nt":
+            try:
+                mode = stat.S_IMODE(target.stat().st_mode)
+            except FileNotFoundError:
+                pass
+            else:
+                temporary.chmod(mode)
+        for attempt in range(_REPLACE_ATTEMPTS):
+            try:
+                temporary.replace(target)
+                break
+            except PermissionError:
+                if attempt == _REPLACE_ATTEMPTS - 1:
+                    raise
+                time.sleep(0.015)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def atomic_write(destination, text: str):
+    with atomic_text_output(destination) as stream:
+        stream.write(text)
 
 
 def calculate_briefing_camera_height(delta_x: float, delta_z: float) -> float:
@@ -74,13 +95,8 @@ def slugify_filename(s: str) -> str:
     (including the .wav extension). This function only sanitizes the string; 
     callers are responsible for truncating the result to enforce length limits.
     """
-    try:
-        s = str(s).strip().lower()
-    except Exception:
-        s = ""
-    s = re.sub(r"[^a-z0-9]+", "_", s)
-    s = re.sub(r"_+", "_", s).strip("_")
-    return s or "line"
+    text = _filename_text(s).lower()
+    return re.sub(r"[^a-z0-9]+", "_", text).strip("_") or "line"
 
 def compute_facing_orientation(source_pos, target_pos):
     """Compute a 9-float orientation matrix that points a ship's nose at *target_pos*
@@ -99,13 +115,17 @@ def compute_facing_orientation(source_pos, target_pos):
         orientation: [fz, 0.0, -fx, 0.0, 1.0, 0.0, fx, 0.0, fz]
 
     Raises:
-        ValueError: if *source_pos* and *target_pos* are at the same position
-            (zero-length forward vector, no meaningful facing direction possible).
+        ValueError: if either position is invalid or both positions coincide.
     """
-    dx = float(target_pos[0]) - float(source_pos[0])
-    dy = float(target_pos[1]) - float(source_pos[1])
-    dz = float(target_pos[2]) - float(source_pos[2])
-    length = math.sqrt(dx * dx + dy * dy + dz * dz)
+    try:
+        sx, sy, sz = map(float, source_pos)
+        tx, ty, tz = map(float, target_pos)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("Source and target positions must each contain three numeric coordinates.") from exc
+    dx, dy, dz = tx - sx, ty - sy, tz - sz
+    length = math.hypot(dx, dy, dz)
+    if not math.isfinite(length):
+        raise ValueError("Source and target positions must give a finite direction vector.")
     if length < 1e-9:
         raise ValueError(
             "source and target are at the same position "
@@ -148,12 +168,18 @@ def compute_facing_orientation(source_pos, target_pos):
 
 def ensure_wav_extension(name: str) -> str:
     """Ensure a non-empty .wav filename."""
-    try:
-        name = (str(name) or "").strip()
-    except Exception:
-        name = ""
+    name = _filename_text(name)
     if not name:
         return "voice.wav"
     if not name.lower().endswith(".wav"):
         name = name + ".wav"
     return name
+
+
+def _filename_text(value) -> str:
+    if value is None or (isinstance(value, float) and not math.isfinite(value)):
+        return ""
+    try:
+        return str(value).strip()
+    except Exception:
+        return ""

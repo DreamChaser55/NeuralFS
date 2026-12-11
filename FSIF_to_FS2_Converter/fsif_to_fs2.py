@@ -135,7 +135,8 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
         return False
 
     if validate_only:
-        op = Path(sanitize_path(output_file)) if output_file else ip.with_suffix('.fs2')
+        requested = sanitize_path(output_file)
+        op = Path(requested) if requested else ip.with_suffix('.fs2')
     else:
         try:
             op = conversion_output(ip, output_file, '.fs2')

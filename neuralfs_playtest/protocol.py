@@ -4,11 +4,11 @@ from __future__ import annotations
 import json
 import math
 import os
-import tempfile
 import time
 from contextlib import contextmanager
-from pathlib import Path
 from sys import float_info
+
+from common.utils import atomic_write
 
 LEGACY_ACTIONS = {"approach", "escort", "engage", "order", "withdraw", "jump", "hold"}
 ACTIONS = LEGACY_ACTIONS | {"launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
@@ -17,31 +17,6 @@ OPTION_FIELDS = ("menu", "selector", "bank", "weapon", "fire", "standoff_m", "ma
 DECISION_FIELDS = ("action", "target", "recipient", "order", "duration", "stop", "until_radio", *OPTION_FIELDS)
 PHASES = {"briefing_ready": "briefing", "sortie_started": "flight", "mission_debrief": "debrief", "ended": "finished"}
 EXIT_CODES = {"passed": 0, "mission assertion failed": 1, "runner error": 2, "inconclusive": 3}
-
-
-def atomic_write(path, text):
-    # On Windows FSO can briefly hold the destination open. Callers retry the
-    # identical decision on the next poll if replacement is temporarily denied.
-    with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8",
-                                     newline="\n", delete=False) as out:
-        temp = Path(out.name)
-        try:
-            out.write(text)
-        except BaseException:
-            out.close()
-            temp.unlink(missing_ok=True)
-            raise
-    try:
-        for attempt in range(5):
-            try:
-                os.replace(temp, path)
-                break
-            except PermissionError:
-                if attempt == 4:
-                    raise
-                time.sleep(0.015)
-    finally:
-        temp.unlink(missing_ok=True)
 
 
 def save_json(path, value):
