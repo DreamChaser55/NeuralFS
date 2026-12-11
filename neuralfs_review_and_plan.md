@@ -37,9 +37,6 @@ flowchart LR
 8. **Non-player ships and Shivan fighters never have weapon names validated**
    - **Location:** [ship_wing_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/ship_wing_checks.py#L186-L226)
    - **Root cause:** Weapon-name validation only runs when `ship.name in player_starting_ship_names` AND `ship.ship_class in WEAPON_COMPATIBILITY`. All hostile/NPC ships and Shivan fighters (7 classes absent from `WEAPON_COMPATIBILITY`) bypass weapon existence and primary-vs-secondary slot checks completely.
-10. **Waypoint coordinates are never checked for 3D `[x, y, z]` length**
-    - **Location:** [data_models.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/data_models.py#L518), [mission_loader.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/mission_loader.py#L741-L760)
-    - **Root cause:** 2-element points like `[[0, 0]]` pass loading and crash with unhandled `IndexError` in `spatial.py`, `fs2_writer.py`, or `_resolve_orientation_targets()`; 4-element points silently drop the 4th coordinate.
 
 #### C. Advanced SEXP Validator & Transpiler Bugs
 12. **Quoted numbers/booleans in string slots rejected (`SexpParser` discards quoting)**
@@ -138,7 +135,7 @@ flowchart LR
 ### Phase 1 — Critical `.fs2` / `.fc2` Output & Converter Correctness
 3. **Schema, Loader & CLI hardening (`data_models.py`, `mission_loader.py`, `fsif_to_fs2.py`, `validate_sexp_scalar_styles.py`, `common/utils.py`):**
    - Preserve the `Alpha 1` default `'cargo-known'` flag and validate reinforcement names and subsystems in `mission_loader.py`.
-   - Validate 3D `[x, y, z]` waypoint coordinates, `secondary_ammo_counts` (`0..100` & bank count), `AsteroidField` bounds/speed, `Wing` wave delays/threshold, and reject `bool` in numeric vectors/angles/orientations; fix `populate_by_name` mismatch and `BriefingIcon.map_position: []`.
+   - Validate `secondary_ammo_counts` (`0..100` & bank count), `AsteroidField` bounds/speed, `Wing` wave delays/threshold, and reject `bool` in numeric vectors/angles/orientations; fix `populate_by_name` mismatch and `BriefingIcon.map_position: []`.
    - Fix `fsif_to_fs2.py`: resolve `op` before validation (validate `-o` filename length and output dir writability before TTS), fix `--tts-mode` vs legacy flag priority, and silence misleading TTS logs under `--validate-only`.
    - Fix `common/utils.py`: `sanitize_path('""')` → `""`, unify `atomic_text_output` / `atomic_write` with Windows retry + POSIX `umask` preservation + `parent.mkdir`, guard `None`/`NaN` in `slugify_filename`/`ensure_wav_extension`/`compute_facing_orientation`.
 

@@ -194,3 +194,15 @@ def test_generated_xstr_preserves_fso_punctuation_and_backslashes(tmp_path):
     expected = "$quoteOrders$quote in A$backslashB$backslash"
     assert f'XSTR("First line {expected}", -1)' in source.with_suffix(".fs2").read_text(encoding="utf-8")
     assert f'XSTR("First line\n{expected}", -1)' in campaign.with_suffix(".fc2").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("point", ["[0, 0]", "[0, 0, 0, 0]"])
+def test_waypoints_require_three_coordinates_before_orientation_resolution(tmp_path, caplog, point):
+    source = tmp_path / "waypoints.fsif"
+    text = DEMO.read_text(encoding="utf-8").replace("entities:\n", f"entities:\n  waypoints: {{Route: [{point}]}}\n")
+    text = text.replace('    - name: "Alpha"\n', '    - name: "Alpha"\n      orientation: "Route:1"\n')
+    source.write_text(text, encoding="utf-8")
+
+    assert not fsif_to_fs2.process_mission(source)
+    assert "entities.waypoints.Route.0" in caplog.text
+    assert "Expected a 3-element [x, y, z] list" in caplog.text

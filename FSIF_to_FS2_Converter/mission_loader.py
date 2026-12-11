@@ -720,8 +720,6 @@ class MissionLoader:
             self.data.get('entities', {}).get('waypoints'), 'entities.waypoints'
         )
         for path_name, points in waypoints_raw.items():
-            if not isinstance(points, list):
-                continue
             for idx, pt in enumerate(points, start=1):
                 target_positions[f"{path_name}:{idx}"] = pt
 

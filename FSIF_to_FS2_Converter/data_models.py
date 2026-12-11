@@ -2,8 +2,8 @@
 # Defines Pydantic models for the FSIF mission structure.
 
 from __future__ import annotations
-from typing import List, Dict, Any, Literal, Optional, Union
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
+from typing import Annotated, List, Dict, Any, Literal, Optional, Union
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, FiniteFloat, field_validator
 from common import fs_data
 
 # --- Constants ---
@@ -50,6 +50,9 @@ def _normalize_vector(v: Any) -> List[float]:
         return [float(items[0]), float(items[1]), float(items[2])]
     except (ValueError, TypeError) as e:
         raise ValueError(f"Vector coordinates must be numbers, got: {v!r}") from e
+
+
+Vector3 = Annotated[List[FiniteFloat], BeforeValidator(_normalize_vector)]
 
 
 def _normalize_sun_angles(v: Any) -> List[float]:
@@ -521,10 +524,7 @@ class EntitiesInput(BaseModel):
     ship_templates: Optional[Dict[str, ShipTemplateInput]] = None
     ships: Optional[List[ShipInput]] = None
     wings: Optional[List[WingInput]] = None
-    # Waypoints: mapping of path names to lists of [x,y,z] coordinates.
-    # Values are left as Any because the coordinate lists are validated later
-    # by the loader and runtime models.
-    waypoints: Optional[Dict[str, Any]] = None
+    waypoints: Optional[Dict[str, List[Vector3]]] = None
     reinforcement_wings: Optional[List[ReinforcementWingInput]] = None
     reinforcement_ships: Optional[List[ReinforcementShipInput]] = None
     jump_nodes: Optional[List[JumpNodeInput]] = None
@@ -1146,7 +1146,7 @@ class Mission(BaseModel):
     ships: List[Ship] = Field(default_factory=list)
     wings: List[Wing] = Field(default_factory=list)
     
-    waypoints: Dict[str, List[List[FiniteFloat]]] = Field(default_factory=dict)
+    waypoints: Dict[str, List[Vector3]] = Field(default_factory=dict)
     events: List[Event] = Field(default_factory=list)
     goals: List[Goal] = Field(default_factory=list)
     messages: List[Message] = Field(default_factory=list)
