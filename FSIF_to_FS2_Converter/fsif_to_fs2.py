@@ -201,7 +201,7 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     root_dir = Path(__file__).parent.parent.resolve()
     validator = Validator(mission, root_dir, ip, tts_provider=validation_provider,
                           fsif_root_node=fsif_root_node, fs2_path=op)
-    is_valid = validator.validate()
+    is_valid = validator.validate(check_player_outcomes=False)
 
     # Advanced SEXP Validation (Core Feature)
     logger.info("[INFO] Running Advanced SEXP Validation...")

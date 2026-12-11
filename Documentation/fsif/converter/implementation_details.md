@@ -255,7 +255,7 @@ The converter checks weapon names and bank types for every ship. When specifying
 #### **SEXP Validation**:
 *   **Parenthesis Integrity**: Checks for mismatched parentheses in formulas (Events, Goals, AI).
 *   **YAML Leak Detection**: Checks for accidental inclusion of YAML comments (string `# `) inside SEXP blocks. Valid token strings like "#Command" don't trigger this, since they don't contain a space after the hash.
-*   **Token Length**: Scans SEXP strings for individual tokens exceeding the 30-character limit.
+*   **Token length**. Unquoted SEXP tokens can contain up to 31 characters. Mission identifiers have their own length limit.
 *   **Note**: Voice filename length validation has been removed from the validator as it is strictly enforced by the generator logic.
 
 #### **Debriefing Integrity**:

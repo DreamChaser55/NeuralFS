@@ -72,7 +72,6 @@ class Validator(
         self.dockpoints: Dict[str, Set[str]] = {} # class -> set of dockpoints
         self.subsystems: Dict[str, Set[str]] = {} # class -> set of subsystems
         self.voices: Set[str] = set()
-        self.allowed_sexp_operators: Set[str] = set()
         self.fighter_bomber_classes: Set[str] = set()
         self.num_hardpoints: Dict[str, Dict[str, int]] = {}
         
@@ -144,9 +143,6 @@ class Validator(
             # because there is no provider-specific registry to validate against.
             self.voices = set()
 
-        # 5. SEXPs
-        self.allowed_sexp_operators = fs_data.ALLOWED_SEXP_OPERATORS
-
         # 6. Fighter/Bomber classes
         self.fighter_bomber_classes = fs_data.FIGHTER_BOMBER_CLASSES
 
@@ -168,7 +164,7 @@ class Validator(
     def log_warning(self, msg: str):
         self.warnings.append(msg)
 
-    def validate(self) -> bool:
+    def validate(self, *, check_player_outcomes: bool = True) -> bool:
         """Run all FSIF invariant checks and return whether the mission is valid.
 
         Invariant: the mission is considered valid (returns True) when every
@@ -218,7 +214,8 @@ class Validator(
         self.validate_goals_and_directives()
         self.validate_directive_text_sexp_compatibility()
         self.validate_ship_vanish_departure_conflicts()
-        self.validate_player_ship_outcome_sexps()
+        if check_player_outcomes:
+            self.validate_player_ship_outcome_sexps()
         self.validate_message_usage_and_speakers()
         self.validate_mission_balance()
 

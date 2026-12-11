@@ -172,6 +172,12 @@ ARGUMENT_PROVIDER_PARENT_OPERATORS = frozenset({
 
 DATA_ONLY_OPFS = frozenset({OPF_ANYTHING, OPF_CONTAINER_VALUE, OPF_DATA_OR_STR_CONTAINER})
 STRING_OR_INDEX_OPFS = frozenset({OPF_GAME_SND, OPF_FIREBALL, OPF_WEAPON_BANK_NUMBER})
+PLAYER_OUTCOME_OPERATORS = {
+    "is-destroyed": 0,
+    "is-destroyed-delay": 1,
+    "has-departed": 0,
+    "has-departed-delay": 1,
+}
 TEAM_NAMES = frozenset(team.casefold() for team in fs_data.ALLOWED_TEAMS)
 SHIP_TYPE_NAMES = frozenset(ship_type.casefold() for ship_type in fs_data.ALLOWED_SHIP_TYPES)
 _POINT_COMPONENT = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
@@ -412,6 +418,19 @@ def argument_provider_for(node: SexpNode) -> Optional[SexpNode]:
         node = parent
     return None
 
+
+def player_outcome_checks(nodes, player_ship):
+    """Yield operators that test the player's departure or destruction."""
+    if not player_ship:
+        return
+    player_name = player_ship.casefold()
+    for node in nodes:
+        if not node.is_list or node.text not in PLAYER_OUTCOME_OPERATORS:
+            continue
+        start = PLAYER_OUTCOME_OPERATORS[node.text]
+        if any(not arg.is_list and arg.text.casefold() == player_name for arg in node.children[start:]):
+            yield node.text
+
 # =============================================================================
 # PARSER (Mirrors missionparse.cpp / get_sexp_main)
 # =============================================================================
@@ -580,7 +599,10 @@ class SexpValidator:
             OPF_AI_ORDER: self._validate_ai_order,
         }
 
-    def validate(self, node: SexpNode, expected_type: SexpReturnType = SexpReturnType.NULL, recursive: bool = True, context: str = "") -> List[str]:
+    def validate(
+        self, node: SexpNode, expected_type: SexpReturnType = SexpReturnType.NULL,
+        recursive: bool = True, context: str = "", *, post_mission: bool = False,
+    ) -> List[str]:
         """
         Recursively validates the node.
         
@@ -590,7 +612,17 @@ class SexpValidator:
         :param context: Context string for error messages (e.g. "Argument 1 of 'when'")
         :return: A list of error messages found during validation.
         """
-        return self._validate_recursive(node, expected_type, recursive, context)
+        errors = self._validate_recursive(node, expected_type, recursive, context)
+        if not post_mission:
+            nodes = node.walk() if recursive else (node,)
+            for operator in dict.fromkeys(player_outcome_checks(nodes, self.context.player_start_ship)):
+                errors.append(self._format_error(
+                    f"Invalid mission-end logic: operator '{operator}' checks the player "
+                    f"start ship '{self.context.player_start_ship}'. FreeSpace ends the mission "
+                    f"when the player ship departs or is destroyed. Use this check in a debriefing stage.",
+                    context,
+                ))
+        return errors
 
     def _validate_recursive(self, node: SexpNode, expected_type: SexpReturnType, recursive: bool, context: str = "") -> List[str]:
         """
@@ -620,9 +652,6 @@ class SexpValidator:
           are validated against ``self.current_subject``'s ship class.
         - **IFF / self-target logic**: guard and attack operators are checked for
           same-team or self-targeting mistakes via ``_validate_ai_logic()``.
-        - **Player terminal-state check**: ``has-departed-delay`` and
-          ``is-destroyed-delay`` using the player start ship as an argument are
-          flagged as authoring errors.
         - **Recursive child descent** (when *recursive* is True):
           For each child argument, the expected OPF type is resolved using the
           generated ``_query_operator_argument_type()`` logic, converted to an OPR
@@ -712,30 +741,6 @@ class SexpValidator:
             # 3b. Logical AI Checks (IFF, Self-Target)
             if self.current_subject and node.text in (GUARD_OPERATORS | ATTACK_OPERATORS):
                 errors.extend(self._validate_ai_logic(node, self.current_subject, context))
-
-            # 3c. Player-ship terminal-state check.
-            # Using has-departed-delay or is-destroyed-delay with the player start ship
-            # as an argument is a mission-authoring error: the mission ends immediately
-            # when the player ship departs or is destroyed, so these conditions can
-            # never trigger any downstream logic.  arg[0] is the delay (a number);
-            # the ship/wing arguments start at index 1.
-            if (
-                node.text in {"has-departed-delay", "is-destroyed-delay"}
-                and self.context.player_start_ship
-                and len(node.children) > 1
-            ):
-                player_ship = self.context.player_start_ship
-                for arg_node in node.children[1:]:
-                    if not arg_node.is_list and arg_node.text == player_ship:
-                        errors.append(self._format_error(
-                            f"Invalid mission-end logic: operator '{node.text}' checks the player "
-                            f"start ship '{player_ship}'. FreeSpace ends the mission immediately "
-                            f"when the player ship departs or is destroyed, so this condition can "
-                            f"never trigger any downstream logic. Use an event or goal that tracks "
-                            f"a non-player ship, or trigger end-of-mission logic via other means.",
-                            context,
-                        ))
-                        break  # one error per operator call is sufficient
 
             if recursive:
                 for i, child in enumerate(node.children):
@@ -1574,7 +1579,9 @@ def validate_mission(mission) -> bool:
         try:
             roots = parser.parse_field(sexp, multiple=current_subject is not None)
             for root in roots:
-                errors = validator.validate(root, expected_type=expected_type)
+                errors = validator.validate(
+                    root, expected_type=expected_type, post_mission=desc.startswith("Debriefing stage ")
+                )
                 if errors:
                     logger.error(f"[ERROR] [FAIL] {desc}:")
                     for e in errors:

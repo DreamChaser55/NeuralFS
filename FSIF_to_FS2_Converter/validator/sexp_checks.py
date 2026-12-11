@@ -1,6 +1,13 @@
 from typing import Dict, List, Set, Tuple
 
-from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import SexpParser, iter_mission_sexps
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import (
+    OPERATORS,
+    SexpParser,
+    iter_mission_sexps,
+    player_outcome_checks,
+)
+
+MAX_SEXP_TOKEN_LENGTH = 31
 
 
 # Departure-checking SEXP operators that rely on logged ship departures and
@@ -16,16 +23,6 @@ _DEPARTURE_CHECK_OPERATORS: Dict[str, Tuple[int, bool, bool]] = {
     "time-wing-departed": (0, False, True),
 }
 
-# Operators that check whether a ship has been destroyed or has departed.
-# Value: index of the first ship/wing entity argument.
-_PLAYER_OUTCOME_OPERATORS: Dict[str, int] = {
-    "is-destroyed": 0,
-    "is-destroyed-delay": 1,
-    "has-departed": 0,
-    "has-departed-delay": 1,
-}
-
-
 class SexpChecksMixin:
     def validate_sexps(self):
         """Check field boundaries and engine token limits with the semantic validator's parser."""
@@ -38,15 +35,18 @@ class SexpChecksMixin:
                 self.log_error(f"SEXP error: {context}: {detail}")
                 continue
             for root in roots:
-                if self.allowed_sexp_operators and root.text not in self.allowed_sexp_operators:
+                if root.text not in OPERATORS:
                     self.log_error(f"SEXP error: {context}: Unknown operator '{root.text}'.")
             for token in parser.tokens:
                 if token.startswith('"'):
                     continue
                 if token == "#":
                     self.log_error(f"SEXP error: {context}: Likely YAML comment leakage ('# ' found).")
-                if len(token) >= 30:
-                    self.log_error(f"SEXP error: {context}: Token '{token[:15]}...' length {len(token)} exceeds limit (<30).")
+                if len(token) > MAX_SEXP_TOKEN_LENGTH:
+                    self.log_error(
+                        f"SEXP error: {context}: Token '{token[:15]}...' length {len(token)} "
+                        f"exceeds limit ({MAX_SEXP_TOKEN_LENGTH})."
+                    )
 
     def validate_directive_text_sexp_compatibility(self):
         """
@@ -216,34 +216,6 @@ class SexpChecksMixin:
                                 f"with 'is-event-true-delay'."
                             )
 
-    def _collect_all_sexp_fields(self) -> List[Tuple[str, str]]:
-        """Return ``(context, sexp_string)`` pairs for all SEXP-bearing mission fields."""
-        sexp_fields: List[Tuple[str, str]] = []
-        for i, event in enumerate(self.mission.events):
-            if event.formula:
-                event_name = event.name if event.name else f"(unnamed, index {i})"
-                sexp_fields.append((f"Event '{event_name}' formula", event.formula))
-        for goal in self.mission.goals:
-            if goal.formula:
-                sexp_fields.append((f"Goal '{goal.name}' formula", goal.formula))
-        for ship in self.mission.ships:
-            if ship.arrival_cue:
-                sexp_fields.append((f"Ship '{ship.name}' arrival_cue", ship.arrival_cue))
-            if ship.departure_cue:
-                sexp_fields.append((f"Ship '{ship.name}' departure_cue", ship.departure_cue))
-        for wing in self.mission.wings:
-            if wing.arrival_cue:
-                sexp_fields.append((f"Wing '{wing.name}' arrival_cue", wing.arrival_cue))
-            if wing.departure_cue:
-                sexp_fields.append((f"Wing '{wing.name}' departure_cue", wing.departure_cue))
-        if getattr(self.mission, "debriefing", None) and self.mission.debriefing.stages:
-            for i, stage in enumerate(self.mission.debriefing.stages):
-                if stage.display_condition:
-                    sexp_fields.append(
-                        (f"Debriefing stage {i + 1} display_condition", stage.display_condition)
-                    )
-        return sexp_fields
-
     def validate_player_ship_outcome_sexps(self):
         """
         Warn if ``is-destroyed``, ``is-destroyed-delay``, ``has-departed``, or
@@ -258,32 +230,20 @@ class SexpChecksMixin:
             return
 
         parser = SexpParser()
-        seen_warnings: Set[Tuple[str, str]] = set()
-
-        for ctx, sexp in self._collect_all_sexp_fields():
+        for ctx, sexp, _, order_subject in iter_mission_sexps(self.mission):
+            if ctx.startswith("Debriefing stage "):
+                continue
             try:
-                roots = parser.parse(sexp)
+                roots = parser.parse_field(sexp, multiple=order_subject is not None)
             except SyntaxError:
                 continue
-            for root in roots:
-                for node in root.walk():
-                    if not node.is_list or node.text not in _PLAYER_OUTCOME_OPERATORS:
-                        continue
-                    start_idx = _PLAYER_OUTCOME_OPERATORS[node.text]
-                    for arg in node.children[start_idx:]:
-                        if arg.is_list or not arg.text:
-                            continue
-                        if arg.text == player_ship:
-                            key = (ctx, node.text)
-                            if key in seen_warnings:
-                                continue
-                            seen_warnings.add(key)
-                            self.log_warning(
-                                f"{ctx} uses '{node.text}' to check player ship '{player_ship}'. "
-                                f"FreeSpace ends the mission immediately when the player ship is "
-                                f"destroyed or departs, so this condition cannot trigger downstream "
-                                f"mission logic."
-                            )
+            nodes = (node for root in roots for node in root.walk())
+            for operator in dict.fromkeys(player_outcome_checks(nodes, player_ship)):
+                self.log_warning(
+                    f"{ctx} uses '{operator}' to check player ship '{player_ship}'. "
+                    f"FreeSpace ends the mission when the player ship is destroyed or departs. "
+                    f"Use this check in a debriefing stage."
+                )
 
     def validate_message_usage_and_speakers(self):
         """

@@ -33,9 +33,6 @@ flowchart LR
 #### B. Spatial, Schema & Validator Bugs
 
 #### C. Advanced SEXP Validator & Transpiler Bugs
-16. **Player-ship outcome check wrongly errors on Debriefing stages; `sexp_checks.py` rejects 5 valid 30–31 char FSO operators and drifts from `SEXP_DEFINITIONS`**
-    - **Location:** [advanced_sexp_validator.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py#L729-L751), [sexp_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/sexp_checks.py#L40-L49) & [L247-L286](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/sexp_checks.py#L247-L286)
-    - **Root cause:** Both validators fire on `Debriefing stage N display_condition` (where `( has-departed-delay 0 "Alpha 1" )` is valid and recommended by [briefing.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/briefing.py#L242-L243)), with conflicting severities (error vs warning). `sexp_checks.py` also enforces `len(token) >= 30` (breaking 5 valid 30–31 char FSO operators) and uses `fs_data.ALLOWED_SEXP_OPERATORS`, which disagrees with `SEXP_DEFINITIONS` on 45 tokens (32 valid SEXPs missing, 13 non-SEXP player AI order strings erroneously included).
 
 #### D. TTS & GUI Bugs
 17. **Inworld TTS double-wraps WAV header on `LINEAR16`**
@@ -111,7 +108,7 @@ flowchart LR
 
 ### Phase 2 — Validators, Advanced SEXP Validator, FCIF & Fiction Viewer
 3. **Fix `Advanced_SEXP_Validator` & `generation_tools/`:**
-   - Track `current_subject` on `add-ship-goal`/`add-wing-goal`/`remove-goal`, restrict `#Command` to `WHO_FROM`, exclude debriefing stages from player-terminal errors, and unify `sexp_checks.py` onto `SEXP_DEFINITIONS` with a `<= 31`-char token limit + `send-message-chain`/`training-msg` arg 1 coverage.
+   - Track `current_subject` on `add-ship-goal`/`add-wing-goal`/`remove-goal`, restrict `#Command` to `WHO_FROM`, add `send-message-chain` and both `training-msg` arguments to message-usage checks.
 4. **Fix `FCIF_to_FC2_Converter` & `Fiction_Viewer_Validator`:**
    - Reject empty `""` advance conditions, empty `missions: []`, filenames over 30 characters, and coerce `StartingLoadout` `null` lists to `[]`.
    - Separate missing-file (`unavailable=True`) from corrupt YAML (fatal error) in `campaign_missions.py`; mark `on-mission-skip` grants unreachable on normal advancement; expand `<argument>` in `campaign_unlocks.py`; warn/error on `red_alert` on Mission 1 and on `every-time` advance events.
