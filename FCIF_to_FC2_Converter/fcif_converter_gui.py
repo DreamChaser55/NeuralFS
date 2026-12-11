@@ -1,9 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, scrolledtext, messagebox
-import threading
-import os
 import sys
-import logging
 from pathlib import Path
 
 if not __package__:  # Direct invocation from a source checkout.
@@ -37,6 +34,7 @@ class ConverterGUI(LogMixin):
         self.copy_feedback_after_id = None
 
         self.create_widgets()
+        self.setup_conversion_events()
 
     def create_widgets(self):
         main_frame = ttk.Frame(self.root, padding="10")
@@ -147,41 +145,19 @@ class ConverterGUI(LogMixin):
             return
 
         input_path = self.input_path_var.get()
-        if not input_path:
-            messagebox.showerror("Error", "Please select an input path.")
+        if not input_path or not Path(input_path).is_file():
+            messagebox.showerror("Input", "Select an existing FCIF file.", parent=self.root)
             return
 
-        if not os.path.exists(input_path):
-            messagebox.showerror("Error", "Input path does not exist.")
-            return
-
-        self.clear_log()
-        self.is_converting = True
-        self.convert_btn.config(state='disabled')
-
-        thread = threading.Thread(target=self.run_conversion_task, args=(input_path,))
-        thread.daemon = True
-        thread.start()
-
-    def run_conversion_task(self, input_path):
         output_path = self.output_path_var.get().strip() or None
         validate_only = self.validate_only_var.get()
+        self.start_worker(self.run_conversion_task, Path(input_path), output_path, validate_only)
 
-        try:
-            with self.conversion_runner(fcif_logger, _is_success):
-                fcif_logger.info("-" * 50)
-                fcif_logger.info("Starting conversion task...")
-
-                fcif_logger.info(f"Processing single file: {input_path}")
-                success = process_campaign(input_path, output_file=output_path, validate_only=validate_only)
-                if not success:
-                    fcif_logger.error("Conversion failed.")
-        finally:
-            self.root.after(0, self.reset_ui)
-
-    def reset_ui(self):
-        self.is_converting = False
-        self.convert_btn.config(state='normal')
+    def run_conversion_task(self, input_path, output_path, validate_only):
+        with self.conversion_runner(fcif_logger, _is_success):
+            fcif_logger.info("Processing campaign. %s", input_path)
+            if not process_campaign(input_path, output_file=output_path, validate_only=validate_only):
+                fcif_logger.error("Conversion failed.")
 
 
 if __name__ == "__main__":

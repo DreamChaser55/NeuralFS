@@ -32,10 +32,6 @@ flowchart LR
 
 
 
-#### D. TTS & GUI Bugs
-19. **FSIF GUI permanently bricks Convert button on invalid rate-limit delay; thread-unsafe Tk access across both GUIs**
-    - **Location:** [fsif_converter_gui.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fsif_converter_gui.py#L315-L326), [fcif_converter_gui.py](file:///d:/Programming/Github_repos/NeuralFS/FCIF_to_FC2_Converter/fcif_converter_gui.py#L162-L168), [converter_gui_base.py](file:///d:/Programming/Github_repos/NeuralFS/common/converter_gui_base.py#L20-L75)
-    - **Root cause:** `start_conversion()` disables the button before calling `DoubleVar.get()`, where empty/non-numeric input raises unhandled `tk.TclError` and leaves the button permanently disabled. Both GUIs call `root.after()` or `.get()` on Tk variables from worker threads without thread-safe queues or `TclError`/`RuntimeError` guards on window close.
 
 #### E. Runtime Playtesting, Lua, MCP Server & Scripts Bugs
 21. **MCP server crashes (`params: null`, `YAMLError`), double JSON-RPC responses, and orphan FSO process leaks**
@@ -61,7 +57,6 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **GUI Paths** | [fsif_converter_gui.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/fsif_converter_gui.py) | `fsif_converter_gui.py` uses `glob.glob()` (breaks on `[`/`]` in directory paths). |
 | **Playtest Runner / Tools** | [runner.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L76-L101), [L258-L262](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L258-L262), [L348-L382](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L348-L382), [tools.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L83-L103), [L239-L242](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L239-L242), [L287-L305](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L287-L305) | FSO/Knossos discovery hardcoded to Windows + `FSO-25.0.0` + `FASTDBG.exe`; `safeStages` regex breaks on `(` inside strings and `READ_ONLY` omits common read-only SEXPs; `supervise()` misses exit-time `fs2_open.log` fatals; `test_repair` can only edit Mission 1 of a campaign and mismatches `--campaign-variant` SHA; `evidence()` omits `radio`/`objective` kinds; `read_observation` has a `result.json` race; `CampaignProgress.succeeded()` cannot advance FCIF campaigns that intentionally use `failure_goal` or `success_event` without all primary goals complete. |
 | **Common & Packaging** | [fetch_inworld_voices.py](file:///d:/Programming/Github_repos/NeuralFS/common/parsers_and_generators/fetch_inworld_voices.py#L11-L58), [generate_fs_data.py](file:///d:/Programming/Github_repos/NeuralFS/common/parsers_and_generators/generate_fs_data.py#L404) | `fetch_inworld_voices.py` has no HTTP timeout and crashes on `null` JSON fields; `generate_fs_data.py:fmt_set()` breaks if an element contains `]`. |
 | **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151), [Vega_Requiem](file:///d:/Programming/Github_repos/NeuralFS/Vega_Requiem/) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; Zoo Code/OpenCode Single-Mission prompts instruct saving plan files *before* user approval and omit `runtime-playtesting.md` links for `.playtest.yaml`; typo `intented` in 6 prompt locations; `neuralfslogo.png` is 12.5 MB tracked in git. |
@@ -90,8 +85,6 @@ flowchart LR
 ## Part 3 — Phased Implementation Plan
 
 
-### Phase 3 — TTS Pipeline & Tkinter GUIs
-3. **Fix both Tkinter GUIs (`fsif_converter_gui.py`, `fcif_converter_gui.py`, `converter_gui_base.py`):** Validate inputs before disabling the Convert button, move all Tk `.get()` calls to the main thread before launching worker threads, replace direct worker `root.after()` with a thread-safe `queue.Queue` + safe window-close handling, and replace `glob.glob()` with `Path.iterdir()`.
 
 ### Phase 4 — Runtime Playtesting (`neuralfs_playtest` & `pilot.lua`)
 1. **Harden `protocol.py`:** Unlink newly created `slot` if `atomic_write(objective.txt)` fails (preventing permanent deadlock), enforce strict `int` check on `observation` (rejecting `bool`), read `public` inside `publish_lock`, fix `matches()` (`bool` and non-numeric guards), tolerate corrupt JSONL lines cleanly, and fix `evaluate()` terminal detection for `--resume-run` (`handoff`).

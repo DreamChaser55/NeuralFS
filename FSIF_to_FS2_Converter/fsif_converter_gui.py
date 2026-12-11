@@ -1,8 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, scrolledtext, messagebox
-import threading
-import glob
-import os
+import math
 import sys
 import logging
 from pathlib import Path
@@ -59,6 +57,7 @@ class ConverterGUI(LogMixin):
         self.copy_feedback_after_id = None
 
         self.create_widgets()
+        self.setup_conversion_events()
 
     def create_widgets(self):
         main_frame = ttk.Frame(self.root, padding="10")
@@ -304,91 +303,69 @@ class ConverterGUI(LogMixin):
             return
 
         input_path = self.input_path_var.get()
-        if not input_path:
-            messagebox.showerror("Error", "Please select an input path.")
+        mode = self.mode_var.get()
+        path = Path(input_path)
+        valid_path = input_path and (path.is_file() if mode == "file" else path.is_dir())
+        if not valid_path:
+            messagebox.showerror("Input", "Select an existing file or folder for the selected mode.", parent=self.root)
             return
 
-        if not os.path.exists(input_path):
-            messagebox.showerror("Error", "Input path does not exist.")
+        validate_only = self.validate_only_var.get()
+        output_path = self.output_path_var.get().strip() or None
+        try:
+            tts_settings = self._build_tts_settings(validate_only=validate_only)
+        except (tk.TclError, ValueError):
+            messagebox.showerror("TTS options", "Enter a finite, non-negative delay in seconds.", parent=self.root)
             return
 
-        self.clear_log()
-        self.is_converting = True
-        self.convert_btn.config(state='disabled')
-        logging.info("-" * 50)
-        logging.info("Starting conversion task...")
-
-        thread = threading.Thread(target=self.run_conversion_task, args=(
-            input_path, self.mode_var.get(), self.output_path_var.get().strip() or None,
-            self._build_tts_settings(), self.validate_only_var.get(),
-        ))
-        thread.daemon = True
-        thread.start()
+        self.start_worker(self.run_conversion_task, path, mode, output_path, tts_settings, validate_only)
 
     def run_conversion_task(self, input_path, mode, output_path, tts_settings, validate_only):
-        root_logger = logging.getLogger()
+        with self.conversion_runner(logging.getLogger(), _is_success):
+            if mode == "file":
+                logging.info("Processing single file. %s", input_path)
+                success = process_mission(
+                    input_path, output_file=output_path, tts_settings=tts_settings, validate_only=validate_only,
+                )
+                if not success:
+                    logging.error("Conversion failed.")
+                return
 
-        try:
-            with self.conversion_runner(root_logger, _is_success):
-                if mode == "file":
-                    logging.info(f"Processing single file: {input_path}")
-                    success = process_mission(
-                        input_path,
-                        output_file=output_path,
-                        tts_settings=tts_settings,
-                        validate_only=validate_only
-                    )
-                    if not success:
-                        logging.error("Conversion failed.")
-                else:
-                    # Folder mode
-                    logging.info(f"Scanning folder: {input_path}")
-                    search_pattern = os.path.join(input_path, "*.fsif")
-                    files = glob.glob(search_pattern)
-    
-                    if not files:
-                        logging.info("No .fsif files found in the selected directory.")
-                    else:
-                        logging.info(f"Found {len(files)} file(s).")
-                        succeeded = 0
-                        failed = 0
-                        for i, file_path in enumerate(files, 1):
-                            logging.info(f"\n[{i}/{len(files)}] Processing {os.path.basename(file_path)}...")
-                            if process_mission(
-                                file_path,
-                                tts_settings=tts_settings,
-                                validate_only=validate_only
-                            ):
-                                succeeded += 1
-                            else:
-                                failed += 1
-    
-                        if failed == 0:
-                            logging.info(f"\nAll {succeeded} file(s) converted successfully.")
-                        else:
-                            logging.error(f"\n{succeeded}/{len(files)} file(s) succeeded, {failed} failed.")
-        finally:
-            self.root.after(0, self.reset_ui)
+            logging.info("Scanning folder. %s", input_path)
+            files = sorted(
+                (path for path in Path(input_path).iterdir() if path.is_file() and path.suffix.casefold() == ".fsif"),
+                key=lambda path: path.name.casefold(),
+            )
+            if not files:
+                logging.info("No .fsif files found in the selected directory.")
+                return
 
-    def reset_ui(self):
-        self.is_converting = False
-        self.convert_btn.config(state='normal')
+            logging.info("Found %s file(s).", len(files))
+            succeeded = 0
+            for index, file_path in enumerate(files, 1):
+                logging.info("\n[%s/%s] Processing %s", index, len(files), file_path.name)
+                if process_mission(file_path, tts_settings=tts_settings, validate_only=validate_only):
+                    succeeded += 1
+            if succeeded == len(files):
+                logging.info("\nAll %s file(s) converted successfully.", succeeded)
+            else:
+                logging.error("\n%s/%s file(s) succeeded, %s failed.", succeeded, len(files), len(files) - succeeded)
 
-    def _build_tts_settings(self):
-        """Build normalized TTS settings dict from current GUI state."""
+    def _build_tts_settings(self, *, validate_only=False):
+        """Collect provider and synthesis settings on the Tk thread."""
+        enabled = self.tts_enabled_var.get()
+        delay = self.tts_rate_limit_var.get() if enabled and not validate_only else 0.0
+        if not math.isfinite(delay) or delay < 0:
+            raise ValueError("Invalid TTS rate-limit delay.")
+
         provider = self.tts_provider_var.get()
-        if provider == "fsif":
-            provider = None
-            
-        api_keys = {name: value.get().strip() for name, value in self.api_keys.items()}
-
         return {
-            'enabled': self.tts_enabled_var.get(),
-            'provider': provider,
-            'mode': self.tts_mode_var.get(),
-            'dry_run': self.tts_dry_run_var.get(),
-            'api_keys': api_keys,
-            'rate_limit_delay': self.tts_rate_limit_var.get()
+            "enabled": enabled,
+            "provider": None if provider == "fsif" else provider,
+            "mode": self.tts_mode_var.get(),
+            "dry_run": self.tts_dry_run_var.get(),
+            "api_keys": {name: value.get().strip() for name, value in self.api_keys.items()},
+            "rate_limit_delay": delay,
         }
 
 

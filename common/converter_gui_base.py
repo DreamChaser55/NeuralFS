@@ -1,100 +1,46 @@
-"""
-converter_gui_base.py
-Shared Tkinter utilities for the FSIF and FCIF converter GUIs.
+"""Shared conversion worker and log controls for the Tkinter converters."""
 
-Provides:
-  - TkLogHandler : a logging.Handler that writes coloured records to a
-                   Tkinter Text widget on the main thread.
-  - LogMixin     : a mixin that adds clear_log, copy_log_to_clipboard,
-                   _show_copy_feedback and _hide_copy_feedback to a GUI class.
-"""
-
-import tkinter as tk
-from tkinter import messagebox, scrolledtext
 import logging
-from typing import Optional
-from contextlib import contextmanager
 import sys
+import tkinter as tk
+from contextlib import contextmanager
+from queue import Empty, Queue
+from threading import Thread
+from tkinter import messagebox, scrolledtext
+from typing import Optional
 
 
 class RedirectText:
-    def __init__(self, text_widget, root, tag=None):
-        self.text_widget = text_widget
-        self.root = root
+    def __init__(self, events, tag=None):
+        self.events = events
         self.tag = tag
 
-    def write(self, string):
-        self.root.after(0, self._append_raw, string)
+    def write(self, text):
+        if text:
+            self.events.put((text, self.tag))
+        return len(text)
 
     def flush(self):
         pass
 
-    def _append_raw(self, string):
-        self.text_widget.config(state='normal')
-        if self.tag:
-            self.text_widget.insert(tk.END, string, self.tag)
-        else:
-            self.text_widget.insert(tk.END, string)
-        self.text_widget.see(tk.END)
-        self.text_widget.config(state='disabled')
-
 
 class TkLogHandler(logging.Handler):
-    """
-    A logging.Handler that appends formatted records to a Tkinter Text widget
-    on the main thread via root.after().
+    """Format log records for the GUI queue without accessing Tk."""
 
-    Colour tags applied to the widget:
-      'error'   — logging.ERROR and above
-      'warning' — logging.WARNING
-      'success' — INFO records for which ``is_success(record, formatted_msg)``
-                  returns True
-      'info'    — all other INFO records
-
-    Parameters
-    ----------
-    text_widget : tk.Text
-        The scrolled-text widget to write into (must have the four tags
-        configured by the host widget: 'error', 'warning', 'success', 'info').
-    root : tk.Tk
-        The root window, used for ``root.after()`` scheduling.
-    is_success : callable(record, formatted_msg) -> bool, optional
-        Returns True when an INFO-level record should receive the 'success'
-        tag.  Defaults to always-False (no special success colouring).
-    """
-
-    def __init__(self, text_widget, root, is_success=None):
+    def __init__(self, events, is_success):
         super().__init__()
-        self.text_widget = text_widget
-        self.root = root
-        self._is_success = is_success if is_success is not None else (lambda record, msg: False)
+        self.events = events
+        self.is_success = is_success
 
     def emit(self, record):
-        msg = self.format(record)
-        self.root.after(0, self._append_log, msg, record)
-
-    def _append_log(self, message, record):
-        self.text_widget.config(state='normal')
-
-        tag = self._get_tag(record, message)
-        if tag:
-            self.text_widget.insert(tk.END, message + '\n', tag)
-        else:
-            self.text_widget.insert(tk.END, message + '\n')
-
-        self.text_widget.see(tk.END)
-        self.text_widget.config(state='disabled')
-
-    def _get_tag(self, record, message):
+        message = self.format(record)
         if record.levelno >= logging.ERROR:
-            return 'error'
-        if record.levelno >= logging.WARNING:
-            return 'warning'
-        if record.levelno >= logging.INFO:
-            if self._is_success(record, message):
-                return 'success'
-            return 'info'
-        return None
+            tag = "error"
+        elif record.levelno >= logging.WARNING:
+            tag = "warning"
+        else:
+            tag = "success" if self.is_success(record, message) else "info"
+        self.events.put((message + "\n", tag))
 
 
 class LogMixin:
@@ -117,6 +63,66 @@ class LogMixin:
     copy_feedback_label: tk.Label
     copy_feedback_after_id: Optional[str]
 
+    def setup_conversion_events(self):
+        self._conversion_events = Queue()
+        self._poll_id = None
+        self._closed = False
+        self.root.protocol("WM_DELETE_WINDOW", self._close_window)
+
+    def start_worker(self, task, *args):
+        """Start conversion after the caller has collected all Tk input."""
+        self._conversion_events = Queue()
+        self.clear_log()
+        self.is_converting = True
+        self.convert_btn.config(state="disabled")
+        try:
+            Thread(target=task, args=args, daemon=True).start()
+        except RuntimeError as exc:
+            self.reset_ui()
+            messagebox.showerror("Conversion", f"Could not start conversion. {exc}", parent=self.root)
+            return
+        self._poll_id = self.root.after(25, self._drain_conversion_events)
+
+    def _drain_conversion_events(self):
+        self._poll_id = None
+        if self._closed:
+            return
+
+        messages = []
+        completed = False
+        for _ in range(250):
+            try:
+                entry = self._conversion_events.get_nowait()
+            except Empty:
+                break
+            if entry is None:
+                completed = True
+                break
+            messages.append(entry)
+
+        if messages:
+            self.log_text.config(state="normal")
+            for text, tag in messages:
+                self.log_text.insert(tk.END, text, tag or ())
+            self.log_text.see(tk.END)
+            self.log_text.config(state="disabled")
+
+        if completed:
+            self.reset_ui()
+        else:
+            self._poll_id = self.root.after(25, self._drain_conversion_events)
+
+    def reset_ui(self):
+        self.is_converting = False
+        self.convert_btn.config(state="normal")
+
+    def _close_window(self):
+        self._closed = True
+        for pending in (self._poll_id, self.copy_feedback_after_id):
+            if pending is not None:
+                self.root.after_cancel(pending)
+        self.root.destroy()
+
     def clear_log(self):
         self.log_text.config(state='normal')
         self.log_text.delete('1.0', tk.END)
@@ -132,7 +138,7 @@ class LogMixin:
         try:
             self.root.clipboard_clear()
             self.root.clipboard_append(log_content)
-            self.root.update()
+            self.root.update_idletasks()
             self._show_copy_feedback()
         except tk.TclError as e:
             messagebox.showerror("Copy log", f"Failed to copy log to clipboard.\n{e}")
@@ -155,28 +161,24 @@ class LogMixin:
         Context manager to set up logging and stdout/stderr redirection
         for a single conversion run.
         """
-        log_handler = TkLogHandler(self.log_text, self.root, is_success=is_success_cb)
-        log_handler.setFormatter(logging.Formatter('%(message)s'))
+        events = self._conversion_events
+        log_handler = TkLogHandler(events, is_success_cb)
+        log_handler.setFormatter(logging.Formatter("%(message)s"))
         log_handler.setLevel(logging.INFO)
 
         old_level = target_logger.level
         target_logger.setLevel(logging.INFO)
         target_logger.addHandler(log_handler)
-
-        old_stdout = sys.stdout
-        old_stderr = sys.stderr
-
-        stdout_redirector = RedirectText(self.log_text, self.root)
-        stderr_redirector = RedirectText(self.log_text, self.root, tag='error')
-        sys.stdout = stdout_redirector
-        sys.stderr = stderr_redirector
+        old_stdout, old_stderr = sys.stdout, sys.stderr
+        sys.stdout = RedirectText(events)
+        sys.stderr = RedirectText(events, tag="error")
 
         try:
             yield
-        except Exception as e:
-            target_logger.exception(f"Critical Error: {e}")
+        except Exception as exc:
+            target_logger.exception("Critical conversion error. %s", exc)
         finally:
-            sys.stdout = old_stdout
-            sys.stderr = old_stderr
+            sys.stdout, sys.stderr = old_stdout, old_stderr
             target_logger.removeHandler(log_handler)
             target_logger.setLevel(old_level)
+            events.put(None)

@@ -365,15 +365,17 @@ def test_gui_batch_keeps_each_providers_key(tmp_path):
     gui.tts_rate_limit_var.get.return_value = 0
     gui.conversion_runner.return_value = nullcontext()
     gui.api_keys = {}
+    source_dir = tmp_path / "path [missions]"
+    source_dir.mkdir()
     for provider, voice in [("elevenlabs", "Adam"), ("inworld", sorted(fs_data.ALLOWED_VOICES_INWORLD)[0])]:
         gui.api_keys[provider] = Mock()
         gui.api_keys[provider].get.return_value = f"{provider}-test-key"
-        (tmp_path / f"{provider}.fsif").write_text(
+        (source_dir / f"{provider}.FSIF").write_text(
             _fsif_with_voice_and_audio(voice, f"audio:\n  tts_provider: {provider}"), encoding="utf-8"
         )
     settings = ConverterGUI._build_tts_settings(gui)
     with patch("FSIF_to_FS2_Converter.tts_provider_base.get_provider", return_value=_FakeTTSProvider()) as factory:
-        ConverterGUI.run_conversion_task(gui, str(tmp_path), "folder", None, settings, False)
+        ConverterGUI.run_conversion_task(gui, str(source_dir), "folder", None, settings, False)
     configs = [call.args[0] for call in factory.call_args_list]
     assert {config.provider: config.api_key for config in configs} == {
         "elevenlabs": "elevenlabs-test-key", "inworld": "inworld-test-key",
