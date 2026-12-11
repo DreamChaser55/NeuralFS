@@ -37,9 +37,6 @@ flowchart LR
 8. **Non-player ships and Shivan fighters never have weapon names validated**
    - **Location:** [ship_wing_checks.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validator/ship_wing_checks.py#L186-L226)
    - **Root cause:** Weapon-name validation only runs when `ship.name in player_starting_ship_names` AND `ship.ship_class in WEAPON_COMPATIBILITY`. All hostile/NPC ships and Shivan fighters (7 classes absent from `WEAPON_COMPATIBILITY`) bypass weapon existence and primary-vs-secondary slot checks completely.
-9. **Explicit YAML `null` on optional scalar fields crashes loader/runtime models; `validate_sexp_scalar_styles.py` rejects YAML `null`**
-   - **Location:** [mission_loader.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/mission_loader.py#L26-L46), [data_models.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/data_models.py#L261-L650), [validate_sexp_scalar_styles.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/validate_sexp_scalar_styles.py#L13-L41)
-   - **Root cause:** `*Input` models accept `null` on optional scalars, `_omit_null_collections()` only strips `None` for collections/models, and downstream loader/runtime models crash with `TypeError` (`member_spacing: null`), `'none'` coercion (`object_type: null`), template overwrite (`ship_props.update`), or `ValidationError`. Meanwhile `validate_sexp_scalar_styles.py` rejects `initial_orders: null` because it does not check `value_node.tag == 'tag:yaml.org,2002:str'`, matches user-defined map keys (e.g. `waypoints: { formula: ... }`), and calls `yaml.compose()` with unsafe default `yaml.Loader` instead of `SafeLoader`.
 10. **Waypoint coordinates are never checked for 3D `[x, y, z]` length**
     - **Location:** [data_models.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/data_models.py#L518), [mission_loader.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/mission_loader.py#L741-L760)
     - **Root cause:** 2-element points like `[[0, 0]]` pass loading and crash with unhandled `IndexError` in `spatial.py`, `fs2_writer.py`, or `_resolve_orientation_targets()`; 4-element points silently drop the 4th coordinate.
@@ -117,7 +114,7 @@ flowchart LR
 - **Single-pass parsed SEXP AST cache:** Today, every mission SEXP is parsed **6+ separate times** across `sexp_checks.py`, `spatial.py` (regex), and `advanced_sexp_validator.py`. Parsing once into a shared AST (preserving `is_quoted`) eliminates duplicate parsing, removes regex fragility in `spatial.py`, and lets `Validator` and `Advanced_SEXP_Validator` share one operator DB (`SEXP_DEFINITIONS`) and one player-terminal check.
 - **Unified ship-class metadata table in `common/fs_data.py`:** Replace fragmented hardcoded sets (`NON_COMBAT_SHIP_CLASSES`, `SENTRY_GUN_CLASSES`, `_SMALL_UTILITY_CLASSES`, `_TRANSPORT_CLASSES`, `_CARGO_CONTAINER_CLASSES`, `_get_ship_radius` prefixes) with one table generated directly from `ship_tables.txt` (role, playable flag, bounding box, hardpoints, sbank capacities).
 - **Unify atomic file writing & TTS provider base:** Merge `common/utils.py:atomic_text_output` and `neuralfs_playtest/protocol.py:atomic_write` into one helper (Windows `PermissionError` retry, POSIX `umask`-respecting permissions, `parent.mkdir`), and hoist shared TTS logic (key stripping/lookup, atomic WAV writes, retry/backoff, provider registry) into `BaseTTSProvider`.
-- **Simplify `data_models.py` dual-model drift:** Consolidate `*Input` vs runtime null/alias normalization so YAML `null`, vector length, and bounds invariants live in one place.
+- **Simplify `data_models.py` dual-model drift:** Share alias normalization, vector lengths, and bounds between the input and runtime models.
 
 ### 2. Agentic Workflow & Token Efficiency
 - **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check (a) cross-surface workflow parity between `.agents/skills/neuralfs/references/*.md`, `.roomodes`, and `opencode.json`, (b) all Markdown links & heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and (c) `--validate-only` + `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions/stories.
@@ -140,9 +137,8 @@ flowchart LR
 
 ### Phase 1 — Critical `.fs2` / `.fc2` Output & Converter Correctness
 3. **Schema, Loader & CLI hardening (`data_models.py`, `mission_loader.py`, `fsif_to_fs2.py`, `validate_sexp_scalar_styles.py`, `common/utils.py`):**
-   - Strip explicit `None` on optional defaulted scalars in `_omit_null_collections()` and guard `mission_loader.py` (`member_spacing`, `object_type`, `behavior`, `display_class`, `Alpha 1` `'cargo-known'`, reinforcement names, symmetric subsystem validation).
+   - Preserve the `Alpha 1` default `'cargo-known'` flag and validate reinforcement names and subsystems in `mission_loader.py`.
    - Validate 3D `[x, y, z]` waypoint coordinates, `secondary_ammo_counts` (`0..100` & bank count), `AsteroidField` bounds/speed, `Wing` wave delays/threshold, and reject `bool` in numeric vectors/angles/orientations; fix `populate_by_name` mismatch and `BriefingIcon.map_position: []`.
-   - Fix `validate_sexp_scalar_styles.py` (skip `null` scalars, scope to FSIF SEXP paths, use `yaml.SafeLoader`).
    - Fix `fsif_to_fs2.py`: resolve `op` before validation (validate `-o` filename length and output dir writability before TTS), fix `--tts-mode` vs legacy flag priority, and silence misleading TTS logs under `--validate-only`.
    - Fix `common/utils.py`: `sanitize_path('""')` → `""`, unify `atomic_text_output` / `atomic_write` with Windows retry + POSIX `umask` preservation + `parent.mkdir`, guard `None`/`NaN` in `slugify_filename`/`ensure_wav_extension`/`compute_facing_orientation`.
 

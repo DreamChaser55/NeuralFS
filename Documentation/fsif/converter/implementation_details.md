@@ -31,13 +31,13 @@ Wings waves: supported. Emits `$Waves`, `$Wave Threshold`, and optional `+Wave D
 
 Localization: XSTR wrapping is applied to mission name/description, goals $MessageNew, and messages $MessageNew; other fields are not wrapped.
 
-Mission flags: +Flags is computed from mission_info.flags using the FSO Mission::Mission_Flags order. Flags must be exact canonical tokens (case-sensitive, lowercase) as listed in the FSO Tokens Reference. Unknown flags are ignored with a warning. Examples: red_alert = 65536, scramble = 131072, both → 196608.
+The converter computes `+Flags` from the FSO mission flag order. It matches the tokens in `mission_info.flags` case-insensitively and warns about unknown tokens.
 
 Validation: `player_setup.start_ship` must be a member of a Friendly `Alpha`, `Beta`, or `Gamma` wing — standalone player starts are a hard validation error that aborts conversion. The converter preserves SEXP text verbatim and will print an error for any SEXP validation failures it detects.
 
 Briefing/Debriefing/Command Briefing: these sections are optional. If present, their `stages` key may be omitted, set to `null`, or set to an explicit list; omitted and `null` values both normalize to an empty list. Briefing stage `icons` likewise may be omitted or `null` and normalize to an empty list. The writer still emits the corresponding FS2 sections with zero stages when no stages are present.
 
-Music: when a top-level `audio` mapping is present in FSIF, the converter emits `#Music` with `$Event Music` and `$Briefing Music`. Both values are written verbatim (e.g., `mission_music: "1: Genesis"` -> `$Event Music: 1: Genesis`, `briefing_music: "Brief1"` -> `$Briefing Music: Brief1`). If neither is provided, `#Music` is omitted.
+When either music track is set, the converter emits `#Music` with both `$Event Music` and `$Briefing Music`. An unspecified track uses `None`.
 
 Reinforcements: FSIF uses canonical, entities-level authoring via `entities.reinforcement_wings` and `entities.reinforcement_ships`. The loader validates names, injects the "reinforcement" flag into the referenced wing/ship, and builds `#Reinforcements` entries. Guidance: reinforcement wings should omit `arrival_cue` so they are callable (defaults to `( true )`); standalone reinforcement ships should also omit `arrival_cue` (it defaults to `( true )`). Member ships of a reinforcement wing do not need per-ship reinforcement flags. `mission_flow.reinforcements` is no longer supported.
 

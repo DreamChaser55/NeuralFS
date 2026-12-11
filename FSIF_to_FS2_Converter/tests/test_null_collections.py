@@ -256,6 +256,50 @@ class TestNullMissionFlowCollections(unittest.TestCase):
         self.assertEqual(mission.command_briefing.stages, [])
 
 
+class TestNullOptionalScalars(unittest.TestCase):
+    def test_explicit_nulls_use_runtime_defaults(self):
+        baseline = _fsif(flow_block='  debriefing:\n    stages:\n      - text: "Report"')
+        baseline = baseline.replace("environment:\n", """\
+environment:
+  asteroid_field: {}
+  suns: [{texture: SunVega, angles: [1, 0]}]
+  background_bitmaps: [{texture: neb02, angles: [1, 0, 0]}]
+""")
+        authored = baseline.replace("mission_info:\n", "mission_info:\n  author: null\n  game_type: null\n")
+        authored = authored.replace("asteroid_field: {}", "asteroid_field: {object_type: null, behavior: null}")
+        authored = authored.replace("texture: SunVega", "scale: null, texture: SunVega")
+        authored = authored.replace("texture: neb02", "scale: null, texture: neb02")
+        authored = authored.replace("      count: 1", "      count: 1\n      member_spacing: null\n      initial_orders: null")
+        authored = authored.replace('text: "Report"', 'text: "Report"\n        display_condition: null\n        recommendation: null')
+
+        expected = _write_and_load(baseline)
+        actual = _write_and_load(authored)
+        self.assertEqual(actual.mission_info, expected.mission_info)
+        self.assertEqual(actual.environment, expected.environment)
+        self.assertEqual(actual.wings, expected.wings)
+        self.assertEqual(actual.debriefing, expected.debriefing)
+
+    def test_null_ship_overrides_inherit_template_fields(self):
+        entities = _ALPHA_WING_BLOCK.replace("      weapons:", "      cargo: Supplies\n      weapons:")
+        entities += """\
+
+  ships:
+    - name: Support
+      template: alpha_t
+      class: null
+      team: null
+      cargo: null
+      position: [500, 60, 200]
+"""
+        mission = _write_and_load(_fsif(entities_block=entities))
+        support = next(ship for ship in mission.ships if ship.name == "Support")
+        self.assertEqual((support.ship_class, support.team, support.cargo), ("GTF Ulysses", "Friendly", "Supplies"))
+
+    def test_null_required_formula_still_fails_schema_validation(self):
+        with self.assertRaisesRegex(ValueError, r"mission_flow\.events\.0\.formula"):
+            _write_and_load(_fsif(flow_block="  events: [{name: Check, formula: null}]"))
+
+
 class TestNullCollectionsNegativeCases(unittest.TestCase):
     """Wrong non-null types for collection fields must produce clear errors."""
 

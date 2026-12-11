@@ -6,7 +6,7 @@ import copy
 import logging
 from pathlib import Path
 from datetime import datetime
-from typing import List, Dict, Any, Optional, Tuple, get_args, get_origin
+from typing import List, Dict, Any, Optional, Tuple
 
 from pydantic import BaseModel
 
@@ -19,31 +19,29 @@ from FSIF_to_FS2_Converter.data_models import (
 )
 from FSIF_to_FS2_Converter import briefing_icon_types as brief_types
 from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
+from FSIF_to_FS2_Converter.validate_sexp_scalar_styles import load_yaml_with_styles
 from common.utils import calculate_briefing_camera_height
 
 logger = logging.getLogger(__name__)
 
 
-def _omit_null_collections(raw, parsed):
-    """Keep authored scalar values for runtime checks while normalizing optional collections."""
+def _omit_optional_nulls(raw, parsed):
+    """Keep authored values for runtime checks and let omitted fields use their defaults."""
     if isinstance(parsed, BaseModel):
         result = raw.copy()
         for name in parsed.model_fields_set:
             field = type(parsed).model_fields[name]
             key = field.alias if field.alias in raw else name
             value = raw[key]
-            if value is None and any(
-                get_origin(t) in (dict, list) or (isinstance(t, type) and issubclass(t, BaseModel))
-                for t in get_args(field.annotation)
-            ):
+            if value is None and not field.is_required():
                 del result[key]
             elif isinstance(value, (dict, list)):
-                result[key] = _omit_null_collections(value, getattr(parsed, name))
+                result[key] = _omit_optional_nulls(value, getattr(parsed, name))
         return result
     if isinstance(raw, list):
-        return [_omit_null_collections(value, item) for value, item in zip(raw, parsed)]
+        return [_omit_optional_nulls(value, item) for value, item in zip(raw, parsed)]
     if isinstance(raw, dict):
-        return {key: _omit_null_collections(value, parsed[key]) for key, value in raw.items()}
+        return {key: _omit_optional_nulls(value, parsed[key]) for key, value in raw.items()}
     return raw
 
 
@@ -117,11 +115,9 @@ class MissionLoader:
         )
 
     def _read_yaml(self):
-        with open(self.fsif_path, 'r', encoding='utf-8') as f:
-            raw_yaml = f.read()
-
         try:
-            loaded = yaml.safe_load(raw_yaml)
+            with self.fsif_path.open(encoding="utf-8") as file:
+                loaded, self.root_node = load_yaml_with_styles(file)
         except yaml.YAMLError as e:
             raise ValueError(
                 f"Invalid YAML in FSIF file '{self.fsif_path}': {e}"
@@ -139,17 +135,6 @@ class MissionLoader:
             )
 
         self.data = loaded
-
-        # Compose once from the same in-memory YAML text so downstream
-        # validators can inspect scalar styles without re-opening the file.
-        try:
-            self.root_node = yaml.compose(raw_yaml)
-        except yaml.YAMLError as e:
-            logger.warning(
-                "Could not compose YAML root node for scalar-style validation "
-                "(safe_load succeeded, so the file is valid): %s", e
-            )
-            self.root_node = None
 
     def _validate_version(self):
         """
@@ -189,7 +174,7 @@ class MissionLoader:
         from pydantic import ValidationError
         try:
             document = FSIFDocument.model_validate(self.data)
-            self.data = _omit_null_collections(self.data, document)
+            self.data = _omit_optional_nulls(self.data, document)
         except ValidationError as e:
             raise ValueError(f"FSIF document validation error:\n{e}")
 

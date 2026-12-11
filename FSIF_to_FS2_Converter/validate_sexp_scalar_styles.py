@@ -1,71 +1,67 @@
-import yaml
 from pathlib import Path
 from typing import List, Optional
 
-def _validate_sexp_styles_from_root(root_node: yaml.Node) -> List[str]:
-    """Validate SEXP scalar styles on an already composed YAML root node."""
-    errors: List[str] = []
+import yaml
 
-    if not isinstance(root_node, yaml.MappingNode):
-        return []  # Not a valid FSIF structure if root is not a mapping
 
-    # Helper to traverse and check specific keys
-    def check_node(node: yaml.Node, path: str = ""):
-        if isinstance(node, yaml.MappingNode):
-            for key_node, value_node in node.value:
-                if not isinstance(key_node, yaml.ScalarNode):
-                    continue
+ENTITY_FIELDS = ("arrival_cue", "departure_cue", "initial_orders")
+SEXP_LISTS = {
+    ("entities", "ships"): ENTITY_FIELDS,
+    ("entities", "wings"): ENTITY_FIELDS,
+    ("mission_flow", "events"): ("formula",),
+    ("mission_flow", "goals"): ("formula",),
+    ("mission_flow", "debriefing", "stages"): ("display_condition",),
+}
 
-                key = key_node.value
-                current_path = f"{path}.{key}" if path else key
 
-                # Check for SEXP fields
-                if key in ['arrival_cue', 'departure_cue', 'initial_orders',
-                           'formula', 'display_condition']:
-                    # These fields must be block scalars if they are strings
-                    if isinstance(value_node, yaml.ScalarNode):
-                        # style '|' is block literal
-                        if value_node.style != '|':
-                            line = value_node.start_mark.line + 1
-                            errors.append(
-                                f"SEXP field '{key}' at line {line} must use literal block scalar style ('|'). Flow style ('\"') or folded block style ('>') is not allowed."
-                            )
+def load_yaml_with_styles(stream):
+    """Parse once with SafeLoader and retain scalar styles and source marks."""
+    loader = yaml.SafeLoader(stream)
+    try:
+        root = loader.get_single_node()
+        data = loader.construct_document(root) if root is not None else None
+        return data, root
+    finally:
+        loader.dispose()
 
-                # Recurse into children
-                check_node(value_node, current_path)
 
-        elif isinstance(node, yaml.SequenceNode):
-            for i, item_node in enumerate(node.value):
-                check_node(item_node, f"{path}[{i}]")
+def _mapping_child(node, key):
+    if isinstance(node, yaml.MappingNode):
+        for key_node, value_node in reversed(node.value):
+            if isinstance(key_node, yaml.ScalarNode) and key_node.value == key:
+                return value_node
+    return None
 
-    check_node(root_node)
+
+def _validate_sexp_styles_from_root(root_node: Optional[yaml.Node]) -> List[str]:
+    errors = []
+    for path, fields in SEXP_LISTS.items():
+        items = root_node
+        for key in path:
+            items = _mapping_child(items, key)
+        if not isinstance(items, yaml.SequenceNode):
+            continue
+        for item in items.value:
+            for key in fields:
+                value = _mapping_child(item, key)
+                if (isinstance(value, yaml.ScalarNode) and value.tag == "tag:yaml.org,2002:str"
+                        and value.style != "|"):
+                    line = value.start_mark.line + 1
+                    errors.append(
+                        f"SEXP field '{key}' at line {line} must use literal block scalar style ('|'). "
+                        "Flow style or folded block style ('>') is not allowed."
+                    )
     return errors
 
 
 def validate_sexp_styles(fsif_path: Optional[Path] = None, root_node: Optional[yaml.Node] = None) -> List[str]:
-    """
-    Validate that all SEXP fields in the FSIF file use the block scalar style ('|').
-
-    Args:
-        fsif_path: Path to the FSIF file. Used as a backward-compatible fallback
-                  when root_node is not provided.
-        root_node: Optional pre-composed YAML root node. If provided, style
-                   validation runs on this node without re-opening the file.
-
-    Returns:
-        List of error messages describing any violations found.
-    """
-    if root_node is not None:
-        return _validate_sexp_styles_from_root(root_node)
-
-    if fsif_path is None:
-        return ["Error parsing YAML for style validation: missing fsif_path and root_node"]
-
-    try:
-        with open(fsif_path, 'r', encoding='utf-8') as f:
-            # compose preserves node structure needed for scalar style checks
-            fallback_root_node = yaml.compose(f)
-    except Exception as e:
-        return [f"Error parsing YAML for style validation: {e}"]
-
-    return _validate_sexp_styles_from_root(fallback_root_node)
+    """Check that authored SEXP strings use literal YAML block scalars."""
+    if root_node is None:
+        if fsif_path is None:
+            return ["Error parsing YAML for style validation: missing fsif_path and root_node"]
+        try:
+            with Path(fsif_path).open(encoding="utf-8") as file:
+                _, root_node = load_yaml_with_styles(file)
+        except (OSError, UnicodeError, yaml.YAMLError) as exc:
+            return [f"Error parsing YAML for style validation: {exc}"]
+    return _validate_sexp_styles_from_root(root_node)

@@ -12,6 +12,8 @@
 
 ## FSIF document structure
 
+An optional field set to YAML `null` uses the same default or inherited value as an omitted field. An explicit empty list remains an empty list.
+
 - `fsif_version` (String, required): Must be `"1.0"`.
 - `mission_info` (Mapping, required):
   - `name` (String, required)

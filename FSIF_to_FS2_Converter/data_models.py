@@ -302,14 +302,23 @@ class AsteroidFieldInput(BaseModel):
     target_ships: Optional[List[str]] = None
 
 
+class SunInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    texture: str
+    angles: List[FiniteFloat]
+    scale: Optional[FiniteFloat] = None
+
+
+class BackgroundBitmapInput(SunInput):
+    scale: Optional[Union[FiniteFloat, XYFloat]] = None
+
+
 class EnvironmentInput(BaseModel):
     """Raw FSIF ``environment`` mapping; validated before nebula-flag injection and asteroid-field normalization."""
     model_config = ConfigDict(extra='forbid')
     ambient_light_level: Any = None
-    # Reuse existing Sun/BackgroundBitmap runtime models here because they
-    # already have extra='forbid' and correct field-level validators.
-    suns: Optional[List[Any]] = None
-    background_bitmaps: Optional[List[Any]] = None
+    suns: Optional[List[SunInput]] = None
+    background_bitmaps: Optional[List[BackgroundBitmapInput]] = None
     nebula: Optional[NebulaInput] = None
     asteroid_field: Optional[AsteroidFieldInput] = None
 
