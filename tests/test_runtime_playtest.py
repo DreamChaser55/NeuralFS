@@ -14,11 +14,27 @@ except ModuleNotFoundError:  # Python 3.9 and 3.10
 
 from neuralfs_playtest.__main__ import main
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
-from neuralfs_playtest.runner import briefing_markers, digest
+from neuralfs_playtest.runner import briefing_markers, digest, stage_assets
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
 
 ROOT = Path(__file__).resolve().parents[1]
 MISSION = ROOT / "Vega_Requiem/fsif/Mission_1_1.fsif"
+SHIPS_IN_COMPANY = ROOT / "Ships_in_Company"
+REQUIRES_FSO = pytest.mark.skipif(os.environ.get("NEURALFS_RUN_FSO_TESTS") != "1",
+                                  reason="requires the local FSO installation")
+
+
+def test_stages_fiction_from_the_mission_design_act_folder(tmp_path):
+    source = tmp_path / "campaign" / "fsif" / "opening.fsif"
+    story = source.parents[1] / "Detailed_Mission_Design_Documents" / "Act_1" / "opening_story.txt"
+    story.parent.mkdir(parents=True)
+    story.write_text("Underway.\n", encoding="utf-8")
+    data = tmp_path / "staging" / "data"
+    data.mkdir(parents=True)
+
+    stage_assets(source, data, {"mission_flow": {"fiction_viewer": story.name}})
+
+    assert (data / "fiction" / story.name).read_bytes() == story.read_bytes()
 
 
 def emit(path, row):
@@ -323,7 +339,36 @@ def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monk
     assert source.read_bytes() == original.replace(b"goals: []", b"goals: [Return]")
 
 
-@pytest.mark.skipif(os.environ.get("NEURALFS_RUN_FSO_TESTS") != "1", reason="requires the local FSO installation")
+def assert_native_case(source, case, out, *, campaign=None):
+    args = ["run", str(source), "--case", case, "--output", str(out), "--speed", "2"]
+    if campaign is not None:
+        args.extend(("--campaign", str(campaign)))
+    exit_code = main(args)
+    report = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert exit_code == 0, report.get("reason") or report.get("first_unmet") or report
+    assert report["status"] == "passed"
+    public, _ = records(cache(out) / "cockpit.jsonl")
+    assert public
+    assert all(r["kind"] not in {"event", "message_id", "message_state", "stage"} for r in public)
+
+
+@REQUIRES_FSO
+@pytest.mark.parametrize("mission,case", [
+    (1, "early-jump"), (1, "cover-the-lift"), (2, "early-jump"),
+    (3, "early-jump"), (3, "cover-the-rescue"),
+])
+def test_ships_in_company_cases(tmp_path, mission, case):
+    source = SHIPS_IN_COMPANY / "fsif" / f"sic_1_{mission}.fsif"
+    campaign = SHIPS_IN_COMPANY / "Ships_in_Company.fcif" if mission == 1 else None
+    assert_native_case(source, case, tmp_path / "flight", campaign=campaign)
+
+
+@REQUIRES_FSO
+def test_native_cockpit_controls(tmp_path):
+    assert_native_case(ROOT / "tests/fixtures/native_cockpit.fsif", "controls", tmp_path / "flight")
+
+
+@REQUIRES_FSO
 def test_strange_fires_in_real_game(tmp_path):
     out = tmp_path / "early"
     assert main(["run", str(MISSION), "--case", "early-jump", "--output", str(out)]) == 0
@@ -337,7 +382,7 @@ def test_strange_fires_in_real_game(tmp_path):
     assert all(r["kind"] != "event" for r in public)
 
 
-@pytest.mark.skipif(os.environ.get("NEURALFS_RUN_FSO_TESTS") != "1", reason="requires the local FSO installation")
+@REQUIRES_FSO
 @pytest.mark.parametrize(("jump_time", "available"), [(5, False), (30, True)], ids=["early", "late"])
 def test_conditional_campaign_grant_in_real_game(tmp_path, jump_time, available):
     fixture = ROOT / "campaigns/Demo_campaigns/fsif/demo_m01.fsif"

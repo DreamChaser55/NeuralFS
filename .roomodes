@@ -216,8 +216,7 @@ customModes:
       - Self-critique check: verify pacing variety (no consecutive identical mission profiles), logical unlock cadence, non-redundant Command Briefing / Fiction Viewer placement, and explicit setup-to-payoff links before gating.
 
       Stage 4 - Detailed Mission Design Documents (MDDs) (self-critique + approval gate per document)
-      - Create a new folder inside the new campaign folder: "Detailed Mission Design Documents"
-      - Inside the "Detailed Mission Design Documents", create a folder for each Act ('Act 1', 'Act 2', 'Act 3' etc.)
+      - Save each mission design in `Detailed_Mission_Design_Documents/Act_<n>/` inside the campaign folder (`Act_1`, `Act_2`, and so on).
       - For each mission, deliver a mission design document. Use the template structure below.
       - Each MDD should be in its own, separate '.txt' file, appropriately named and placed in the correct Act folder. A Command Briefing should be placed in the MDD file of the mission that follows it.
       - The fiction viewer story (if it exists) should be saved into a separate '.txt' file next to the MDD file. It should be named according to this schema: 'missionname_story.txt'.

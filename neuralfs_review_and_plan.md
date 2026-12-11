@@ -5,7 +5,7 @@
 NeuralFS is an ambitious and thoughtfully engineered framework combining multi-agent campaign authoring (`.agents/skills/neuralfs/`, Zoo Code `.roomodes`, OpenCode `opencode.json`), concise YAML intermediate formats (**FSIF** / **FCIF**), multi-layer static validation (Pydantic schemas, structural/spatial/balance validators, transpiled FSO SEXP type checker), multi-provider TTS, and a genuine closed-loop **FreeSpace Open (FSO)** runtime playtesting harness (`neuralfs_playtest` + `pilot.lua` + stdio MCP server).
 
 **Baseline health observed during this review:**
-- `python -m pytest` skips native FSO tests without `NEURALFS_RUN_FSO_TESTS=1`. The tests in [test_sounding_line_playtest.py](tests/test_sounding_line_playtest.py) still refer to `The_Sounding_Line/`, which was deleted in commit `abdcf7c`.
+- `python -m pytest` skips native FSO tests without `NEURALFS_RUN_FSO_TESTS=1`.
 - `python -m neuralfs_playtest doctor` reports ready on this machine (`fsport25`, FSO 25.0.0).
 - `Ships_in_Company/` (Act I, 3 missions) validates with **0 errors and 0 warnings**, while `Vega_Requiem/`, `missions/battle_of_endor_style.fsif`, and `missions/Demo_missions/` carry **70+ text-styling warnings** plus several real logic bugs.
 
@@ -116,9 +116,6 @@ flowchart LR
       - Interrupting an `order` with another `order` sends two `SQUADMSG_MENU` toggles on the same frame (collapsing to one close).
       - Capturing `action.handle` for non-target comm orders (`"Cover me"`, `"Depart"`) aborts the order if an unrelated target dies during menu traversal.
       - `verifyOrder()` skips `menu: wings` orders (`breed ~= "Ship"`); positional `"Escort N"` breaks active escorts when an earlier escort ship dies or HUD toggles; `acquireContact`/`selectSubsystem`/`selectBank` lack cycle caps; missing `:isValid()` checks on `hv.Weapon`, `bank.WeaponClass`, and `Loadout_Ships[1]`.
-25. **Broken `The_Sounding_Line` tests and links + end-to-end MDD folder-name drift breaking Fiction Viewer staging**
-    - **Location:** [test_sounding_line_playtest.py](file:///d:/Programming/Github_repos/NeuralFS/tests/test_sounding_line_playtest.py#L12-L38), [README.md](file:///d:/Programming/Github_repos/NeuralFS/README.md#L112), [runtime-playtesting.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/runtime-playtesting.md#L22-L24), [.roomodes](file:///d:/Programming/Github_repos/NeuralFS/.roomodes#L219-L220), [opencode.json](file:///d:/Programming/Github_repos/NeuralFS/opencode.json#L28)
-    - **Root cause:** `The_Sounding_Line/` was deleted in `abdcf7c`, leaving 12 failing FSO tests (hidden by default skip) and broken docs/links while `Ships_in_Company/` is unlisted in `README.md`. Separately, Zoo Code and OpenCode Creative Writing prompts tell agents to create `"Detailed Mission Design Documents/Act 1"` (with spaces), whereas `design.md`, `FSIF/FCIF` prompts, and [runner.py:145](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L145) expect `Detailed_Mission_Design_Documents/Act_1` (underscores), silently breaking Fiction Viewer `*_story.txt` staging during playtests.
 
 ---
 
@@ -150,7 +147,7 @@ flowchart LR
 - **Simplify `data_models.py` dual-model drift:** Consolidate `*Input` vs runtime null/alias normalization so YAML `null`, vector length, and bounds invariants live in one place.
 
 ### 2. Agentic Workflow & Token Efficiency
-- **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check (a) cross-surface workflow parity between `.agents/skills/neuralfs/references/*.md`, `.roomodes`, and `opencode.json`, (b) all Markdown links & heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, (c) `--validate-only` + `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions/stories, and (d) consistent `Detailed_Mission_Design_Documents/Act_<n>` paths.
+- **Stronger CI/automated guardrails:** Expand `tests/test_agent_prompts_sync.py` to check (a) cross-surface workflow parity between `.agents/skills/neuralfs/references/*.md`, `.roomodes`, and `opencode.json`, (b) all Markdown links & heading anchors across `README.md`, `developer_setup.md`, and `Documentation/**/*.md`, and (c) `--validate-only` + `fiction_viewer_validator.py` on `Ships_in_Company/` and demo missions/stories.
 - **Smarter runtime playtest MCP & repair loop:**
   - Add `--root PATH` to `neuralfs-playtest tools` so global MCP configs (Antigravity, Windsurf, Cline) work regardless of editor CWD, and optionally ship `.agents/mcp_config.json`.
   - Add an optional `mission` parameter to `test_repair` (matching `read_source`) so the Runtime Playtesting Agent can repair Mission 2+ of a campaign.
@@ -170,7 +167,6 @@ flowchart LR
 > Several fixes involve deliberate design choices (listed under **Open Decisions** below) where existing behavior or tests encode a previous convention. Confirming those choices upfront avoids unintended breaking changes.
 
 ### Phase 0 — High-Impact Safety, Packaging & Broken-Test Fixes (Fast Wins)
-2. **Fix stale `The_Sounding_Line` references & tests:** Retarget [test_sounding_line_playtest.py](file:///d:/Programming/Github_repos/NeuralFS/tests/test_sounding_line_playtest.py) to `Ships_in_Company/` (fixing `report.get("first_unmet")`) and move `test_native_cockpit_controls` to `tests/test_runtime_playtest.py`; update `README.md:112` and `Documentation/runtime-playtesting.md:22, 24`.
 3. **Fix packaging & IDE test discovery:** Add `__init__.py` to `FCIF_to_FC2_Converter/` and `Fiction_Viewer_Validator/`, add `fcif-convert` and `fiction-validate` to `pyproject.toml`, add `.neuralfs-playtests` to `norecursedirs`, replace `typing_extensions.Annotated` with `typing.Annotated` in `common/validation_utils.py`, and remove the restrictive `pytestArgs` in `.vscode/settings.json`.
 4. **Fix `parse_tables.py` `GTDr Amazon` regex (`(.+?)` → `(.*?)`)** and regenerate `secondary_bank_capacities.md` and `common/fs_data.py`.
 
@@ -220,7 +216,7 @@ flowchart LR
 4. **Fix `pilot.lua`:** Guard non-finite floats & `objectTag` in JSON, throttle `launchFromBriefing()` polling, fix same-frame `SQUADMSG_MENU` double-toggle, capture `action.handle` only for target-dependent comm orders, verify wing orders in `verifyOrder()`, track active escorts by handle rather than shifting `"Escort N"` index, add cycle caps to `acquireContact`/`selectSubsystem`/`selectBank`, and add `:isValid()` guards.
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
-1. **Fix cross-editor prompt drift:** Fix `Detailed_Mission_Design_Documents/Act_<n>` in `.roomodes` & `opencode.json`, fix Single-Mission Agent plan-before-approval contradiction, add `Documentation/runtime-playtesting.md#author-a-scenario` to FSIF/FCIF prompts, sync Runtime Playtesting Agent guidance (fresh-chat guard, `launch_ready`/`stop`, mission-clock warning), fix `intented` typos & leading `/` paths, and align generated-file inspection rule.
+1. **Fix cross-editor prompt drift:** Fix Single-Mission Agent plan-before-approval contradiction, add `Documentation/runtime-playtesting.md#author-a-scenario` to FSIF/FCIF prompts, sync Runtime Playtesting Agent guidance (fresh-chat guard, `launch_ready`/`stop`, mission-clock warning), fix `intented` typos & leading `/` paths, and align generated-file inspection rule.
 2. **Update Documentation & User Manuals:** Sync `implementation_details.md`, `specification.md`, `authoring-guide.md`, `cli.md`, converter/validator READMEs, `playtest-cockpit.md`, `runtime-playtesting.md`, `index.md`, and User Manuals (fixing collaborative editing workflow, FSO Knossos paths, MCP `cwd` + approval timeouts).
 3. **Fix Example Missions & Stories:** Fix logic bugs in `general_demo.fsif`, `nebula_demo.fsif`, and `subspace_demo.fsif`; clean up the 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; optimize `neuralfslogo.png`.
 4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link/anchor verification across docs, cross-surface prompt parity checks, and clean validation assertions on `Ships_in_Company/` and demo missions.
@@ -232,7 +228,7 @@ After each phase:
 1. Run `python -m pytest` (ensuring all existing 846+ tests plus new regression tests pass with 0 failures).
 2. Run `python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter neuralfs_playtest scripts`.
 3. Validate all `.fsif`, `.fcif`, and `*_story.txt` files in `Ships_in_Company/`, `Vega_Requiem/`, `missions/`, and `campaigns/`.
-4. For Phases 1 and 4, run targeted native FSO smoke tests (`$env:NEURALFS_RUN_FSO_TESTS='1'; python -m pytest tests/test_runtime_playtest.py tests/test_sounding_line_playtest.py`) using the locally installed FSO 25.0.0 client.
+4. For Phases 1 and 4, set `NEURALFS_RUN_FSO_TESTS=1` and run `python -m pytest tests/test_runtime_playtest.py` using the locally installed FSO 25.0.0 client.
 
 ---
 

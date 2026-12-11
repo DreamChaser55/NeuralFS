@@ -249,6 +249,13 @@ class AgentPromptSyncTests(unittest.TestCase):
         self.assertEqual(set(self.roomodes_by_slug), EXPECTED_AGENTS)
         self.assertEqual(set(self.opencode_by_slug), EXPECTED_AGENTS)
 
+    def test_creative_agent_uses_the_canonical_mission_design_path(self):
+        slug = "freespace-creative-writing-agent"
+        design = AGENT_SKILL_PATH.parent / "references" / "design.md"
+        for prompt in (design.read_text(encoding="utf-8"), self.roomodes_by_slug[slug],
+                       self.opencode_by_slug[slug]):
+            self.assertIn("Detailed_Mission_Design_Documents/Act_<n>/", prompt)
+
     def test_self_criticism_guide_exists_and_indexed(self):
         guide_path = REPO_ROOT / GUIDE_REL_PATH
         self.assertTrue(guide_path.is_file(), f"Missing {guide_path}")

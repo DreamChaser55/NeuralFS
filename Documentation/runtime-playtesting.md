@@ -19,9 +19,9 @@ The writer prepares the scenario from the approved design and hands off the miss
 Give a fresh pilot chat the FCIF path and ask it to fly through the ending. The pilot calls `start_campaign` with that path. The campaign runner uses the authored FCIF and FSIF files and checks each native debrief, next briefing and final ending. At every briefing, wait for `launch_ready` and use the `briefing_id` as the observation for a `launch` objective.
 
 ```sh
-neuralfs-playtest playthrough The_Sounding_Line/The_Sounding_Line.fcif
+neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif
 neuralfs-playtest tools --run .neuralfs-playtests/RUN
-neuralfs-playtest playthrough The_Sounding_Line/The_Sounding_Line.fcif --resume-run .neuralfs-playtests/RUN
+neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --resume-run .neuralfs-playtests/RUN
 ```
 
 In the editor, call `attach_run` with the run directory name to reconnect to a running game. Use the last observation cursor with `read_observation` to catch up on radio and receipts. Reconnect uses the live process. Resume copies the isolated pilot from the most recent verified checkpoint into a new run directory and validates the source and converted mission revisions. The report lists each attempt, successful primary debrief, actual handoff and any checkpoint used.
