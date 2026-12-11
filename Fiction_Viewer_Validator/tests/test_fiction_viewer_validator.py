@@ -211,13 +211,7 @@ class TestSpanTagCheck(unittest.TestCase):
         )
 
     def test_same_tag_repeated_open_triggers_warning(self):
-        """
-        Bug-fix regression: $y{ text $y{ more $} — two opens, one close.
-        The old O(N²) look-ahead silently passed this because it encountered
-        the second $y{ (same tag), skipped it, found $} and declared the
-        first span 'closed'. The stack correctly warns about the first $y{
-        being unclosed before the second $y{ opens.
-        """
+        """Two opens of the same color still need two closes."""
         with tempfile.TemporaryDirectory() as tmpdir:
             p = Path(tmpdir) / "story.txt"
             p.write_bytes(b"$y{ word1 $y{ word2 $}")
@@ -232,11 +226,7 @@ class TestSpanTagCheck(unittest.TestCase):
             f"Expected an 'unclosed' warning for duplicate span open; got: {v.warnings}",
         )
 
-    def test_span_interrupted_by_different_tag_triggers_warning(self):
-        """
-        $y{ text $f{ more $} — $y{ is never closed before $f{ opens.
-        Expected: one warning about $y{ being unclosed before $f{.
-        """
+    def test_nested_span_leaves_outer_open_until_its_own_close(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             p = Path(tmpdir) / "story.txt"
             p.write_bytes(b"$y{ text $f{ more $}")
@@ -246,10 +236,8 @@ class TestSpanTagCheck(unittest.TestCase):
 
         self.assertTrue(result)
         self.assertEqual(v.errors, [])
-        self.assertTrue(
-            any("unclosed" in w.lower() for w in v.warnings),
-            f"Expected an 'unclosed' warning for span interrupted by different tag; got: {v.warnings}",
-        )
+        warning, = v.warnings
+        self.assertIn("'$y{' is unclosed", warning)
 
     def test_sequential_spans_no_warning(self):
         """
@@ -306,24 +294,17 @@ class TestSpanTagCheck(unittest.TestCase):
             f"Expected no warnings when only placeholders appear inside a span; got: {v.warnings}",
         )
 
-    def test_single_word_color_inside_open_span_triggers_warning(self):
-        """
-        $y{ text $R word — a single-word color tag interrupts the open $y{ span.
-        Expected: a warning that $y{ is unclosed before $R.
-        """
+    def test_balanced_nested_span_allows_word_tags_and_color_breaks(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             p = Path(tmpdir) / "story.txt"
-            p.write_bytes(b"$y{ intro $R warning text")
+            p.write_bytes(b"$y{ Intro $f{ Alpha and $R Beta $| before launch $} today$}.")
             v = FictionViewerValidator(p)
             with contextlib.redirect_stdout(io.StringIO()):
                 result = v.validate()
 
         self.assertTrue(result)
         self.assertEqual(v.errors, [])
-        self.assertTrue(
-            any("unclosed" in w.lower() for w in v.warnings),
-            f"Expected an 'unclosed' warning for single-word color inside span; got: {v.warnings}",
-        )
+        self.assertEqual(v.warnings, [])
 
 
 class TestErrorHandling(unittest.TestCase):

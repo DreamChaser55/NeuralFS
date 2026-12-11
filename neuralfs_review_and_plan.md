@@ -30,9 +30,7 @@ flowchart LR
 
 ### 1. Critical & High-Severity Bugs
 
-#### B. Spatial, Schema & Validator Bugs
 
-#### C. Advanced SEXP Validator & Transpiler Bugs
 
 #### D. TTS & GUI Bugs
 17. **Inworld TTS double-wraps WAV header on `LINEAR16`**
@@ -72,7 +70,7 @@ flowchart LR
 | **TTS Robustness** | [tts_google.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/tts_google.py#L130-L152), [tts_elevenlabs.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/tts_elevenlabs.py#L132-L158), [tts_inworld.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/tts_inworld.py#L111-L147), [voice_manager.py](file:///d:/Programming/Github_repos/NeuralFS/FSIF_to_FS2_Converter/voice_manager.py#L26-L81) | Non-atomic WAV writes poison future `keep`/`unique` runs on interruption; Google omits empty-PCM check, ignores `config.model_id`, and has no retry/timeout; CLI/env API keys unstripped; `BaseTTSProvider` checks emptiness before stripping tags; `VoiceManager` misses Windows reserved device names (`aux.wav`, `con.wav`, `com1.wav`) and `.WAV` on Linux; `fsif_converter_gui.py` uses `glob.glob()` (breaks on `[`/`]` in directory paths). |
 | **Playtest Runner / Tools** | [runner.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L76-L101), [L258-L262](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L258-L262), [L348-L382](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/runner.py#L348-L382), [tools.py](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L83-L103), [L239-L242](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L239-L242), [L287-L305](file:///d:/Programming/Github_repos/NeuralFS/neuralfs_playtest/tools.py#L287-L305) | FSO/Knossos discovery hardcoded to Windows + `FSO-25.0.0` + `FASTDBG.exe`; `safeStages` regex breaks on `(` inside strings and `READ_ONLY` omits common read-only SEXPs; `supervise()` misses exit-time `fs2_open.log` fatals; `test_repair` can only edit Mission 1 of a campaign and mismatches `--campaign-variant` SHA; `evidence()` omits `radio`/`objective` kinds; `read_observation` has a `result.json` race; `CampaignProgress.succeeded()` cannot advance FCIF campaigns that intentionally use `failure_goal` or `success_event` without all primary goals complete. |
 | **Common & Packaging** | [fetch_inworld_voices.py](file:///d:/Programming/Github_repos/NeuralFS/common/parsers_and_generators/fetch_inworld_voices.py#L11-L58), [generate_fs_data.py](file:///d:/Programming/Github_repos/NeuralFS/common/parsers_and_generators/generate_fs_data.py#L404) | `fetch_inworld_voices.py` has no HTTP timeout and crashes on `null` JSON fields; `generate_fs_data.py:fmt_set()` breaks if an element contains `]`. |
-| **Docs, Prompts & Demos** | [text_styling_guide.txt](file:///d:/Programming/Github_repos/NeuralFS/Documentation/FSO%20and%20fs2%20format/text_styling_guide.txt#L41), [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151), [Vega_Requiem](file:///d:/Programming/Github_repos/NeuralFS/Vega_Requiem/) | Contradiction between `text_styling_guide.txt:41` (nested spans) and `common/text_styling_utils.py` (flat spans only); stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; Zoo Code/OpenCode Single-Mission prompts instruct saving plan files *before* user approval and omit `runtime-playtesting.md` links for `.playtest.yaml`; typo `intented` in 6 prompt locations; `neuralfslogo.png` is 12.5 MB tracked in git. |
+| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [general_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/general_demo.fsif#L401-L420), [nebula_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/nebula_demo.fsif#L50-L136), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151), [Vega_Requiem](file:///d:/Programming/Github_repos/NeuralFS/Vega_Requiem/) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `general_demo.fsif` fires reinforcement messages before `GTC Somerset` arrives; `nebula_demo.fsif` makes Nav Buoy `Hostile` so Alpha destroys it and lacks AWOL debrief; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; 70+ padded `$}` punctuation warnings across `Vega_Requiem/`, `battle_of_endor_style.fsif`, and `general_demo_story.txt`; Zoo Code/OpenCode Single-Mission prompts instruct saving plan files *before* user approval and omit `runtime-playtesting.md` links for `.playtest.yaml`; typo `intented` in 6 prompt locations; `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
 
@@ -98,12 +96,6 @@ flowchart LR
 
 ## Part 3 — Phased Implementation Plan
 
-> [!IMPORTANT]
-> Several fixes involve deliberate design choices (listed under **Open Decisions** below) where existing behavior or tests encode a previous convention. Confirming those choices upfront avoids unintended breaking changes.
-
-### Phase 2 — Validators, Advanced SEXP Validator, FCIF & Fiction Viewer
-4. **Fix `Fiction_Viewer_Validator`:**
-   - Resolve the `text_styling_guide.txt` vs `common/text_styling_utils.py` nested-span & `$quote` mismatch (per Decision #1 below).
 
 ### Phase 3 — TTS Pipeline & Tkinter GUIs
 1. **Fix Inworld TTS WAV double-wrapping** (`"audioEncoding": "PCM"` or RIFF detection/stripping) and implement shared atomic WAV writing + stripped API key resolution + retry/backoff + Google `model_id`/empty-PCM checks in `BaseTTSProvider` and all 3 providers.
@@ -133,9 +125,6 @@ After each phase:
 
 ---
 
-### Open Decisions for Your Input
+### Campaign advancement decision
 
-1. **Nested FSO color spans (`$y{ ... $g{ ... $} ... $}`):** Should we **A)** update `common/text_styling_utils.py` to support balanced nested color spans (matching FSO's engine and `text_styling_guide.txt:41`) while still flagging unclosed/unbalanced spans, or **B)** keep the flat-span-only rule (simpler/safer for LLMs) and update `text_styling_guide.txt:41` to remove the nested example?
-Answer: A) Update `common/text_styling_utils.py` to support balanced nested color spans.
-2. **Campaign playthrough advancement (`campaign.py`):** Should `CampaignProgress` remain strict about requiring all primary goals complete (current behavior), or read the FCIF's per-mission `success_goal`/`failure_goal`/`success_event`/`failure_event` so intentional-retreat / `failure_goal` campaigns can also complete `playthrough`?
-Answer: `CampaignProgress` should read the FCIF's per-mission advance conditions.
+`CampaignProgress` should read each FCIF mission’s `success_goal`, `failure_goal`, `success_event`, or `failure_event` when deciding whether to advance a playthrough.

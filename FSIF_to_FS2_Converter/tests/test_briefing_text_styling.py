@@ -27,6 +27,7 @@ Covers:
 
 import unittest
 
+from common.text_styling_utils import extract_briefing_style_tags, strip_text_styling_tags, validate_span_style_tags
 from FSIF_to_FS2_Converter.data_models import (
     Briefing,
     BriefingStage,
@@ -46,6 +47,19 @@ from _fsif_test_helpers import SilencedTestCase, REPO_ROOT
 
 
 _WARNING_FRAGMENT = "No text styling color tags were found"
+
+
+def test_adjacent_quote_placeholders_use_fso_replacement_rules():
+    text = "$y{ Goober is $quotesilly$quote$}. $backslashLeft$slashRight"
+    assert strip_text_styling_tags(text) == 'Goober is "silly". \\Left/Right'
+    assert extract_briefing_style_tags(text) == ["$backslash", "$quote", "$slash", "$y{", "$}"]
+    assert validate_span_style_tags(text) == []
+
+
+def test_color_span_nesting_matches_engine_depth():
+    assert validate_span_style_tags("$y{" * 9 + "Words" + "$}" * 9) == []
+    warning, = validate_span_style_tags("$y{" * 10 + "Words" + "$}" * 10)
+    assert "9 nested color spans" in warning
 
 
 def _make_base_mission() -> Mission:

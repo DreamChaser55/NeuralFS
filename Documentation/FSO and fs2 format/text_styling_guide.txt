@@ -1,7 +1,7 @@
 # Text Styling Guide
 
-Special tags can be used to manipulate text strings in command and mission briefings, debriefings and in the fiction viewer.
-**Important**: these tags only work in the contexts mentioned above. Do not use them in other places (such as in in-mission messages)!
+Use color tags in command briefings, mission briefings, debriefings, and fiction viewer stories.
+Mission dialogue supports localization placeholders such as $quote.
 
 ## Colors
 
@@ -31,13 +31,16 @@ Orange: $o
 
 ## Notes and examples
 
-$quote will create double quotes.
+In mission text, $quote creates a double quote even when it touches a word.
     Goober is $quotesilly$quote = Goober is "silly".
-$semicolon will create a semicolon.
-$callsign places the pilot name in its place.
-$rank places the player's rank in its place.
+Use literal quotation marks in standalone fiction .txt files.
+$semicolon creates a semicolon in mission text.
+$callsign inserts the pilot name.
+$rank inserts the player's rank.
 $f and $h will color the text with the default colors for Friendly (green) and Hostile (red).
-To color spans of text use $c{ and $}.
+Open a span with a color and a brace, such as $y{. Close each span with $}.
+Spans may nest up to nine levels. A close returns to the surrounding color.
+A single-word color or $| leaves the surrounding span open.
     The $y{ quick $g{ brown fox $r jumps over $} the lazy $} dog. = The (default color) quick (yellow) brown fox (green) jumps (red) over (green) the lazy (yellow) dog. (default color)
     Punctuation inside the span shares its color.
     Color spans work across linebreaks as well (either manually-added, or automatic from wordwrapping).
