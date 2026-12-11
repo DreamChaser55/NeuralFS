@@ -4,11 +4,11 @@
   <img src="neuralfslogo.png" alt="NeuralFS Logo" />
 </p>
 
-NeuralFS is an agentic AI framework that can create fully playable original campaigns for the FreeSpace Open (FSO) engine from text descriptions. It consists of four AI agents (LLMs with tool calling and custom system prompts) and specialized Python conversion and validation scripts. NeuralFS supports three agentic AI engines.
+NeuralFS is an agentic AI framework that can create fully playable original campaigns for the FreeSpace Open (FSO) engine from text descriptions. It consists of four AI agents (LLMs with tool calling and custom system prompts) and specialized Python conversion and validation scripts. NeuralFS can be used with:
 
-- Visual Studio Code (using the Zoo Code extension)
-- OpenCode
-- Codex with the [repository skill `$neuralfs`](.agents/skills/neuralfs/SKILL.md)
+- Any AI editor or CLI supporting the [Agent Skills](https://agentskills.io) standard via the [repository skill `neuralfs`](.agents/skills/neuralfs/SKILL.md) (for example: Codex, Cursor, VS Code with GitHub Copilot, Antigravity, Gemini CLI, Claude Code, Windsurf, and others)
+- Visual Studio Code (using the Zoo Code extension with `.roomodes`)
+- OpenCode (using `opencode.json` custom agents or the repository skill)
 
 ## Main Components
 
@@ -61,10 +61,10 @@ For details, see `FCIF_to_FC2_Converter/README.md`.
 
 ## Requirements
 - Python 3.9+
-- One of these agentic AI engines:
-  - Visual Studio Code with Zoo Code extension
+- A supported agentic AI editor or CLI with the NeuralFS checkout open:
+  - Any editor/CLI supporting Agent Skills (e.g., Codex, Cursor, VS Code Copilot, Antigravity, Gemini CLI, Claude Code, Windsurf)
+  - Visual Studio Code with the Zoo Code extension
   - OpenCode
-  - Codex with the NeuralFS checkout open
 - PyYAML
 - pydantic>=2.0
 
@@ -89,9 +89,9 @@ See `developer_setup.md` for virtual environment setup, dependency installation,
 
 Read the manual for your chosen agentic AI engine.
 
-- [Using NeuralFS with VS Code](<Documentation/User manuals/Using NeuralFS with VS Code.md>)
-- [Using NeuralFS with OpenCode](<Documentation/User manuals/Using NeuralFS with OpenCode.md>)
-- [Using NeuralFS with Codex](<Documentation/User manuals/Using NeuralFS with Codex.md>)
+- [Using NeuralFS with Agent Skills](<Documentation/User manuals/Using NeuralFS with Agent Skills.md>) — universal guide for Codex, Cursor, VS Code Copilot, Antigravity, Gemini CLI, Claude Code, Windsurf, and other skills-capable editors
+- [Using NeuralFS with VS Code](<Documentation/User manuals/Using NeuralFS with VS Code.md>) — Zoo Code extension (`.roomodes`)
+- [Using NeuralFS with OpenCode](<Documentation/User manuals/Using NeuralFS with OpenCode.md>) — OpenCode (`opencode.json`)
 
 ## Limitations
 - Currently, only FreeSpace Port (FS1 mod for FSO) is supported.

@@ -1,7 +1,9 @@
-"""Integrity tests for the Codex skill and parity tests for Zoo Code and OpenCode.
+"""Integrity tests for the universal Agent Skill and parity tests for Zoo Code and OpenCode.
 
 Ensures that:
-- Codex routes target their workflows and reference links resolve within the checkout.
+- The repository Agent Skill conforms to the open Agent Skills standard, stays editor-agnostic,
+  routes to each workflow, and resolves all reference links within the checkout.
+- The cross-editor skill bridge helper and CLAUDE.md fallback behave safely.
 - Zoo Code and OpenCode expose the expected four roles.
 - Every ``{file:./...}`` reference in ``opencode.json`` and every ``@/...`` file
   mention in ``VS Code prompts/*.txt`` resolves to an existing file on disk.
@@ -10,8 +12,10 @@ Ensures that:
   ``.roomodes`` and ``opencode.json``.
 """
 
+import importlib.util
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -20,18 +24,28 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ROOMODES_PATH = REPO_ROOT / ".roomodes"
 OPENCODE_PATH = REPO_ROOT / "opencode.json"
-CODEX_SKILL_PATH = REPO_ROOT / ".agents" / "skills" / "neuralfs" / "SKILL.md"
+AGENT_SKILL_PATH = REPO_ROOT / ".agents" / "skills" / "neuralfs" / "SKILL.md"
+CLAUDE_MD_PATH = REPO_ROOT / "CLAUDE.md"
+LINK_SKILL_SCRIPT = REPO_ROOT / "scripts" / "link_skill.py"
 GUIDE_REL_PATH = "Documentation/agent-self-criticism-guide.md"
 COCKPIT_REL_PATH = "Documentation/playtest-cockpit.md"
 OPENCODE_INCLUDE = re.compile(r"\{file:\./([^}\n]+)\}")
 MARKDOWN_LINK = re.compile(r"\[([^\]\n]+)\]\((?:<([^>\n]+)>|([^)\s]+))\)")
+ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata"}
+SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+EDITOR_SPECIFIC_RE = re.compile(
+    r"\b(?:codex|claude code|antigravity|opencode|zoo code|roo code|windsurf|copilot|gemini cli)\b"
+    r"|\$neuralfs",
+    re.IGNORECASE,
+)
+CASE_SENSITIVE_EDITOR_RE = re.compile(r"\bCursor\b")
 EXPECTED_AGENTS = {
     "freespace-creative-writing-agent",
     "fsif-fcif-writing-agent",
     "single-fsif-mission-editing-agent",
     "runtime-playtesting-agent",
 }
-EXPECTED_CODEX_ROUTES = {
+EXPECTED_SKILL_ROUTES = {
     "FreeSpace Creative Writing Agent": "references/design.md",
     "FSIF/FCIF Writing Agent": "references/campaign-writing.md",
     "Single FSIF Mission Editing Agent": "references/standalone-editing.md",
@@ -43,21 +57,64 @@ def markdown_links(markdown):
     return [(label, delimited or bare) for label, delimited, bare in MARKDOWN_LINK.findall(markdown)]
 
 
-class CodexSkillTests(unittest.TestCase):
+def parse_frontmatter(markdown):
+    match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", markdown, flags=re.DOTALL)
+    if not match:
+        raise AssertionError("SKILL.md must begin with YAML frontmatter delimited by ---")
+    return yaml.safe_load(match.group(1))
+
+
+def load_link_skill_module():
+    spec = importlib.util.spec_from_file_location("neuralfs_link_skill", LINK_SKILL_SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class AgentSkillTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.skill = CODEX_SKILL_PATH.read_text(encoding="utf-8")
+        cls.skill = AGENT_SKILL_PATH.read_text(encoding="utf-8")
 
-    def test_codex_routes_link_to_each_workflow_once(self):
+    def test_skill_frontmatter_conforms_to_agent_skills_standard(self):
+        fm = parse_frontmatter(self.skill)
+        self.assertIsInstance(fm, dict)
+        self.assertLessEqual(set(fm), ALLOWED_FRONTMATTER_KEYS)
+        self.assertEqual(fm.get("name"), AGENT_SKILL_PATH.parent.name)
+        self.assertRegex(fm["name"], SKILL_NAME_RE)
+        self.assertLessEqual(len(fm["name"]), 64)
+        self.assertIsInstance(fm.get("description"), str)
+        self.assertTrue(fm["description"].strip())
+        self.assertLessEqual(len(fm["description"]), 1024)
+        if "compatibility" in fm:
+            self.assertIsInstance(fm["compatibility"], str)
+            self.assertTrue(fm["compatibility"].strip())
+            self.assertLessEqual(len(fm["compatibility"]), 500)
+
+    def test_skill_files_are_editor_agnostic(self):
+        references = AGENT_SKILL_PATH.parent / "references"
+        for source in [AGENT_SKILL_PATH, *sorted(references.glob("*.md"))]:
+            content = source.read_text(encoding="utf-8")
+            with self.subTest(source=source.name):
+                self.assertIsNone(
+                    EDITOR_SPECIFIC_RE.search(content),
+                    f"Editor-specific wording found in {source.name}",
+                )
+                self.assertIsNone(
+                    CASE_SENSITIVE_EDITOR_RE.search(content),
+                    f"Editor-specific wording ('Cursor') found in {source.name}",
+                )
+
+    def test_skill_routes_link_to_each_workflow_once(self):
         introduction = self.skill.split("\n## ", maxsplit=1)[0]
         table_rows = [line for line in introduction.splitlines() if line.startswith("|")][2:]
         role_cells = [row.split("|")[-2] for row in table_rows]
-        self.assertEqual(len(role_cells), len(EXPECTED_CODEX_ROUTES))
-        self.assertCountEqual(markdown_links("\n".join(role_cells)), EXPECTED_CODEX_ROUTES.items())
+        self.assertEqual(len(role_cells), len(EXPECTED_SKILL_ROUTES))
+        self.assertCountEqual(markdown_links("\n".join(role_cells)), EXPECTED_SKILL_ROUTES.items())
 
-    def test_codex_skill_links_resolve(self):
-        references = CODEX_SKILL_PATH.parent / "references"
-        for source in [CODEX_SKILL_PATH, *sorted(references.glob("*.md"))]:
+    def test_skill_links_resolve(self):
+        references = AGENT_SKILL_PATH.parent / "references"
+        for source in [AGENT_SKILL_PATH, *sorted(references.glob("*.md"))]:
             content = source.read_text(encoding="utf-8")
             for _, link in markdown_links(content):
                 with self.subTest(source=source.name, link=link):
@@ -76,12 +133,61 @@ class CodexSkillTests(unittest.TestCase):
                         self.assertIn(fragment, anchors)
 
     def test_cockpit_guide_is_the_only_reading_before_flight_review(self):
-        pilot_path = CODEX_SKILL_PATH.parent / EXPECTED_CODEX_ROUTES["Runtime Playtesting Agent"]
+        pilot_path = AGENT_SKILL_PATH.parent / EXPECTED_SKILL_ROUTES["Runtime Playtesting Agent"]
         pilot = pilot_path.read_text(encoding="utf-8")
         before_review, heading, _ = pilot.partition("\n## After flight\n")
         self.assertTrue(heading, "Pilot instructions must distinguish flight from post-flight review")
         targets = [(pilot_path.parent / link).resolve() for _, link in markdown_links(before_review)]
         self.assertEqual(targets, [REPO_ROOT / COCKPIT_REL_PATH])
+
+    def test_claude_md_fallback_points_to_skill_without_spoilers(self):
+        text = CLAUDE_MD_PATH.read_text(encoding="utf-8")
+        self.assertIn(".agents/skills/neuralfs/SKILL.md", text)
+        self.assertIn(COCKPIT_REL_PATH, text)
+        self.assertNotIn(GUIDE_REL_PATH, text)
+
+    def test_link_skill_helper_bridges_and_cleans_up(self):
+        link_skill = load_link_skill_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            canonical = root / ".agents" / "skills" / "neuralfs"
+            (canonical / "references").mkdir(parents=True)
+            (canonical / "SKILL.md").write_text("---\nname: neuralfs\ndescription: test\n---\n", encoding="utf-8")
+            (canonical / "references" / "design.md").write_text("# Design\n", encoding="utf-8")
+            doc = root / "Documentation" / "agent-self-criticism-guide.md"
+            doc.parent.mkdir(parents=True)
+            doc.write_text("# Guide\n", encoding="utf-8")
+
+            # Link (Windows junction / POSIX symlink), verify relative doc resolution and idempotency.
+            self.assertEqual(link_skill.main(["claude", "--root", str(root)]), 0)
+            claude_dest = root / ".claude" / "skills" / "neuralfs"
+            self.assertTrue((claude_dest / "SKILL.md").is_file())
+            self.assertTrue(link_skill.is_link_or_junction(claude_dest))
+            self.assertEqual((claude_dest / "../../../Documentation/agent-self-criticism-guide.md").resolve(), doc.resolve())
+            self.assertEqual(link_skill.main(["claude", "--root", str(root)]), 0)
+
+            # Removing bridge leaves canonical skill intact.
+            self.assertEqual(link_skill.main(["claude", "--remove", "--root", str(root)]), 0)
+            self.assertFalse(link_skill.path_exists_or_link(claude_dest))
+            self.assertTrue((canonical / "SKILL.md").is_file())
+
+            # Copy mode and cleanup.
+            self.assertEqual(link_skill.main(["windsurf", "--copy", "--root", str(root)]), 0)
+            windsurf_dest = root / ".windsurf" / "skills" / "neuralfs"
+            self.assertTrue((windsurf_dest / "SKILL.md").is_file())
+            self.assertFalse(link_skill.is_link_or_junction(windsurf_dest))
+            self.assertEqual(link_skill.main(["windsurf", "--remove", "--root", str(root)]), 0)
+            self.assertFalse(windsurf_dest.exists())
+
+            # Safety: refuse to overwrite or remove unrelated directory without --force.
+            unrelated = root / ".claude" / "skills" / "neuralfs"
+            unrelated.mkdir(parents=True)
+            (unrelated / "notes.txt").write_text("keep", encoding="utf-8")
+            self.assertEqual(link_skill.main(["claude", "--root", str(root)]), 1)
+            self.assertEqual(link_skill.main(["claude", "--remove", "--root", str(root)]), 1)
+            self.assertTrue((unrelated / "notes.txt").is_file())
+            self.assertEqual(link_skill.main(["claude", "--remove", "--force", "--root", str(root)]), 0)
+            self.assertFalse(unrelated.exists())
 
 
 class AgentPromptSyncTests(unittest.TestCase):
@@ -200,7 +306,7 @@ class AgentPromptSyncTests(unittest.TestCase):
                     self.assertIn(marker, self.opencode_by_slug[slug])
 
     def test_campaign_writing_style_in_sync_across_engines_and_guide(self):
-        design_text = (CODEX_SKILL_PATH.parent / "references" / "design.md").read_text(encoding="utf-8")
+        design_text = (AGENT_SKILL_PATH.parent / "references" / "design.md").read_text(encoding="utf-8")
         style_markers = [
             "Campaign writing style",
             "Paving the Way",

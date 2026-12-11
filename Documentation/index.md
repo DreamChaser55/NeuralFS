@@ -80,7 +80,7 @@ See `../developer_setup.md` for virtual environment setup, dependency installati
 
 - ./User manuals/Using NeuralFS with VS Code.md
 - ./User manuals/Using NeuralFS with OpenCode.md
-- [Using NeuralFS with Codex](<User manuals/Using NeuralFS with Codex.md>)
+- [Using NeuralFS with Agent Skills](<User manuals/Using NeuralFS with Agent Skills.md>)
 
 ## Voice Names
 - Google voices:

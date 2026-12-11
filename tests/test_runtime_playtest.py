@@ -170,6 +170,25 @@ def test_codex_playtest_server_configuration():
     assert server["tools"]["apply_verified_repair"]["approval_mode"] == "prompt"
 
 
+@pytest.mark.parametrize(
+    ("rel_path", "root_key", "expected_type"),
+    [
+        (".mcp.json", "mcpServers", "stdio"),
+        (".vscode/mcp.json", "servers", "stdio"),
+        (".cursor/mcp.json", "mcpServers", None),
+        (".gemini/settings.json", "mcpServers", None),
+        (".roo/mcp.json", "mcpServers", None),
+    ],
+)
+def test_cross_editor_playtest_mcp_configurations(rel_path, root_key, expected_type):
+    data = json.loads((ROOT / rel_path).read_text(encoding="utf-8"))
+    server = data[root_key]["neuralfs"]
+    assert server["command"] == "python"
+    assert server["args"] == ["-m", "neuralfs_playtest", "tools", "--static-catalog"]
+    if expected_type is not None:
+        assert server["type"] == expected_type
+
+
 def test_missing_installation_reports_runner_error(tmp_path):
     out = tmp_path / "run"
     code = main(["run", str(MISSION), "--case", "early-jump", "--binary", str(tmp_path / "missing"),

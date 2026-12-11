@@ -46,5 +46,5 @@ python -m pytest tests/test_runtime_playtest.py::test_strange_fires_in_real_game
 ## 4. Run a Python syntax check
 
 ```bash
-python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter neuralfs_playtest
+python -m compileall -q common FCIF_to_FC2_Converter Fiction_Viewer_Validator FSIF_to_FS2_Converter neuralfs_playtest scripts
 ```

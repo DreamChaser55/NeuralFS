@@ -1,6 +1,7 @@
 ---
 name: neuralfs
 description: Design FreeSpace Port campaigns, turn mission designs into playable FSIF/FCIF campaigns, create or edit individual missions and campaign files, or fly NeuralFS runtime playtest cases in FreeSpace Open. Use for mission content and flights. Converter and runner development use the ordinary coding workflow.
+compatibility: Requires Python 3.9+ with NeuralFS installed in the checkout workspace. Runtime playtesting also requires FreeSpace Open and the neuralfs MCP server.
 ---
 
 # NeuralFS

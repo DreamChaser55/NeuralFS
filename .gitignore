@@ -16,10 +16,15 @@ ENV/
 .idea/
 .vscode/*
 !.vscode/settings.json
+!.vscode/mcp.json
 *.swp
 *.swo
 *~
 .kilo/
+
+# Local editor skill bridges (created via scripts/link_skill.py)
+.claude/skills/neuralfs
+.windsurf/skills/neuralfs
 
 # API Keys and Secrets
 API_keys/

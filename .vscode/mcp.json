@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "neuralfs": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "neuralfs_playtest", "tools", "--static-catalog"]
+    }
+  }
+}
