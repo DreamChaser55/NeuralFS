@@ -364,6 +364,11 @@ def parse_ship_bounding_boxes() -> Dict[str, Dict[str, List[float]]]:
                 
     return bounding_boxes
 
+def fmt_set(values):
+    """Render a deterministic Python set literal."""
+    return "{" + ", ".join(repr(value) for value in sorted(values)) + "}" if values else "set()"
+
+
 def generate_file():
     print("Parsing documentation...")
     tokens = parse_tokens_reference()
@@ -388,11 +393,6 @@ def generate_file():
           f"{len(voices_google)} Google voices, {len(voices_elevenlabs)} ElevenLabs voices, "
           f"{len(voices_inworld)} Inworld voices, {len(hardpoints)} hardpoint definitions.")
     
-    def fmt_set(s):
-        if not s: return "set()"
-        # repr(list) gives ['A', 'B'], convert to {'A', 'B'}
-        return repr(sorted(list(s))).replace("[", "{", 1).replace("]", "}", 1)
-
     # Write file
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write("# fs_data.py\n")

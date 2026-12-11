@@ -1,61 +1,70 @@
-import requests
+import sys
 from pathlib import Path
 
-# Paths
-# This script is located in common/parsers_and_generators/, so repo root is ../../
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+import requests
+
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
 API_KEY_PATH = ROOT_DIR / "API_keys" / "Inworld_API_key.txt"
 OUTPUT_PATH = ROOT_DIR / "Documentation" / "Inworld TTS" / "voices.txt"
 
-def fetch_voices():
-    if not API_KEY_PATH.exists():
-        print(f"API key file not found: {API_KEY_PATH}")
-        return
+if not __package__:
+    sys.path.insert(0, str(ROOT_DIR))
 
-    api_key = API_KEY_PATH.read_text(encoding='utf-8').strip()
+from common.utils import atomic_write
+
+
+def fetch_voices():
+    try:
+        api_key = API_KEY_PATH.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError) as exc:
+        print(f"Could not read the Inworld key file at {API_KEY_PATH}. {type(exc).__name__}.")
+        return False
     if not api_key:
-        print("API key is empty.")
-        return
+        print("The Inworld API key file is empty.")
+        return False
 
     url = "https://api.inworld.ai/voices/v1/voices?languages=EN_US"
-    headers = {
-        "Authorization": f"Basic {api_key}"
-    }
-
     print("Fetching voices from Inworld API...")
-    response = requests.get(url, headers=headers)
-    if response.status_code != 200:
-        print(f"Failed to fetch voices: {response.status_code} - {response.text}")
-        return
+    try:
+        response = requests.get(url, headers={"Authorization": f"Basic {api_key}"}, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+    except (requests.exceptions.RequestException, ValueError) as exc:
+        print(f"Could not fetch the Inworld voice list. {exc}")
+        return False
 
-    data = response.json()
-    voices = data.get("voices", [])
+    voices = data.get("voices") if isinstance(data, dict) else None
+    lines = []
+    for voice in voices if isinstance(voices, list) else ():
+        if not isinstance(voice, dict):
+            continue
+        voice_id = voice.get("voiceId")
+        if not isinstance(voice_id, str) or not voice_id.strip() or len(voice_id.splitlines()) != 1:
+            continue
 
-    if not voices:
-        print("No voices found in response.")
-        return
+        description = voice.get("description")
+        if not isinstance(description, str) or not description.strip():
+            display_name = voice.get("displayName")
+            description = display_name if isinstance(display_name, str) else ""
+            tags = voice.get("tags")
+            valid_tags = [tag for tag in tags if isinstance(tag, str) and tag.strip()] if isinstance(tags, list) else []
+            if valid_tags:
+                description = f"{description} ({', '.join(valid_tags)})"
+        lines.append(f"{voice_id.strip()} -- {' '.join(description.split())}")
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if not lines:
+        print("The Inworld response contained no usable voices.")
+        return False
 
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        for voice in voices:
-            voice_id = voice.get("voiceId", "")
-            description = voice.get("description", "").strip()
-            # If description is empty, fallback to displayName + tags
-            if not description:
-                display_name = voice.get("displayName", "")
-                tags = voice.get("tags", [])
-                description = display_name
-                if tags:
-                    description += f" ({', '.join(tags)})"
-            
-            # Normalize description to a single line
-            description = description.replace("\n", " ").replace("\r", "")
-            
-            if voice_id:
-                f.write(f"{voice_id} -- {description}\n")
+    try:
+        atomic_write(OUTPUT_PATH, "\n".join(lines) + "\n")
+    except OSError as exc:
+        print(f"Could not save the Inworld voice list. {exc}")
+        return False
+    print(f"Saved {len(lines)} voices to {OUTPUT_PATH}.")
+    return True
 
-    print(f"Successfully saved {len(voices)} voices to {OUTPUT_PATH}")
 
 if __name__ == "__main__":
-    fetch_voices()
+    raise SystemExit(0 if fetch_voices() else 1)

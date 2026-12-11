@@ -8,6 +8,9 @@ resides.  No network calls are made.
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
+
+import pytest
 
 # ---------------------------------------------------------------------------
 # Path setup — add repo root and the parsers_and_generators directory so the
@@ -102,6 +105,31 @@ class TestFetchInworldVoicesPaths(unittest.TestCase):
             f"OUTPUT_PATH ({_m.OUTPUT_PATH!r}) incorrectly resolves inside common/. "
             f"It should be under the repo root.",
         )
+
+
+@pytest.mark.skipif(not _requests_available, reason="requests is unavailable")
+def test_fetch_voices_has_a_timeout_and_handles_null_metadata(tmp_path, monkeypatch):
+    key = tmp_path / "key"
+    key.write_text("test-key", encoding="utf-8")
+    output = tmp_path / "voices.txt"
+    monkeypatch.setattr(_m, "API_KEY_PATH", key)
+    monkeypatch.setattr(_m, "OUTPUT_PATH", output)
+    response = Mock()
+    response.json.return_value = {"voices": [
+        None,
+        {"voiceId": None},
+        {"voiceId": "First", "description": None, "tags": None, "displayName": "First Voice"},
+        {"voiceId": "Second", "description": None, "tags": [None, "sci-fi"], "displayName": None},
+    ]}
+    with patch.object(_m.requests, "get", return_value=response) as get:
+        assert _m.fetch_voices()
+        assert get.call_args.kwargs["timeout"] == 30
+    assert output.read_text(encoding="utf-8").splitlines() == ["First -- First Voice", "Second -- (sci-fi)"]
+
+    response.json.return_value = {"voices": None}
+    with patch.object(_m.requests, "get", return_value=response):
+        assert not _m.fetch_voices()
+    assert "First Voice" in output.read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":
