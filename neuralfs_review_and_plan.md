@@ -7,7 +7,7 @@ NeuralFS is an ambitious and thoughtfully engineered framework combining multi-a
 **Baseline health observed during this review:**
 - `python -m pytest` skips native FSO tests without `NEURALFS_RUN_FSO_TESTS=1`.
 - `python -m neuralfs_playtest doctor` reports ready on this machine (`fsport25`, FSO 25.0.0).
-- The converters validate all 26 example files. The remaining example fixes concern demo mission logic.
+- The converters validate all 26 example files.
 
 A line-by-line audit across the entire repository uncovered **concrete engine-breaking `.fs2`/`.fc2` output bugs, SEXP validation gaps/false positives, an MCP/playtest deadlock & orphan-process leak, and cross-editor prompt drift**.
 
@@ -39,7 +39,7 @@ flowchart LR
 
 | Area | File & Lines | Issue Summary |
 |---|---|---|
-| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), [subspace_demo.fsif](file:///d:/Programming/Github_repos/NeuralFS/missions/Demo_missions/subspace_demo.fsif#L46-L151) | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `subspace_demo.fsif` completes its attack directive on enemy arrival and sends radio from `Alpha 1`; `neuralfslogo.png` is 12.5 MB tracked in git. |
+| **Docs, Prompts & Demos** | [implementation_details.md](file:///d:/Programming/Github_repos/NeuralFS/Documentation/fsif/converter/implementation_details.md#L18), | Stale `orientation` / balance / Inworld / CLI docs; `Using NeuralFS with VS Code/OpenCode.md` contradict collaborative Single-Mission Editing Agent; `neuralfslogo.png` is 12.5 MB tracked in git. |
 
 ---
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ### Phase 5 — Agent Prompts, Documentation, Example Content & Regression Suite
 2. **Update Documentation & User Manuals:** Sync `implementation_details.md`, `specification.md`, `authoring-guide.md`, `cli.md`, converter/validator READMEs, `playtest-cockpit.md`, `runtime-playtesting.md`, `index.md`, and User Manuals (fixing collaborative editing workflow, FSO Knossos paths, MCP `cwd` + approval timeouts).
-3. **Fix Example Missions & Stories:** Fix the attack directive in `subspace_demo.fsif`. Optimize `neuralfslogo.png`.
+3. **Optimize the logo.**
 4. **Expand Test Suite:** Add unit tests for every bug fixed in Phases 0–4, plus Markdown link and anchor verification across docs and clean validation assertions on `Ships_in_Company/` and demo missions.
 
 ---

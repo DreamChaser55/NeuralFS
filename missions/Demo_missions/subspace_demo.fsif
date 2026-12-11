@@ -47,6 +47,7 @@ entities:
       class: "GTC Fenris"
       team: "Friendly"
       position: [200.0, 200.0, 100.0]
+      orientation: "Krishna"
       flags: ["escort"]
 
   wings:
@@ -114,7 +115,14 @@ mission_flow:
       formula: |
         ( when
           ( has-arrived-delay 0 "Krishna" )
-          ( send-message "Alpha 1" "High" "Contact" )
+          ( send-message "#Command" "High" "Contact" )
+        )
+
+    - name: "HostilesDestroyed"
+      formula: |
+        ( when
+          ( percent-ships-destroyed 100 "Krishna" )
+          ( do-nothing )
         )
       hud_directive_text: "Eliminate hostile contacts"
 
@@ -138,8 +146,8 @@ mission_flow:
   messages:
     - name: "Contact"
       text: "Contact! Shivan fighters ahead!"
-      voice_name: "Iapetus"
-      voice_style_instructions: "Alert, combat shout"
+      voice_name: "Alnilam"
+      voice_style_instructions: "Urgent command alert"
 
     - name: "AllClear"
       text: "All hostiles eliminated. You are clear to jump out of the subspace corridor."
