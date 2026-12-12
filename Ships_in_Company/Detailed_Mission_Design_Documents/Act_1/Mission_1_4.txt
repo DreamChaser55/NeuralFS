@@ -1,0 +1,726 @@
+SHIPS IN COMPANY
+Act I · Withdrawal     Mission 4 of 10 · The Last Way Out
+18 February 2335, 17:20 fleet time     Harrow side of the Regulus node
+
+ASSIGNMENT
+
+Lead four Apollos from GTD Renown. Cover GTFr Sheaf and her ammunition
+tow on the way out of Harrow. Watch the first three ships cross in
+good order. When Sheaf loses speed, the two cruisers nearest her do
+different jobs. Plover slows down to stay with her. Kite turns across
+her course to take the fire meant for her engines.
+
+Put the pilot where a look up from the bomber run gives a clear view
+of Kite. Sheaf's master has been down on the engine circuit. Let him
+be the last person on the channel to find out what happened.
+
+For the first time in the campaign the flight ends at the carrier.
+On the turn home the pilot can see the size of the force that has
+come for the ships still on this side.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · The probe is back
+“Jansky has spent most of the day trying to get another reading on
+the Antares passage. We still have none. We have no word from Petty
+Officer Gill. Our only way out of Harrow leads into occupied Regulus.
+
+“I sent Jansky's survey probe through to Regulus. It came back a few
+minutes ago. Its last sweep shows no Shivan ships between the node
+and the edge of the rubble belt.”
+Map — Morrow's last sweep. Look out from the Regulus end of the
+passage toward Arrival Beacon. Trace the probe's return from the
+belt. Show the narrow strip it checked, with open space beyond the
+edges of the sweep. Leave the rest of the system unexamined.
+
+2 · The interval
+“Kite has timed every patrol past our end of the passage. Even on
+their longest circuit they'll be back before we can get the last
+ship through. If I wait another circuit, there could be a guard at
+the far end as well.
+
+“Bulwark will go first and cover our arrivals. Kite reports the patrol
+on this side has turned away. We're going now.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · Six ships in line
+“Alpha, stay with Sheaf. Plover will follow her through the node.
+Kite has the outer flank. Renown goes last. When I call you in,
+return to our flight deck. We'll take you across.
+
+“You'll see Bulwark, Jansky and Tally go ahead of you. Once each
+ship enters Regulus we lose radio contact with her. I'll call the
+next ship forward when the lane is clear.”
+Map — Start with the probe sweep on Morrow's chart. Reverse the view
+to Harrow. Label Regulus Node. Trace the first three runs into the
+mouth. Show Sheaf with Sheaf Tow, Plover just astern, Kite out to
+the right and Renown holding to the left of the column.
+
+2 · Guard the tow
+“Sheaf carries the reserve ammunition for our bombers. If fighters
+turn away from the convoy, let them go. Watch below Kite for bombers.
+Intercept them as far out as you can. Leave one fighter over Sheaf.
+
+“The armored container behind her is marked Sheaf Tow. Try to get
+it across without a hit. The loading crew will have to open it by
+hand if the doors buckle.”
+Map — Close on the docked pair. Highlight the container separately.
+Put Alpha above the freighter on the open side. Draw the patrol's
+usual approach from the right, below the cruiser's station. Keep
+the enemy's strength and the rear approach off this chart.
+
+3 · Come aboard
+“Stay with Plover until she's through. On my order, take the mark
+called Home. It will line you up with Renown's fighter bay. Slow
+to forty metres a second or less and fly in. Keep clear of the main
+engines. Your fighter's jump drive can only take you to another
+part of Harrow.”
+Map — Follow Plover up to Regulus Node. Turn the view back along
+the column toward Renown. Mark Home on the bay approach and show
+the turn into the opening. Leave a clear lane for the returning wing.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Normal Harrow space. Use the blue-black sky, pale sun off Alpha's
+port quarter, faint dust band and sparse stars from Survey Pylon.
+Clear radar. Place the lit side of Kite against the dark sky above
+the bomber approach. The dust band runs behind Renown on the turn
+home. No station, pylon, asteroids, mines or sentries at this node.
+
+Positions in metres. Positive Z follows the convoy toward Regulus.
+Positive X is the outer flank to the right. Positive Y is above the
+ships. The origin is the point along Sheaf's run where she comes
+under fire. All friendly ships are present at launch.
+
+  Regulus Node     (    0,    0,  2350)    Actual jump-node marker
+  Bulwark          (    0,    0,  2040)    Already moving at 10 m/s
+  Jansky           ( -380,  200,  1480)    Following on the left
+  Tally            (  330, -140,   980)    Following on the right
+  Sheaf            (    0,    0, -1940)    Tow trailing toward negative Z
+  Plover           ( -510, -270, -2420)    On Sheaf's port quarter
+  Kite             (  850,  130,   730)    Watching the outer approach
+  Renown           (-2050, -490,   120)    Stopped, facing Regulus Node
+  Alpha 1          (  390,  280, -1810)    Looking forward past Sheaf
+  Vishnu center    ( 3640,  740,  1220)    Patrol returning from the right
+  Cain             (  820,   60,  -110)    Opening firing position
+  Durga center     ( 5410, -960,   350)    Below Kite, heading for Sheaf
+
+  View from above, before the first crossing
+
+                          Regulus Node
+                            Bulwark
+                       Jansky
+                                 Tally
+                                       Kite            ← patrol
+      Renown                  +          ← Cain
+                                                         ← bombers
+                              ↑  Alpha
+                            Sheaf
+                         Plover
+
+The plus marks the engine hit. The arriving force astern uses the
+separate positions in section 5. Keep the two approaches distinct.
+
+Alpha — Four shielded GTF Apollos, one wave. Alpha 1 leads. Two
+through Four use Lieutenant AI and accept orders. Assign Two and
+Three to the bomber intercept and Four to Sheaf when the attack
+comes. Give each two Avenger banks and two banks of ten Interceptors.
+Fury is the alternate secondary. No other hull, primary or new issue.
+No callable rearm or relief. Ahn has recovered Gamma. Beta's three
+Medusas and all four bomber crews are aboard Renown. GTS Farrier,
+the Centaur rearm ship, is secured in the bay.
+
+Bulwark, Jansky and Tally — One GTC Leviathan, one GTSC Faustus and
+one GTT Elysium. Full hulls and stock defenses. Bulwark leads.
+Jansky has the fast Terran Probe aboard with its survey record. It
+had time to recharge between transits. Lieutenant Ames has the Yard
+Six party aboard Tally. Keep the locator available. There is no
+repeater calling on this side.
+
+Sheaf — One GTFr Poseidon, 2000 hull and four Avenger turrets.
+Physically dock Sheaf Tow, one TAC 1, 1200 hull. Face both along
+positive Z. Use one movement order on the freighter. Keep both
+objects vulnerable. Display Sheaf, Sheaf Tow and Plover as escorts.
+
+Plover and Kite — Two GTC Fenris cruisers, 8000 hull each with
+stock guns. Lieutenant Commander Orlov handles Plover from emergency
+steering. Kite has a separate lookout and bridge circuit. Her
+captain takes orders directly from Morrow. Keep Kite off the escort
+display. No player orders to either cruiser.
+
+Renown — One GTD Orion, 100,000 hull, Captain Daniel Ahn commanding.
+Morrow and Serrano are aboard. Hold the flagship outside the opening
+exchange. Keep her bay, engines and navigation available. Give her
+normal hull vulnerability. Bring her onto the escort display when
+Sheaf clears. Home is a selected HUD navigation mark on the bay
+centerline. No buoy in the landing path.
+
+Patrol — Vishnu, three shielded SF Scorpions with Shivan Light Laser
+and Shivan Heavy Laser, guns only. Durga, three shielded SB Shaitans
+with the same gun types and MX-50#Shivan. Lieutenant AI, one wave
+each. A single unshielded SC Cain with stock turrets closes on the
+outer flank. Use the class label Cain on the HUD. Its identity is
+unknown. Do not assign it the name of either cruiser from the
+Antares road.
+
+Rear force — One SD Demon and two more SC Cains, stock turrets and
+normal unshielded hulls. Two wings of four SF Basilisks, Rama and
+Indra, and a separate flight of three SB Shaitans, Kali. Give all
+eleven full shields, Lieutenant AI, Shivan Light Laser, Shivan Heavy
+Laser and MX-50#Shivan. One wave each. Use Kali to distinguish the
+distant bombers from any Durga survivors. They stay with the
+destroyer. No Shivan speech.
+
+
+OBJECTIVES AND HUD
+
+Primary · Cover the crossing. Get Bulwark, Jansky, Tally, Sheaf with
+her tow, and Plover through Regulus Node in order. Count each actual
+departure at the node. The loss of any of those five ships or the
+loaded container before crossing fails the withdrawal. Kite's loss
+does not fail an objective.
+
+Primary · Recover aboard Renown. Keep the flagship alive and bring
+Alpha 1 back to her fighter bay on orders. Both the crossing and
+this landing are required for the advance to Inside Passage. A solo
+jump at any time leaves the pilot in Harrow. No enemy kill is required.
+
+Secondary · Protect the ammunition container. Bring Sheaf Tow through
+at full hull. Record any loss of hull up to the confirmed crossing.
+Damage to Sheaf's engines has no bearing on the grade. There is no
+bonus or medal.
+
+HUD directives in order of use
+  Escort Sheaf and Sheaf Tow
+  Intercept Durga below Kite
+  Cover Sheaf to Regulus Node
+  Stay with Plover until she crosses
+  Hold clear of Renown's bay
+  Return to Renown via Home
+  Enter the bay at 40 m/s or less
+
+Keep the escort duty up through the engine hit. Switch from the
+intercept to cover as soon as Kite breaks up or the last bomber
+falls or withdraws. Leave any surviving attackers on F7. Remove
+both freighter entries together on transit. Show the hold order
+during the last arrivals. Start a visible three-minute landing
+clock on clearance. Give F8 to Sheaf, then to Renown on recall.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Serrano follows the column from Renown Control. Morrow decides when
+to commit. Ahn has the ship and the flight deck. Use Kite's lookout
+from the Antares road for sightings and a distinct, calm captain for
+the order to Sheaf. Keep the freighter master's workmanlike readback
+from that sortie. Orlov speaks for Plover throughout. Keep Ames and
+Jansky's watch officer in their established voices. Bulwark's captain
+is brief. Use the same deck officer who will bring Alpha in at Sirius.
+
+Only transmit from a live ship still in the area. Cancel a line when
+its subject is gone. Keep crossing reports and flight orders on
+Control. Give a recall priority over every pending transmission.
+
+1 · One at a time
+
+Open beside the tow. The pilot can look forward between Kite and
+Renown and see Bulwark making her run. All six ships in line have
+charged drives. Kite watches the outer approach. Start Sheaf and
+Plover at 20 m/s on parallel tracks, 480 m apart along the line of
+advance. Keep the player in control from the first second.
+
+  Kite lookout, on station — “Renown, Kite. Patrol still going away.”
+  Morrow — “Bulwark, take the column through.”
+  Bulwark — “We'll be waiting for you at the other end.”
+  Serrano — “Alpha, you have Sheaf. Keep the tow in sight.”
+
+Send Bulwark straight ahead. Let Jansky close to (-380, 200, 1870)
+at 20 m/s and Tally to (330, -140, 1570) at 24 m/s. Hold each
+until her predecessor is through. Then take the open lane to the
+center of Regulus Node and jump. Use 23 m/s for Jansky's final
+leg and 32 m/s for Tally's. Keep the node marker in place after
+each transit. Confirm departures individually inside the node.
+
+  Serrano, first transit — “Bulwark's through. Jansky, go ahead.”
+  Jansky, on the run — “Probe secured. I'm taking the original
+  record with us.”
+  Serrano, second transit — “Jansky clear. Tally, your turn.”
+  Morrow — “Tally, make your signal available at the rendezvous.
+  We'll be coming through one at a time.”
+  Ames — “The set's on, Admiral. Anybody who gets separated can
+  take a bearing on us.”
+  Serrano, third transit — “Tally's clear. Sheaf, bring the tow up.”
+
+Bring Sheaf up to Z -400 and Plover to Z -880. Hold them there until
+twelve seconds after Tally clears. If they reach the marks later,
+let them run straight on. Give the scouts time to show themselves
+before Sheaf makes the last 400 m run toward the firing position.
+
+2 · The outer flank
+
+On Tally's departure bring Vishnu in under ordinary power. Run the
+three scouts toward (2670, 620, 1070) at 65 m/s, then climb out
+toward (5100, 2500, 3000). They turn away from the node and make
+a local jump. Hold the wingmen with Sheaf. Firing on the patrol,
+destroying it early or letting it go gives the same next attack.
+
+  Kite lookout, on appearance — “Three scouts coming back across
+  our flank. Range closing.”
+  Serrano, on the outward turn if any survive — “They're turning
+  away. Alpha, stay with Sheaf.”
+
+As Sheaf comes up from Z -400, Kite forwards a second, longer-range
+plot to Renown. This is the last survey report Alpha will hear her
+send. The lookout has tracks far astern in Harrow. The ship now
+closing on Sheaf is much nearer.
+
+  Kite lookout — “Control, I'm sending our last sweep astern.
+  Three big returns just went off my scope.”
+  Serrano — “I have your plot, Kite.”
+  Kite lookout, on the close contact — “Cruiser coming in on the
+  right. Cain class. Sheaf, watch your engines!”
+
+Time the Cain's local arrival so its first burst catches Sheaf as
+she reaches the origin. Put the flash of entry clear of Kite's
+bow and Alpha's formation. The cruiser fires across the starboard
+quarter of the freighter as it comes out. Hit the engine housing
+ahead of the coupling. Drop speed to 5 m/s and keep the ship moving.
+The freighter cannot make the jump from here. Plover immediately
+matches her reduced speed and stays to the left of the tow.
+
+  Sheaf — “Hit in the engine room. We're losing speed. Jump drive
+  checks good. We can make the jump if we can get there.”
+  Orlov — “Plover, slow to five. Let the tow run ahead of us.”
+  Kite captain — “Sheaf, hold your course. We've got the cruiser.”
+
+3 · Under Kite
+
+At the opening flash send Kite down the outer flank toward (850,
+130, 20) at 20 m/s. Give the Cain a course out to (1630, 60, -110)
+at 25 m/s, still firing back toward the column. Kite opens fire
+and passes between the two ships. Transfer the cruiser's fire from
+Sheaf to Kite. Show a burst catching Kite forward as she turns her
+guns on the Cain. The hit starts a fire inside the cruiser.
+
+Twelve seconds after the engine hit bring Durga in below the line
+of fire. Use normal flight from beyond the flank. Set F7 and issue
+the order as soon as the bombers are on the plot. Two and Three
+turn out with Alpha 1. Four guards the freighter unless the player
+has given other orders.
+
+  Serrano — “Alpha, bombers coming under Kite. Keep them off Sheaf.”
+  Orlov, with the tow still under attack — “I can cover her from
+  here. Keep the low side clear.”
+
+Send Durga 1 and 2 at Sheaf and Durga 3 at Sheaf Tow. Fan the first
+two apart below Y -800. Give the third a longer course through
+(2720, -1170, -910) before it turns in from astern. Keep the
+bombers below the cruisers and out of their blast. Let each press
+its target on repeated passes. Any surviving bomber loses its
+attack order on Sheaf's actual transit.
+
+  Serrano, as the third bomber splits off if still attacking —
+  “One's going round behind Sheaf. He's after the container.”
+  Sheaf, first damage to the container if it survives — “The tow
+  took a hit. Both clamps are holding.”
+
+About 40 seconds after the engine hit Kite reaches her blocking
+position. At 58 seconds, as Alpha comes round from the first pass,
+her forward section lights up again. Let the fire run back along
+the hull. Give the lookout the channel for the handover.
+
+  Kite lookout, on the second flash — “Alpha, Kite. I can't see
+  past the fire from here. You have the watch.”
+
+At 68 seconds the fire reaches the magazine. Break Kite up above
+the bomber track. Let the explosion and the sudden loss of the
+radar contact carry the news. Leave several seconds clear of routine
+chatter. Continue the attack and the repair. Give the pilot a chance
+to see pieces of the cruiser go past the tow.
+
+  Serrano, after the breakup if bombers remain — “Alpha, stay on
+  those bombers. Plover has the column.”
+  Serrano, if already clear — “Alpha, come back over Sheaf.”
+
+Keep the Cain outside the freighter's lane after the exchange. If
+alive, it breaks away from the column and heads back out along
+positive X. It can withdraw, be disabled or be destroyed. Clear
+its attack orders. Keep its self-defense guns available. Leave it
+out of every count of ships that enter later.
+
+4 · Plover waits for Sheaf
+
+Twenty seconds after the breakup, if Sheaf's engines still answer,
+her engineers bring the second power circuit back on line. Restore
+enough power for a 25 m/s run. The crew must still nurse the engines
+through the node. Give the next two calls a clear channel and play
+them together. If combat has disabled Sheaf, withhold the exchange
+until thrust returns or Control calls off the crossing.
+
+  Sheaf — “Plover, we've got thrust again. Tell Kite we're moving.”
+  Orlov — “Kite's gone, Sheaf. Keep moving. I'm right behind you.”
+
+Take Sheaf straight up the middle. Bring Plover along the left at
+20 m/s toward (-510, -270, 1830). She stays behind the container.
+For the remainder of the run keep the surviving bombers on their
+targets. If the last bomber goes down, let the ships make the rest
+of the run in peace. Give the pilot a reason to look back at the
+ship that will take the wing across.
+
+  Serrano, engines answering — “Alpha, cover Sheaf to Regulus Node.”
+  Ahn, on the final leg — “Flight deck, bring up the recovery
+  lights. Keep the outside lane clear for Alpha.”
+  Sheaf, within 500 m of the node — “Tow's straight. Taking her
+  through.”
+
+Order the transit with the docked pair intact, after the first
+three departures, the loss of Kite and the return of thrust. Save
+the tow grade while both objects exist. On confirmation, take any
+surviving Durga ships out beyond the right flank. Plover takes the
+last leg from her own approach point and jumps only after Sheaf.
+Her helmsman has stayed at emergency steering since Survey Pylon.
+
+  Serrano, pair clear — “Sheaf and her tow are through. Plover,
+  take the lane. Alpha, stay with her.”
+  Orlov — “Control, Plover. We're going through now.”
+  Serrano, on confirmed transit — “Plover clear. Alpha, hold
+  outside the bay.”
+
+
+5 · Look astern
+
+Use Plover's confirmed crossing as time zero for the last arrival.
+Ahn begins the run up to the node at slow speed. A line of local
+jumps opens beyond Renown. Give a bearing as the first flash opens.
+Keep the player free to turn and look. A pilot facing the flagship
+from Regulus Node should see the destroyer rising above her and a
+cruiser on either side. Use the reporting labels below. None is
+the ship lost in the Antares passage.
+
+  From crossing    Contact          Starting center in Harrow
+   0 seconds       Demon            (-8050,  -510, -6460)
+   5 seconds       Port Cain        (-9900, -1600, -4810)
+   8 seconds       Starboard Cain   (-6200, -1340, -8110)
+  11 seconds       Rama             (-7950,  1180, -6300)
+  14 seconds       Indra            (-6000,   840, -8050)
+  17 seconds       Kali             (-8870, -2570, -5800)
+
+Show three separate large entry effects and three smaller formations.
+Put the cruisers outside the Demon's silhouette. Use individual
+arrival cues based on Plover's crossing. Keep the whole group free
+of the earlier patrol's arrival and departure conditions. The large
+ships and Kali hold the route back into Harrow. Bring Rama and Indra
+up on the flagship's quarters at 45 m/s for their first 4 km. They
+can threaten a pilot who stays out. Keep them screening the incoming
+ships until Alpha has had time for an ordinary approach.
+
+  Serrano, after the hold order as the first bow appears — “Alpha,
+  look astern of Renown. Just above the flight deck.”
+  Serrano, once the two cruisers have appeared — “New contacts
+  astern of Renown. Destroyer, two cruisers. More coming in.”
+  Morrow — “Captain, take us in.”
+  Ahn — “Bring her up to the node. Deck stays open for Alpha.”
+  Serrano, on landing clearance — “Alpha, break off. Return to
+  Renown's fighter bay now.”
+  Deck officer — “Alpha One, steer for Home. Turn in toward the
+  bay. Forty metres a second or less.”
+
+Ease Renown ahead 200 m on her present heading at 10 m/s and hold
+short while she takes the flight aboard. Keep that short run clear
+of the player. If Alpha is tucked against the hull, hold the ship
+where she is and take Alpha aboard there. Use the actual stopped
+position for the approach. Never move the carrier out from under a
+landing fighter.
+
+Wait until the three hulls and all three wings have emerged, the
+ship is steady and Ahn has opened the deck. Latch their arrivals
+individually. Never require all the contacts still to be alive.
+Give landing clearance, highlight Renown and select Home together.
+Hold the wingmen off the approach until Alpha 1 has the first clear
+lane. Bring them in single file behind the leader. Ahn can take the
+rest aboard after the pilot.
+
+6 · Home
+
+Place Home on the bay centerline about 600 m out. Use an approach
+box leading from that mark to the mouth and a second box across
+the opening just outside the hull. Count a pilot facing in along
+the approach at 40 m/s or less on entry to the inner box. Accept
+lining up inside the approach after recall. The pilot need never
+fly back out to touch the mark.
+
+  Deck officer, early arrival — “Alpha, hold clear of the flight
+  deck. Wait for Control to bring you in.”
+  Deck officer, fast or across the opening — “Come round to Home.
+  Face the opening and slow to forty.”
+  Serrano, one minute after clearance if still out — “Alpha, leave
+  the contacts behind us. Bring your flight in.”
+
+On authorized recovery of a living Alpha 1 with Renown intact,
+record success and end to the normal debrief in the same event.
+Never trigger the flagship's departure under a player still flying.
+The last landings, the flagship's transit and everything on the
+other side are in the report.
+
+7 · Emergency recalls
+
+On the loss of a required ship, loss of the loaded container, an
+out-of-order crossing or a failed movement, stop the sequence. Cancel
+pending entries, success credit and routine radio. Give the matching
+order and allow a local jump for a repeat. On loss of the flagship
+use the automatic flight channel.
+
+  Flight computer — “Renown destroyed. Emergency rendezvous in
+  Harrow. Jump now.”
+  Serrano, lost lead ship — “Bulwark's gone. We have no cover on
+  the far side. Alpha, jump to the emergency rendezvous.”
+  Serrano, survey ship lost — “We've lost Jansky. Alpha, break
+  off and jump to the emergency rendezvous.”
+  Serrano, rescue ship lost — “Tally's gone. Alpha, withdraw to
+  the emergency rendezvous.”
+  Serrano, freighter lost — “Sheaf has been destroyed. Alpha,
+  break off. Jump to the emergency rendezvous.”
+  Serrano, container lost with Sheaf intact — “We've lost the
+  ammunition tow. Alpha, jump to the emergency rendezvous.”
+  Serrano, rear guard lost — “We've lost Plover. Alpha, return
+  to the emergency rendezvous.”
+  Serrano, crossing broken — “We can't clear the passage. Alpha,
+  jump to the emergency rendezvous.”
+
+Allow a recovery attempt for a ship making no progress for 60 seconds
+on an assigned movement or jump. Reissue to a clear parallel point or
+retry the jump. After a second 60 seconds without progress, or any
+departure outside Regulus Node by a ship ordered through, use the
+broken crossing recall. Exclude planned holds and the repair interval.
+For Sheaf, resume the check 20 seconds after Kite breaks up even
+if the engines are still out. Start her run the moment thrust
+returns. If a scheduled arrival fails to resolve for 60 seconds
+after its cue, end the attempt with the same recall.
+
+Ahn can hold short for three minutes from landing clearance before
+he must commit to transit. Warn with a minute left. Credit a good
+landing on the limit. Otherwise close the bay and recall for a repeat.
+
+  Deck officer, one minute left — “Alpha, one minute to get aboard.
+  The captain's closing the deck.”
+  Ahn, recovery window lost — “Secure the bay. We have to move.”
+  Serrano — “Alpha, jump to the emergency rendezvous.”
+
+
+DEBRIEFING     Renown Control
+
+Take one terminal report. Loss before crossing takes precedence over
+a simultaneous transit. Check Renown, Bulwark, Jansky, Tally, Sheaf,
+Sheaf Tow and Plover in that order. Then check broken crossing, live
+recovery and expiry. A voluntary jump without a terminal result is
+AWOL, even on orders to return to the bay. Player death uses normal
+retry. Append the receiving report only after a successful landing.
+
+Container intact · Advance
+“Sheaf brought the ammunition through with the seals intact. Her
+crew can put everybody available on the engines. The master has
+asked for the mechanics who freed his tow at the depot.”
+
+Container damaged · Advance
+“Sheaf brought the ammunition through. The loading crew has had to
+open the damaged casing by hand and check the rounds. The master
+has asked for the mechanics who freed his tow at the depot to help
+him with the engines.”
+
+Arrival in Regulus · Append to either advance
+“Captain Ahn waited for the deck officer's count. As soon as every
+surviving pilot was aboard he took Renown through. Bulwark was
+waiting. She sent each ship straight on into the rubble belt.
+
+“Tally answered one call from Arrival Beacon. Those of us still
+looking for the entrance took a bearing on her reply. By the time
+the first scouts came through, Renown was behind North Ridge.
+Ames sent the six fitters from Yard Six over to Sheaf. Then she
+kept watch all night. The set never got another call.
+
+“I've been over Kite's last report. She had a destroyer and two
+cruisers a long way astern of us in Harrow. The same number jumped
+in behind Renown while we were bringing you home. We need a lookout
+at the ridge to see how many followed us through.
+
+“I've struck Kite from the sailing list. Lost in action at Harrow,
+covering Sheaf. Bulwark, Jansky, Tally, Sheaf, Plover and Renown
+are here. Farrier is secured aboard Renown. Seven ships in company.”
+
+Flagship lost · Repeat
+“We lost the flight deck that was to take Alpha across. Keep the
+enemy away from Renown and come straight back on the recall.”
+
+Lead ship lost · Repeat
+“Bulwark never reached Regulus. The first ship through has to cover
+the arrivals. Keep the approach clear while she makes her run.”
+
+Survey ship lost · Repeat
+“Jansky failed to cross. We need her people and instruments to
+find a route out of Regulus. Stay clear of her lane behind Bulwark.”
+
+Rescue ship lost · Repeat
+“We lost Tally with the depot crew aboard. Cover the column while
+she moves up behind Jansky. Leave her room to turn toward the node.”
+
+Freighter lost · Repeat
+“Sheaf went down with her ammunition. Stay close when the scouts
+turn away. Send your wing against the bombers below Kite and turn
+back with them if they get past you.”
+
+Tow lost · Repeat
+“Sheaf lost the container we brought out of Harrow depot. Keep a
+fighter over the tow. Watch for the bomber coming up from behind.”
+
+Plover lost · Repeat
+“Plover never cleared the passage. Keep the returning bombers off
+her side of the column and cover her after Sheaf goes through.”
+
+Crossing broken · Repeat
+“We lost the interval between patrols before we could complete the
+withdrawal. Keep the flight path through the node clear. Guard the
+ships still waiting to cross.”
+
+Recovery window lost · Repeat
+“Renown had to move with your aircraft still out. Head for Home
+as soon as Control calls you in. Turn toward the bay and slow
+to forty.”
+
+Early departure before Sheaf crosses · AWOL, repeat
+“You left the freighter without her escort. Stay with Sheaf until
+the ship and her tow are through Regulus Node.”
+
+Early departure after Sheaf, before clearance · AWOL, repeat
+“You left before Control cleared the flight to land. Stay with
+Plover until she's through, then hold for the order to come in.”
+
+Jump after landing clearance · AWOL, repeat
+“Your jump took you to another position in Harrow. Renown was
+waiting to take you through the passage. When Control calls you
+home, fly to the bay and land.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+The survey. Allow the time since 00:35 for the pickup ships to regain
+the fleet, rearm Alpha, time the patrols and complete both probe
+transits with a recharge between them. The sweep is a record. In
+FSIF put Morrow's chart on the first tactical map, immediately after
+her spoken briefing, before showing the Harrow side. The pilot never
+has a live view through the node. Save Kite's long-range plot before
+the hit. Control can compare it with the later arrivals without
+giving a dead ship a sighting call.
+
+The first three ships. At 10 m/s Bulwark takes 31 seconds to the
+center of the node. From their holds Jansky has 644 m at 23 m/s and
+Tally 858 m at 32 m/s. Allow 28 and 27 seconds respectively plus
+turns and the preceding ship's jump. Use an approach tolerance of
+100 m at the center, inside the node radius. Confirm departures from
+the node before clearing each follower. Keep the tow clear of the
+other ships as it swings into line. Record the paired departure on
+Sheaf's crossing with the last known intact state of the coupling
+and container. No separate warp order for the TAC 1.
+
+The two hits. The Poseidon has a single engine subsystem. Show one
+stock burst against the housing and apply the engine hit once there.
+Reduce the subsystem to 40% of full strength at most and limit the
+run to 5 m/s. Leave the jump drive alone. At the engineers' report
+raise the engine to 60% if still working and lift the speed limit
+to 25 m/s. Never repair hull, tow or a destroyed engine. Use the
+stalled-ship recall if combat disables the freighter. Never replay
+the hit when a movement order is retried.
+
+Keep the cruiser's first two firing lines open. The Cain starts
+830 m from the freighter and 843 m from Kite. A Shivan Heavy Laser
+can cover 950 m and needs under two seconds here. Show the opening
+pair of bursts during emergence. The first takes Sheaf's engines,
+the second catches Kite as she comes down. Commit both before
+releasing the Cain to normal combat. If a fighter occupies the entry
+point, use a clear approach at Y 300 or Y -200. Both shots still
+reach. Check turret arcs, tow clearance and the jump plane with the
+actual models.
+
+Show the exchanged fire across the bomber approach. The Fenris has
+710 m to cover at 20 m/s. The Cain has 810 m at 25 m/s. At the end
+of those legs the two hull centers are about 794 m apart. Keep Kite
+mobile through the short run. Keep her hull from falling below 1%
+until the magazine goes. On the second flash show the fire spreading
+on her own hull. At the magazine hit lift the temporary limit and
+trigger a visible destruction with debris. If combat has already
+driven her down to the limit, suppress automatic distress calls.
+Even if the pilot destroys the Cain immediately after its opening
+shots, the fire still kills Kite. Suppress further firing cues from
+a lost attacker. Keep the freighter and its tow outside the 650 m
+blast. Never reset damage on a surviving ship. A pilot who stays
+with the tow can see the whole exchange.
+
+The intercept. Durga starts about 5.5 km from Sheaf. Even at 72 m/s
+allow 55 seconds before the lead bomber can fire its 1.5 km missiles.
+From above the tow at about (350, 200, -50) the head-on range is
+5.2 km. At 60 m/s against a bomber at 60 m/s, allow 33 seconds to
+Interceptor range plus two to lock. The third bomber flies nearly
+3 km to its turn and another 1.7 km to missile range. At 60 m/s
+that gives Alpha about 34 seconds after the first pass to get back
+to the tow. On Insane check the turn after a missed pass against
+a bomber at full speed. Try a full clear, one attacker slipping
+through and a hit on the container on the last pass. Preserve a
+quiet run if all three are down.
+
+The first head-on pass is about 43 seconds after Durga appears.
+Kite breaks up 56 seconds after that appearance. This leaves about
+thirteen seconds to turn back toward the two cruisers. If Alpha
+stayed with the tow, the whole action plays out to the right.
+At 5 m/s Sheaf gains about 440 m in the 88 seconds before the repair.
+Allow another 77 seconds to the node at 25 m/s. Plover's parallel
+leg takes about 94 seconds and her last 777 m another 39 seconds
+plus the turn. Keep the two departures separate even if Sheaf is
+slower than planned.
+
+The turn home. The new destroyer starts 8.9 km behind the stationary
+flagship. The cruisers are more than 2.6 km to either side of the
+destroyer. Stagger the entry effects so the pilot sees their bows
+and the escorts emerging between them. Check for clear lanes even
+with the first Cain still present. Start the mass arrival only once
+and measure the landing window from actual clearance. No camera
+takeover. A pilot already alongside must still see the order change.
+
+Renown starts 3.07 km from the node and stops nearly 2.9 km short.
+Allow about 50 seconds from Plover's last station at the Apollo's
+60 m/s, plus the turn and a normal final approach. Rama needs nearly
+89 seconds for the first 4 km alone. Keep the incoming fighters
+outside weapons range of the bay for at least 100 seconds after
+clearance. Let the last wingman make his approach without requiring
+the player to orbit or wait for an AI landing.
+
+Fit the landing boxes to the stopped Orion. Use a Home point on the
+actual bay axis outside engine wash. Put the inner check about 60 m
+outside the lip, inside the projected opening with room for an Apollo.
+Check position, facing and speed together. Sample often enough to
+catch an ordinary entry. Flying by the hull, pointing across the bay,
+reaching Home before recall or jumping beside the door must give no
+credit. Check a pilot already lined up, an overshoot and a second
+approach. Reuse this procedure at Sirius.
+
+Walk a clean run, a hit on the container, loss of a required ship,
+early destruction of the Cain, a blocked lane, disabled stragglers
+and jumps on each side of the recall. On every advance Kite is lost
+at Harrow, Sheaf is under reduced power with her tow, Orlov commands
+Plover, all surviving aircraft are aboard for the crossing and the
+fleet has had exactly one rescue reply at Arrival Beacon.
+
+Budget · Six wings of one wave each, 21 aircraft. Seven independent
+friendly hulls, one docked container, three Cains and one Demon.
+Thirty-three ship objects in all across thirteen classes, plus the
+node. At most 26 can overlap even with disabled patrol survivors.
+Eleven speaking roles and the emergency computer. Use stock warp
+effects, hull flashes, debris and a navigation mark.
+
+Design references · Campaign_Bible.txt, missions 03–05, “The Sailing
+List” and “Flight and Continuity Notes.” Mission_1_3.txt supplies
+the command handover. Mission_2_1.txt takes up the watch at North Ridge.
+See the converter ship and weapon tables, the FSO notes on node
+departures and mission ending, and the bay approach in Mission_3_3.txt.

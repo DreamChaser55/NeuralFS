@@ -1,0 +1,467 @@
+SHIPS IN COMPANY
+Act II · Evasion     Mission 6 of 10 · Cloud Base
+20 February 2335, 09:15 fleet time     Regulus, upper atmosphere of Aeolus
+
+ASSIGNMENT
+
+Lead four Apollos back up a broken line of lights. Find the last Gamma
+pilot and the cruiser Bulwark. The rescue signal gives two lost pilots
+the same place to steer for. Let the player use that bearing before
+Jansky sees a patrol make the same turn.
+
+The second half is a defense of a ship that can barely move. Once the
+whole patrol is accounted for, leave the fleet behind and follow
+Bulwark to the emergency rendezvous. Keep the two destinations distinct
+through the last order.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · Moving the anchorage
+“Sheaf has both engines back in service. The Yard Six party is aboard
+Tally again. We kept our fighters over the ships through the night.
+That cost us another morning at East Mark.
+
+“Jansky has found a bank of cloud deep enough to hide Renown with her
+flight deck open. We can put a new bridge crew on duty aboard Plover
+there. I've ordered the fleet down to Cloud Base.”
+
+2 · The rear watch
+“Our ships make a short jump to Entry Point, then follow Gamma's
+lights down on ordinary engines. Bulwark has been covering the ships
+waiting to jump. She's the last one in and the slowest ship we have.
+
+“If you pick up a tail, stay away from Cloud Base. I've given every
+crew the position of Fallback Point. It's on the other side of Aeolus.
+The planet will be between you and anyone watching Entry Point.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · Cover the descent
+“Alpha, you're launching from Renown below Entry Point. Check the
+lights as you climb back up to Bulwark. You'll pass Lower Light, then
+Turn Light and Upper Light. Radar's good for two kilometres in there.
+As you reach one light you should see the next.”
+Map — Look up the slope from Renown. Trace the descent from Entry
+Point past Upper Light and Turn Light to Lower Light. Add Deck Light
+beside Alpha. Mark Cloud Base off the bottom of the map.
+
+2 · Stay clear of the storm
+“There's a storm just beyond the bend. Coming up from Lower Light
+you'll turn sixty degrees right at Turn Light. Follow the buoys.
+Wind has carried them east of the course on your chart. Gamma 4 is
+checking the turn. Tally is holding at Entry Point for rescue duty.”
+Map — Show the old course faintly to the left of the lights. Shade
+the storm across the straight continuation of Bulwark's inbound track.
+Mark Gamma 4 and Tally. Keep the elbow visible in plan view.
+
+3 · Bring them in
+“Find Gamma 4 and get within five hundred metres of Bulwark to check
+her position. Stay with the cruiser while Gamma brings Tally down.
+If you make contact with a patrol, defend Bulwark. Keep her hull
+at eighty-five percent or better if you can. Wait for my order to
+leave. I'll tell you which way to go.”
+Map — Highlight the rear guard. Show a separate globe with Fallback
+Point beyond the limb. Leave patrols off the map.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Full nebula for the inside of Aeolus. Use nbackblue1, PoofPurp01 and
+PoofPurp02, 2000 m sensor range, low ambient light (5, 5, 7), no sun
+or background bitmaps. Keep the line clear of random damaging bolts.
+Place distant sheet flashes ahead of Bulwark down the uncorrected
+heading. This is the reason for the turn. Do not penalize a pilot
+searching beyond the lights with invisible damage.
+
+Metres. Positive Y climbs, positive Z runs up the slope and positive X
+is east, to the right as Alpha starts. Lower Light is the origin.
+
+  Alpha 1          (   70, -1630, -2150)    Looking up the slope
+  Renown           (-1420, -1870, -2360)    Descending toward Cloud Base
+  Deck Light       (    0,  -840, -1120)    First light ahead
+  Lower Light      (    0,     0,     0)    Last light below the turn
+  Turn Light       (    0,   840,  1120)    Goes dark
+  Upper Light      ( 1212,  1260,  1680)    Last light above the turn
+  Entry Point      ( 1740,  1443,  1924)    Bulwark's local arrival
+  Tally            ( 1710,  1830,  1450)    Above and clear of entry
+  Gamma 4          ( -240,   740,  1250)    Starts back toward the bend
+  Storm flashes    (-1200,   420,   560)    Beyond the missing light
+  Vishnu 1         ( 3050,  5320,  5760)    High on the entry bearing
+  Rama 1           (-1750,  3500,  3340)    Crossing from the left
+  Durga 1          ( 1720,  6780,  2320)    Almost straight above
+
+Alpha — Four shielded GTF Apollos. Lieutenant AI on Two through Four.
+Form up, accept orders, guard Bulwark on identification. Standard two
+Avenger banks and two full ten-round Interceptor banks. Fury optional.
+No other hulls, guns or new issue. Alpha launched with charged drives.
+No support or reserve call. Farrier's crew is working in Renown's bay.
+
+Gamma 4 — One detached GTF Apollo from the outgoing survey flight,
+same fit, Lieutenant AI. Her flight leader and the other pilots have
+gone below. Use a single ship and her own voice. She flies the return
+track with GTT Tally, an Elysium under Lieutenant Ames. Both have
+full hulls and individual orders from Renown.
+
+GTC Bulwark — One Leviathan, 35,000 hull, normal turrets, 10 m/s.
+GTD Renown — One Orion, descending at 15 m/s on a parallel track.
+Her deck has already launched Alpha. Keep her moving away from the
+fight. Jansky, Plover and Sheaf with her docked TAC 1 are below the
+field. Four Terran NavBuoys, fixed and protected. Entry Point is a
+position. Mark it on the chart. No mines, rocks or sentries.
+
+Shivan patrol — Three SF Scorpions in Vishnu, three SF Basilisks in
+Rama and three SB Shaitans in Durga. Lieutenant AI, full shields, Shivan
+Light Laser and Shivan Heavy Laser throughout. Give Rama and Durga
+MX-50#Shivan. Vishnu carries guns only. One wave per wing including
+Alpha. No Shivan speech. All three groups come in under power through
+the cloud, with no warp flash.
+
+
+OBJECTIVES AND HUD
+
+Primary · Find the rear guard. Meet Gamma 4 and identify Bulwark.
+Get Gamma 4 and Tally clear together down the slope. Lose either
+before handover and the rescue fails.
+
+Primary · Destroy the patrol. Account for all nine ships by destruction,
+including any killed by Bulwark. A contact falling off radar is still
+out there. One permanent escape fails the operation.
+
+Primary · Cover Bulwark. Keep her alive until she jumps to Fallback
+Point with the patrol destroyed and her drive charged. Only her actual
+departure releases Alpha for the same local jump. Advance to Automatic
+Reply on all three primaries and release.
+
+Secondary · Limit the repairs. Keep Bulwark at or above 85% hull
+through departure. Record a breach below 85% once, even during warp.
+No repairs here. No bonus or medal.
+
+HUD directives in order of use
+  Climb to Lower Light
+  Follow Tally's bearing
+  Find Gamma 4
+  Close to 500 m from Bulwark
+  Cover Tally and Gamma 4
+  Defend Bulwark
+  Intercept Durga above Bulwark
+  Destroy the patrol
+  Intercept the climbing scout
+  Stay until Bulwark jumps
+  Jump to Fallback Point
+
+Show the immediate flying order alongside the current protection duty.
+Use Bulwark on the escort list from identification. Add Tally and
+Gamma 4 only for the run down. Remove an intercept order on destruction
+of its targets. The last scout takes precedence over routine status.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Use Serrano on Control, Morrow on command, Jansky's watch officer and
+Ames on the rescue circuit. Gamma 4 sounds winded until she sees the
+cruiser. Bulwark's captain gives course and engineering reports in the
+same steady voice even under fire. No dialogue depends on a wingman.
+
+1 · Losing the turn
+
+Start with Deck Light ahead. Bulwark emerges on a shallow approach
+to Upper Light at T+5. Start a six-minute clock on actual arrival.
+Fly her to within 220 m of Upper Light and stop there. At T+12 darken
+Turn Light and remove its return. Gamma 4 climbs back across the old
+line to (330, 1470, 1870), outside Lower Light's radar circle.
+Mask shared friendly contacts across the break. Give the player the
+report of the lost track even if it was only on Renown's plot.
+
+  Bulwark, arrival — “Control, rear guard at Entry Point. Six
+  minutes to charge for another jump.”
+  Gamma 4, light out — “Turn Light just went out. Bulwark, stop
+  at Upper Light. You've got lightning dead ahead. I'm coming back.”
+  Bulwark, on stopping — “Holding at Upper Light. I can't see the
+  next buoy.”
+  Serrano, Gamma off his plot — “Alpha, go back up the buoy line.
+  Find Bulwark and bring our pilot back. Tally, hold at Entry Point.”
+
+Renown continues down into cloud. Remove her from the local plot once
+clear. Use ordinary flight, no jump. Keep the ship safe in the lower
+layer, retire the model there and keep Control on the radio.
+
+2 · One reply
+
+Trigger the search on coming within 450 m of Lower Light. If Alpha
+bypasses it, accept crossing its height within 1 km of the line or
+closing on either missing ship. Preserve early sighting distances.
+If still looking after 55 seconds give a plotted course to Lower Light.
+On a normal climb leave the forward scope empty for a beat. On an
+early find omit the course correction, let Ames call for permission
+and give her one reply to bring Gamma and Tally together.
+
+  Serrano, missed light — “Alpha, come back to Lower Light. I've
+  marked the way up from the deck.”
+  Jansky, at the break — “The whole line had gone six hundred metres
+  east when we passed. I can't give you a new fix on Turn Light.”
+  Ames — “Renown, Tally. The orbital repeater is calling. I can give
+  them a bearing from here.”
+  Morrow — “One reply, Tally. Then switch off and join the column.”
+
+Play the familiar challenge and reply with the captions “Orbital
+repeater requests rescue signal” and “Tally sends rescue signal”.
+Ames switches the set off at once. Plot a selected HUD navigation
+point called Tally Bearing at the reply position. It stays there.
+The one reply supplies the bearing even beyond sensor range. Allow
+no autopilot. Bring Gamma 4 back toward the same mark.
+
+  Serrano — “Alpha, climb to the right. Follow Tally Bearing. Gamma
+  Four, do you have it?”
+  Gamma 4 — “Yes. Turning toward Tally now.”
+
+Lift the special masking on the reply, retaining the cloud range.
+Let Gamma 4 cross near (810, 1290, 1530) and hold clear on that side
+of Bulwark. Within 900 m of Gamma 4 count visual contact. Within
+500 m of the live cruiser count identification. Accept either order
+and earlier close passes, but finish the reply exchange before the
+handover. Drop any navigation call already overtaken. If the pilot
+misses a contact for 35 seconds mark the outstanding position, repeat
+the bearing on another miss and leave the mark selected until found.
+
+  Gamma 4, visual with Bulwark stopped — “Alpha, I can see your
+  wings. Those two rows of lights ahead are Bulwark's. She's stopped.”
+  Gamma 4, early visual — “Alpha, there you are. I've got Bulwark's
+  lights ahead. She's coming up on Upper Light.”
+  Serrano, missing pilot — “Gamma 4 is west of Upper Light. I've
+  put her position on your display. Close on her.”
+  Serrano, missing cruiser — “Alpha, go to Upper Light. Get within
+  five hundred metres of Bulwark.”
+  Serrano, both found — “I have your fix. Gamma Four, lead Tally
+  down past the break. Alpha, cover them from Bulwark.”
+
+3 · The track from above
+
+At the fix clear Tally Bearing. Take Gamma 4 down the inside of the
+bend 300 m ahead of Tally. Give Tally a 36 m/s path via (550, 940,
+1050), (200, 150, 100) and (200, -440, -680). Keep Gamma on a
+parallel track 250 m to the west. Confirm both have passed Lower
+Light by at least 500 m down the slope. Take them off the escort
+display, hand them to the convoy and fade them from the plot in cloud.
+Remove the models beyond the handover. Neither makes a jump.
+
+On the first reply store the turn of a distant patrol three seconds
+later. Jansky needs two bearings to establish the track. Give the
+report after that turn and the order to start down. On a long search the
+patrol has been working its way down through several layers. Its
+last approach to the entry position starts here.
+
+  Jansky — “Control, I've got a patrol coming down through the cloud.
+  They're heading for the spot where Tally answered.”
+  Serrano — “Alpha, stay above Upper Light. Watch for scouts.”
+  Ames, below the break — “We have Lower Light. Gamma Four, keep
+  going. I can see you now.”
+
+At 30 seconds into the descent start Vishnu toward Entry Point at
+55 m/s. Keep the last 2.4 km in the upper layer until Tally and
+Gamma are confirmed clear. Let the pilot see the first contact break
+through the cloud above the cruiser. Give the sighting on reaching
+1.9 km from Bulwark, or on first combat contact if intercepted above.
+Advance the encounter even on an early kill. If Alpha meets Vishnu
+high, acknowledge the intercept and keep the scouts on the approach
+until handover. Commit Rama on the later of handover and twelve
+seconds after contact. Commit Durga eighteen seconds after Rama's
+actual entry. Cancel only on mission failure.
+
+  Serrano, early intercept above 1.9 km instead of a sighting —
+  “Alpha's made contact above the lights. Bulwark, hold there.”
+  Bulwark, sighting with drive charging — “Control, they've found us.
+  We can't jump yet.”
+  Bulwark, sighting with drive ready — “Control, scouts over us.
+  Drive's ready. Standing by.”
+  Morrow — “Bulwark, stay clear of Cloud Base. Alpha, protect
+  Bulwark. Destroy the entire patrol. We can't let them follow you home.”
+  Serrano, Rama arrival — “Fighters coming across from the left.
+  Rama wing. Keep the fight over Bulwark.”
+  Jansky, on Durga's approach — “Three more coming straight down
+  from above Bulwark. Bomber engines.”
+  Serrano — “Alpha, climb. Intercept Durga before they reach Bulwark.”
+
+Vishnu makes gun passes on Bulwark. Rama engages Alpha. Durga presses
+the cruiser on three tracks 350 m apart. Mark the upper approach on
+Jansky's bearing before the bombers enter targeting range. Give Two
+and Three the bombers and Four the scouts unless countermanded. Keep
+the cruiser firing and let a player who stays below attack bombers
+that get through. If a surviving attacker stays off the plot for
+20 seconds, mark its last track and send it back through the fight.
+Exclude a scout on its escape run. Mark a disabled hostile at its
+actual position.
+
+
+4 · The one going out
+
+The first time exactly one living Vishnu remains, mark that particular
+ship. If the last two die together skip the call and the run. The
+survivor breaks away from Bulwark. Give Alpha a crossing pass over
+Upper Light before the scout climbs. If Alpha is out on the bomber
+bearing, bring the scout across that bearing first. Use a short
+approach toward Alpha with guns locked, then fly across the chosen
+track at 50 m/s. Do not start the climb from a distant radar contact.
+
+  Serrano, on the break — “One scout left. He's crossing your
+  flight path. Watch the mark.”
+  Serrano, on the climb — “That scout's climbing out. Intercept it.”
+  Serrano, on the second turn — “He's coming across the top of
+  the storm. This is your last pass.”
+
+Use a selected nav mark on the scout even outside gun range. Choose
+the crossing leg nearest Alpha from the two fixed courses through
+(1200, 1740, 1700) and (1300, 3150, 2000). Hold the first climb until
+the scout is within 1.5 km of Alpha or has crossed the nearer course
+with 30 seconds' warning. Send it up 1.6 km, back across the line
+2 km, then up toward Y 6500. Limit speed to 50 m/s through both
+turns. On the final climb give it 60 m/s. At the top send it away
+by local jump. Only actual escape fails the hunt. A disabled scout
+remains marked for a kill. Cancel all later calls if it dies.
+
+5 · The other side of Aeolus
+
+At six minutes from arrival store drive ready, independently of the
+search or combat. Report it once. If ready before contact, acknowledge
+and hold for orders. On clearance use the current hull assessment for
+the final engineering report. If badly hit after a sound report, send
+the damage update once and change the debrief grade.
+
+  Bulwark, charged while waiting — “Control, Bulwark. Drive charged.
+  Holding at Upper Light.”
+  Serrano, all nine dead before charge — “That's the whole patrol.
+  Alpha, stay with Bulwark until her drive is ready.”
+  Bulwark, clear and below grade — “Renown, Bulwark. Hull breaches
+  contained. Jump drive is ready.”
+  Bulwark, clear and sound — “Renown, Bulwark. Drive charged.
+  Ready to jump.”
+  Bulwark, late breach — “Control, we've taken a breach. Sealing
+  the compartment. We can still jump.”
+  Morrow — “Bulwark, jump to Fallback Point. Radio silence on arrival.”
+  Serrano, only on departure — “Alpha, follow Bulwark. Jump now.”
+
+Order the local jump once the handover, nine destructions, drive
+charge and live cruiser all coincide. Give her an open lane away
+from the lights. Stop the chase and release Alpha only on her
+confirmed departure. No second patrol. Recovery happens later.
+
+6 · Recalls
+
+Stop the operation on the first failure. At T+660 warn of the end
+of the watch. At T+720 recall if still unresolved. This also covers
+an immobilized rescue ship, an uncompleted jump or a lost contact.
+Stop pending waves, break off the attack and give a local return
+order. Use the emergency rendezvous to keep pursuit off Cloud Base.
+
+  Serrano, Tally lost — “Tally is gone. Alpha, jump to Fallback Point.”
+  Serrano, Gamma 4 lost — “We've lost Gamma Four. Alpha, withdraw
+  to Fallback Point.”
+  Serrano, Bulwark lost — “Bulwark has been destroyed. Alpha, break
+  off. Jump to Fallback Point.”
+  Serrano, patrol ship escaped — “One got away. Stay clear of the
+  convoy. Alpha, jump to Fallback Point.”
+  Serrano, one minute — “Alpha, one minute left on this watch.”
+  Morrow, watch expired — “We're closing the approach. Alpha, leave
+  the area. Jump to Fallback Point.”
+
+
+DEBRIEFING     Renown Control
+
+Take one result. In a tie prefer Bulwark lost, Tally lost, Gamma 4
+lost, actual enemy escape, successful clearance, time expired, then
+unauthorized departure. Count a destroyed scout as dead even on the
+escape line. Test Tally and Gamma only until safe handover. Use normal
+retry on player death. Append the two watch reports only on an advance.
+
+Bulkheads intact · Advance
+“Bulwark kept at least eighty-five percent of her hull. Her captain
+expects to finish the inspection on the next watch. Gamma Four led
+Tally through the break in the lights.”
+
+Heavy damage · Advance
+“Gamma Four brought Tally down safely. Bulwark crossed to Fallback
+Point with compartments sealed against hull breaches. We're putting
+an extra party aboard to work on those sections.”
+
+The afternoon watch · Append to either advance
+“Nine ships destroyed. Any of them could have sent our last position
+before we got them. That's why you spent the afternoon on the far
+side of Aeolus. Bulwark saw no pursuit. Jansky kept the approach to
+Cloud Base under observation until the agreed hour. Then Gamma went
+round to make visual contact. You brought Bulwark back under radio
+silence. Repair crews are aboard.”
+
+The rescue log · Append after the watch
+“Ames asked me to put the time of her reply beside the time of the
+patrol's turn. I pulled the entry from West Beacon. Both times the
+scouts turned just after the second tone. Were they checking the
+repeater or steering on the answer? The Admiral wants a test well
+away from the ships. Tally's set stays off.”
+
+Bulwark lost · Repeat
+“We lost the rear guard. When Jansky calls the bombers, climb to
+meet them. Leave a fighter over the cruiser for the scouts.”
+
+Tally lost · Repeat
+“We lost our rescue ship in the clouds. Cover Tally until she and
+Gamma Four have cleared the break together.”
+
+Gamma 4 lost · Repeat
+“Our pilot never made it down to the fleet. Get a fix on Gamma Four
+and keep her in sight of the rescue ship through the turn.”
+
+Escaped contact · Repeat
+“A ship got out of the upper layer. We can't bring the rear guard
+home with a scout free to follow. Take the crossing pass or cut across
+the climb. The mark stays on the scout beyond radar range.”
+
+Watch expired · Repeat
+“We had to close the route with your assignment unfinished. Use the
+bearings from Control, check for stragglers above the lights and stay
+until Bulwark has cleared.”
+
+Early departure with the handover incomplete · AWOL, repeat
+“You left the search before both ships were clear. Follow Tally's
+bearing, find Gamma Four and close on Bulwark. Cover the descent.”
+
+Early departure after handover · AWOL, repeat
+“You left the cruiser on watch. Even with the drive charged, Bulwark
+needs cover until the last contact is destroyed and she jumps.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+Each leg through the elbow is 1400 m. The two legs change direction
+by 60 degrees. The chord is 2425 m. From Lower Light the reply is
+about 2.9 km away. A selected navigation bearing bridges that gap.
+Check that shared friendly sensors do not light up Upper Light early.
+The return to Lower Light is 45 seconds at 60 m/s. Bulwark's 610 m
+approach takes about a minute to the buoy center. Stop short as
+briefed. Allow a direct finder to meet her while still moving.
+
+Tally flies about 3.8 km in 106 seconds plus turns. Check clearance
+before the last part of the scout run even after a slow turn. Durga
+starts about 5.6 km above the cruiser. At 72 m/s allow 54 seconds
+to a 1.5 km shot against the near hull. An Apollo climbing at 60
+has contact inside 30 seconds and missile range around 34. Allow
+two seconds for lock. On Insane verify a late climb still permits a
+second pass with turret help. Keep the warning ahead of radar.
+
+Keep one count for each wing. No test for zero contacts before all
+three have arrived. Check Vishnu dead before Rama, one scout left
+during the bomber warning, a disabled escape attempt and nine kills
+with charge pending. Check 85% exactly, later damage, a search past
+six minutes and a voluntary jump after drive ready but before the
+cruiser leaves. All advances allow a full repair watch at Cloud Base.
+
+Budget · Four wings, thirteen aircraft, one detached fighter, Tally,
+Bulwark, Renown and four lights. Twenty-one objects across eight
+classes in all. At most eighteen overlap. Retire Renown below the
+field before Rama enters and send Rama in only after handover. Six
+voices, two rescue sounds, one storm effect and standard navigation
+marks. No external assets.
+
+Design references · Campaign_Bible.txt, missions 05–07. See the
+nebula demo, FSIF environment notes, FSO Nav Points, and the Leviathan
+and fighter entries in ship_tables.txt.

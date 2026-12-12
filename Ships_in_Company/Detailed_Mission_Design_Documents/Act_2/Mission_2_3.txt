@@ -1,0 +1,435 @@
+SHIPS IN COMPANY
+Act II · Evasion     Mission 7 of 10 · Automatic Reply
+21 February 2335, 12:30 fleet time     Regulus, evacuated rescue station
+
+ASSIGNMENT
+
+Fly Alpha 1, lead of three Apollos from GTD Renown. Escort an unmanned
+probe to a repeater, then watch one Scorpion. Give the player time
+to make a prediction between the two runs. Keep the station in view
+when the scout leaves the first position for the second.
+
+Ames has spent the withdrawal giving people a light to steer for.
+She gets the first word on what the two sounds mean and the last
+question when Morrow takes that light away.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · Two sightings
+“Bulwark is back at Cloud Base. We kept the fighters overhead through
+four this morning while her crew checked for damage. Plover has her
+bridge back in service and can relieve them now.
+
+“Jansky's people have compared the patrol tracks from the belt and
+Aeolus. Both patrols turned just after Tally answered a rescue call.
+Before I send another pilot out toward Sirius I need to know which
+end of that exchange the scouts were looking for.”
+
+2 · A working rescue set
+  Ames, recorded — “Here's the call from West Beacon.”
+  Play the first cue. Caption “West Beacon requests rescue signal”.
+  Ames — “And here's my answer.”
+  Play the second. Caption “Tally sends rescue signal”.
+  Ames — “I was back in the cabin helping a man into a suit when
+  you heard that. The set answers by itself. A ship could do it
+  with nobody aboard.”
+
+  Morrow — “We've put our spare set on a probe. I'm willing to
+  spend that set to find out if we can draw a patrol away from a
+  ship in trouble. Tally stays here. Nobody goes back for the probe.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · The test area
+“Follow Test Probe toward the rescue station. Stop at Lookout One
+and let it go on alone. Stay behind the line from Red One to Red Two and
+hold fire. The patrol comes down the middle past the station.
+Your wingmen have orders to stay with you and keep their guns off.”
+Map — Center on Rescue Station. Trace the inbound patrol from above
+the station toward Alpha. Show Test Probe moving up the left side.
+Join the two guard lights across the near edge of the patrol area.
+
+2 · Follow one ship
+“F8 selects Vishnu 1. Keep that scout targeted for two seconds within
+four hundred metres of Lookout One. That's my signal to begin. Watch
+what he does when the station calls. Stay there until I send you to
+Lookout Two.
+
+“Test Probe will cross to the right in silence. Get the same scout
+on your scope from Lookout Two and hold him again. If you lose him,
+use F8 to pick him up. Wait for me to confirm both readings. We
+need the scout and the probe alive for the whole test.”
+Map — Hold the station fixed. Trace Test Probe's second leg across
+the track. Match the two observation marks to the two stops. Show
+Vishnu 1 as the lead contact. Keep his turns off the map.
+
+3 · Check behind you
+“Once we have the record, come out by the light marked Gate and
+meet at Rally. Watch for other fighters crossing the route. Let them
+pass. If they pick you up, draw them away from the station. Shake
+them off or destroy them. Hold within five hundred metres of Rally
+until I clear you to jump.”
+Map — Pull back along the right side from Lookout Two to Gate and
+Rally. Draw the local jump to Renown from Rally alone.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Normal Regulus space. SunWhite high to port and aft, ambient light
+(8, 9, 13), the dneb03 band and wisp across neb11 from Inside Passage.
+Use the dark part of the sky behind the patrol. The station mast
+is lit. Keep its silhouette below the scout track. No rocks, clouds,
+mines or sentry guns. Clear radar.
+
+Metres, looking up positive Z along the patrol's approach, X right
+and Y up. The repeater and its guard lights never move.
+
+  Alpha 1          (-2010,  220, -1680)    Facing Lookout One
+  Test Probe       (-2490,  -80, -1390)    Moving ahead at 80 m/s
+  Lookout One      (-1600,  200,  -250)    First viewing position
+  Lookout Two      ( 1750,  200,  -250)    Second viewing position
+  Red One          (-2650,  200,   450)    Near side of patrol
+  Red Two          ( 2800,  200,   450)    Same boundary
+  Rescue Station   (    0, -800,  4150)    Automated GTI Polaris Pylon
+  First reply      (-1950,  -80,  2600)    Probe stop
+  Second reply     ( 1800,  -80,  2600)    Probe stop
+  Vishnu 1         (    0,  520,  5450)    Looking down the track
+  Gate             ( 3000,  220, -1200)    Right of return lane
+  Rally            ( 3050,  120, -4400)    Departure check
+  Indra 1          ( 3850, -130, -2140)    Crossing toward negative X
+
+Alpha — Three shielded GTF Apollos. Two and Three use Lieutenant AI
+and form on Alpha 1. Lock both weapons on the wingmen and suppress
+offensive orders until spotted. Leave the player's banks live. Two
+Avenger banks, two full Interceptor banks of ten each. Fury optional.
+No other hull or primary, new equipment, support call or reinforcement.
+
+Test Probe — One friendly Terran Probe, 100 hull and 100 shields,
+unarmed. Jansky controls the test sequence. This is a local service
+probe, separate from her fast courier. There is no jump home for it.
+Use six fixed Terran NavBuoys and the unoccupied pylon. Protect the
+lights and station. Give them no weapons.
+
+Vishnu — Three SF Scorpions on a routine patrol. Detach the lead for
+individual orders after arrival. Two and Three continue their high
+sweep beyond the station at Y 1900. Indra — Three SF Basilisks, an
+independent patrol crossing the return route. Both flights have full
+shields, Lieutenant AI and Shivan Light Laser and Shivan Heavy Laser.
+Give Indra MX-50#Shivan. Vishnu carries no missiles. One wave per
+wing. Patrol orders override all automatic attacks while concealed.
+Only Indra enters later. All six can be killed.
+
+Renown and the six other ships in company remain at Aeolus, including
+Farrier aboard the flagship. Plover has the guard. Use distant radio
+voices for all fleet traffic. The station issues tones only.
+
+
+OBJECTIVES AND HUD
+
+Primary · Record both changes of course. Get the baseline and both
+turns from Vishnu 1. The second confirmed turn ends protection of
+Test Probe and the requirement to keep that scout alive.
+
+Primary · Bring the record home. Reach Rally after the test. Hold
+there clear of pursuit for ten seconds. Serrano then releases Alpha
+for the local jump back to Renown and the advance to By Hand.
+
+Secondary · Leave without contact. Complete both duties with no
+detection. No bonus for retrieving the set or destroying ships.
+No medal.
+
+HUD directives in order of use
+  Follow Test Probe · Stop at Lookout One
+  Hold fire · Stay behind the red lights
+  Target Vishnu 1 from Lookout One
+  Watch Vishnu 1
+  Target Vishnu 1 from Lookout Two
+  Hold for the crossing patrol
+  Fly past Gate to Rally
+  Break contact or destroy pursuit
+  Hold at Rally for ten seconds
+  Jump back to Renown
+
+Show the first target order on reaching the light. Use F8 for Vishnu 1
+through both readings. Carry Test Probe on the escort list only until
+the second turn. Gate is guidance. A pilot reaching Rally directly
+can pass the check.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Serrano gives the flying orders. Jansky's watch officer reads the
+instruments as the pilot would see them. Ames is on the listening
+circuit at Cloud Base. Keep the two Harrow cues and their captions
+distinct from speech. Leave the expected interval after each first
+tone free of all other messages. No automatic kill or hostile warnings
+during the test.
+
+1 · Escort to the station
+
+Start Test Probe on its first leg. Let it pass the guard lights and
+hold at the first reply position. The scout flies a short repeated
+approach above the mast, from Z 5450 to 4050 and back along a parallel
+track 500 m to the right. Keep all friendly AI clear of this track.
+
+  Serrano, launch — “Alpha, take the observation mark and target
+  the lead scout. Hold fire. I need to know where he turns.”
+  Jansky, probe stopped — “Test Probe in position. Receiver only.”
+  Serrano, inside 400 m without the right target selected for ten
+  seconds — “F8 for Vishnu 1. Keep him targeted for two seconds.”
+
+For each signal require the correct lookout, the corresponding probe
+stop within 100 m at under 5 m/s and two continuous seconds targeting
+Vishnu 1 inside the circle. Accept a target already selected. Start
+a new dwell at each lookout. If the pilot is ready before the probe,
+acknowledge the wait. Keep the scout available on the short circuit.
+On a miss of 35 seconds mark the correct lookout again.
+
+  Serrano, either stop still pending — “Stay on Vishnu 1. We're
+  waiting for Test Probe.”
+  Serrano, first lookout missed — “Come back to Lookout One. Stay
+  on this side of the red lights.”
+  Serrano, second missed — “Alpha, move right to Lookout Two.
+  Target Vishnu 1 again.”
+
+2 · Listen to the silence
+
+On the first signal straighten Vishnu 1 down X zero at 50 m/s.
+On passing Z 3850 with Alpha observing, give the station challenge.
+Caption “Rescue Station requests rescue signal”. Let the reply slot
+go by empty. The scout covers another 600 m on exactly the same
+heading. If the pilot lost the target before the call, come around
+for a fresh approach. If lost during the baseline, let him fly on.
+Resume the approach for the next call without replaying the baseline.
+
+  Ames, after the empty interval — “That's the station alone.”
+  Jansky, after the straight leg — “No turn. Still on his course.”
+
+At Z 3250 with the first signal conditions still met, give the same
+challenge. A beat later answer it. Caption both tones, the second
+“Test Probe sends rescue signal”. On the reply turn Vishnu 1 toward
+(-1950, 520, 2600). Withhold this exchange until Alpha is watching.
+On any return pass allow at least twelve seconds from the silent
+challenge. Never count the rerun of an approach as a new observation.
+
+  Serrano, track lost before a reply — “We can wait. Pick up
+  Vishnu 1 again. Hold him on your scope.”
+  Jansky, first measured turn — “He's turned left. His course
+  takes him right over the position of that reply.”
+
+Record the turn on at least 500 m of travel to the left of the old
+track and decreasing distance to the first stop. Require Alpha to
+be observing from Lookout One. If the pilot looks away after a tone,
+keep the scout searching the indicated position. Credit the changed
+track on reacquisition from the same light with the scout inside
+the search circuit. No third reply. Hold fire throughout.
+
+3 · Move the answer
+
+As soon as the first turn is recorded, stop all replies and send
+Test Probe across to the second stop at 80 m/s. Keep Vishnu 1 over
+the first position in a box 600 m across centered on (-1950, 520,
+2600). It never escorts the probe across. Leave room below the scout.
+Let the player make the crossing alongside the silent instrument.
+
+  Serrano — “First turn recorded. Alpha, move to Lookout Two.
+  Keep Vishnu 1 targeted.”
+  Ames, when Test Probe crosses the patrol track — “Probe's halfway
+  over. The scout's still looking where he heard it last.”
+
+On the second signal repeat the captioned challenge and answer once.
+Turn the same scout toward (1800, 520, 2600). Require travel to the
+right through X -1150 with range to the second stop decreasing, or
+reacquisition in its second search box. Use the same observation
+rule at Lookout Two. Record both readings before changing orders.
+
+  Jansky, second measured turn — “Now he's going right, straight
+  toward the new position. The station hasn't moved.”
+  Ames — “That's my end of the call he's following.”
+  Serrano — “Both turns recorded. Test Probe is off the air.
+  Alpha, stand by to move.”
+
+On confirmation end the test. Send any live probe away on ordinary
+engines toward (5200, -900, 6000). Shut it down out of range. Keep
+the set silent even if the probe is destroyed on this leg. No later
+objective, timing check or line depends on either test subject.
+
+4 · The way back
+
+As the record closes bring Indra in across the right of the view
+without a jump effect. At 65 m/s send the three fighters from X 3850
+past Gate toward X -5400. Mark the last one on the scope. Leave
+Vishnu searching on the station side. Use the near edge of the
+return lane at Z -1250 as a second visible limit, level with Gate.
+Warn immediately. Give the player time to stop at Lookout Two.
+
+  Serrano, on the new track — “Hold at Lookout Two. Indra's
+  crossing the way out. Stay this side of Gate until they pass.”
+  Serrano, last crosses X 950 moving left — “They're past Gate.
+  Alpha, go right, past Gate to Rally. Check behind you.”
+
+While concealed keep clear of the red line as before. Alert Indra
+on crossing the Gate limit before the all-clear, on closing within
+1200 m of any Basilisk, or on firing. Warn at 1600 m. Crossing the
+red line after the test alerts both flights. If already spotted,
+any new pursuer must also be cleared. After detection release
+wingmen and accept orders. Suppress the quiet departure call.
+Keep the probe on its one-way outbound track.
+
+  Serrano, nearing a fighter — “Too close, Alpha. Give Indra room.”
+  Serrano, detected — “They're after you. Weapons free. Break
+  contact at Rally or destroy the pursuit.”
+
+On detection send the live pursuers against Alpha. To shake them,
+take the flight through Rally. On first entry draw the pursuers
+past it on a 2.8 km search leg toward negative Z. Give the pilot
+the turn back to the light. Send pursuers that get over 2 km away
+on that leg back to patrol by the outside of the lane. Count them
+clear once heading away beyond 2 km. Disabled pursuers still close
+are marked for destruction. If Alpha destroys them all accept that
+result immediately. Neither clearance depends on a kill quota.
+
+  Serrano, on the overshoot if pursued — “Turn back to Rally.
+  Let them run past you.”
+  Serrano, station clear — “Hold at Rally. Ten seconds while I
+  check the track.”
+  Serrano, release — “Nothing following you. Alpha, jump back
+  to Renown.”
+
+Start the ten continuous seconds within 500 m only after both readings
+and the crossing patrol has passed or been dealt with. Require no
+active pursuer and no hostile within 2 km. Reset on a new contact
+or leaving the circle. If a quiet patrol has cleared, keep it moving
+away. The release ends scoring.
+
+5 · Broken test and recall
+
+Through the second reading, alert on Alpha 1 passing Z 450 or firing
+any weapon. Warn at Z 200. If Vishnu 1 attacks, is lost or leaves
+before the record closes, fail the test. Apply the same rule to loss
+of the probe. Stop new calls, silence the set and unlock the wing for
+defense on recall. Give an eight-minute warning, then recall at nine
+minutes if still open. This covers a stalled probe or lost patrol
+track. Use one matching order from Control.
+
+  Serrano, nearing the boundary — “Back to the lookout. Stay
+  behind Red One and Red Two.”
+  Serrano, compromised — “The patrol's reacting to us. End the
+  test. Alpha, break off and return.”
+  Serrano, subject gone — “We've lost Vishnu 1. We need both turns
+  from the same scout. Alpha, return to Renown.”
+  Serrano, probe lost — “Test Probe is gone. Cancel the trial.
+  Alpha, return to Renown.”
+  Serrano, one minute — “Alpha, one minute until the watch changes.”
+  Serrano, time expired — “New patrol due. Alpha, break off.
+  Use the emergency return route.”
+
+
+DEBRIEFING     Renown Control
+
+Before the second observation is secure, loss of the probe, loss of
+Vishnu 1 and exposure take precedence in that order over a simultaneous
+reading. Afterward none can undo it. Exposure then costs the secondary
+and requires clearing pursuit. Give clearance at the time limit priority
+over expiry. Use the first terminal result, otherwise the applicable
+AWOL report for a voluntary jump. Death uses normal retry.
+
+No pursuit · Advance
+“You brought back both readings on the same scout. Indra crossed
+the way home without picking up your flight. We can use that route
+again.”
+
+Contact cleared · Advance
+“You got the record before the patrol found you. We checked your
+track out of Rally. You brought no pursuit back to the ships.”
+
+Survey report · Append to either advance
+“The call went out three times. On the first call Vishnu 1 went
+straight on. The next two times he turned toward the last place
+our set had answered. Even with the probe moving he kept looking
+in the old position until he heard it again.
+
+“That gives us a way to draw off scouts in normal space. We have
+no evidence a cruiser guarding a passage would move. We left our
+only spare set out there. Tally has the last one.”
+
+  Morrow — “Tally, keep the locator off until we reach Sirius. All
+  ships, keep the short-range channel open. If you lose the convoy,
+  go to your assigned rendezvous.”
+  Ames — “Admiral, Sounder's still out there.”
+  Morrow — “I know. Serrano, put Alpha over East Mark at 04:00.”
+
+“I've had a place for a flight number beside Sounder's name since
+Harrow. I've put yours in. Get some sleep. I'll have the survey
+crew's instructions for you before launch.”
+
+Test Probe lost · Repeat
+“We lost the set before we could compare both turns. Keep the patrol
+quiet, stay behind the lights and give the probe time to cross.”
+
+Vishnu 1 lost · Repeat
+“We lost track of the scout we needed. Keep your guns off. Select
+Vishnu 1 with F8 at both lights and hold him until Control confirms
+the reading.”
+
+Test exposed · Repeat
+“Once the patrol turns to fight you, we can't tell what it would
+have done on hearing the set. Stay on the near side of the lights
+and hold fire until the test is over.”
+
+Time expired during test · Repeat
+“The watch changed before we had the comparison. Stay within four
+hundred metres of each light with Vishnu 1 selected. Move to the
+second when Control gives you the first reading.”
+
+Time expired after test · Repeat
+“You had the readings. We couldn't clear your track home in time.
+Take the right side past Gate. Return to Rally after any pursuit
+overshoots and hold there.”
+
+Early departure during test · AWOL, repeat
+“You left the station before we had both turns. Watch the same
+scout from both lookouts. Wait for the order to move.”
+
+Early departure after test · AWOL, repeat
+“You brought the record straight back without clearance. We needed
+to check for pursuit at Rally before you jumped toward the fleet.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+At 60 m/s Alpha reaches Lookout One in 25 seconds. The probe needs
+about 50 seconds to reach the first stop. Hold its first answer
+until the pilot is settled. Allow twelve seconds of straight flight
+after the silent call. Test the line of sight from both lights past
+the pylon, particularly with the scout 600 m above the probe.
+
+The two stops are 3750 m apart. The probe takes 47 seconds plus
+braking. Alpha flies 3350 m in 56 seconds. A slow pilot can still
+see the full second turn. Losing the target between the lights,
+keeping it through both or reacquiring it after the actual turn
+must all work. Use per-stop target time and movement on the new
+course. Merely looking at the probe earns nothing.
+
+Allow roughly 50 seconds for Indra to pass. At release the last
+fighter is over 2 km left of Gate and still receding. The leg to
+Gate takes 26 seconds, then 54 seconds to Rally. On Insane verify
+the quiet path, an immediate alert after the second turn and the
+overshoot with no kills. A fighter still at Rally is a real threat.
+Never lock the wing's guns after the pilot needs to defend.
+
+Check one burst before the first call, probe loss on either side of
+the last observation, a late kill of Vishnu 1, an early jump inside
+the last ten seconds and a clear track at expiry. Allow the flight
+to recover, rearm and make the local jump to East Mark overnight.
+
+Budget · Three wings, one wave each, one probe, one pylon and six
+lights. Seventeen objects at most across six classes. Four voices
+and the two existing sounds. No scripted camera, new technology or
+state carried into the next flight.
+
+Design references · Campaign_Bible.txt, missions 05–08 and source
+note 8. See Mission_2_1.txt for the lookout rules and the FSO notes
+on targeting, weapon fire, navigation marks and AI orders.

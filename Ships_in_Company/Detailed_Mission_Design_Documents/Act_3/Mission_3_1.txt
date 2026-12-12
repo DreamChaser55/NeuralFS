@@ -1,0 +1,467 @@
+SHIPS IN COMPANY
+Act III · Passage     Mission 8 of 10 · By Hand
+22 February 2335, 04:00 fleet time     Regulus survey line, East Mark
+
+ASSIGNMENT
+
+Lead three Apollos from GTD Renown. Keep a four-minute appointment with
+a survey crew that missed the evacuation of Regulus. The first light
+the pilot sees belongs to a buoy. The second keeps slipping out of
+sight. The woman working that lamp will show Alpha a way through the
+belt, identify the ship guarding Sirius and answer the last question
+of the campaign.
+
+Open in flight on the first tick of 04:00. Keep the rescue circuit
+silent for the entire sortie. For the first time since Harrow there
+is somebody overdue who can answer for herself.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · The recall
+“On the tenth we ordered every ship in Regulus to withdraw. The survey
+transport Sounder answered from the far end of the freight route.
+A Shivan cruiser reached the Sirius passage ahead of her. The escort
+took the ships it had through under fire. Sounder never made it.
+
+“Her people had stores for a long survey. Their orders if they missed
+the convoy were to return to East Mark for four minutes every morning.
+We've been able to cover our ships or send a flight to meet them.
+Until now we couldn't do both.”
+
+2 · Today's flight
+“Yesterday I ordered Tally to keep her locator off. Sounder's people
+may have been coming out to meet us every morning for twelve days.
+Today we'll be there. Bring them home.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · The card
+“You have four minutes from 04:00. Approach East Mark from the depot
+side. Look out to port for two short flashes and a long one. Get
+close enough to read the name before you call her.
+
+“That's straight off the card they carry. The survey buoy flashes
+at regular intervals. Look to your left beyond it. There's a bank
+of rock in the way. Follow the lamp round the end of the bank.”
+Map — Look from Alpha along the approach from the old depot route.
+Label East Mark. Show the bank to port with gaps in its upper edge.
+Leave both ends in view. Give no transport position or flight path.
+
+2 · Make contact
+“Close to three hundred metres. When I have a positive identification
+I'll stop the clock. At four minutes past the hour she'll go back
+under cover. Keep looking until you hear from her or I call you off.”
+Map — Hold on the buoy and shade the search area behind the bank.
+Mark the end of the four minutes on the stage title. No enemy icons.
+
+3 · Bring her out
+“If you find her, stay with her. Let her pilot choose a way out.
+Cover Sounder until she jumps. If you see the ship guarding the
+Sirius passage, try to identify it from the escort. Target it for
+two seconds. Stay out of the approach to the node.
+
+“I'll give you a local rendezvous once Sounder is clear. Gamma will
+meet you there and check for pursuit before you come back to Aeolus.”
+Map — Show the direction of Sirius Node beyond the survey belt and
+a separate arrow to the rendezvous off the chart. Keep the cut and
+the waiting patrol out of the briefing.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Normal Regulus space. SunWhite high and aft, ambient (8, 9, 13), two
+dneb03 bands and neb11 as at North Ridge. Set the bank against the
+faint violet patch. Leave dark sky behind the lamp. The buoy and
+the lamp must read as separate lights from the starting view.
+
+Metres. Positive Z follows the approach from the depot side. X is
+positive to the right, Y above the route. All clock times in the
+search are Renown time. Start with charged local drives on Alpha.
+
+  Alpha 1           (    0,  120,  -180)    Nose along positive Z
+  East Mark         (  120,   20,   140)    Regular beacon
+  Bank End          (-1290,  100,  1320)    Tip of the bank
+  Sounder           (-2330,   40,   810)    Lamp turned toward East Mark
+  Cut               (-2460,  180,  2850)    Survey light ahead of Sounder
+  Jump Mark         (-1510,  300,  5350)    End of the escort
+  Brahma 1          ( 1200,  410,    80)    Crosses the arrival lane
+  Patrol turn       ( 2190,  480,  3850)    On the right as Alpha emerges
+  Lamia             (-3250,  500, 11400)    Guarding the near approach
+  Sirius Node       (-1800,  200, 13000)    Jump-node marker
+  Durga 1           (-4750, -450, 12000)    Holding left of Lamia
+  Kali 1            ( -650,  950, 11450)    Right of the lane
+
+Shape the near bank with six fixed Asteroid models at X -1300 to
+-1000 along Z -1200 to 1050. Frame a slit along the line from East
+Mark to Sounder. Use four more around the Cut, outside a 650 m
+corridor either side of Sounder's track. Offset heights so the
+pilot sees the exit open on the right. Add 18 passive drifting rocks
+low in the bank, X -1550 to -950, Y -850 to -260, Z -1300 to 900.
+Keep drift slow. No active strikes. Treat fixed models as scenery.
+The lamp, captions and range tests work with any drift pattern.
+
+East Mark, Cut and Jump Mark are Terran NavBuoys. Keep the latter
+two off sensors until Sounder points them out. Bank End is a fixed
+navigation mark selected only for the last hint. Use normal radar
+with specific contacts withheld behind the rocks. No sentries,
+mines or active rescue repeater here.
+
+Alpha — Three shielded GTF Apollos. Two and Three form on the lead
+at Lieutenant AI. Fit two Avengers and two ten-round Interceptor
+banks. Fury optional. No other hull, gun or new issue. Keep wingmen
+from attacking or calling out distant ships in the search. Accept
+combat orders once the patrol is identified. No callable help.
+
+GTT Sounder — One occupied Elysium, 3500 hull with its ML-16 turret.
+Stopped under minimum power. The crew can receive rescue bearings.
+They have no set that answers a repeater. Keep her alive by position
+and concealment. She can be destroyed, even before identification.
+Her pilot has independent orders and the same voice here and aboard
+Renown on the next two flights.
+
+Brahma — Four shielded SF Scorpions, Lieutenant AI. Shivan Light
+Laser, Shivan Heavy Laser and MX-50#Shivan. Start on identification
+on the approach side without a jump effect. If Alpha is there, move
+the entry 800 m farther right. Fly the patrol leg at 70 m/s.
+
+SC Lamia — One unshielded SC Lilith, stock turrets. Use Lamia on
+the HUD. Durga and Kali each have three shielded SB Shaitans with
+the same two gun types and MX-50#Shivan, Lieutenant AI. Station
+both wings with Lamia from the outset. Hold that group at the node
+and out of the AI target pool. Mask it until the view opens. One
+wave each for Alpha, Brahma, Durga and Kali. No other arrivals.
+
+Renown remains at Cloud Base with the six other ships in company,
+including Farrier aboard. Bulwark's repair work continues. Tally
+keeps her set off. Gamma is off the field at the rendezvous. Its
+pilots relieve Alpha after the jump.
+
+
+OBJECTIVES AND HUD
+
+Primary · Find Sounder. Close to 300 m of the occupied transport
+by 04:04. The first qualifying approach identifies her and stops
+the four-minute clock. No waypoint sequence or target lock required.
+
+Primary · Escort Sounder through the cut. Protect her to her actual
+local jump. Advance to False Bearing when Serrano releases Alpha on
+that confirmation. There is no order to destroy the patrol.
+
+Secondary · Identify the guard. On the way through, hold Lamia
+targeted for two seconds while within 1500 m of Sounder. Secure the
+reading before the transport jumps. Sounder's own identification
+does not close scoring. Her crew brings the survey records either
+way. No bonus or medal.
+
+HUD directives in order of use
+  Find Sounder by 04:04
+  Look to port · Two short flashes and one long
+  Search past Bank End
+  Stay with Sounder
+  Identify Lamia from the escort
+  Intercept Brahma on the right
+  Cover Sounder to Jump Mark
+  Jump to meet Gamma
+
+Show Bank End only on the last hint. Add Sounder to the escort list
+on identification. Remove the optional identification prompt during
+the turn by Brahma. Leave the hotkey available. Keep the escort
+order visible until departure even after a clean sweep.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Serrano uses the steady Control circuit. Sounder's pilot calls on
+short range, matter-of-fact and a little amused. Give her room for
+the answer to Serrano's first question. Let her direct the flight
+through familiar country. Command waits until the debrief to ask
+about the passages. Shivan ships are silent.
+
+1 · Four minutes
+
+  Serrano, cockpit open — “Four o'clock. East Mark on time.
+  Look left, Alpha. Watch the gaps between the rocks.”
+
+Pulse the buoy evenly every two seconds. From T+5 Sounder's pilot
+brings the nose round a few degrees at a time to keep her signal
+lamp trained on the approach. Show two 0.4-second flashes and a
+1.6-second light with half-second gaps. Leave five seconds dark,
+then repeat. Use a glow point at the bow or pulse the forward glow
+map on the Elysium if there is no separate bank. Place the visible
+signal above the rocks on alternate swings. Test against the hull
+with effects reduced. Caption the first clear pattern “Light to port
+of East Mark · short, short, long”. Repeat it on the next swing if
+the pilot is searching, then at the hints. No voice from Sounder yet.
+
+Keep Sounder off radar until Alpha 1 comes round the forward end
+(Z above 1100 and X below -1100), comes past the rear end on the
+far side (Z below -1300 and X below -1550), or closes within 750 m
+of her by any route. On exposure give the ship a steady light and
+a return with the temporary callsign Transport. At 300 m clear the
+callsign to show Sounder and give contact credit. A pilot coming
+over the top, under the bank or through the slit can identify her
+on the same pass. Never require crossing Bank End.
+
+  Serrano, two minutes without exposure — “Two minutes left. From
+  East Mark look ahead and left. The light's coming through the bank
+  about halfway up. Try the end ahead of you.”
+  Serrano, three minutes without exposure — “One minute. I've marked
+  Bank End. Go round it, then turn left along the back of the rock.”
+  Serrano, transport exposed but still outside 300 m — “There's a
+  transport there. Get within three hundred metres to read the name.”
+  Serrano, already exposed at either hint, once — “Close on the
+  transport now, Alpha. We need a positive identification.”
+
+At T+180 select Bank End if still hidden. If outside 2.5 km from
+East Mark before exposure give a course back to the buoy immediately.
+A pilot who has found the ship gets the range cue in place of further
+directions around the bank. On a valid approach at or before T+240
+cancel the search, lamp, hints and timeout together. At T+240 with
+no contact send Sounder deeper behind the rock and end the attempt.
+She keeps her engines low. Nobody has learned her name by radio.
+
+  Serrano, off the search line — “You're wide of the appointment.
+  Come back to East Mark and take the light on your left.”
+
+2 · A name on the hull
+
+Start a fresh 90-second drive charge for Sounder from identification.
+Drop the mask even on a direct find. Suppress the closing prompt
+if already alongside. Start escort duty at once. Let the pilot
+swing the transport onto her course.
+
+  Sounder — “Alpha, Sounder. We had a pool on the day you'd turn
+  up. Last date on the board was yesterday.”
+  Serrano — “Sounder, Renown Control. How many are you missing?”
+  Sounder — “None. I have everybody.”
+  Serrano — “Can you jump?”
+  Sounder — “Give me a minute and a half. We've had the drive shut
+  down since the tenth. We come up here on the engines every morning.”
+
+Bring Brahma in as Sounder starts charging. Cross just beyond East
+Mark at (100, 430, 460), then head right and up the line toward
+the patrol turn. Keep the scouts on search with guns held. If
+engaged they can defend themselves against Alpha. Otherwise
+let them fly right past. Sounder starts moving 20 seconds after
+contact. Reveal the two route buoys as she gives the new heading.
+Drop the patrol count if any scouts are already gone. Use Control's
+shorter warning with one to three still crossing.
+
+  Serrano, on the crossing — “Four scouts crossing East Mark.
+  Sounder, hold clear of that route.”
+  Serrano, reduced patrol — “Scouts at East Mark. Sounder, take
+  another route.”
+  Sounder, patrol gone before the warning — “Alpha, I can show
+  you the way I get a look at the node. Stay above me through Cut.”
+  Sounder, after either warning — “I know another way. See the
+  light marked Cut? Stay just above me. I use this way to get
+  a look at the node.”
+  Serrano — “Alpha, go with Sounder. Keep her in sight.”
+
+3 · The view down the line
+
+Fly Sounder at 32 m/s just to the right of Cut via (-2260, 170,
+2850), then on to (-1730, 240, 5350), 230 m off Jump Mark. Let
+the pilot see the far mouth from Z 2350 on Sounder's track.
+Reveal Sirius Node, Lamia, Durga and Kali there. Assign F8 to Lamia.
+Count a two-second target at escort range from this moment forward.
+Put the prompt up before the exit. Sounder's pilot calls the class
+after twelve seconds if Alpha hasn't identified it.
+
+  Sounder, sightline open — “Look past the end of the cut. One
+  cruiser and two groups of bombers. They've been there all night.”
+  Serrano — “F8 for the cruiser. Give me two seconds on her from
+  where you are.”
+  Serrano, player reading first — “Got your picture. Lilith class.
+  Mark her Lamia.”
+  Sounder, otherwise — “We have a good picture of her, Control.
+  That's Lamia. Lilith class.”
+  Serrano, later player reading — “I have your picture too, Alpha.”
+
+Cancel the F8 request if the player already has the reading. Suppress
+all later lines from the transport on departure or loss.
+
+Watch for a departure toward the node from launch. Warn at Z 6300
+and give a displayed course to Sounder if known, East Mark otherwise.
+Recall at Z 7600, well before weapons range. Keep the blockade out
+of combat. Clear AI pursuit of anything fleeing past Z 6000.
+
+  Serrano, warning during search — “Leave the node alone. Get back
+  to East Mark.”
+  Serrano, warning with escort — “Alpha, turn back to Sounder.
+  Stay out of the approach to Sirius Node.”
+
+
+4 · The opening on the right
+
+As Sounder passes Cut give her the channel. She points out where
+the patrol doubled back on its last sweep. While the flight is
+unengaged, keep Brahma on a short loop around the turn position until
+Sounder clears the last rocks at Z 3250. On that crossing send the
+scouts across the view for another 550 m along positive Z, then
+bank left across the open space. If the player engaged them early,
+turn only surviving scouts still on patrol. Take no attacker away
+from an ongoing fight to restage a turn.
+
+  Sounder, patrol still visible — “They come back across the exit
+  just there, off your right wing.”
+  Sounder — “There's the gap, Alpha. By the time we clear the rocks
+  I'll have enough charge to jump.”
+  Serrano — “Stay with Sounder to the jump point. Cover her until
+  she's away.”
+  Serrano, on the actual turn — “Brahma's coming back on your
+  right. Alpha, intercept.”
+  Serrano, if already fighting instead — “Alpha, keep Brahma away
+  from Sounder. She's coming out of the cut.”
+
+One scout makes a pass on the transport while the others cover it
+against Alpha. A second follows after the first breaks or dies.
+Retask any remaining fighters to Alpha if both attackers go down.
+Assign Two to the first attacker and Three to guard Sounder unless
+overridden. Let Sounder's turret fire on the crossing.
+With the patrol gone allow a quiet run to Jump Mark.
+
+On reaching the departure station within 120 m or passing its Z
+line in the lane, hold only for remaining drive charge. Accept
+normal avoidance offsets. Let Sounder jump locally with live scouts
+on the field. On actual departure stop all threats and release the
+player in the same event. Drop any optional call still queued.
+
+  Sounder, at the station with drive ready — “I have the position.
+  See you there, Alpha.”
+  Serrano, on confirmed jump — “Sounder is clear. Alpha, jump now.
+  Gamma will meet you.”
+
+5 · Recalls
+
+Stop the operation on loss of the occupied transport at any time,
+expiry of the search without identification, or pursuit to the node.
+After contact allow six minutes for the escape. Warn at five minutes.
+If movement stalls for 45 seconds on a commanded leg, reissue to a
+point 150 m above that leg. Retry a stalled jump once in clear space.
+The six-minute endpoint covers an immobilized ship or blocked escape.
+Stop pending orders and allow Alpha to leave on the recall.
+
+  Serrano, unidentified transport destroyed — “We've lost a
+  transport at East Mark. Alpha, return to Renown.”
+  Serrano, Sounder lost — “Sounder's gone. Alpha, break off.
+  Return to Renown.”
+  Serrano, four minutes past — “Time's up. They'll be back under
+  cover. Alpha, jump to meet Gamma.”
+  Serrano, node limit — “You're drawing the guard into the belt.
+  Abort the rescue. Alpha, jump to meet Gamma.”
+  Serrano, five minutes after the find — “Alpha, one minute until
+  Gamma has to move. Keep close to Sounder.”
+  Serrano, departure failed — “Sounder can't clear the line.
+  Gamma will take over. Alpha, return to Renown.”
+
+
+DEBRIEFING     Renown Control
+
+Take one terminal report. Resolve transport loss before a same-frame
+identification or departure. Check the node limit, then a completed
+contact or jump before the relevant deadline. Give any voluntary exit
+without release or a terminal failure the appropriate AWOL report.
+Player death uses normal retry.
+
+Own reading · Advance
+“Your sighting confirms the survey crew's identification of Lamia.
+You got it from the cut and stayed close enough to bring the transport
+out. Gamma picked you both up at the rendezvous.”
+
+Survey identification · Advance
+“Gamma met you and Sounder at the rendezvous. Her crew gave us the
+identification we needed. We have a Lilith-class cruiser to deal with
+at the Sirius passage.”
+
+The chart room · Append to either advance
+“Gamma saw no pursuit. Sounder is with the fleet at Aeolus. I've taken
+her off our overdue list. Eight ships in company again.”
+
+  Morrow — “What have you got on Polaris?”
+  Sounder — “The service beacon at our end is still sending its
+  daily record. Here's the twentieth. Destroyer in the middle and a
+  cruiser either side. Here's yesterday. Same three ships.”
+  Morrow — “Strike Polaris from the chart. Show me Sirius.”
+  Sounder — “We watched Lamia for two days. The scouts change over.
+  She stays put. My people have the times for you and the frequencies
+  of both rescue repeaters. We serviced them on our last run.”
+  Survey technician — “May I have that chart back, Admiral? I can
+  put her over Outer Mark and Far Mark again.”
+  Morrow — “You just got your people out of there.”
+  Survey technician — “Yes, ma'am. This time we'd stay here.”
+
+Loss before contact · Repeat
+“We lost the occupied transport in the search area. Keep your guns
+off until you know what you're looking at. Follow the flashes in
+close enough to read the name.”
+
+Sounder lost after contact · Repeat
+“We found the missing crew and lost them on the way home. Stay over
+Sounder and turn right to meet the scouts as she clears the rocks.”
+
+Search expired · Repeat
+“Four minutes past the hour. The appointment is over. From East
+Mark go left and forward round the end of the bank. Turn back along
+the far side and close to three hundred metres.”
+
+Node limit crossed · Repeat
+“You went all the way out toward the guard. Your assignment was to
+bring the survey crew back. Any sighting we need can be made from
+the escort.”
+
+Departure stalled · Repeat
+“Sounder failed to clear the belt while Gamma could cover the
+rendezvous. Protect the transport through the last part of the run.
+Stay with her until you see her jump.”
+
+Early departure during search · AWOL, repeat
+“You left the appointment without clearance. Search the bank to
+port of East Mark. Give the crew their full four minutes.”
+
+Early departure after contact · AWOL, repeat
+“You found Sounder and left her behind. The escort ends when the
+transport jumps and Control releases you.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+The first leg from Alpha to Bank End is 1.98 km. From the tip to
+Sounder is 1.16 km. At 60 m/s the pilot needs about 48 seconds
+from launch to identification via the tip, plus the turn. Even at
+the last hint a pilot still at East Mark can get there at ordinary
+throttle. Check from the buoy with effects muted. Keep the end
+marker on the near corner with an unobstructed final leg. An early
+approach from behind must reveal Sounder as readily as the intended
+path. Test contact at 04:04 and a miss one tick later.
+
+Allow 20 seconds to start moving, then about 4.6 km at 32 m/s, or
+144 seconds plus turning and acceleration. At the last rocks the
+drive has had at least 96 seconds to charge. The cruiser appears about
+28 seconds before the patrol turn. From the right the scouts still
+have over 4 km to the moving transport. At 70 m/s allow 36 seconds
+before a 1.5 km shot, plus the turn. An Apollo heading into the
+attack can reach Interceptor range in about 22 seconds. On Insane
+check that one missed pass still leaves a chance to protect Sounder.
+Keep the second attacker off the run until the first is done.
+Check the first approach with Sounder held on receiver only. No
+automatic call, friendly order menu or escort listing should give
+away her position before the sighting.
+
+Check the view at both ends of the bank, independent sighting of
+Lamia after the pilot's report, a preemptive fight over East Mark,
+all scouts dead before the cut and a voluntary jump while Sounder
+is still entering subspace. At no point does a reading of Lamia or
+a scout kill replace the escort. No individual scout is needed again.
+
+Budget · Four single waves totaling thirteen aircraft. Sounder,
+Lamia, three lights and ten fixed rocks give a peak of 28 objects
+across eight classes, plus the node, one navigation mark and 18
+passive rocks. Two in-flight voices, Morrow and one technician in
+the briefings and debrief. One visual lamp pattern.
+
+Design references · Campaign_Bible.txt, “The Sailing List,” missions
+07–09 and the flight notes. Mission_2_1.txt supplies the Regulus sky.
+Use the FSO visibility, glow point and navigation controls.

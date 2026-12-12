@@ -1,0 +1,450 @@
+SHIPS IN COMPANY
+Act II · Evasion     Mission 5 of 10 · Inside Passage
+19 February 2335, 06:40 fleet time     Regulus, rubble belt off the Harrow node
+
+ASSIGNMENT
+
+Fly Alpha 1, lead of three Apollos from GTD Renown. Take the lookout duty
+Kite used to fly. From two places along North Ridge the pilot can see
+both the force at the node and the patch of open sky the convoy has to
+cross. On the way out there is time to watch a scout look into the gap
+the ships have just vacated. A good flight can bring back a full report
+without firing a shot.
+
+Give the pilot one sound to recognize from Harrow. Tally answers a call.
+Two scouts change course. This time the pilot can see how close they
+come to finding the convoy. Leave the explanation open.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · Behind North Ridge
+“Seven ships made the rendezvous in Regulus. Bulwark sent us into the
+belt as we came through. Those of us still looking for the entrance
+picked up Tally's rescue signal at Arrival Beacon. By the time the
+Shivans came through we were behind North Ridge.
+
+“Kite was lost covering Sheaf in Harrow. Her last report gave us a
+destroyer and two cruisers behind us. I need to know how many followed
+us through and where their fighters are searching.”
+
+2 · A place to work
+“The mechanics from Yard Six have been aboard Sheaf all night. They're
+ready to try her engines under load. Plover is still steering from her
+emergency station. I want to get both ships somewhere our repair crews
+can work without interruption.
+
+“Jansky has found a way out past West Beacon. Part of that route is in
+full view of the patrol. I'll move the fleet when you give us the word.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · Take the first reading
+“Alpha, take Kite's station. Follow the lights along North Ridge.
+Identify the ships beyond it and watch the patrol at West Beacon. Hold
+fire.
+
+“Fly to Ridge One and stay within four hundred metres of the light for
+five seconds. Your recorder will pick up the ships at Harrow Node.
+Keep the node beyond the lights marked Red One and Red Two. Those
+lights at the edge of the ridge mark your limit. Cross that line or
+fire a weapon and you'll give away your position.”
+Map — Look from behind Alpha across the rock toward Harrow Node.
+Mark Ridge One and Ridge Two on the near side of the line from Red One
+to Red Two. Use an unknown group beyond it. Show Arrival Beacon well
+to the left, at the other entrance to the belt.
+
+2 · Watch the gap
+“Move right to Ridge Two. The patrol comes down from the node and
+turns across our route. Stay by the light until the last scout passes
+West Beacon. If they spot you, drive them off. I'll keep the convoy
+behind the ridge until you clear the gap.”
+Map — Trace the patrol track across the far side of the lights. Put
+West Beacon at the right of the opening. Highlight the ship tracks
+behind the rock and the short run into open space.
+
+3 · Bring up the rear
+“Once the ships start moving, keep watch from Ridge Two. Sheaf is
+towing our ammunition. Plover will stay behind her. If we're spotted,
+protect those two first. Otherwise let the patrol go by. When the
+last ship jumps I'll give you the order to follow.”
+Map — Follow Bulwark past the end of North Ridge toward Far Exit.
+Leave Sheaf and Plover highlighted. Show all the departure lanes
+on this side of the patrol track.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Set the normal-space Regulus sky here. One hard white sun high over
+the left shoulder, a low blue light on the rock, a dark band across
+a diffuse violet patch and a wisp beyond its far end. Use SunWhite,
+ambient light (8, 9, 13), dneb03, neb11 and a second narrow dneb03.
+Keep that background for the rescue station and survey line. Keep the
+sun out of the pilot's eyes on both lookout headings.
+
+Positions in metres. Face positive Z toward the node. Positive X runs
+right along the ridge toward the gap. Positive Y is up. Z zero is the
+line of red lights. All six ships behind the ridge face positive X.
+
+  Alpha 1          (-2050,  300, -1930)    Facing Ridge One
+  Ridge One        (-1800,  300,  -550)    First lookout
+  Ridge Two        ( 1450,  250,  -550)    Second lookout
+  Red One          (-2650,  300,     0)    Outer limit
+  Red Two          ( 2350,  300,     0)    Outer limit
+  Arrival Beacon   (-5100, -350,  2100)    Distant entrance
+  West Beacon      ( 3350,  170,  1450)    Working repeater
+  Far Exit         ( 4520, -600, -4100)    Beyond the gap
+  Harrow Node      (-1400,  400,  7600)    Jump-node marker
+  Demon            (-1700,  680,  6600)    Crossing the mouth broadside
+  Cain One         (-3700, -320,  5800)    Outer guard
+  Cain Two         (  550, -470,  5900)    Belt guard
+  Vishnu 1         (-1900,  520,  4410)    Turn toward the gap
+  West Scout       ( 2650, -140,  5650)    Second search, on the right
+  Ridge Scout      ( 3450,  470,  5950)    Alongside West Scout
+
+  Convoy                              Jump station X     Speed in m/s
+  Bulwark          ( 2750, -420, -1110)       3230              10
+  Jansky           ( 2590, -210, -2130)       4070              22
+  Tally            ( 2250,  180, -2760)       4350              32
+  Sheaf            ( 1950, -150, -3470)       4050              25
+  Plover           ( 1570,  250, -1610)       3530              20
+  Renown           ( 1830, -480, -5350)       3150              15
+
+Use seven fixed Terran NavBuoys. Pulse the lights on Red One and
+Red Two together. Their names and the straight boundary on the map
+identify them even with glow effects off.
+Dress the lower face of the ridge with a narrow passive field below
+the flight paths, X -4300 to 2400, Y -1700 to -700, Z -350 to 550.
+Use 24 slow rocks, clear of the lanes. Frame the lookouts with four
+stationary Asteroid models below the sightline. These scenery models
+have no collision. Use position for concealment. No engine test for
+radar shadow or ray through a moving field is required.
+
+Alpha — Three shielded GTF Apollos, one wave. Alpha 2 and 3 use
+Lieutenant AI. Form on the lead with guns and missiles locked, no
+autonomous pursuit and no attack orders accepted while concealed.
+Keep the player's weapons live. On detection free both wingmen to
+intercept and accept orders. Two Avenger banks and two banks of ten
+Interceptors each. Fury is the alternate. No other hull, primary,
+new issue, rearm or callable relief.
+
+Convoy — GTC Bulwark, Leviathan, GTSC Jansky, Faustus, GTT Tally,
+Elysium, GTFr Sheaf, Poseidon, GTC Plover, Fenris, and GTD Renown,
+Orion. Keep the armored TAC 1 named Sheaf Tow physically docked to
+Sheaf. It goes with her. Its ammunition must reach Aeolus. Sheaf's
+engine limit reflects the overnight repair. All start with sound
+hulls. Hold stock turrets silent until detection. Display Sheaf,
+Plover and Tally as escorts. Gamma and the three Medusas are aboard.
+GTS Farrier is secured on Renown.
+
+Blockade — One SD Demon and two SC Cains with normal hulls and stock
+turrets. These are contacts counted in Regulus. Give neither cruiser
+the name of a ship from the Antares action. They hold the passage
+throughout. Keep them out of the AI target pool and their guns trained
+on the node. Reveal the contacts as Alpha gains the first lookout.
+
+Patrol — Vishnu is one wave of three shielded SF Scorpions. West Scout
+and Ridge Scout are two independent pickets farther down the same
+search line. Use single ships so one can hold at the beacon. All five
+use Lieutenant AI, Shivan Light Laser and Shivan Heavy Laser, empty
+missile banks. Use patrol orders, weapons locked and no automatic
+retaliation until alerted. Only the two pickets enter later, in normal
+flight at the edge of the search. No other traffic.
+
+
+OBJECTIVES AND HUD
+
+Primary · Take Kite's watch. Record the group at Ridge One, then
+watch from Ridge Two until the gap is clear. If the patrol attacks,
+get its last fighter clear of the crossing or destroy it. Both readings
+are required even after a fight.
+
+Primary · Cover the passage. All six ships and Sheaf Tow must clear
+by the far exit. Release on the last confirmed departure. Advance to
+Cloud Base on completion of both duties and release.
+
+Secondary · Pass unseen. Avoid detection all the way to release. This
+earns the lookout report even if the second search has begun. No
+bonus for kills or medal.
+
+HUD directives in order of use
+  Hold fire · Stay behind Red One and Red Two
+  Hold at Ridge One for five seconds
+  Watch West Beacon from Ridge Two
+  Drive off Vishnu
+  Cover Sheaf and Plover
+  Jump to Aeolus
+
+Keep the weapons warning through the last search unless detected.
+Show the Vishnu order only for an active threat blocking the convoy.
+Restore the outstanding lookout prompt after combat. Keep a working
+hotkey on the next lookout, then on Sheaf.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Serrano speaks quietly on Renown Control. Jansky's watch officer reads
+bearings, Sheaf's master talks over the sound of the engines, Ames
+listens to the rescue channel. Orlov speaks for Plover from emergency
+steering. Morrow makes the decision to move. Keep all shipboard calls
+conditional on a live speaker still in the area. Renown Control stays
+on the local circuit from Aeolus after the flagship jumps. No Shivan
+traffic.
+
+1 · The empty station
+
+Open on the lights. From the first approach the pilot can look down
+past the rocks and see Sheaf with her tow. Keep the rescue circuit
+quiet. Do not play Tally's reply in the opening.
+
+  Serrano, on taking station — “Alpha, Control. At four this morning
+  you were still covering Sheaf. I've left Sounder on the overdue
+  list. Let's get our ships out of here. Ridge One is ahead of you.”
+  Jansky, on approach — “Control, I have three search radars beyond
+  the ridge. They're close together. Can Alpha separate them?”
+
+Inside 400 m of Ridge One expose the three returns. Require five
+continuous seconds inside the circle. Reset the dwell on leaving.
+Store the reading once. If Alpha is driven off, the contacts stay on
+the scope. Make the reading from the lookout necessary for resolving
+the three positions. A pilot who starts at Ridge Two gets a reminder.
+
+  Serrano, wrong lookout or 45 seconds without the reading — “Alpha,
+  go to Ridge One first. Stay within four hundred metres.”
+  Serrano, reading complete — “One Demon and two Cains at Harrow
+  Node. That's the force that came in behind us. Alpha, take Ridge Two.”
+
+2 · A clear interval
+
+On that reading send Vishnu down to (-950, 490, 1700) and across
+to (4550, 370, 1750) at 60 m/s. Lead the last ship by about 350 m
+along the track. Time the warning to the first live scout reaching
+the crossing track at X 200. If Alpha is slow, keep the far leg going
+around to the right, outside the convoy's route. The gap stays clear.
+Record the last passage at X 3650 heading away, beyond West Beacon.
+No chase back toward the lights.
+
+  Jansky, first sweep across the gap — “Renown, the patrol is
+  sweeping the opening. They're coming across from the left.”
+  Serrano — “All ships, hold behind North Ridge. Alpha, watch the
+  last one past West Beacon.”
+  Sheaf, as Alpha reaches Ridge Two after the first reading —
+  “Control, Sheaf. Both engines pulling together. We can keep station.”
+  Serrano, last pass with Alpha still away — “Patrol's past West
+  Beacon. Alpha, check the gap from Ridge Two before we move.”
+
+Confirm the second observation with Alpha 1 within 400 m of Ridge Two
+for three seconds after the pass or after the patrol is driven off.
+If necessary prompt again after 30 seconds. Preserve the pass even
+if the pilot left the lookout. On confirmation move the convoy on
+the six tracks above. No second crossing of the patrol is needed.
+
+  Serrano — “The gap is clear. Bulwark, check the far exit. All
+  ships move. Alpha, stay over the rear of the column.”
+
+3 · If Alpha is seen
+
+From launch until release, crossing Z zero toward the node anywhere
+along or beyond the lights, or firing either bank of guns or missiles,
+alerts the patrol. Test Alpha 1. Wingman drift cannot expose the flight.
+Warn once inside 200 m on the safe side. Alert also on actual damage
+to a scout by Alpha. Use the first alert only. Drop the hold-fire order.
+
+  Serrano, on approach to the line — “Back toward the rock, Alpha.
+  You're almost over the line.”
+  Serrano, before the column moves with Vishnu still on watch —
+  “Vishnu's turning on you. Weapons free. Drive them off, then
+  finish your watch.”
+  Serrano, after the sweep or with the convoy moving — “They've
+  seen us. Weapons free. Keep them away from Sheaf and Plover.”
+
+Before the pass, break Vishnu's patrol orders and attack Alpha. A scout
+below half hull turns up and away. After 65 seconds of contact withdraw
+any survivors toward Z 5000. Count each as clear on destruction, actual
+departure or crossing Z 3500 outbound under withdrawal orders. A scout
+already beyond that line can turn back there. A disabled straggler on
+the near side remains marked for destruction. If exposed before Ridge
+One, suppress the later sweep, keep its combat result and still require
+both lookouts. A completed pass stands. Vishnu never returns. On a
+quiet run keep weapons locked on the departing patrol and send it
+off down the belt beyond X 6000.
+
+On detection free the convoy turrets and keep Alpha's wingmen on
+defense. The second search is still outside the belt.
+If Alpha flies over 2500 m beyond the lights, order a turn. After
+20 seconds continuously out there recall the wing. Keep the destroyer
+and its escorts beyond gun range on any ordinary lookout run.
+
+  Serrano, beyond the search area — “Alpha, turn back to North Ridge.
+  Leave the ships at the node alone.”
+
+4 · West Beacon
+
+As Tally crosses X 3000, outside the shelter of the ridge, sound the
+two short cues from Harrow a beat apart. Caption “West Beacon requests
+rescue signal” and “Tally sends rescue signal”. Bring both pickets
+across the view without warp flashes. Use the charted positions if
+quiet. If already alerted, the search is closer. Start at (3000, 100,
+2600) and (3650, 370, 2800), still over 4 km from Plover. They can
+reach her in time for a firing pass. Record the times of the challenge,
+answer and first turn separately. Start the turn two seconds after
+the answer. Wait for this exchange before clearing any ship to jump.
+
+  Ames, after the reply — “Control, that's the first call we've had
+  since Arrival Beacon.”
+  Jansky, as the tracks bend — “Two more scouts. Both turning in
+  toward West Beacon.”
+  Orlov, quiet approach — “Renown, Plover. Once that scout rounds
+  North Ridge he'll see you.”
+  Orlov, already detected — “Two coming right down our lane, Admiral.”
+  Morrow — “All ships, take the far exit. Regroup in the upper clouds
+  of Aeolus. Alpha, cover Sheaf and Plover until they're through.”
+
+On a quiet run West Scout stops 300 m above West Beacon. Ridge Scout
+flies via (3850, 390, 1420) and (3970, 300, 200) to the lip at
+(3250, 300, -650). Use 52 m/s. Keep its search on the outside until
+it turns the corner. If it gets there with ships still present, alert
+the convoy and release both scouts to attack. If Alpha already gave
+away the position, send them directly at 70 m/s from the turn, one
+after Sheaf and one after Plover. A later alert changes their orders
+where they are. Switch to Alpha when the assigned ship clears.
+
+  Serrano, search reaching an occupied gap — “They can see the
+  column. Alpha, intercept the two scouts at West Beacon.”
+  Serrano, pursuit already active at the reply — “Scouts coming in
+  on Sheaf and Plover. Take them head on.”
+
+Bulwark clears first from her station on Morrow's order. Clear Jansky,
+Tally, Renown and Sheaf individually on reaching their stations after
+Bulwark. Give a clear run at the current speed with no right-angle turn
+toward the buoy. Plover holds until those five departures are confirmed,
+then jumps from her own lane. Accept a station within 80 m or a crossing
+of its X line. The departing ships make local jumps. Protect the rear
+until Plover is gone. On a quiet run let the pilot see Ridge Scout
+finish the turn if still watching. Never hold the release for it.
+
+  Orlov, last ship ahead away — “There's the last of them. Plover
+  is clear to jump.”
+  Serrano, on Plover's departure — “All ships clear. Alpha, jump to
+  Aeolus. Meet us in the upper clouds.”
+
+5 · Emergency recalls
+
+On a loss or recall, cancel new attack orders, calls and departure
+credit. Give the first applicable order. If Renown is lost, use the
+flight's automatic recall instead of her controller. Allow Alpha to
+leave immediately. At eight minutes warn if still working. Nine minutes
+from launch closes the opportunity, including a stalled ship. Credit an
+intact final departure on the limit.
+
+  Serrano, Sheaf or her container lost — “We've lost the ammunition
+  shipment. Alpha, break off. Return to the assembly point.”
+  Serrano, another escort or transport lost — “The column's broken.
+  Alpha, withdraw to the assembly point.”
+  Flight computer, Renown lost — “Flagship contact lost. Emergency
+  rendezvous. Jump now.”
+  Serrano, out of area — “Alpha, you've drawn the node guard.
+  Break off. Jump to the assembly point.”
+  Serrano, one minute left — “One minute to the next patrol. Alpha,
+  finish your assignment.”
+  Serrano, time expired — “Another patrol's on the way. We missed
+  the gap. Alpha, jump to the assembly point.”
+
+
+DEBRIEFING     Renown Control
+
+Keep the first terminal result. On ties check Renown, the tow or
+freighter, then the other ships, then clearance, then area or time
+limits. Until clearance any voluntary jump without a recall is AWOL.
+Use normal retry on player death. Append the log only on success.
+
+Undetected · Advance
+“Ridge Scout came around North Ridge and looked straight down an
+empty lane. Your flight held its fire. We got the whole column out
+before either scout found us.”
+
+Detected · Advance
+“The patrol found your flight. The lookout record still gave us the
+interval we needed. Sheaf and Plover joined us here in the clouds.
+All seven ships are accounted for.”
+
+Log · Append to either advance
+“Your recorder shows the destroyer and both cruisers holding the
+Harrow passage. Jansky has marked three times on the plot. West Beacon
+called, Tally answered, then two scouts turned toward the beacon. They
+were already searching the belt. We can't tell what brought them in.”
+
+  Morrow — “Tally, put your locator on manual. Wait for my order
+  before you answer another call.”
+
+“The mechanics can finish Sheaf's engines here. Jansky is looking
+for a deeper bank of cloud where we can stop to repair Plover.”
+
+Flagship lost · Repeat
+“Renown was lost in the belt. Keep clear of the line of lights and
+hold your fire. The patrol has to pass before the ships move.”
+
+Ammunition lost · Repeat
+“We needed Sheaf and her armored tow for the next crossing. If the
+scouts turn in, put your wing between them and the freighter.”
+
+Other ship lost · Repeat
+“One of the ships under your watch failed to make the rendezvous.
+Watch from the near side of the lights. Cover the column right up to
+Plover's jump.”
+
+Drawn to the node · Repeat
+“You flew out to the blockade. You can identify all three ships from
+Ridge One. Return to the cover of the ridge when Control warns you.”
+
+Window lost · Repeat
+“The next patrol closed the opening before we could clear the column.
+Read the node from Ridge One, then check the gap from Ridge Two. If a
+scout stays in the way after a fight, finish it there.”
+
+Early departure before the movement order · AWOL, repeat
+“You left the watch without clearing the gap. Stay at the lookouts
+until Control sends the ships across.”
+
+Early departure with the column underway · AWOL, repeat
+“You left ships in the open. Wait for Plover to jump and for Control
+to release you.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+At 60 m/s allow 24 seconds to the first light, five for the reading
+and 55 across to the second. Vishnu flies about 7.5 km to clear the
+beacon, 125 seconds from the reading plus turns and spacing. The
+first sweep reaches X 200 about 67 seconds after the reading. The
+pilot should have a view of its flank when Jansky reports it.
+
+From movement, Tally reaches the challenge in about 24 seconds.
+Bulwark needs 48 seconds to clear the lip. The planned runs for
+Jansky, Tally, Sheaf, Renown and Plover take 67, 66, 84, 88 and 98
+seconds before acceleration and jump effects. Ridge Scout needs over
+130 seconds from the reply to search the near side. On Insane leave
+at least 20 seconds between the last quiet departure and detection.
+Adjust the outside search leg for actual Orion startup and warp time.
+Check the Orion's whole 2.1 km hull and jump effect against Sheaf's lane.
+
+Check detection from the start, during the pass and on the last jump.
+Read both primary and both secondary banks often enough to catch a
+single shot. Let Alpha intercept a close pursuit from Ridge Two.
+Check that a pilot who waits for the pass can follow the scout's
+whole turn on the scope. A fighter beyond the line after completing
+its assigned sweep cannot keep the gap closed. Count the coupled tow
+on Sheaf's confirmed jump with its last intact state saved. Keep the
+three signal times in this mission's log only.
+
+Budget · Two three-ship wings, one wave each, two pickets, seven
+friendly hulls including the tow, three blockade ships, seven lights
+and four fixed rocks. At most 29 objects across thirteen classes, plus
+the node and 24 passive asteroids. Six speaking officers or ships,
+one automatic recall and the two rescue sounds. No mines or sentries.
+
+Design references · Campaign_Bible.txt, missions 04–06 and “The
+Sailing List.” Mission_1_1.txt supplies the rescue cues. See the ship
+and weapon tables, the FSIF authoring guide on paired departures and
+the FSO notes on ship visibility and weapon fire.

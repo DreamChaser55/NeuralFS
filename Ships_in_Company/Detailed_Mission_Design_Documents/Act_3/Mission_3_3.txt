@@ -1,0 +1,860 @@
+SHIPS IN COMPANY
+Act III · Passage     Mission 10 of 10 · Close the List
+24 February 2335, 00:12 fleet time     Regulus side of the Sirius node
+
+ASSIGNMENT
+
+Fly Alpha 1 from GTD Renown. Take the last three Medusas in against
+Lamia. Turn back to defend the freighter that carried their ammunition.
+Before the column can finish crossing, put Tally alongside the survivors
+of a hit on Renown's repair station. This time Alpha has to give Ames
+a bearing.
+
+In the cockpit let the pilot see Plover come to her old station and
+wait for the last transport. At the receiving end Serrano has only to
+ask for the ship. He knows the man who answers. Leave the last word
+on the overdue return to the pilot who kept the appointment.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · The decision
+“Twelve fighters left the node. We were counting on sixteen. The
+four that went after Sounder will be able to return as soon as their
+drives charge. Waiting gives us four more fighters to deal with.
+
+“I've taken Renown ahead of the column. Captain Ahn will put his
+guns alongside Beta's bombs. We'll have to take fire from Lamia
+to get close enough. Bulwark is holding the rest of the ships clear.”
+
+2 · The receiving watch
+“The picket knows we may be coming. They have no sailing time and
+no word of the diversion. Bulwark will make contact as soon as
+she's through. I'll hold the column here until Lamia is gone.
+
+“Once we're in the open I'd normally clear Tally to answer the
+node repeater. Her locator went down with Sounder. If anybody
+has to eject, keep them in sight for Ames.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · The run past Renown
+“Here are the three Medusas you brought home from the Antares road.
+Indra and Arjuna have eight Basilisks across their route. Keep those
+fighters off the bombers. I'd like to have all three back on deck.
+
+“Alpha, take Beta in. Gamma has the convoy. When I call you back,
+leave the cruiser to Renown and get back to the ships.”
+Map — Look forward past Renown's port side. Label Beta 1, Beta 2
+and Beta 3 in one flight, Alpha above them. Draw the run to Lamia.
+Show both fighter groups between Beta and the cruiser.
+
+2 · Protect the column
+“There are six Shaitan bombers. Gamma will take the first three.
+Watch for my call on the second group. If they go for Sheaf, get
+across their course before they can fire. She still has ammunition
+in tow. Cover the ships until they're through Sirius Node.”
+Map — Pull out to the right of Renown. Mark Durga and Kali on the
+two approaches. Show Gamma above the column, Bulwark at the head,
+Jansky and Sheaf behind her. Highlight Sheaf and her container.
+Draw a clear route over Renown from Beta's run.
+
+3 · Last ship through
+“Tally is the rescue ship. If I send you to a pod, get within
+three hundred metres and stay there until Ames has it in sight.
+Protect both until everyone's aboard. Plover will stay behind
+Tally and follow her through.
+
+“When I call you home, fly to the light on Renown's bay approach.
+Slow to forty metres a second and fly in on the centerline. We'll
+take you through on the flight deck. A jump on your own will leave
+you here in Regulus.”
+Map — Highlight Tally and Plover clear of the main approach. Show
+their courses to Sirius Node in order. Finish on Renown and the
+approach marked Home. Keep the port casualty, pod and returning
+fighters off the map.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Normal Regulus space, SunWhite high and aft, ambient (8, 9, 13).
+Use the two dneb03 bands and neb11 from the survey line. Keep the
+sun out of the bay approach. The edge of the survey belt is behind
+the fleet. No local rocks, mines or sentries. The hazards are the
+two large hulls, the crossfire between them, the Lilith's breakup,
+the node traffic and Renown's engine wash.
+
+Centers in metres. Renown faces positive Z. Positive X is starboard,
+toward the convoy. Positive Y is above the flight deck. Put Alpha
+and Beta in the first seconds of free flight off the launch circuit,
+looking forward along the exposed port side. The pilot has control.
+
+  Renown           (    0,     0,     0)    Holding beside the approach
+  Lamia            (-1290,   100,   460)    Broadside to Renown
+  Alpha 1          (-1110,   810, -3280)    Facing up Beta's track
+  Beta 1           (-1590,   380, -3600)    Running up the port side
+  Indra 1          (-2110,   740,  -200)    Between Beta and Lamia
+  Arjuna 1         (-3610,  -530,   380)    Beyond Indra on Beta's left
+  Sirius Node      ( 2200,     0,   650)    Crossing toward Sirius
+  Bulwark          ( 3550,     0,   650)    Holding for Morrow
+  Jansky           ( 4870,   410,  1350)    Above the lead lane
+  Sheaf            ( 3820,  -340, -1150)    Tow trailing away from node
+  Gamma 1          ( 4900,   440,  -620)    Facing the outer approach
+  Tally            ( 2600,  -880, -2780)    Clear of the freight lane
+  Plover           ( 1750, -1400, -2950)    On the transport's quarter
+  Durga 1          ( 7260,  -650,  3380)    Outer group facing Bulwark
+  Kali 1           ( 1500,   800,  6800)    Coming around Renown's bow
+  Renown Pod       (  430, -1050, -1410)    Final berth below the stern
+  Rama 1           (-4140, -2350, -4370)    Later local jump from Far Mark
+
+                              +Z
+                                   Kali
+                                                       Durga
+                 Lamia        Renown       Sirius Node   Bulwark   Jansky
+       Arjuna        Indra                       Sheaf      Gamma
+                               Renown Pod
+                      Alpha            Plover  Tally
+                     Beta
+          Rama
+
+The diagram shows directions. Keep the full Orion hull clear of Lamia
+and her 600 m blast. Align working port batteries at actual turret
+range. The fighter bay, the receiving corridor at Home and the escape
+chute are separate lanes. Fit Home to the model as specified below.
+Keep Sirius Node visible. All arrivals, fighting, flying and landings
+in the mission are on the Regulus side.
+
+Alpha — Four serviced shielded GTF Apollos from the reserve deck,
+one wave. Lieutenant AI on Two to Four. Accept orders. Two Avenger
+banks and two full ten-round Interceptor banks. Fury optional. No
+other player hulls or primaries. No unlock, rearm or callable reserve.
+Farrier is already secured aboard Renown. No red alert.
+
+Beta — Three shielded GTB Medusas, Captain AI. One Avenger forward,
+Avenger tail turret, four Tsunami bombs in an 80-capacity bank each.
+Other secondary banks empty. Twelve bombs from Sheaf. Keep the
+strike and recovery under Control's orders. No replacements. Preserve
+each pilot's identity for the return. Beta 4's crew is aboard Renown.
+
+Gamma — Four shielded GTF Apollos with the default Alpha fit,
+Captain AI, independent orders. Protect the outer column, then help
+cover the return to the bay. One wave each for Beta and Gamma.
+
+Renown — GTD Orion, 100,000 hull. Captain Daniel Ahn commands the
+ship. Morrow commands the fleet. Stock turrets, initially full hull,
+stationary after taking the lead. Protect the fighterbay, engines
+and navigation needed for recovery and the transit. Keep them usable
+throughout. The ship herself can be lost.
+
+GTC Bulwark — Leviathan, 35,000 hull, repaired at Cloud Base. GTSC
+Jansky — Faustus, 3000 hull. GTFr Sheaf — Poseidon, 2000 hull,
+with Sheaf Tow, one TAC 1, 1200 hull, physically docked. GTT Tally —
+Elysium, 3500 hull. GTC Plover — Fenris, 8000 hull, Orlov on the
+restored bridge. All five at full hull with normal turrets. Use
+individual orders. The rescue team from Yard Six is aboard Tally.
+
+Renown Pod — One occupied GTEP Hermes, 200 hull and 100 shields.
+Local launch without a warp effect. Receiver working, transmitter
+out, no jump drive. Home is a selected HUD navigation mark placed
+on the actual bay axis. No extra light object in the traffic lane.
+
+SC Lamia — One unshielded SC Lilith, 75,000 hull, normal turrets.
+Holds the approach until destroyed. Neither a disarm nor an engine
+kill clears the passage.
+
+Indra and Arjuna — Four shielded SF Basilisks apiece on station.
+Rama — Four more of the same class and fit, the flight from Far Mark.
+Durga and Kali — Three shielded SB Shaitans each. Use Lieutenant AI,
+Shivan Light Laser, Shivan Heavy Laser and MX-50#Shivan on all five
+wings. One wave each. All present at launch except Rama. No scouts,
+second cruiser, reinforcements from Sirius or Shivan dialogue.
+
+
+OBJECTIVES AND HUD
+
+Primary · Break the blockade. Destroy Lamia. Any friendly kill
+counts. Morrow releases Bulwark on the confirmed destruction.
+
+Primary · Pick up the repair party. Bring Alpha alongside the live
+pod, guide Tally into visual contact and protect both through the
+transfer. Once everyone is aboard, only Tally carries the party.
+
+Primary · Get the fleet through. Require the actual crossings of
+Bulwark, Jansky, Sheaf with her tow, Tally and Plover in that order.
+Keep Renown alive. Take a living Alpha 1 into her open fighter bay
+after recall. Only that recovery completes the mission and campaign.
+
+Secondary · Bring Beta home. Recover all three Medusas aboard Renown.
+A casualty costs this goal. Continue the primary operation with any
+number of bombers, including none. Count actual bay arrivals before
+Alpha lands and give the last returning aircraft time to get inside.
+No bonus for enemy survivors hunted down, no additional medal.
+
+HUD directives in order of use
+  Escort Beta to Lamia
+  Defend Sheaf from Kali
+  Find Renown Pod
+  Stay within 300 m of Renown Pod
+  Cover Tally and Renown Pod
+  Intercept Rama
+  Cover Tally until she jumps
+  Cover Plover to Sirius Node
+  Return to Renown via Home
+  Enter Renown's bay at 40 m/s or less
+
+Keep “Destroy Lamia” as a fleet objective in parallel until confirmed.
+Use the active protection order first. Start with Beta on the escort
+display, switch to Sheaf, her tow and Renown on the turn back, then
+to Tally, the occupied pod and Renown. Replace the pod with Plover on
+boarding. Remove departed ships. Provide group hotkeys for Beta, the
+active attackers and the ship in Alpha's care. Select Home on recall.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Use Serrano for the wing, Morrow for the movement of the column and
+Ahn for the ship. Keep the deck officer's voice through the receiving
+watch. Give Beta 1 her strike voice from Harrow. Gamma 1 has the outer
+watch. Use a separate voice from the compartment next to Aft Repair,
+breathless on the first report, controlled on the second. Orlov and
+Ames know each other's stations. Let the pilot hear the space after
+the repeater calls.
+
+Run the battle, the crossing and the rescue concurrently after the
+turn back. Clear ships as they become eligible even if a transmission
+has to wait. Give the change of orders and the pod warning priority.
+Keep the four seconds after the challenge clear. Send each line only
+while the speaker is alive, present and still has something to report.
+Cancel calls about a dead attacker, an empty berth or a ship already
+through. The flagship carries every essential order until landing.
+
+1 · The three bombers
+
+  Deck officer, as the launch circuit clears — “All three Medusas
+  ready. That's the last of Beta's reserve from Sheaf.”
+  Serrano — “Understood. Clear Beta for launch.”
+  Beta 1, in formation — “Control, Beta. One, Two and Three.
+  Running up your port side.”
+
+Use the first two lines over the opening view as the flight clears
+the deck. Start the Medusas at 50 m/s. Keep them together on the
+approach. Indra turns in after six seconds. One fighter goes for the
+lead bomber, the others meet Alpha. Send Two and Three to intercept
+unless reassigned. Arjuna swings in from the left after 22 seconds.
+Two cover against Alpha, one takes Beta 3 and the last checks the
+flagship's flank. Give Alpha 4 the tail of the strike. Free Beta to
+make individual runs when in range. Allow repeat passes.
+
+  Serrano, Indra turns — “Alpha, Indra's coming head on. Get the
+  lead fighter off Beta.”
+  Gamma 1, Durga moves at T+12 — “Control, Gamma. Three Shaitans
+  moving out. We'll take them.”
+  Serrano, on Arjuna's turn — “Arjuna on the left. Four, cover
+  the back of the formation.”
+  Beta 1, first lock attempt if still alive — “Starting the bomb
+  run. Keep that lane open.”
+
+Send all four Gamma fighters at Durga. Durga takes the long side
+of the lane toward Bulwark. If Gamma 1 cannot make the call, give
+it to Control. If Four has gone omit the personal order. Two, Three
+and Four are standing assignments, below player orders.
+
+  Serrano, Gamma fallback — “First three bombers heading for
+  Bulwark. Alpha, stay with Beta.”
+  Serrano, Four unavailable — “Arjuna on the left. Watch Beta's tail.”
+
+2 · Aft Repair
+
+At T+18 open the exchange. Keep Lamia's near battery and Renown's
+port guns in view across Beta's course. Stage three flashes walking
+aft along the port hull at about T+22, 25 and 28. Cut the local
+repair circuit at the last hit. The damage starts a fire in the
+compartment. Leave Aft Repair silent. The report comes from the next
+compartment forward.
+
+  Ahn, last hit — “Aft Repair, report.”
+  Three seconds of silence on the ship circuit.
+  Next compartment — “Captain, several dead in Aft Repair. The
+  others are cut off. The bulkhead's buckled. We can't open it.”
+  Ahn — “Port side, seal the section. Get those people out by pod.
+  Flight deck, can you still take aircraft?”
+  Deck officer — “Bay is clear, Captain.”
+
+Commit the casualty and severe hull damage once on every continuing
+flight. Keep the bay side lit. Give Serrano the next slot whether
+Beta is still together or has already lost ships.
+
+3 · Three more for Sheaf
+
+Hold Kali on the far side of the flagship's bow until T+48. Put
+the intercept order on the HUD at the turn. At once transfer Two
+and Three to the bombers. If still available leave Four with Beta
+until the first pass is over, then recall to Sheaf. Gamma stays
+with Durga. Clear any pending Beta orders against dead fighters.
+
+  Serrano — “Alpha, three more bombers coming around Renown for
+  Sheaf. Get back there now.”
+  Sheaf, as the tracks converge — “Control, I can see them across
+  my bow. I need room for the tow.”
+  Orlov — “Tally, I'm coming up on your side.”
+  Next compartment, after the change of orders — “Bridge, we've
+  got the survivors into one pod. Ready to launch.”
+  Ahn — “Send them out. Deck, keep a bearing on that pod.”
+
+Send Kali over (2600, 960, 1840) at 48 m/s, then dive across
+Sheaf's bow. Two attack the freighter on separate passes twelve
+seconds apart. The third takes the escort first and follows the
+second bomber in. Use the same approach even if Lamia goes early.
+If Sheaf is moving, target her live position. Release Plover to
+(1060, -1460, -1580) at 20 m/s to cover the rescue berth.
+
+A pilot who flies out to Kali can engage before the recall. Choose
+the matching recall for the number still alive. If all three are
+gone, drop Sheaf's warning, keep the pod order and bring Alpha back
+to the convoy.
+
+  Serrano, early clear — “Kali's gone. Alpha, leave the cruiser
+  to Renown. Come back over Sheaf.”
+  Serrano, only part of Kali left — “Kali's coming around Renown
+  for Sheaf. Alpha, turn back and intercept.”
+
+Take each surviving Shaitan off the freighter after two passes or
+65 seconds from its first attack inside 1.5 km, whichever comes
+first. Turn it out toward positive X and keep it off the withdrawal.
+Count the run broken on destruction, actual withdrawal beyond 2 km
+receding, or disablement outside weapons range. Mark a disabled bomber
+still in range for Alpha. Count Sheaf safe from the run on her actual
+crossing even with attackers left. Stop their attack then. Give Gamma
+any outside straggler when Durga has cleared.
+
+Keep the others away from the rescue. After a pass on Bulwark let
+Durga engage Gamma. As Lamia breaks up send remaining Indra and
+Arjuna fighters away from the column toward the far side of the
+node approach. If the duel runs long, pull them back to guard Lamia
+after the last Beta attack. They can still be killed. No further
+attack on the freighter. Only Rama will return from Far Mark.
+
+
+4 · A reply by sight
+
+On Ahn's launch order, normally around T+70, show a single Renown Pod
+clearing the damaged section under its own power. Start at (-480,
+-830, -1170), outside the actual stern and wash, and drift below
+the hull to the berth at 25 m/s. Stop it there. The crew can hear
+the ship and obey steering instructions. Keep outgoing radio and
+built-in calls silent. Hold the pod off the player plot. The deck
+has only the launch bearing. Make it vulnerable, but keep the patrols
+on their assigned targets. Keep the line out of both blast paths.
+
+  Deck officer, launch — “Pod clear. I've lost the transmitter.
+  Last bearing below the stern, moving to starboard.”
+
+Play the familiar first sound. Caption “Sirius Node requests rescue
+signal”. Leave the two seconds to the answer and another two seconds
+empty. There is no reply caption, tone or automatic locator contact.
+
+  Ames — “Tally to Control. That was our call. We don't have the
+  set anymore.”
+  Ahn, to the pod on receive only — “Stop below the stern. Use
+  your hand lamp. Two short, one long. We'll bring Tally to you.”
+  Deck officer, once the rescue channel clears — “We're cooling
+  the deck from the reserve tank. We can hold it open until 00:28.”
+
+Wait only for the run on Sheaf to end, the challenge and empty
+interval to finish and the live pod to settle. If Sheaf is already
+clear, move directly to this order. The cruiser can still be firing.
+
+  Serrano — “Alpha, find Renown Pod. You'll have to guide Tally
+  in. Get alongside and stay there until Ames has you in sight.”
+  Deck officer — “Look low off the stern. I'll put the last
+  bearing on your display.”
+
+Select a navigation mark named Last Bearing at (0, -850, -1240).
+Pulse a hand lamp on the stationary pod, two short flashes and a
+long one, with the caption “Hand lamp below Renown · short, short,
+long”. Make the pod targetable within 900 m. At 40 seconds without
+a sighting repeat the light and refine the mark to the berth.
+Preserve an early sighting, but start the guide duty only on orders
+with Alpha 1 actually within 300 m. No targeting requirement.
+
+  Serrano, second bearing — “The light's just to the right of that
+  first mark. Close to three hundred metres and hold.”
+  Ames, Alpha alongside — “I have a light above the pod. Hold
+  steady there, Alpha. I'm steering on you.”
+
+Use the fighter's position beside the pod as the visual signal.
+Tally travels at 36 m/s to (1100, -1050, -1710). If Alpha leaves
+the 300 m circle before Ames gets a visual, slow and hold Tally
+where she is. On renewed contact continue. Keep progress already
+made. Allow the pilot to sit above or below the pod, clear of the
+inbound track.
+
+  Ames, contact broken — “I've lost your lights. Come back
+  alongside Renown Pod.”
+  Serrano, contact restored — “Tally, Alpha is back in position.
+  Continue the approach.”
+
+5 · Our station
+
+When Tally closes within 1200 m of the pod under guidance, bring
+Rama through from Far Mark. Jump into the clear sector below and
+left of Renown, over 5 km from the pickup. If necessary displace
+the entry another 800 m away from the flight. Even a late Far Mark
+report leaves over fifteen minutes for Rama's drive charge before
+this arrival. Give an immediate bearing. Set Alpha 2 and 3 against
+the incoming fighters. Give Alpha 4 the rescue ship. Keep Alpha 1's
+guide duty visible.
+
+  Serrano — “Rama's back from Far Mark. Four Basilisks low on
+  Renown's port side. Alpha, hold for Ames.”
+  Orlov, once on station covering Tally — “Tally, Plover. We're
+  at our station.”
+
+Count visual contact when Tally is within 800 m and Alpha 1 is still
+within 300 m of the pod. Release the player immediately. Make the
+last steering leg independent of the pilot. If contact breaks just
+before the count, keep the prompt up. No second arrival of Rama.
+
+  Ames, Rama still attacking — “I see you, Plover. Alpha, take the
+  fighters. Pod in sight.”
+  Ames, Rama already destroyed — “I see you, Plover. Alpha, I have
+  the pod in sight. You can move now.”
+  Ames, if Plover is delayed — “Pod in sight. Alpha, you're free.
+  Cover us while we take them aboard.”
+
+Send Rama toward (-2050, -1540, -2540) at 60 m/s. Give one fighter
+a pass against Tally and two orders to engage Alpha. The fourth
+can make one gun pass on the occupied pod. Give the warning on its
+actual turn. Break that run on a shield hit taking it below 85%,
+any hull damage, first pass or boarding. Afterward it engages Alpha.
+Retarget any remaining attackers away from the pod on boarding.
+
+  Serrano, if the fourth turns — “One fighter's going for Renown
+  Pod. Get a hit on him, Alpha.”
+  Serrano, if Alpha still guiding instead — “Plover, cover the
+  pod. Alpha, stay in sight of Tally.”
+
+Bring Tally down to 15 m/s for the last approach, stopping at
+(550, -1050, -1410), 120 m beside the pod. Start the 35-second
+transfer when both are alive, within 160 m and below 5 m/s. Require
+consecutive eligible time. Pause on separation and resume only when
+both have settled again. The party stays in the sealed pod until
+the transfer is complete. A hit destroying it on the last tick still
+kills the party. Use the same light and line as at Survey Pylon.
+
+  Ames, alongside — “Yard Six, take your line across. I can see
+  their lamp in the little round window.”
+  Ahn, if the transfer is running — “Tally, I've sent you the
+  names of everybody still missing from that section.”
+  Ames, after boarding and the check — “Captain, that's the last
+  of your repair party. We're ready.”
+
+Record boarding on the completed dwell. End the beacon, transfer
+all survivors to Tally and leave an empty shell. Losing that shell
+now is harmless. Rama survivors can press the escort until Tally
+crosses. If Sheaf has yet to clear, stay with Tally and Plover.
+Do not start a search for another pod.
+
+  Serrano, waiting for Sheaf — “Alpha, cover Tally. Hold this
+  side until Sheaf is through.”
+
+6 · The ship at the head of the line
+
+Run this section from Lamia's destruction regardless of rescue
+progress. Keep Renown beside the approach. Let the pilot see the
+cruiser break up and hear the first movement order even during the
+hunt. Send Bulwark on the first clear track at once. Escort traffic
+never enters the wreck lane.
+
+  Morrow — “Lamia's gone. Bulwark, take us through. Call the picket
+  when you reach Sirius.”
+  Bulwark — “Under way, Admiral.”
+  Ahn, once the fire is contained — “Port side reports the fire
+  is out. Keep the deck open. Send the casualty reports to my bridge.”
+
+Move all three lead ships up on separate tracks. Use the following
+holding points in metres and give only one ship at a time the final
+run to the center of Sirius Node. Approach within 160 m of the center
+and jump down the clear lane. Confirm an actual departure from the
+node before releasing the next ship. Do not equate reaching a holding
+point, beginning warp or disappearing from sensors with crossing.
+
+  Bulwark   Direct from her start at 10 m/s
+  Jansky    (2810,  410, 1210) at 23 m/s, then follow Bulwark
+  Sheaf     (2960, -340,   20) at 32 m/s, then follow Jansky
+  Tally     (2120, -290,  -80) at 32 m/s, after boarding and Sheaf
+  Plover    (1590, -660, -210) at 20 m/s on Tally's flank
+
+Keep Sheaf on the marked side of the bomber approach even if Lamia
+falls early. Track the docked tow through the turn. On Sheaf's jump
+take the intact tow with her. Let Tally start her run only once both
+the pickup and that crossing are confirmed. If the pickup finished
+first, acknowledge the waiting transport. If Lamia still holds, her
+destruction remains the first condition for any crossing.
+
+  Serrano, Bulwark clear — “Bulwark's through. Jansky, go ahead.”
+  Serrano, Jansky clear — “Sheaf, take the tow through.”
+  Orlov, Sheaf gone and Tally still working — “The freighter's
+  through, Tally. We're staying with you.”
+  Ahn, both ready — “Take them through, Tally. Plover, follow her.”
+  Serrano, Tally clear — “Tally's across. Alpha, cover Plover.”
+
+Plover may come up alongside the approach with Tally. She waits at
+her own station for Tally's confirmed crossing before the final run.
+When Tally is through, break off any remaining Rama attackers on a
+course away from the bay. No requirement to kill an entire wing.
+The five crossing reports are local observations from this side.
+There is no voice from Sirius during the sortie.
+
+
+7 · Home
+
+Send each surviving Medusa back to Renown's fighterbay on Lamia's
+destruction or when that bomber is out of Tsunamis and clear of
+its pass. Ahn can take them aboard while the convoy moves. Clear
+Gamma for the bay as soon as the outer attack has broken and Plover
+is covering Tally. Use individual bay departures in staggered pairs.
+Send damaged aircraft first. Keep the receiving track clear of the
+pod. Count a Medusa as home only on its own actual bay recovery.
+
+  Deck officer, first returning flight — “Recovery lights on.
+  Come in from the side away from the cruiser.”
+  Deck officer, all three Medusas landed — “Control, I have all
+  three of Beta on deck.”
+  Serrano, on Plover's confirmed crossing — “Alpha, return to
+  Renown. Come home.”
+  Deck officer — “Alpha One, take the light marked Home. Line up
+  with the opening. Forty metres a second or less.”
+
+Issue recall immediately on Plover clearing. Select Home, about
+600 m out on the actual centerline. Give the player an open side
+approach outside engine wash. Let surviving Alpha wingmen make
+independent bay recoveries, holding to one side until clear to enter.
+Divert any AI still on final to the other available path or hold it
+short. Ahn will take stragglers after Alpha 1 if necessary.
+
+Use two short volumes aligned to the bay in Renown's frame. Mark
+approach on crossing the outer one in the direction of the opening
+after recall. Credit recovery in the inner one just outside the lip,
+facing into the bay at 40 m/s or less. Make the outer volume extend
+to the lip so a pilot waiting there can line up and enter after
+clearance. Keep the inner one inside the projected opening with a
+margin for wings. Require a live pilot and ship, the five crossings,
+rescue and recall. On entry record recovery and end the mission to
+the normal debrief in the same event. Keep the ship stationary until
+play ends. Do not send Alpha 1 through a jump node or rely on an
+event after the player leaves.
+
+  Deck officer, at the bay before recall — “Alpha, hold clear.
+  Control still needs you outside.”
+  Deck officer, too fast or off axis — “Come round to Home. Face
+  the opening and slow to forty.”
+  Serrano, still out 60 seconds after recall — “Alpha, the passage
+  is clear. Leave the fighters. Return to Renown's bay.”
+
+If the player arrives fast, put the speed warning well outside the
+door. Accept correction in the lane. If an AI bomber is still waiting
+on landing clearance, allow Alpha to fly a circuit for the secondary.
+A solo jump at any time, including after recall, leaves Alpha behind.
+
+8 · Emergency orders
+
+Terminate the attempt on loss of any of the six ships, loss of the
+occupied pod or a broken crossing. Retain the first terminal cause.
+Clear newly obsolete orders. Cancel unstarted arrivals, transfers,
+routine calls and recovery credit. Release the player to jump to the
+emergency assembly point in Regulus for a repeat. On loss of the
+flagship use the flight computer. No call from a destroyed ship.
+
+  Flight computer — “Renown destroyed. Emergency assembly point
+  selected. Jump now.”
+  Serrano, Bulwark lost — “We've lost Bulwark. The crossing is
+  off. Alpha, jump to the assembly point.”
+  Serrano, Jansky lost — “Jansky's gone. Alpha, break off and
+  jump to the assembly point.”
+  Serrano, Sheaf or her tow lost — “We've lost the shipment.
+  Alpha, withdraw to the assembly point.”
+  Serrano, Tally lost — “Tally's gone. Abort the crossing. Alpha,
+  jump to the assembly point.”
+  Serrano, Plover lost — “We've lost Plover. Alpha, break off.
+  Jump to the assembly point.”
+  Serrano, occupied pod lost — “We've lost the repair party.
+  Alpha, withdraw to the assembly point.”
+  Serrano, crossing or movement failed — “We can't clear the
+  approach. Alpha, jump to the assembly point.”
+
+Give active movements a recovery attempt after 60 seconds without
+progress. Reissue to a safe parallel point, realign Tally at the
+berth or retry a stalled jump. On another 60 seconds without progress
+by an essential ship, or a departure out of order or away from the
+node, use the broken crossing recall. Exclude all ordered holds,
+including waiting for Alpha's light. A moving cruiser at 10 m/s
+can take its full approach time. A jam in a fighter landing path
+must never stop the convoy.
+
+Ahn has emergency cooling until 00:28. At T+840 warn if still open.
+Set T+960 as the deadline for landing. This covers a stalled duel
+or an abandoned search. Once Plover clears, Ahn can shut the port
+guns down and use their coolant to keep the deck open for a final
+pass. If recall comes in the last two minutes, including at T+960,
+replace the deadline with recall plus 120 seconds. Warn once with
+one minute left on the extension. On expiry with Alpha still outside,
+use the matching timeout report below.
+
+  Ahn, two minutes left — “Flight deck, two minutes of cooling
+  left on the port side. Stand by to secure the guns.”
+  Ahn, on extension — “Secure the port guns. Put their coolant
+  through the deck. Alpha gets two minutes from now.”
+  Deck officer, extended approach — “Alpha One, one minute to
+  get back inside.”
+  Ahn, expired — “We're out of time. Close the approach.”
+  Serrano — “Alpha, jump to the emergency assembly point.”
+
+
+DEBRIEFING     The receiving watch
+
+Choose one outcome. Only the two recovery reports open on the
+Sirius circuit. Both begin with the identical exchange below. Do
+not precede it with a score, casualty total or congratulation.
+
+On a tie give losses priority in this order — Renown, Bulwark,
+Jansky, Sheaf or her tow, Tally, Plover, occupied pod. Resolve each
+loss before a simultaneous transfer or departure. Check a broken
+crossing next. An authorized landing on the time limit succeeds.
+Prefer the first applicable deadline report to an early-exit report
+if already recalled for failure. Otherwise a voluntary jump is AWOL.
+Player death uses normal retry.
+
+Receiving watch · Open both advances
+
+  Picket — “Renown, report ships in company.”
+  Serrano — “Renown, Bulwark, Jansky, Sheaf, Tally. Plover, report.”
+  Orlov — “Plover present.”
+  Deck officer — “Farrier secured aboard Renown.”
+  Serrano — “Seven in company. Kite lost at Harrow. We have wounded.”
+  Picket — “Berth Three for the wounded. Renown, we still have a
+  survey transport overdue from the tenth. Did you see her?”
+  Sounder's pilot — “Sirius, this is Sounder. We lost the ship.
+  My whole crew is here aboard Renown.”
+
+Three Medusas aboard · Advance, campaign complete
+“Beta 1, 2 and 3 were on deck when you came in. The last three
+bombers that flew the Antares road have reached Sirius together.”
+
+Fewer than three confirmed aboard · Advance, campaign complete
+“We couldn't mark all three Medusas aboard before your landing.
+The deck officer kept a place for every aircraft still coming in.”
+
+Final return · Close either advance
+“Captain Ahn took the last aircraft aboard. When the deck officer
+reported clear he gave the order to jump. Renown crossed last.
+
+“The dead from Aft Repair are on the casualty return. Lieutenant
+Ames accounted for every survivor in the pod. They went ashore
+with the other wounded at Berth Three. Renown is in for repair.
+The Sixth Fleet is back under Terran orders.
+
+“The ship losses are Kite at Harrow and Sounder in Regulus. The
+receiving officer drew a line through the entry dated 10 February.
+He had Sounder's pilot sign beside it.”
+
+Renown lost · Repeat
+“The flagship went down before she could carry the air group through.
+Protect Beta on the first run. Every bomb that reaches Lamia shortens
+the time Renown has to stay under her guns.”
+
+Bulwark lost · Repeat
+“We lost the ship that was to cover the far end. Gamma takes the
+first three bombers. If any get through, put fighters over Bulwark
+while you cover the freighter.”
+
+Jansky lost · Repeat
+“Jansky never made it through the passage. Keep the attack away
+from the head of the column. She has little armor for a close fight.”
+
+Sheaf or tow lost · Repeat
+“The ammunition shipment never reached Sirius. Break away from the
+strike as soon as Control calls you. Cut across the bombers' course
+above the freighter and turn with them.”
+
+Tally lost · Repeat
+“We lost the rescue transport. Give your wingmen the returning
+fighters. When Ames sees the pod, turn to meet the attack yourself.”
+
+Plover lost · Repeat
+“Plover went down before she could finish the crossing. Keep the
+fighters off the rear of the column until the cruiser herself has
+cleared the node.”
+
+Occupied pod lost · Repeat
+“The people cut off in Aft Repair got out of the ship. We lost
+them before they could board Tally. Stay alongside for Ames, then
+stop the fighter turning in for a gun pass.”
+
+Crossing broken · Repeat
+“One of the ships couldn't complete its run. Protect the ships as
+they move up to the passage. Keep the node and the pickup berth
+clear for them.”
+
+Time expired with Lamia alive · Repeat
+“Lamia held the approach too long. Cover Beta on the way in.
+Once the rescue is safe, help Renown finish the cruiser if she
+still holds the passage.”
+
+Time expired after Lamia, pickup incomplete · Repeat
+“The passage was open, but we couldn't account for the repair party.
+Fly to the last bearing, close on the lamp and stay beside the pod
+until Ames takes over.”
+
+Time expired after pickup, rear guard still here · Repeat
+“The last ships ran out of time on the approach. Stay with Tally
+and Plover after the pickup. Leave the way through the node clear.”
+
+Time expired after recall · Repeat
+“The deck had to close with your aircraft still out. On the recall
+go to Home, turn toward the bay and slow to forty metres a second.”
+
+Early departure before the rescue order · AWOL, repeat
+“You jumped while Alpha was still on escort duty. Stay with the
+ships. Renown is your way through the passage.”
+
+Early departure during rescue · AWOL, repeat
+“You left the pickup before Ames had the repair party. Cover the
+pod and Tally until the transfer is complete.”
+
+Early departure after pickup, before recall · AWOL, repeat
+“You left before Plover cleared the passage. Cover the rear of the
+column and wait for Control to call you in.”
+
+Jump after recall · AWOL, repeat
+“You were cleared to land. Your fighter can only jump within
+Regulus. Fly to Home and bring your aircraft into Renown's bay.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+The gun action. Inspect the models broadside before freezing the
+chart. Renown's huge turret bolts reach 2100 m. Lamia's turret
+lasers reach 1250 m. Check from the muzzles to actual hull faces
+and test the field of fire. Shift Lamia a little inboard if needed.
+Keep the nearest point of Renown outside the Lilith's 600 m shock
+radius. Keep both ship centers fixed once the bay and escape lanes
+are aligned. Clear the port battery's line over the incoming bombers.
+
+Use a staged first exchange, as with the burst on Beta 4 at Harrow.
+Hold the capital guns until T+18. Show the opening fire with the
+stock batteries bearing on each other. Keep both hulls from being
+destroyed only through the committed opening volley. Apply the port
+impacts at actual points along Renown's side with local fireballs
+and no area damage. Step her hull down to at most 82%, 64% and 46%
+in that order. Never heal intervening damage. Shut down the aft
+battery that took the hit and two nearby light turrets. Clear both
+temporary hull limits on the third impact. Keep the loss of the team
+independent of a turret surviving the first shot. Leave the protected
+bay, drive and navigation equipment working. All later hull loss
+is real. No minimum on Renown during the rest of the action.
+
+Give at least two surviving heavy mounts a view of Lamia. Keep them
+trained on the cruiser while lighter guns cover the bay. Use normal
+projectiles. On the Lilith keep two bearing laser mounts on Renown
+and the others on the close escort and incoming bombs. A Shivan
+turret laser deals 60 every 1.2 seconds before misses. Two mounts
+can take another 20,000 hull in 200 seconds. Keep enough reserve
+for Renown to survive a late volley. She can be lost to a long
+duel, bombers or fighters. Clear the assigned targets on breakup.
+
+Even twelve direct Tsunami hits total only 18,000 against 75,000.
+Budget the rest to the Orion. Aim for 300 to 400 effective hull
+damage per second from the surviving batteries in the broadside.
+At 300 the flagship alone needs 250 seconds of sustained fire.
+Tune bearing, overlap and the rate of the existing heavy turrets
+in flight tests. Keep the cruiser mortal from ordinary hits and
+leave room for a useful second bombing run. Never declare a kill
+on a clock. If the guns are disabled and Beta cannot attack, call
+Alpha back to finish after the pickup. Leave the eventual deadline
+in place.
+
+  Serrano, after boarding with Lamia alive and no effective heavy
+  battery or bomber left — “Alpha, Lamia's still holding the node.
+  Take your wing back in and finish her. Plover has Tally.”
+
+The two bomber groups. Beta starts about 4.1 km out. At 50 m/s it
+needs 52 seconds to reach the Tsunami's 1.5 km limit. Add six for
+lock and up to 25 for flight. Indra starts roughly 3.2 km from
+Alpha, about sixteen seconds to missile range head on. The first
+intercept, the port hits and the turn back should be visible in
+that order. Use the actual emergence of a bomber from its pass for
+any turn call. Keep the threat to Beta real without putting all
+eight fighters on three slow ships.
+
+At recall a pilot flying with Beta is about 5.4 km from Sheaf and
+5.2 km from the bend in Kali's approach. Allow 87 seconds at 60 m/s
+plus a turn to reach the bend, less to fire. Kali's first leg is
+5.08 km, about 106 seconds at 48 m/s. At 72 m/s the remaining run to
+missile range takes 27 seconds against a stationary Sheaf and only
+eleven if she's at her forward hold. Test the latter case with a
+six-second turn. Leave at least 20 seconds before the first shot
+at the freighter, allowing for wing spread and a two-second lock.
+Keep the lead Shaitan at the front of the formation on that leg.
+Check an early kill on Kali, a missed first pass and the whole run
+with Gamma tied up. The restored Poseidon is still only 2000 hull.
+
+The visual pickup. Test the pod route in the lower stern view with
+engine wash on. It travels about 970 m in 39 seconds. A pilot who
+found it before Sheaf was clear must still hold the guide position
+on orders. At 36 m/s Tally needs about 50 seconds to come within
+visual range. The run from the 1200 m warning to 800 m
+takes about eleven seconds. Rama starts 5.6 km from the pod and
+flies 3 km at 60 m/s before turning. Allow at least 35 seconds after
+Ames sees the pod for Alpha to turn and intercept. From the turn the
+gun attacker has another 1.8 km to firing range. With a 15 m/s final
+approach and a 35-second transfer, one pass can threaten an unguarded
+pod. On Insane verify a late turn and a hit that breaks the gun run.
+If Rama is destroyed early, omit stale threat calls and complete
+the rescue normally.
+
+The crossing. From midnight to launch Bulwark could cover up to
+7.2 km. Her remaining run from rest is about 135 seconds plus
+acceleration at 10 m/s. Jansky and Sheaf can move to their separate
+holds while she goes. Check each node flash against the following
+ship's approach and Sheaf Tow's full length. Leave the holding points
+outside the active departure effect, lengthening the last leg if
+needed. Plover's run from the rescue flank to her hold is about
+1.7 km at 20 m/s. Let her move with Tally and wait. If the first
+three are through before the pickup, the rescue still plays in full.
+If the pickup finishes first, the ships on watch can help the pilots
+still fighting for the passage.
+
+Recovery. Measure the actual bay mouth and its normal in the Orion
+model. Use a Home point, an outer alignment box and an inner acceptance
+box on that normal. Put the inner face about 60 m outside the lip,
+wide enough to enter without scraping, away from hull, exhaust,
+weapons and launch paths. Check at rest on the centerline, on a
+flyby above the hull and on a second approach after an overshoot.
+Check heading as well as position. The acceptance volume must never
+include a point on the far side of the hull. Use a high-frequency
+check while recalled. Allow at least 100 seconds for a 5 km return
+at ordinary throttle with a turn. End on live recovery with no
+forced warp and no further cockpit action.
+
+Walk both orders of Sheaf clear and party aboard. Check a loss of
+each named ship, the pod on the last transfer tick, its empty shell
+afterward, one bomber lost, all of Beta lost, Rama gone before the
+count, a jump during the rescue and a jump at Home. On every advance
+Ahn has a damaged ship with casualties, the survivors are aboard
+Tally and six independent hulls reach Sirius. Farrier brings the list
+to seven. Only the receiving watch can close Sounder's entry.
+
+Budget · Eight wings, one wave each, 29 aircraft. Six convoy hulls,
+one docked container, Lamia and one pod give an upper bound of 38
+objects across thirteen classes, plus the node. Eleven in-flight
+voices and one emergency computer. Reuse Sounder's pilot and the
+Sirius watch officer in the debrief. One familiar sound, local hit
+effects and the lamp. No second scene, extra ships or persistent data.
+
+Design references · Campaign_Bible.txt, missions 02–04 and 08–10.
+Mission_1_2.txt supplies Beta's fit, Mission_1_3.txt the transfer,
+Mission_3_2.txt the watch and the count. Use the converter ship and
+weapon tables and the FSO notes on turret targets, subsystem limits,
+distance and coordinates, AI departures and normal mission ending.

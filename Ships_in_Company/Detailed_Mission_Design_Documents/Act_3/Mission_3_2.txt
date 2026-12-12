@@ -1,0 +1,433 @@
+SHIPS IN COMPANY
+Act III · Passage     Mission 9 of 10 · False Bearing
+23 February 2335, 23:46 fleet time     Regulus, Outer Mark on the survey line
+
+ASSIGNMENT
+
+Lead four Apollos from GTD Renown. Cover Sounder on the first leg of
+her last survey run. She has Tally's locator aboard. Her crew watches
+from the flagship. Get her away, destroy both flights of scouts before
+the fleet moves and wait for Plover to count the ships still at the node.
+
+The pilot heard a challenge go unanswered during the test. Give that
+interval the same length at Far Mark. This time the pilot knows exactly
+where the set is and who used to fly the ship carrying it.
+
+
+COMMAND BRIEFING     Rear Admiral Ruth Morrow, aboard Renown
+
+1 · The other side
+  Sirius picket, recording — “Sixth Fleet, Sirius picket. Command has
+  your message. We'll hold the watch. Call us as you come through.”
+
+“That's the first word we've had from home since Harrow. During the
+change of patrol I sent Jansky's survey probe through the passage.
+It carried this request.”
+
+  Morrow, recording — “Sirius picket, this is Admiral Morrow, Sixth
+  Fleet. We're in Regulus. We may attempt a crossing on your watch.
+  Request cover on arrival and a berth for wounded.”
+
+“The probe is back. Its last sweep shows a clear approach on the
+Sirius side. The picket has no way to call us again. Bulwark will
+have to make contact when she goes through.”
+
+2 · The count
+“Plover has checked both approaches. This time there's one cruiser,
+twenty fighters and six bombers between us and Sirius. I want
+sixteen of those fighters away from the node before I send Beta in.
+
+“Only a few scouts followed our probe. This time they'll see a
+transport with a fighter escort. Sounder's crew is here on Renown.
+Their ship will run the survey line one last time.”
+
+3 · The two replies
+“Sounder's technicians have set her to fly past Outer Mark and jump
+to Far Mark. I've authorized one reply at each end. Lieutenant Ames
+has put Tally's locator aboard her. We have no other set.
+
+“The convoy has formed up behind the belt. Every drive is charged.
+I'll hold the ships here until I know what stayed behind with Lamia.”
+
+
+MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
+
+1 · Cover the run
+“Alpha, cover Sounder past Outer Mark until she jumps. Plover has
+two wings of Scorpions on the plot. Draw them down the line toward
+the Bend. Sounder has to be away and both wings destroyed by 23:56.
+We need you back on deck for the crossing.”
+Map — Center on Sounder short of Outer Mark. Show the survey line
+running away from Sirius Node toward the Bend. Label the two patrol
+wings Vishnu and Krishna at the node end, off the local chart.
+
+2 · Stay here
+“Vishnu and Krishna have four fighters each. Take them head on,
+then turn back along Sounder's course. She'll jump on her own just
+before the Bend. Stay on this side. Finish any scouts still here.
+If you get them all early, stay with Sounder until she's away.”
+Map — Trace the two fighter approaches behind the transport. End
+the escort at her jump. Show Far Mark beyond a break in the chart.
+Keep the second leg separate from Alpha's area of operations.
+
+3 · Wait for the count
+“Plover will tell us what follows her to Far Mark. Hold here until
+I order you back to Renown. Try to keep all four aircraft with you.
+We've got fresh machines on deck, but I need the pilots.”
+Map — Highlight the return to Renown from this side of the Bend.
+Show the convoy behind the survey belt. Give the return arrow no
+connection to the Sirius passage.
+
+
+BATTLESPACE AND FLIGHT ROSTER
+
+Normal Regulus space, SunWhite high off the left shoulder, ambient
+(8, 9, 13), the dneb03 dust band and wisp across neb11. The survey
+belt lies below the fight. Put a dozen passive rocks below Y -1800
+along the left margin, outside the return track. The freight route
+is open sky. No sentries, mines, nearby nodes or radar restrictions.
+
+Metres. Positive Z runs away from the Sirius approach, positive X
+toward the outside of the Bend and Y above the route. Show Sounder
+passing close to the repeater against dark sky.
+
+  Sounder          ( -170,   20,  -640)    Under way, heading positive Z
+  Alpha 1          ( -630,  220,  -930)    Facing Sounder and Outer Mark
+  Outer Mark       (    0,    0,     0)    Rescue repeater
+  Course change    ( -170,   20,  1650)    Start of the turn to the right
+  Programmed jump  (  820,  140,  2980)    Clear of the inside of the turn
+  Bend             ( 1500,  190,  3560)    Sightline down the second leg
+  Vishnu 1         ( -940,  470, -4500)    From the node side
+  Krishna 1        ( 2650, -510, -3020)    Second approach from the right
+
+Alpha — Four shielded GTF Apollos, charged and armed. Lieutenant AI
+on Two through Four. Two Avenger banks and two Interceptor banks of
+ten each, with Fury as the alternate secondary. No other hulls,
+primaries, new equipment or rearm. Accept wing orders. Form up on
+Alpha 1 until the first contact. One wave, no relief.
+
+GTT Sounder — One empty Elysium, 3500 hull, stock ML-16 turret.
+Start with a charged drive. Preset route at 32 m/s, no player orders.
+Run the turret on automatic defense. Silence crew messages including
+built-in damage and departure calls. Never assign the pilot's voice
+to this object. Outer Mark and Bend are fixed Terran NavBuoys. Keep
+both intact. Only Outer Mark has a repeater.
+
+Vishnu and Krishna — Four shielded SF Scorpions in each wing, one
+wave each, Lieutenant AI. Fit Shivan Light Laser, Shivan Heavy Laser
+and MX-50#Shivan. Enter in normal flight down the survey line. No
+more ships arrive on this map. Keep each group on separate orders.
+
+Off the map — Orlov aboard GTC Plover counts from the belt. Sounder's
+pilot, Serrano, Morrow and Captain Ahn are aboard Renown. Farrier
+is secured there. Bulwark and Jansky lead the waiting column.
+Sheaf still tows the TAC 1 with the rest of the ammunition for Sirius.
+The fitters have transferred Beta's reserve to Renown and returned
+to Tally. The three Medusas are being armed. Gamma covers the ships.
+
+Plover's count is fresh. Four SF Basilisks in each of Rama, Indra
+and Arjuna, plus the eight Scorpions. Durga and Kali have three SB
+Shaitans each. SC Lamia is the only Lilith. The probe completed both
+transits and its recharge before the briefing. It sent the record
+from clear of the convoy. No live circuit to Sirius exists.
+
+
+OBJECTIVES AND HUD
+
+Primary · Send Sounder through. The ship must complete her programmed
+local jump by 23:56. A departure order or a drive flash alone earns
+nothing. At actual departure remove the escort duty permanently.
+
+Primary · Destroy Vishnu and Krishna. Count all eight from launch,
+including kills by wingmen and Sounder's turret. None may escape.
+Use the same deadline. Stop the clock as soon as both primaries are
+complete. Plover's report and the recall can then run past 23:56.
+
+Release · Require the final count and both primaries. Morrow decides
+to sail. Serrano clears Alpha for the local jump back to Renown.
+An authorized return advances to Close the List. Sixteen away is
+Morrow's estimate of what she needs, never a player quota.
+
+Secondary · Keep the flight together. Have Alpha 2, Alpha 3 and
+Alpha 4 all alive on station when Control releases the flight.
+Record any loss or independent departure before release. No bonus,
+medal or additional goal at the Bend.
+
+HUD directives in order of use
+  Escort Sounder until she jumps
+  Destroy Vishnu
+  Destroy Krishna
+  Both tasks due by 23:56
+  Hold for Plover's count
+  Jump to Renown
+
+Show the second attack order only on arrival. Clear each when all
+four in that flight are dead. Keep time visible while either duty
+is outstanding. Put Sounder on the escort list only on the first
+leg. During the count keep the current combat order if still fighting.
+Clear the deadline and use the hold order if only the report remains.
+
+
+SORTIE SEQUENCE AND RADIO
+
+Use Serrano on Control and Orlov on Plover's circuit. Sounder's pilot
+has the dry voice heard at East Mark. Route her through a named
+station on Renown's bridge, reading telemetry, even before the jump.
+Morrow speaks only when a decision is due. Radio reports of turns
+and departures describe the watch at the node. They never add a
+target to Alpha's scope.
+
+1 · Outer Mark
+
+Start moving at cruise. Show the transport heading up the line.
+Her pilot has one short check before the tones.
+
+  Sounder's pilot — “Helm's over to the program. I have all the
+  same readings here I had in my seat.”
+  Serrano — “Alpha, stay with her. Watch behind you.”
+
+At 300 m from Outer Mark on approach, about T+12, play the Harrow
+challenge and reply with the captions “Outer Mark requests rescue
+signal” and “Sounder sends rescue signal”. Latch one reply. The
+pickets turn from the node. A few seconds later bring Vishnu in
+from negative Z at the charted position. Check a lane above the
+entry if Alpha has gone to meet them. Warn on the turn.
+
+  Orlov — “Vishnu's coming off the node. Four Scorpions down
+  the line toward Outer Mark.”
+  Serrano — “Alpha, turn back toward Outer Mark. Intercept Vishnu.”
+
+Send Two with the leader, Three and Four to cover Sounder. Vishnu 1
+makes for the transport, Two covers it. The other two engage Alpha.
+Have a surviving wing member take the run if the lead is killed on
+approach. If Alpha hangs back, keep Vishnu headed up the line.
+From first arrival watch each live member against Sounder and all
+four Apollos. On first approach within 1800 m of any of them, or
+all four destroyed, whichever comes first, commit Krishna once.
+
+  Orlov, on that commitment — “Krishna leaving now. Four more,
+  coming in to the right of Outer Mark. Eight away.”
+  Serrano, on entry with Sounder present — “Alpha, second flight
+  on the right. Stay between them and Sounder.”
+  Serrano, on entry if she's gone — “Four more scouts on the
+  right. Intercept Krishna.”
+
+Allow 12 seconds from commitment to Krishna's entry. Let the second
+flight cross diagonally toward the turn. Send one after the transport
+if she is still here. The other three take the escort. Keep pressure
+on the fighters nearest the transport. If a surviving attacker ranges
+over 4 km from the route, bring it back across Outer Mark or the Bend
+toward Alpha. Mark disabled scouts. No scheduled withdrawal. An actual
+enemy departure is a failure even if its wing has no remaining contacts.
+
+2 · The end of the escort
+
+Run Sounder through the turn to the programmed point. At less than
+120 m or on passing Z 2980 within 250 m of the lane, order the local
+jump. She has no reason to wait for kills or for Alpha to catch up.
+If she stalls for 45 seconds en route, try a clear parallel leg 180 m
+higher. Retain the deadline. The jump ends the escort even if a
+fighter is still making a run. Reassign all attackers to Alpha.
+Give idle wingmen the remaining scouts. Handle an early clear with
+the same successful departure. Keep a ship committed to the escort
+intercept until Krishna is called. If the last closing scout becomes
+disabled outside 1800 m, mark it and let the escort close to it or
+destroy it. Never credit an unlaunched wing as dead.
+
+  Sounder's pilot, making the turn — “There she goes. Same course
+  we flew to check those lights.”
+  Serrano, scouts present on departure — “Sounder's away. Stay
+  here, Alpha. Keep the fight this side of the Bend.”
+  Serrano, between flights at departure — “Sounder's away. Stay
+  here for Krishna.”
+  Serrano, both wings already dead — “Sounder's away. Hold for
+  Plover's count.”
+  Serrano, both wings dead first with Sounder still present —
+  “That's all eight. Cover Sounder until she jumps.”
+
+3 · Far Mark
+
+Start the following survey traffic on Sounder's actual departure,
+independent of the state of combat. It takes place beyond the Bend,
+a local jump away. No second Elysium, wreck or enemy formation on
+the map. Let the channel sit empty for twelve seconds. Allow the
+second pair of tones, the pursuit and the empty reply slot to play
+in order. All times here are seconds after departure.
+
+  +12 · “Far Mark requests rescue signal”
+  +14 · “Sounder sends rescue signal”
+  +19 · Orlov, on Rama's jump — “Four Basilisks away. That's
+  twelve off the node.”
+  +25 · Serrano, only with live scouts — “Alpha, finish off the
+  Scorpions. We can't have them coming back during the crossing.”
+  +32 · Sounder's pilot — “Four at Far Mark. They're right on
+  top of her.”
+  +40 · Sounder's pilot — “I'm losing the numbers. Forward
+  compartment's open. There goes the drive.”
+  +46 · “Far Mark requests rescue signal”
+  Leave the second slot silent. No music change until it has passed.
+  +51 · Sounder's pilot — “Renown, we've lost Sounder.”
+  +58 · Orlov — “Stand by, Admiral. Fourth wing turning our way.”
+  +70 · Orlov — “They've turned back. Those four are staying
+  with the cruiser.”
+
+The second challenge at Far Mark follows the final hull reading.
+Record Far Mark complete when Orlov confirms the turn back. That
+wing is Indra. Arjuna has stayed on station. Rama has to recharge
+before returning. Plover counts departures from station, including
+ships Alpha has already destroyed.
+
+If a disabled first flight delays Krishna's commitment past Rama's
+jump, keep the survey traffic on time. Use the calls below in place
+of the usual running counts. If Rama and Krishna leave together, count
+Krishna first and keep the normal sequence. Wait for both duties
+and the turn back before the final count and recall.
+
+  Orlov, Rama before Krishna — “Four Basilisks away to Far Mark.”
+  Orlov, Krishna after Rama — “Krishna leaving now. Four Scorpions
+  on the right. Twelve off the node.”
+  Orlov, Indra turns before Krishna — “Stand by, Admiral. Another
+  wing turning our way.”
+
+4 · Four short
+
+Wait for the later of Orlov's last observation and the eighth kill,
+with Sounder successfully away. Give the count and decision once.
+No new pursuers. A pilot who jumped on either the last kill or the
+loss report without clearance has left the watch early.
+
+  Orlov — “Eight Scorpions destroyed. Four Basilisks still at Far
+  Mark. Lamia has eight fighters and all six bombers.”
+  Serrano — “Admiral, we're four short.”
+  Morrow — “We've drawn off as many as we're going to get. Captain,
+  bring us out before those four get back. Serrano, recall Alpha.
+  Send Beta in with them on the next launch.”
+  Serrano — “Alpha, jump to Renown and come straight in. Your next
+  flight is ready.”
+
+Use fixed short intervals for this exchange, about 22 seconds in all.
+Latch release, wing grade and the return directive with Serrano's last
+order. Let the pilot use the normal local jump. No further condition
+in flight. Keep an urgent hold or abort call ahead of routine traffic.
+
+5 · The deadline
+
+The one clock starts at cockpit entry. At T+480, if either objective
+remains, announce the time. At T+600 first credit any qualifying
+departure and kills, then assess whatever is missing. Loss of the
+transport before departure or any scout escaping ends the operation
+at once. Drop all pending traffic and new arrivals on failure. Give
+the matching recall. Morrow holds the ships behind the belt.
+
+  Serrano, warning — “Alpha, it's 23:54. Two minutes left.”
+  Serrano, loss on this side — “Sounder went down before the jump.
+  The diversion's off. Alpha, return to Renown.”
+  Orlov, actual escape — “A scout's got away from us.”
+  Serrano, on escape — “We can't clear the crossing. Alpha,
+  break off and return.”
+  Serrano, transport still here at expiry — “Time's up. Sounder
+  hasn't jumped. Alpha, come back to Renown.”
+  Serrano, only kills outstanding — “Time's up. The scouts can
+  still get back to the node. Alpha, return to Renown.”
+
+
+DEBRIEFING     Renown Control
+
+Record the first terminal outcome. Check Sounder lost in the local
+area, then actual scout escape, then completion before timeout.
+Once both duties are done ignore the deadline, even during the last
+report. If both are still outstanding at expiry use the transport
+timeout report. A jump with no failure and no release selects one
+of the three early reports. Player death uses normal retry.
+
+Four on station · Advance
+“All four of you answered the recall. Go straight across the deck
+to the four Apollos Captain Ahn held for the crossing. Leave your
+ships to the ordnance crew.”
+
+Flight short · Advance
+“Alpha came back short. I've drawn relief pilots from the watch
+below. Your next flight has four serviced Apollos. The deck officer
+has your new assignments.”
+
+Deck report · Append to either advance
+“Vishnu and Krishna are gone. Rama followed Sounder to Far Mark.
+Her last transmission gave us the position of all four Basilisks.
+We lost the transport and Tally's locator. Sounder's crew watched
+it happen from the bridge. They're all still aboard.
+
+“Plover saw the fourth wing turn back. Eight fighters, six bombers
+and the cruiser are holding the approach. Admiral Morrow has given
+the order to sail. We've taken Alpha aboard and the three Medusas
+are coming up to the flight deck. The column will be on its final
+approach by midnight.”
+
+Sounder lost short of the jump · Repeat
+“Sounder was empty. Her second reply was our best chance to draw
+more fighters away. We lost her before she could make that run.
+Keep a pair of fighters close to her until she jumps.”
+
+Scout escaped · Repeat
+“A scout broke away. Any of them could come back on Beta's tail.
+Take the ships turning out of the fight first and finish both
+flights here.”
+
+Deadline with Sounder present · Repeat
+“Sounder was still on this side at 23:56. We couldn't send the
+convoy out. Stay close to the transport and protect her engines
+all the way to the turn.”
+
+Deadline after Sounder's jump · Repeat
+“Sounder made her jump. We still had scouts on the survey line
+when we needed Alpha back aboard. Send your wingmen after the
+second flight as soon as the transport is clear.”
+
+Early departure during escort · AWOL, repeat
+“You left the survey ship before she jumped. Cover the run past
+Outer Mark. Even if you finish the scouts early, stay with her.”
+
+Early departure after jump with scouts outstanding · AWOL, repeat
+“You left before we could account for both wings. Alpha has to
+stay on this side and destroy all eight Scorpions.”
+
+Early departure while awaiting orders · AWOL, repeat
+“You completed the attack and left the watch before Control
+released you. Stay for the count and the order to return.”
+
+
+IMPLEMENTATION AND BALANCE CHECKS
+
+The first leg to the turn is 2290 m. The second is 1662 m. At
+32 m/s allow 124 seconds plus steering and jump time. From 4.5 km
+astern a 70 m/s scout running down a 32 m/s transport needs about
+79 seconds to close to missile range. A head-on Apollo can meet
+Vishnu in under 25 seconds after reversing. At 1.8 km from the
+escort the second flight commits even if the lead scout dies.
+Give each entry 600 m clear of all craft. If needed shift the
+approach up or down. Keep the second group on the same side of
+the belt and within 6 km of the turn.
+
+Check Krishna arriving while Vishnu still has four, the fourth kill
+before contact, a turret kill, eight early kills and a lone disabled
+scout. On Insane leave a missed pass recoverable. Only two attackers
+can concentrate on the 3500-hull transport at once. Check the return
+order stays out of the queue until the actual count. The Far Mark
+loss never tests the departed object.
+
+Test the eighth kill at 23:56, a jump at 23:56 with all scouts gone,
+one unmet condition after the limit and an early player exit during
+Morrow's decision. In the slowest success the final exchange can
+finish about 23:57:32. A local jump to the deck leaves over fourteen
+minutes to the next launch. Use a normal debrief and briefing.
+No red alert or carried ammunition. The switch of aircraft is what
+makes the turnaround possible.
+
+Budget · Three wings, one wave each, Sounder and two lights. Fifteen
+objects across four classes, plus twelve passive rocks. Four live
+voices and one recorded picket. Reuse the two tones and log captions.
+Only the escort's jump needs a departure effect on the successful run.
+
+Design references · Campaign_Bible.txt, missions 08–10 and the
+blockade count in “Flight and Continuity Notes.” Mission_2_3.txt
+establishes the silent interval. Mission_3_1.txt supplies Sounder's
+pilot, the lamp crew and the two survey stops.
