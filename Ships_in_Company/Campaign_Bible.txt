@@ -59,33 +59,36 @@ Fleet records describe the loss of this one marginal passage. They give
 Command no method for destroying another.
 
 Harrow–Regulus and Regulus–Sirius use mapped connections [1]. Regulus
-also leads to Polaris. The 6th has neither a receiving force nor a recent
-survey on that axis, and its last pre-withdrawal patrol report put
-Shivan ships at the approach. At Sirius a small GTA picket is due to
-stand its regular watch. The last report to Terran Command placed the
-6th at Harrow. The Antares relay went silent in the collapse, and the
-GTA no longer has a communications station linking Regulus and Sirius.
-Before the breakout Jansky sends her survey probe through to listen
-for the picket's scheduled call. The probe brings back the recognition
-signal and the time of the watch. The picket has no word that Renown
-is coming.
-Bulwark must cross first at Sirius and cover arrivals until the picket
-can identify them. Reaching that picket brings the fleet back under
-Terran orders.
+also leads to Polaris. At Harrow, Morrow's last patrol report puts
+Shivan ships on the Polaris approach. She has no receiving force
+there. A small GTA picket is due to stand its regular watch at Sirius.
+Morrow keeps both routes on the chart until Alpha brings back Sounder's
+survey records in Mission 8. They show a Demon and two cruisers still
+holding the Regulus end of the Polaris passage.
 
-There is no working relay across Harrow–Regulus either. Jansky uses
-the same fast unmanned survey probe at both crossings [8]. It must
-come back with the record. Allow time for both transits and for the
-drive to recharge between them. Once the fleet starts across, each
-ship must follow the sailing order without further word from the far
-side.
+The Antares relay goes silent in the collapse. Neither Harrow–Regulus
+nor Regulus–Sirius has a working communications relay. Jansky uses
+the same fast unmanned survey probe to check both crossings [8].
+It must come back with the record. Allow time for both transits and
+for the drive to recharge between them.
+
+Until the evening of the 23rd, Terran Command's last report places
+the 6th at Harrow. On the Sirius run the probe also carries word of
+a possible breakout. The picket acknowledges and alerts Command.
+It has neither a sailing time nor a list of ships. Once the probe
+returns, Morrow has no further word from Sirius. Bulwark goes first
+to establish contact and cover arrivals. The rest follow in order.
 
 Two belts appear on the Regulus chart. The rubble belt near the Harrow
-node shelters the convoy on arrival. The survey belt lies on the Sirius
-approach. East Mark is Sounder's rendezvous. The freight route runs
-past a rescue repeater at Outer Mark and out to a second one at Far
-Mark, a local jump farther along the survey line. Both are in Regulus.
-Ships move between these regions by local jumps.
+node shelters the convoy behind North Ridge. Arrival Beacon and West
+Beacon serve different entrances. No working repeater reaches the
+anchorage between them.
+
+The survey belt lies on the Sirius approach. East Mark is Sounder's
+rendezvous. From the Sirius node the freight route runs past the
+repeater at Outer Mark, round the Bend and out to Far Mark, a local
+jump farther along the survey line. The node, Outer Mark and Far Mark
+each have a rescue repeater on the Regulus side.
 
 Aeolus is the gas giant in Regulus. The first refuge high in its
 atmosphere is a temporary stop. Jansky marks three positions for the
@@ -144,7 +147,8 @@ travels secured aboard Renown.
                    container. She carries ammunition the fleet cannot
                    replace in Regulus. Her light hull leaves her
                    vulnerable to bombers. Engine damage at the Regulus
-                   node forces her to cross under reduced power.
+                   node forces her to cross under reduced power. The
+                   tow freed at Harrow holds Beta's reserve for Sirius.
 
   GTT Tally        Elysium personnel transport and duty rescue ship.
                    Lieutenant Jo Ames commands her. A repeater challenge
@@ -263,9 +267,10 @@ evening, every other Harrow outpost has missed its scheduled report.
 
 02   The Antares Road   |   17 February, 23:20   |   Harrow, homeward node
 Gill confirms her picket holds the far mouth and her passage reading
-matches Survey Pylon's. Beta will clear SC Alastor from the Harrow approach.
-The Antares picket will cover each convoy ship as it emerges. Alpha
-leaves Survey Pylon alongside four undamaged Medusas. Rama comes out
+matches Survey Pylon's. She can hold the patrol for five minutes.
+If the approach clears in time, it will stay to cover the crossing.
+Beta will clear SC Alastor from the Harrow approach. Alpha leaves
+Survey Pylon alongside four undamaged Medusas. Rama comes out
 to meet them. As Alpha intercepts, Indra jumps in behind the strike.
 Its first burst hits Beta 4. A drive warning clears, normal thrust is
 available and Four holds formation. Alpha covers the bombers through
@@ -277,35 +282,56 @@ lead ships will be in Antares when the three Durga bombers ahead of
 Scylla reach Sheaf near the rear. Gill's patrol cannot protect ships
 still in Harrow. To keep the fleet together, Morrow calls off the
 crossing before the first ship enters the node. “Alpha, bring Beta
-back. The transports can't get through that second group.” Getting
-the strike home is a successful withdrawal.
+back. The transports can't get through that second group.”
 
-On the turn Four's drive fails under load. Renown must move before a
-repair ship could reach her and finish the work. Alpha covers Four
-back to Survey Pylon. Her crew ejects in its shelter. Gamma takes over
-above Beta 4 Pod while Alpha escorts the other three Medusas home.
-Morrow sends Tally around the blockade for the pickup. She renews
-the order to keep the rescue locator on for separated crews. Gill's
-last routine report puts her bombers in contact with a destroyer
-heading for the far mouth.
+Morrow disperses the column and releases Gill's patrol to its next
+assignment. Even if Alpha clears the flank, a fresh attempt would
+require time to reassemble the convoy and arrange cover in Antares.
+Gill stays at her station and keeps sending passage corrections.
+
+On the turn Four's drive fails under load. She has normal thrust,
+enough to reach Survey Pylon. In six minutes Renown must make a
+local jump to rejoin the transports. Four cannot reach the deck
+before then and the rendezvous is too far to reach on ordinary
+engines. Farrier cannot get out of Renown's bay, finish the repair
+and get back in time.
+
+Serrano — “Four, get behind Survey Pylon and eject. Alpha, cover
+Four until Gamma takes over.”
+
+The pod has its own air supply and fits in the shelter of the pylon.
+Gamma takes over above Beta 4 Pod while Alpha escorts the other three
+Medusas home. Plover brings Tally around the blockade for the pickup.
+Morrow renews the order to keep the rescue locator on for separated
+crews. Gill's last routine report puts GTA bombers in contact with a
+destroyer heading for the far mouth.
 
 03   Negative Transit   |   18 February, 00:35   |   Harrow, Survey Pylon
 Alpha relieves Gamma as Tally approaches Beta 4 Pod. Rook puts Plover
 between the pickup and the node to cover Ames while she is stopped.
+Another flight of Shaitans comes out from the blockade. Alpha has
+to cover Tally while the Yard Six party rigs the rescue line.
 Gill reports that her bombers hit SD Antaka on its approach from Antares.
 The burning Demon is still coming through toward the Shivan ships on
 the Harrow side. Gill is halfway through a range correction when Alpha
 sees its bow emerge and its hull explode across the mouth. The node
 contact disappears. Fragments hit Plover's exposed bridge. Tally is
 farther back, behind the pylon, where Alpha can still protect the pod.
-Ames spots the Yard Six coxswain's hand lamp. His fitters haul in the line.
+The Yard Six coxswain signals Ames from Tally's airlock with his hand
+lamp. His fitters haul in the line.
 
 Orlov reports Rook killed and says he has command. He stays with Tally
 until Ames confirms Four's entire crew is aboard. Survey Pylon
 fails to find the passage again. Jansky checks with her own instruments
 and gets the same result. Gill's fate on the far side is unknown.
-Morrow orders Alpha back. “We have no passage reading, and those bombers
-are still out there. Return to Renown. We're leaving through Regulus.”
+Alpha covers Tally and Plover until both have jumped.
+
+Morrow, if any local bombers remain — “We have no passage reading,
+and those bombers are still out there. Return to Renown. We're
+leaving through Regulus.”
+Morrow, if the bombers are gone — “We have no passage reading.
+Regulus is our only way out of Harrow. Alpha, return to Renown.”
+
 Kite times the patrols on the Harrow side of the Regulus node while
 Renown recovers her air group. Morrow orders Jansky to send a fast
 survey probe through during a gap. The convoy holds back. Serrano puts
@@ -369,11 +395,13 @@ Serrano — “Alpha, break off. Return to Renown's fighter bay now.”
 
 The last task is to get home. End the sortie on Alpha's recovery aboard
 Renown. Ahn takes the flagship through with Farrier secured aboard.
-The receiving side belongs in the debrief. Bulwark has sent each ship
-straight into the belt on arrival. By the time the first Shivan scouts
-come through, Renown is behind the ridge. Tally's locator has brought
-the scattered ships together. Serrano reports seven ships in company,
-including Farrier. He records Kite lost in action at Harrow.
+The receiving side belongs in the debrief. Bulwark sends each ship
+straight into the rubble belt. Tally answers one challenge from
+Arrival Beacon. The scattered ships take their bearing from her reply.
+By the time the first Shivan scouts come through, Renown is behind
+North Ridge. Tally keeps listening all night. No challenge reaches
+her there. Serrano reports seven ships in company, including Farrier.
+He records Kite lost in action at Harrow.
 
 
 ACT II   EVASION
@@ -385,8 +413,9 @@ morning has passed without a flight to Sounder's rendezvous. Morrow
 needs to know which ships now hold the node and where their patrols
 are searching. Jansky hears several search radars beyond the ridge.
 
-Serrano — “Alpha, take Kite's station. Follow the survey marks to the
-bend. Identify the ships beyond it and watch the patrol. Hold fire.”
+Serrano — “Alpha, take Kite's station. Follow the lights along North
+Ridge. Identify the ships beyond it and watch the patrol at West
+Beacon. Hold fire.”
 
 From the first lookout Alpha identifies a Demon and two Cains holding
 the node. Scorpions peel away to search the belt. At the second lookout
@@ -395,18 +424,19 @@ point. Jansky reports a sweep moving across the gap. Serrano holds
 the ships behind rock.
 
 Sheaf reports that she can keep station under her own power. Alpha
-watches the last scout from cover. When it passes the outer survey
-mark, Serrano starts the convoy across. If Alpha has already engaged,
+watches the last scout from cover. When it passes West Beacon,
+Serrano starts the convoy across. If Alpha has already engaged,
 Serrano waits until the patrol is driven off. Bulwark goes ahead to
 check the exit. Plover brings up the rear. Tally keeps her locator
 available for the fighters coming back from patrol.
 
-As Tally passes the outer mark, the repeater sounds the same challenge
-Alpha heard at Harrow depot. Tally answers. A second pair of scouts
-turns into the belt. One stops at the mark. The other starts checking
-the openings along the route Tally just took.
+As Tally clears North Ridge, the repeater at West Beacon sounds the
+first challenge Ames has heard since the crossing. Tally answers.
+A second pair of scouts turns into the belt. One stops at West
+Beacon. The other starts checking the openings along Tally's route.
 
-Orlov — “Renown, Plover. One more bend and that scout will see you.”
+Orlov — “Renown, Plover. Once that scout rounds North Ridge he'll
+see you.”
 Morrow — “All ships, take the far exit. Regroup in the upper clouds
 of Aeolus. Alpha, cover Sheaf and Plover until they're through.”
 
@@ -416,45 +446,52 @@ gets away. Once Sheaf and Plover have jumped, Serrano releases Alpha.
 He records the times of the two tones and the scouts' turn. The patrol
 was already searching the belt. The timing could be a coincidence.
 
-The fleet makes a local jump to temporary cover high in the atmosphere
-of Aeolus. The ships spend the rest of the 19th there. Sheaf's crew
-finishes the engine repairs. Jansky surveys a deeper cloud bank where
-Plover can restore her bridge and Renown can operate her flight deck
-out of sight. Morrow issues the approach and emergency rendezvous
-coordinates to every ship before they move again.
+Morrow — “Tally, put your locator on manual. Wait for my order
+before you answer another call.”
+
+After the local jump the fleet spends the rest of the 19th high in
+the clouds of Aeolus. Sheaf's crew finishes the engine repairs and
+the Yard Six party returns to Tally.
+Jansky surveys a deeper cloud bank where Plover can restore her bridge
+and Renown can operate her flight deck out of sight. Morrow issues the
+approach and emergency rendezvous coordinates to every ship.
 
 06   Cloud Base   |   20 February, 09:15   |   Regulus, Aeolus
 At 04:00 the fighters are still covering the temporary anchorage.
 By morning Gamma has marked the descent to Cloud Base with short-range
-buoys. Morrow moves the fleet in stages. Renown makes the local jump
-to Entry Point and launches Alpha. Bulwark stays behind to cover the
-departure. By the time she jumps, the column is well into its descent.
+buoys. Partway down, the route turns sharply around a storm. Winds
+have carried the buoy line east of the course on last night's chart.
+Gamma leads the column down by the lights. Renown makes the local
+jump to Entry Point and launches Alpha. Bulwark stays behind to cover
+the departure. By the time she jumps, the column is well into its
+descent.
 
 Open beside Renown below the cloud tops. Alpha hears Bulwark report
 her arrival at Entry Point and the time left on her drive. She needs
-several minutes to recharge. Above Alpha a buoy goes dark. Bulwark
-starts down the line and loses the trail in the haze. The last Gamma
-pilot goes back to look for her and drops off the short-range plot.
-Tally is still on rescue duty at the top of the descent.
+several minutes to recharge. Above Alpha the light at the turn goes
+out. Bulwark reaches the preceding buoy and holds. Going straight
+on would take her into the storm. The last Gamma pilot goes back to
+look for her and drops off the short-range plot. Tally is still on
+rescue duty at the top of the descent.
 
 Serrano — “Alpha, go back up the buoy line. Find Bulwark and bring
 our pilot back. Tally, hold at Entry Point.”
 
-At the last working light there is nothing ahead on Alpha's scope.
-Jansky gives a bearing to the missing buoy's charted position. Since
-the incident in the belt, Ames has been waiting for permission to
-answer the next challenge.
+At the last working light below the turn there is nothing ahead on
+Alpha's scope. Jansky reports how far the line had drifted when the
+column passed. She has no fresh fix on the missing light.
 
 Ames — “Renown, Tally. The orbital repeater is calling. I can give
 them a bearing from here.”
 Morrow — “One reply, Tally. Then switch off and join the column.”
 
-The two tones sound. Gamma's pilot follows the bearing into sight of
-Alpha and points out Bulwark's running lights below. Alpha closes to
-identify the cruiser. Serrano sends Gamma down the marked route with
-Tally. Jansky reports a patrol turning toward the spot where Tally
-answered. By the time the scouts arrive, Tally has cleared the area.
-Bulwark is still in view.
+The two tones sound. Alpha and the missing Gamma pilot both turn
+toward Tally's reply. As they come in sight of each other, Gamma
+spots Bulwark's running lights ahead. Alpha closes to identify her.
+Gamma guides Tally past the break in the line and down to the column.
+Jansky reports a patrol turning toward the spot where Tally answered.
+By the time the scouts arrive, Tally has cleared the area. Bulwark
+is still in view.
 
 Bulwark — “Control, they've found us. We can't jump yet.”
 Morrow — “Bulwark, stay clear of Cloud Base. Alpha, protect Bulwark.
@@ -497,8 +534,8 @@ Bulwark.
 Ames compares the exact time of Tally's single reply with Jansky's
 record of the patrol's turn. Serrano pulls the earlier entry from the
 belt. Both times the scouts turned just after the second tone. Were
-they checking the repeater or following the reply? Morrow suspends
-automatic replies and authorizes one test away from Aeolus. If a
+they checking the repeater or following the reply? Morrow keeps
+Tally's set off and authorizes one test away from Aeolus. If a
 locator can draw scouts away from a ship, she wants to know before
 she sends another pilot to the Sirius approach.
 
@@ -530,23 +567,27 @@ leaves the first position and turns toward the new bearing. Alpha
 has seen both turns. The station has stayed in the same place
 throughout.
 
-A second Shivan flight cuts across Alpha's way out. The probe continues
-away from Aeolus. Serrano directs Alpha to a separate rally point
-to check for pursuit. A pilot who stayed concealed can slip past
-without firing. If spotted, break contact or clear the pursuit there
-before returning to Renown. The flight brings home the record of the
-test. The probe is expendable.
+A second Shivan flight cuts across Alpha's way out. Serrano directs
+Alpha to a separate rally point to check for pursuit. A pilot who
+stayed concealed can slip past without firing. If spotted, break
+contact or clear the pursuit there before returning to Renown.
+
+Alpha brings home the record of the test. Morrow ruled out sending
+a crewed ship back along the patrol route to collect the probe.
+It has power for a one-way flight. Even if it survives, it runs
+out of range and shuts down without sending another position.
+The fleet's only spare locator is lost with it. Ames has the last
+working set aboard Tally.
 
 Jansky can now show Morrow that the scouts home on the last rescue
 reply in normal space. A false reply could draw them away from a
 ship. Nobody yet knows whether a cruiser guarding a node would follow.
 
-Morrow — “All ships, keep your rescue locators off until we reach
-Sirius. Keep the short-range channel open. If you lose the convoy,
+Morrow — “Tally, keep the locator off until we reach Sirius. All
+ships, keep the short-range channel open. If you lose the convoy,
 go to your assigned rendezvous.”
 Ames — “Admiral, Sounder's still out there.”
-Morrow — “I know. Serrano, put Alpha over the east survey mark at
-04:00.”
+Morrow — “I know. Serrano, put Alpha over East Mark at 04:00.”
 
 Serrano opens the survey crew's written instructions. For the first
 time since Harrow he can put a flight against Sounder's name. Alpha
@@ -605,94 +646,123 @@ follows on confirmation. Gamma meets them there. Once clear of
 pursuit, they return to the fleet. Serrano takes Sounder off his
 overdue list.
 
-Sounder's log covers two full days at the node. Lamia held her station
-through every change of patrol. The technicians can give Jansky the
-times of the patrol changes and the frequencies of both repeaters.
-They serviced them on their last run. One of the technicians asks
-for the chart back. He can put Sounder over both marks again with
-nobody aboard.
+At the debrief Morrow asks about Polaris first. Sounder's crew has
+been receiving the daily service records from a survey beacon at
+the Regulus end of that passage. The pictures from the 20th and
+21st show the same Demon and two cruisers holding the approach.
+
+Morrow — “Strike Polaris from the chart. Show me Sirius.”
+
+Sounder's own log covers two full days at the Sirius node. Lamia
+held her station through every change of patrol. The technicians
+give Jansky the times of the patrol changes and the frequencies of
+the repeaters at Outer Mark and Far Mark. They serviced both on
+their last run. One of the technicians asks for the chart back.
+He can put Sounder over both marks again with nobody aboard.
 
 09   False Bearing   |   23 February, 23:46   |   Regulus outer survey mark
 During the 22nd and 23rd Sounder's crew programs the two legs of her
 last survey run and checks the automatic jump between them. Sounder
 can receive a rescue bearing. To give one she needs the set from a
-rescue ship. The fleet's only spare went out with the test probe.
-Morrow authorizes one exception to her order. Ames puts Tally's set
-aboard Sounder. The survey crew comes off with the last work party.
-Their pilot watches the run from Renown's bridge.
+rescue ship. Morrow authorizes the two replies and Ames puts Tally's
+locator aboard Sounder.
 
-On the evening of the 23rd the fleet jumps from Aeolus to the survey
-belt. While the ships recharge, Jansky sends her fast survey probe
-through to Sirius during a change of patrol. It completes the round
-trip before the briefing. The last sweep shows a clear approach on
-the Sirius side and the GTA picket on station.
-On the way back a few scouts follow the probe into the belt. The
-rest stay with Lamia. Morrow needs them to see a transport with a
-fighter escort this time. Plover watches the scouts return and
-counts the ships on the new watch. The convoy forms up behind the
-belt with all drives charged.
+At Aeolus the fitters who freed Sheaf's tow at Harrow help transfer
+Beta's reserve ammunition to Renown. They return to Tally for the
+crossing. Sheaf keeps the rest of the cargo in tow for Sirius.
 
-Morrow — “At Harrow we had a second cruiser on our flank. Plover
-has checked both approaches. This time there's one cruiser and
-twenty fighters between us and Sirius. I want sixteen of those
-fighters away from the node before I send Beta in.
+On the evening of the 23rd Sounder's pilot takes her from Aeolus to
+the survey belt with the fleet. While the drives recharge, she and
+her crew transfer to Renown. She will watch the run from the bridge.
+During a change of patrol Jansky sends her fast survey probe through
+to Sirius. This time Morrow sends a message with it.
 
-“Sounder's crew is here on Renown. Their ship will run the survey
-line one last time. Alpha, fly with her until she jumps. Give them
-a good look at you.”
+Morrow, recorded — “Sirius picket, this is Admiral Morrow, Sixth
+Fleet. We're in Regulus. We may attempt a crossing on your watch.
+Request cover on arrival and a berth for wounded.”
 
-Serrano — “Take Sounder past Outer Mark. When she jumps, draw the
-pursuit down the line. Reach the Bend by 23:56 or we won't have
-time to get you back on deck. Hold there until I call you home.
-Plover will keep count.”
+The probe makes the round trip before the briefing. Its last sweep
+shows a clear approach on the Sirius side. On its return a few
+scouts follow it into the belt. The probe sends its record from a
+point well clear of the convoy. Plover watches the scouts return
+and counts the ships on the new watch. The convoy forms up behind
+the belt with all drives charged.
 
-At Outer Mark the familiar two tones bring four Scorpions out to
-investigate. Alpha covers Sounder as she runs past the repeater.
-Plover reports four more leaving the node when the first scouts
-reach the escort. Sounder makes her programmed jump. Alpha turns
-for the Bend in full view of the second flight. The pilot has to
-stay clear of the convoy while the second flight follows.
+Open the command briefing with the reply carried back by the probe.
 
-There is a long pause on the rescue band. Then the challenge and
-reply sound again, this time from Far Mark. Plover sees four
-Basilisks jump out. Sounder's pilot reads their arrival on the
-survey ship's instruments.
+Picket, recorded — “Sixth Fleet, Sirius picket. Command has your
+message. We'll hold the watch. Call us as you come through.”
 
-Sounder's pilot — “Four more at Far Mark. They're right on top of
-her.”
-Orlov — “Stand by, Admiral. Fourth wing turning our way.”
+Morrow — “That's the first word we've had from home since Harrow.
+Plover has checked both approaches. This time there's one cruiser,
+twenty fighters and six bombers between us and Sirius. I want
+sixteen of those fighters away from the node before I send Beta in.
+
+“Only a few scouts followed our probe. This time they'll see a
+transport with a fighter escort. Sounder's crew is here on Renown.
+Their ship will run the survey line one last time.”
+
+Serrano — “Alpha, cover Sounder past Outer Mark until she jumps.
+Plover has two wings of Scorpions on the plot. Draw them down
+the line toward the Bend. Sounder has to be away and both wings
+destroyed by 23:56. We need you back on deck for the crossing.”
+
+At Outer Mark the familiar two tones bring Vishnu's four Scorpions
+out to investigate. Alpha covers Sounder as she runs past the
+repeater. As Vishnu closes with Alpha, Plover reports Krishna
+leaving the node. Four more Scorpions are on the way. Sounder makes
+her programmed jump. Alpha stays in the area for Plover's count.
+
+There is a pause on the rescue band. Then the challenge and reply
+sound again, this time from Far Mark. Plover sees Rama jump out.
+Sounder's pilot reads their arrival on the survey ship's instruments.
+
+Orlov — “Four Basilisks away. That's twelve off the node.”
+Serrano, if any scouts remain — “Alpha, finish off the Scorpions.
+We can't have them coming back during the crossing.”
+Sounder's pilot — “Four at Far Mark. They're right on top of her.”
 
 The last hull readings come over the survey channel. Sounder breaks
 up. The repeater calls again. This time there is no second tone.
 
 Sounder's pilot — “Renown, we've lost Sounder.”
+Orlov — “Stand by, Admiral. Fourth wing turning our way.”
 
-Alpha is still at the Bend when Plover completes the count.
+The fourth wing turns back at the edge of the approach. Once Alpha
+has destroyed both Scorpion wings and Plover has the final count,
+Morrow has to decide whether to commit the convoy.
 
-Orlov — “They're turning back. Twelve fighters left the node.
-Eight still with Lamia. All six bombers are there.”
+Orlov — “Eight Scorpions destroyed. Four Basilisks still at Far
+Mark. Lamia has eight fighters and all six bombers.”
 Serrano — “Admiral, we're four short.”
-Morrow — “Sounder's gone. Every minute we wait gives them time to
-get back. Captain, bring us out. Serrano, recall Alpha. Send Beta
-in with them on the next launch.”
-Serrano — “Alpha, break contact. Jump to Renown and come straight
-in. Your next flight is ready.”
+Morrow — “We've drawn off as many as we're going to get. Captain,
+bring us out before those four get back. Serrano, recall Alpha.
+Send Beta in with them on the next launch.”
+Serrano — “Alpha, jump to Renown and come straight in. Your next
+flight is ready.”
 
-The convoy starts its approach about midnight. The three remaining
-Medusas go up to the flight deck. Ahn has kept four serviced Apollos
-for the last escort. Alpha changes aircraft while the convoy closes
-on the node.
+As the convoy moves out, the three remaining Medusas go up to the
+flight deck. Ahn has kept four serviced Apollos for the last escort.
+Alpha changes aircraft while the convoy closes on the node.
 
 10   Close the List   |   24 February, 00:12   |   Regulus side, Sirius node
 Renown has drawn ahead of the column. Bulwark holds the others
 short of the node. On the briefing map Serrano shows the same three
 Medusas Alpha brought home from the Antares road.
 
-Morrow — “The picket was there when our probe came back. There's
-no relay. Once Bulwark goes through, she's on her own until we
-join her. I'll hold the column here until Lamia is gone.”
+Morrow — “The picket knows we may be coming. They have no sailing
+time and no word of the diversion. Bulwark will make contact as
+soon as she's through. I'll hold the column here until Lamia is gone.
+
+“Once we're in the open I'd normally clear Tally to answer the
+node repeater. Her locator went down with Sounder. If anybody
+has to eject, keep them in sight for Ames.”
 Serrano — “Alpha, take Beta in. Gamma has the convoy. When I call
 you back, leave the cruiser to Renown and get back to the ships.”
+
+Deck officer — “All three Medusas ready. That's the last of Beta's
+reserve from Sheaf.”
+Serrano — “Understood. Clear Beta for launch.”
 
 Alpha launches alongside Beta. Eight Basilisks stand between them
 and the cruiser. Gamma reports the first three Shaitans moving out.
@@ -716,13 +786,13 @@ her fighting strength and the casualty reports are still coming in.
 
 One occupied escape pod clears the damaged section. The deck officer
 has its last bearing. The pod can receive but its transmitter is out.
-At Harrow the Yard Six coxswain could steer toward Tally's reply.
-That set went down with Sounder. This time Ames has to go to them.
+The node repeater sounds the same challenge Alpha heard at Harrow
+depot. Leave a beat of silence where Tally's reply used to be.
 
-Ames — “Alpha, there's wreckage all along that bearing. Can you
-pick out the pod?”
-Serrano — “Alpha, find Renown Pod. Get alongside and stay there
-until Tally has you in sight.”
+Ames — “Tally to Control. That was our call. We don't have the set
+anymore.”
+Serrano — “Alpha, find Renown Pod. You'll have to guide Tally in.
+Get alongside and stay there until Ames has you in sight.”
 
 As Alpha closes, the pod crew flashes a hand lamp. Ames steers
 on Alpha's running lights. The four Basilisks that caught Sounder
@@ -770,14 +840,16 @@ Beta sailed with four GTB Medusas and has no replacements. Strike
 Beta 4 from the roster at Survey Pylon on every advance. One pod is
 left for Gamma. Three aircraft return. All four crews are aboard Renown
 after the pickup. Assign three or four Apollos per fighter sortie.
-Alpha 1 normally flies a shielded Apollo with Avenger
-cannons and Fury or Interceptor missiles. Medusas carry Avengers and a
-limited issue of Tsunami bombs for the breakout. Renown took these stores
-aboard at Antares after their mid-February release [5]. Shields and
-targeting equipment are in service. Capital ships rely on hull, turrets
-and escorts. Only the Lucifer has the exceptional impervious shield of
-this period. Standard shields fail in subspace. The 6th fights with the
-equipment it sailed with. Its pilots get new duties as stores run down.
+Alpha 1 normally flies a shielded Apollo with Avenger cannons and
+Fury or Interceptor missiles. Medusas carry Avengers and a limited
+issue of Tsunami bombs. Renown took her initial stores aboard at
+Antares after their mid-February release [5]. Beta's last sortie
+draws on the reserve Sheaf brought out of Harrow. Shields and
+targeting equipment are in service. Capital ships rely on hull,
+turrets and escorts. Only the Lucifer has the exceptional impervious
+shield of this period. Standard shields fail in subspace. The 6th
+fights with the equipment it sailed with. Its pilots get new duties
+as stores run down.
 
 Through Act II use SF Scorpions (Vishnu) for scouting, SF Basilisks
 (Rama and Indra) for escort and interception, and SB Shaitans (Durga)
@@ -822,9 +894,12 @@ patrol reaching the gap. Hold the convoy under cover until Alpha has
 observed the patrol pass or driven it off. Repeat the two rescue tones
 and their captions from Harrow so the evidence survives a noisy fight.
 
-At Aeolus use FSO full nebula [6]. With a 2 km sensor range, space
-the buoys about 1.4 km apart on the descent. Losing one leaves a
-2.8 km gap. Give Alpha a bearing back if the pilot misses a light.
+At Aeolus use FSO full nebula [6]. Space the buoys about 1.4 km
+apart with a 60-degree course change at the failed light. The two
+working lights either side of the turn are about 2.4 km apart,
+beyond the 2 km range from either buoy. Show the storm ahead of
+Bulwark and the drift from the charted course in Gamma's report.
+Give Alpha a bearing back if the pilot misses a light.
 Bulwark makes only 10 m/s at full speed. Allow time for Tally and
 Gamma to clear the area before the scouts reach the cruiser. Start
 the recharge clock at Bulwark's arrival on the 20th [2]. Alpha launched
@@ -843,12 +918,12 @@ the Sirius crossing. No further fleet loss is scheduled in Act II.
 
 At the rescue station, reaching each lookout and targeting the same
 scout gives the signal for the next observation. Let the pilot regain
-contact before the next reply. If the scout is destroyed, leaves the
-area or turns to engage Alpha before both observations are complete,
-recall the wing for a repeat. Once both turns are recorded,
-allow either a quiet withdrawal or a fight at the rally point. Release
-Alpha only when the flight is clear of pursuit. Never require a live
-probe after the second observation.
+contact before the next reply. If the probe is lost or the scout
+is destroyed, leaves the area or turns to engage Alpha before both
+observations are complete, recall the wing for a repeat. Once both
+turns are recorded, allow either a quiet withdrawal or a fight at
+the rally point. Release Alpha only when the flight is clear of
+pursuit. Never require a live probe after the second observation.
 
 In Mission 8 start the four minutes at East Mark with Alpha's drives
 charged. Keep Sounder off the plot until Alpha rounds the rock or
@@ -868,36 +943,45 @@ Use Plover's fresh count on the 23rd. The following numbers are the
 proposed strength for flight testing. Each fighter wing has four
 ships and each bomber wing has three [9].
 
-  Vishnu, Krishna   Scorpions   Eight to Outer Mark with Alpha
+  Vishnu, Krishna   Scorpions   All eight destroyed in Mission 9
   Rama              Basilisks   Four to Far Mark after Sounder
   Indra, Arjuna     Basilisks   Eight remaining with Lamia
   Durga, Kali       Shaitans    Six remaining with Lamia
 
-Count departures from the node, including scouts Alpha subsequently
-destroys. The fourth wing that turns back never clears the approach.
-In Mission 9 only Vishnu and Krishna enter the player's area. Give
-the two flights separate approaches. Send the second once the first
-reaches the escort or is destroyed. End the escort order the instant
-Sounder jumps. Her crew reports the loss at Far Mark by radio from
-Renown. Neither the empty hull nor Rama needs to reappear on this
-map. Sounder's automatic survey run is a campaign assumption [8].
+In Mission 9 launch four Apollos with charged drives. Only Vishnu
+and Krishna enter Alpha's area. Stagger the two flights. Send
+Krishna when Vishnu reaches the escort or is destroyed, whichever
+comes first. Keep both wings within reach of the escort route.
+Count all eight Scorpions from launch, including early kills by
+wingmen. The Bend guides the pursuit. A pilot who clears the scouts
+early has no reason to fly there.
 
-Start Alpha with charged drives. Allow ten minutes to get Sounder
-away and reach the Bend. Warn the pilot on a missed turn and again
-with two minutes left. Stop the clock at the Bend. If Sounder is
-lost short of her jump or Alpha misses the deadline, hold the column
-and repeat. Require both the turn and the report of twelve away
-before recall, even if Alpha clears both flights early. In that case
-omit the order to break contact. Advance on Alpha's ordered local
+Give Alpha ten minutes from 23:46 for two primary objectives. Sounder
+must make her programmed jump and both Scorpion wings must be
+destroyed. End the escort order on her jump. Warn Alpha at 23:54
+if either task is outstanding. Count a completion at 23:56 before
+checking for timeout. If Sounder is lost before jumping, a scout
+escapes or time runs out, Morrow holds the column. Repeat the sortie.
+
+Sounder's jump starts the reports from Far Mark [8]. Her pilot
+speaks from Renown. Keep Rama and the loss of the empty transport
+off the playable map. Plover counts twelve departures even if some
+scouts are already dead. The fourth wing turns back short of the
+survey line. Omit calls to fight scouts already destroyed. Stop
+the clock when both player objectives are met. Give the final
+count and recall once the Far Mark reports and both objectives
+are complete, in either order. Advance on Alpha's authorized local
 jump. Cover recovery and the change of aircraft in the debrief.
 
-At the start of Mission 10 the column has had about twelve minutes
-under way. At 10 m/s Bulwark can have covered at most 7.2 km. Leave
-her room to hold while Renown engages. Launch Beta 1 through Beta 3.
-Bringing all three home is a secondary success. Give Gamma the first
-group of Shaitans and warn Alpha before the second can reach Sheaf.
-Keep the two groups far enough apart for Alpha to fly the first
-part of the escort and still get back at ordinary throttle.
+Allow for the local jump and recovery after the 23:56 deadline.
+By midnight the column is on its final approach. In the twelve
+minutes from there to Alpha's relaunch, Bulwark can cover at most
+7.2 km at 10 m/s. Leave her room to hold while Renown engages.
+Launch Beta 1 through Beta 3. Bringing all three home is a secondary
+success. Give Gamma the first group of Shaitans and warn Alpha before
+the second can reach Sheaf. Keep the two groups far enough apart for
+Alpha to fly the first part of the escort and still get back at
+ordinary throttle.
 
 Stage the opening exchange in sight of Alpha before Beta reaches
 Lamia. Renown takes heavy damage and casualties on every advance.
@@ -909,12 +993,13 @@ launch after the call to defend Sheaf. Send Alpha to the pod once
 the freighter is clear. Confirm the pickup only after Tally stops
 alongside and completes the transfer. Losing the empty pod is harmless.
 
-Any scouts left at the Bend are searching down the survey line
-when the convoy breaks cover. Only Rama returns in time. Allow for
-the recharge at Far Mark. Announce the four contacts as Tally closes
-on Alpha, with time to turn and cover her once Ames sees the pod.
-Keep the rescue independent of how fast Lamia falls. If the pickup
-finishes first, Tally waits with Plover.
+At the pod's launch play and caption the node repeater's challenge.
+Leave the usual interval for a reply empty before Ames speaks. Only
+Rama returns from the diversion. Allow for the recharge at Far Mark.
+Announce the four contacts as Tally closes on Alpha, with time to
+turn and cover her once Ames sees the pod. Keep the rescue independent
+of how fast Lamia falls. If the pickup finishes first, Tally waits
+with Plover.
 
 Release the column on Lamia's destruction. The order is Bulwark,
 Jansky, Sheaf, Tally, Plover, Renown. Require both the completed
@@ -929,11 +1014,12 @@ sorties requires a repeat.
 
 The campaign advances linearly. On every advancing outcome the named
 ships needed later survive or clear the area. Every escort assignment
-can be completed. Optional rescues can change the local head count
-and debrief. Beta 4's ejection and rescue, Rook's death, Kite's loss,
-Sounder's recovery and sacrifice, and the casualties aboard Renown
-have fixed places in the record. The final roll counts ships in
-company. The picket closes Sounder's case on her pilot's word.
+can be completed. All assigned rescues are required. Damage and the
+survival of individual aircraft can change the debrief. Beta 4's
+ejection and rescue, Rook's death, Kite's loss, Sounder's recovery
+and sacrifice, and the casualties aboard Renown have fixed places
+in the record. The final roll counts ships in company. The picket
+closes Sounder's case on her pilot's word.
 
 
 SOURCE NOTES
@@ -950,7 +1036,7 @@ SOURCE NOTES
     for the later position in Sirius. The loss of the Sol connection
     belongs to the retail finale, lines 1792–1796.
 [5] Same file, fighter shields at “The Darkness and the Light,” lines
-    1173–1182, and the Galatea equipment briefings of 11 and 15 February,
+    1174–1183, and the Galatea equipment briefings of 11 and 15 February,
     lines 1271–1281 and 1337–1352. Ship roles and wing pools are given
     in the class lists beginning at line 209.
 [6] missions/Demo_missions/nebula_demo.fsif, environment section, for a
