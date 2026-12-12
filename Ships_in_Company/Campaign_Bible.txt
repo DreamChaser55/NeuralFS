@@ -123,9 +123,10 @@ travels secured aboard Renown.
                    needs a lookout to tell him what ship is on it.
 
   GTFr Sheaf       Poseidon ammunition freighter towing a TAC 1 armored
-                   container. Her master plots turns by the clearance
-                   the load needs. Alpha learns to scout a lane wide
-                   enough for the container to come through behind her.
+                   container. She carries ammunition the fleet cannot
+                   replace in Regulus. Her light hull leaves her
+                   vulnerable to bombers. Engine damage at the Regulus
+                   node forces her to cross under reduced power.
 
   GTT Tally        Elysium personnel transport and duty rescue ship.
                    Lieutenant Jo Ames commands her. A repeater challenge
@@ -228,8 +229,8 @@ aboard and takes station behind Bulwark. Serrano confirms the four local
 departures on the radio. His written return accounts for all eight ships,
 including Farrier secured aboard Renown. The fleet regroups elsewhere in
 Harrow. While Renown recovers Alpha and makes Tally ready for rescue duty,
-Kite sights a Shivan cruiser across the Antares approach. A convoy
-crosses one ship at a time. Morrow holds the slow ships back until Gill
+Kite sights a Shivan cruiser across the Antares approach. The ships
+must cross one at a time. Morrow holds the convoy back until Gill
 can confirm a usable passage and cover the far end. By the following
 evening, every other Harrow outpost has missed its scheduled report.
 
@@ -244,11 +245,13 @@ available and Four holds formation. Alpha covers the bombers through
 the attack. Once Alastor's guns are clear, Jansky picks up a contact
 on the convoy flank. Alpha can identify the second Cain on that bearing.
 Kite makes the sighting if Alpha stays with the bombers. Fleet Control
-records the cruiser as SC Scylla. Three Durga bombers ahead of her will
-reach Sheaf's route while the slow ships are crossing.
-Morrow orders the convoy to turn while it still has room.
-“Alpha, bring Beta back. The transports can't get through that second
-group.” Getting the strike home is a successful withdrawal.
+records the cruiser as SC Scylla. If the convoy starts across now, the
+lead ships will be in Antares when the three Durga bombers ahead of
+Scylla reach Sheaf near the rear. Gill's patrol cannot protect ships
+still in Harrow. To keep the fleet together, Morrow calls off the
+crossing before the first ship enters the node. “Alpha, bring Beta
+back. The transports can't get through that second group.” Getting
+the strike home is a successful withdrawal.
 
 On the turn Four's drive fails under load. Renown must move before a
 repair ship could reach her and finish the work. Alpha covers Four
@@ -295,19 +298,20 @@ Shivan ships between the node and the edge of the rubble belt.
 “Bulwark will go first and cover our arrivals. Kite reports the patrol
 on this side has turned away. We're going now.”
 
-Serrano — “Alpha, stay with Sheaf. Plover will cover her turn into the
+Serrano — “Alpha, stay with Sheaf. Plover will follow her through the
 node. Kite has the outer flank. Renown goes last. When I call you in,
 return to our flight deck. We'll take you across.”
 
 Alpha sees Bulwark cross. Jansky follows, then Tally, with orders to
 make her locator available at the rendezvous. The Harrow patrol returns.
 Its scouts turn away. Kite reports a Cain closing on the outer flank.
-The cruiser's opening fire damages one of Sheaf's engines. Her master
-slows as the container swings across Plover's approach.
+The cruiser's opening fire damages Sheaf's engines. Her jump drive
+still works, but she's losing speed well short of the node.
 
-Orlov moves Plover clear of the tow and guides Sheaf through the turn.
-Kite takes station between the Cain and Sheaf, drawing its fire. Leave
-the Cain unnamed. Scylla may have been destroyed in the Antares strike.
+Orlov slows Plover to stay with Sheaf. Kite moves between the Cain
+and the freighter, drawing its fire while Sheaf's engineers work.
+Leave the Cain unnamed. Scylla may have been destroyed in the Antares
+strike.
 
 Kite — “Sheaf, hold your course. We've got the cruiser.”
 Serrano — “Alpha, bombers coming under Kite. Keep them off Sheaf.”
@@ -315,17 +319,18 @@ Serrano — “Alpha, bombers coming under Kite. Keep them off Sheaf.”
 The pilot can see the cruisers exchanging fire from the bomber approach.
 Kite takes a fatal hit while Sheaf is still short of the node. Her loss
 is fixed. Keep her out of the protection objectives. Give the player
-time to see her breaking up clear of the tow. The bombers that get past
-Alpha can still destroy Sheaf. As the tow straightens out, her master
-calls Plover.
+time to see her breaking up off Sheaf's flank. The bombers that get
+past Alpha can still destroy the freighter. Her engineers restore
+enough thrust to reach the node. Full repairs will have to wait
+until the fleet finds cover in Regulus.
 
-Sheaf — “Plover, the container's steady. Tell Kite we're clear.”
+Sheaf — “Plover, we've got thrust again. Tell Kite we're moving.”
 Orlov — “Kite's gone, Sheaf. Keep moving. I'm right behind you.”
 
-Orlov stays with Sheaf until the entire load has crossed, then takes
-Plover through. As she clears, Renown begins her final approach. A line
-of jump flashes opens beyond the flagship, well back from the node on
-the Harrow side. A Demon comes through, then two Cains and several
+Orlov waits for Sheaf to cross, then takes Plover through. As she
+clears, Renown begins her final approach. A line of jump flashes opens
+beyond the flagship, well back from the node on the Harrow side.
+A Demon comes through, then two Cains and several
 wings of fighters and bombers. Keep the arrivals in view on the flight
 back to Renown. The formation cuts off the route back into Harrow.
 

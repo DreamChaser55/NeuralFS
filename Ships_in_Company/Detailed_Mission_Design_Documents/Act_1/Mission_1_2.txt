@@ -7,10 +7,10 @@ ASSIGNMENT
 Fly Alpha 1, lead of four Apollos from GTD Renown. Escort four Medusas on
 a strike against SC Alastor, the cruiser covering the fleet's way home.
 Give the player a moment to see the attack work. The next decision belongs
-to Morrow. A second cruiser can reach the transports before the last ship
-gets through. She gives up the crossing while she can still turn the
-seven ships in the column together. The eighth, Farrier, is aboard
-Renown. Alpha earns the advance by getting Beta out.
+to Morrow. A second cruiser and its bombers threaten to cut off the
+rear of the column. Morrow calls off the crossing before the first of
+the seven ships enters the node. The eighth, Farrier, is aboard Renown.
+Alpha earns the advance by getting Beta out.
 
 Start in quiet formation at Survey Pylon. Alpha is there before either
 side fires. The player sees the first patrol come out to meet the strike
@@ -39,10 +39,10 @@ Beta will attack her with Tsunami bombs. Gill can wait five minutes for
 word that our approach is clear. If she gets that word, her patrol will
 stay until our last ship is through. Otherwise it has orders to move on.
 
-“Our ships have to cross one at a time. I'm keeping the convoy back,
-where Sheaf still has room to turn with her ammunition container. I'll
-give the order to move once Kite can see a way through for the last ship
-as well as the first.”
+“Our ships have to cross one at a time. Once the lead ships enter
+Antares, they can't cover the rest of the convoy here in Harrow.
+I'm holding everyone back until Kite confirms the approach is clear
+for the last ship as well as the first.”
 
 
 MISSION BRIEFING     Lieutenant Kit Serrano, Renown Control
@@ -283,20 +283,22 @@ coming out of a local jump on the convoy flank, clear of the node. If
 Alastor went down unusually early, hold Beta in formation outside her
 blast and retain the clearance until the opening protection ends.
 Once the new ships are in normal space, Jansky picks up a search radar.
-Kite looks along the bearing and sees both the cruiser and the bombers
-crossing the slow ships' route. Sheaf is still outside their reach and
-can turn now. Gill's patrol can only cover ships that have crossed.
+Kite looks along the bearing and plots the bombers' course against
+the convoy's crossing order. If the column moves now, the lead ships
+will be in Antares when Durga reaches Sheaf near the rear. Gill's
+patrol can only cover ships that have crossed. The whole convoy is
+still on the Harrow side when Morrow orders the withdrawal.
 
   Serrano, bearing from Jansky — “Alpha, Jansky has a contact on the
   convoy flank. Target it if you can. Kite, check that bearing.”
   Kite, if Alpha holds Scylla targeted for two seconds after the bearing
   comes in — “Kite here. Alpha's contact is a second Cain. Mark her
-  Scylla. Three Durga bombers ahead of her. They'll reach Sheaf's route
-  before she can cross.”
+  Scylla. Three Durga bombers ahead of her. If we start across now,
+  they'll cut Sheaf off from the lead ships.”
   Kite, five seconds after the bearing if Alpha is still with Beta —
   “Renown, Kite. Second cruiser on the convoy flank. Mark her Scylla.
-  Three Durga bombers ahead of her. They'll reach Sheaf's route before
-  she can cross.”
+  Three Durga bombers ahead of her. If we start across now, they'll
+  cut Sheaf off from the lead ships.”
   Morrow, on Kite's report — “Convoy, turn back now. Alpha, bring Beta
   back. The transports can't get through that second group.”
   Serrano, as Beta turns — “Alpha, escort Beta to Survey Pylon. We have
@@ -340,8 +342,7 @@ position. Assign one survivor to guard the pod on handover.
 
   Serrano, on a renewed pursuit — “Alpha, Indra is following Beta.
   Keep them away from Four.”
-  Sheaf, once the tow is around — “Renown, Sheaf. The container made
-  the turn. We're coming back with you.”
+  Sheaf, on withdrawal — “Renown, Sheaf. We're with Bulwark.”
   Ames, once Plover is free — “Tally here. My signal is on. Plover
   is bringing us around the cruiser.”
 
@@ -434,11 +435,11 @@ Append to either advance
 The warning cleared, but the drive failed when the crew tried to
 charge it. We had to leave the bomber behind.
 
-“Kite confirmed the approach was clear of Alastor's guns. Morrow ordered
-the turn when Scylla and her bombers threatened the rear of the convoy.
-Sheaf made the turn with her tow. Gill's last report puts an enemy
-destroyer on its way to the Antares end of the passage. We still have
-contact with her station.”
+“Kite confirmed the approach was clear of Alastor's guns. Scylla and
+her bombers could still have cut off Sheaf once our lead ships crossed.
+Admiral Morrow ordered the withdrawal while the whole convoy was still
+in Harrow. Gill's last report puts an enemy destroyer on its way to
+the Antares end of the passage. We still have contact with her station.”
 
 Occupied Medusa lost · Repeat
 “A Medusa went down with its crew aboard. Keep Alpha between the fighters
