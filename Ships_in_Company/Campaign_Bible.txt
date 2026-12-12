@@ -79,12 +79,21 @@ node shelters the convoy on arrival. The survey belt lies on the Sirius
 approach. It contains Sounder's rendezvous mark and the repeater used
 for the decoy. Ships move between these regions by local jumps.
 
+Aeolus is the gas giant in Regulus. The first refuge high in its
+atmosphere is a temporary stop. Jansky marks three positions for the
+next move. Entry Point is where the ships emerge from their local jump.
+From there they descend on ordinary engines to Cloud Base, the repair
+anchorage inside a deeper bank of cloud. Fallback Point is an emergency
+rendezvous in the upper clouds of the opposite hemisphere. Aeolus
+blocks the view from Entry Point. Morrow makes no promises about
+what the Shivans can track through subspace [2].
+
 The 11 February report from Galatea places Regulus under occupation and
 the GTA fleet at Antares [3]. The Shivan force fighting the Antares
 picket is a local incursion. The 6th's operation takes place before the
-later loss of ground in Sirius [4]. Harrow, its depot, the gas giant in
-Regulus, and both local picket watches are campaign inventions. Dates
-below use Renown's fleet clock.
+later loss of ground in Sirius [4]. Harrow, its depot, Aeolus and both
+local picket watches are campaign inventions. Dates below use Renown's
+fleet clock.
 
 
 THE SAILING LIST
@@ -111,9 +120,9 @@ travels secured aboard Renown.
 
   GTC Bulwark      Leviathan cruiser. Stern guard at the depot. She
                    leads both later crossings to cover the ships as
-                   they emerge. In close formation she sets the pace
-                   through the cloud layer. Losing sight of her there
-                   puts every smaller ship at risk.
+                   they emerge. At Aeolus she takes the rear watch
+                   again. Her slow descent leaves her exposed when
+                   the patrol reaches Entry Point.
 
   GTSC Jansky      Faustus-class science cruiser, commissioned to survey
                    the Harrow passage [7]. From her station inside the
@@ -352,82 +361,178 @@ including Farrier. He records Kite lost in action at Harrow.
 ACT II   EVASION
 
 05   Inside Passage   |   19 February, 06:40   |   Regulus rubble belt
-Jansky has a bearing beyond the first bend. Sheaf is waiting for the
-lookout's report before she takes the tow in. Serrano calls, “Alpha,
-take Kite's station. Get eyes on that contact before Sheaf moves.”
-Alpha finds an unattended survey mark and checks the next marks for a
-passage wide enough for the tow. The probe's sweep ended at the belt.
-At the last bend Jansky picks up a sweep moving across the mouth.
-Sheaf is still behind rock. On Jansky's warning, Serrano orders Alpha
-to wait behind cover with the freighter.
+The fitters from Yard Six have spent the night helping Sheaf's crew
+repair her engines. At 04:00 Alpha was still covering them. Another
+morning has passed without a flight to Sounder's rendezvous. Morrow
+needs to know which ships now hold the node and where their patrols
+are searching. Jansky hears several search radars beyond the ridge.
 
-The patrol crosses the gap in plain sight. Alpha holds at a sheltered
-lookout until the last scout clears the marker. Only then can Sheaf
-turn her tow through. Flying out to engage exposes the approach and
-leaves Alpha a harder escort home. As Tally and Sheaf pass the outer
-mark, Serrano hears the depot challenge and Tally's familiar reply.
+Serrano — “Alpha, take Kite's station. Follow the survey marks to the
+bend. Identify the ships beyond it and watch the patrol. Hold fire.”
 
-Jansky reports a second sweep. Alpha can see one scout stop at the
-outer mark while another turns into the transports' lane. Orlov calls,
-“Renown, Plover. When that scout clears the ridge, it'll have you in
-sight.” Bulwark, at the head of the column, reports the far exit clear.
+From the first lookout Alpha identifies a Demon and two Cains holding
+the node. Scorpions peel away to search the belt. At the second lookout
+Alpha can see the gap the convoy must cross to reach its departure
+point. Jansky reports a sweep moving across the gap. Serrano holds
+the ships behind rock.
 
-Morrow orders the withdrawal. “All ships, leave by the far exit. We'll
-regroup in the gas giant's upper atmosphere. The clouds will give us
-cover. Alpha, stay with Sheaf until she's clear.” On a quiet run the
-scout rounds the ridge in time to see an empty lane. If Alpha drew fire,
-the wing holds off pursuit until Sheaf can jump. Serrano logs the time
-of the rescue signal.
+Sheaf reports that she can keep station under her own power. Alpha
+watches the last scout from cover. When it passes the outer survey
+mark, Serrano starts the convoy across. If Alpha has already engaged,
+Serrano waits until the patrol is driven off. Bulwark goes ahead to
+check the exit. Plover brings up the rear. Tally keeps her locator
+available for the fighters coming back from patrol.
 
-06   Cloud Base   |   20 February, 09:15   |   Regulus, gas giant
-The fleet needs somewhere to recover its fighters and give Plover's
-crew time to restore the damaged bridge. Gamma marks a route through
-the upper clouds with short-range buoys. Use FSO full nebula for the
-haze and reduced sensor range [6]. Bulwark takes a wide turn to give
-Sheaf's tow room and loses the next buoy. Alpha flies back along the
-marks, finds Bulwark and leads her in. Each buoy should come into
-sensor range from the last. Jansky calls, “We're picking up search
-radar above Bulwark.” Serrano sends Alpha through the two lower buoys.
-There is time to bring Bulwark down a layer. Alpha sees the lights on
-the underside of a Cain pass through a break overhead.
+As Tally passes the outer mark, the repeater sounds the same challenge
+Alpha heard at Harrow depot. Tally answers. A second pair of scouts
+turns into the belt. One stops at the mark. The other starts checking
+the openings along the route Tally just took.
 
-An old freight-route repeater in high orbit challenged Tally as she
-entered the cloud. The scouts double back over that entry point. Ames
-compares the time of her automatic reply with Jansky's record of the
-turn. Serrano has a similar pair of entries from the belt. The scouts
-could be checking the fixed repeaters, or following the ship that
-answers. It matters to Morrow. Silencing Tally costs a lost boat its
-way to the fleet, and a false reply might draw a patrol off the node.
-She suspends automatic replies in the hiding place and authorizes one
-test away from the convoy.
+Orlov — “Renown, Plover. One more bend and that scout will see you.”
+Morrow — “All ships, take the far exit. Regroup in the upper clouds
+of Aeolus. Alpha, cover Sheaf and Plover until they're through.”
+
+On a quiet run the scout rounds the ridge and finds the lane empty.
+If Alpha drew fire, the wing must hold off pursuit while the convoy
+gets away. Once Sheaf and Plover have jumped, Serrano releases Alpha.
+He records the times of the two tones and the scouts' turn. The patrol
+was already searching the belt. The timing could be a coincidence.
+
+The fleet makes a local jump to temporary cover high in the atmosphere
+of Aeolus. The ships spend the rest of the 19th there. Sheaf's crew
+finishes the engine repairs. Jansky surveys a deeper cloud bank where
+Plover can restore her bridge and Renown can operate her flight deck
+out of sight. Morrow issues the approach and emergency rendezvous
+coordinates to every ship before they move again.
+
+06   Cloud Base   |   20 February, 09:15   |   Regulus, Aeolus
+At 04:00 the fighters are still covering the temporary anchorage.
+By morning Gamma has marked the descent to Cloud Base with short-range
+buoys. Morrow moves the fleet in stages. Renown makes the local jump
+to Entry Point and launches Alpha. Bulwark stays behind to cover the
+departure. By the time she jumps, the column is well into its descent.
+
+Open beside Renown below the cloud tops. Alpha hears Bulwark report
+her arrival at Entry Point and the time left on her drive. She needs
+several minutes to recharge. Above Alpha a buoy goes dark. Bulwark
+starts down the line and loses the trail in the haze. The last Gamma
+pilot goes back to look for her and drops off the short-range plot.
+Tally is still on rescue duty at the top of the descent.
+
+Serrano — “Alpha, go back up the buoy line. Find Bulwark and bring
+our pilot back. Tally, hold at Entry Point.”
+
+At the last working light there is nothing ahead on Alpha's scope.
+Jansky gives a bearing to the missing buoy's charted position. Since
+the incident in the belt, Ames has been waiting for permission to
+answer the next challenge.
+
+Ames — “Renown, Tally. The orbital repeater is calling. I can give
+them a bearing from here.”
+Morrow — “One reply, Tally. Then switch off and join the column.”
+
+The two tones sound. Gamma's pilot follows the bearing into sight of
+Alpha and points out Bulwark's running lights below. Alpha closes to
+identify the cruiser. Serrano sends Gamma down the marked route with
+Tally. Jansky reports a patrol turning toward the spot where Tally
+answered. By the time the scouts arrive, Tally has cleared the area.
+Bulwark is still in view.
+
+Bulwark — “Control, they've found us. We can't jump yet.”
+Morrow — “Bulwark, stay clear of Cloud Base. Alpha, protect Bulwark.
+Destroy the entire patrol. We can't let them follow you home.”
+
+Two fighter wings and one bomber wing make up the whole reconnaissance
+group. Vishnu finds Bulwark, Rama engages Alpha and Durga comes down
+through the cloud above the cruiser. Jansky gives Alpha a bearing to
+the bombers before they appear on short-range radar. Bulwark fights
+alongside Alpha. She can suffer heavy damage. A prompt interception
+can spare her crew a long repair job.
+
+When only one scout remains, it breaks for the upper layer. Serrano
+marks it for Alpha. “That scout's climbing out. Intercept it.” If
+Vishnu is already gone, let Alpha finish the fight against the ships
+still present. Bulwark reports when her drive is ready. If the fighting
+ends first, Alpha stays with her while she finishes charging.
+
+Bulwark, if badly hit — “Renown, Bulwark. Hull breaches contained.
+Jump drive is ready.”
+Bulwark, if spared heavy damage — “Renown, Bulwark. Drive charged.
+Ready to jump.”
+
+As soon as the last hostile is destroyed and the drive is ready,
+send Bulwark out. No second force arrives.
+
+Morrow — “Bulwark, jump to Fallback Point. Radio silence on arrival.”
+Serrano, once the cruiser jumps — “Alpha, follow Bulwark. Jump now.”
+
+The debrief covers the next several hours. Bulwark and Alpha hold
+inside the clouds on the opposite side of Aeolus. The patrol may have
+reported their last position. Morrow will not risk leading a search
+back to the fleet. Jansky watches the approaches to Cloud Base and
+Bulwark keeps a local watch at Fallback Point. At the agreed hour,
+with Cloud Base clear, Morrow sends Gamma to make visual contact.
+Bulwark has seen no pursuit. She and Alpha rejoin the fleet under
+radio silence. The deck takes Alpha in and repair parties go aboard
+Bulwark.
+
+Ames compares the exact time of Tally's single reply with Jansky's
+record of the patrol's turn. Serrano pulls the earlier entry from the
+belt. Both times the scouts turned just after the second tone. Were
+they checking the repeater or following the reply? Morrow suspends
+automatic replies and authorizes one test away from Aeolus. If a
+locator can draw scouts away from a ship, she wants to know before
+she sends another pilot to the Sirius approach.
 
 07   Automatic Reply   |   21 February, 12:30   |   Regulus rescue station
-Tally remains under cover with the convoy. Jansky's technicians fit a
-spare rescue locator to an unmanned Terran Probe. Ames shows Alpha the
-difference between a station challenge and the automatic answer. There
-is no need for a survivor to have keyed a transmitter for either tone.
+At 04:00 the fighters are covering Cloud Base while Bulwark's crew
+checks the ship for damage. By the next watch Plover has her bridge
+back in service and can take over the guard. Morrow releases Alpha
+for the test. Tally stays at Cloud Base. Jansky's technicians fit a
+spare locator to an unmanned Terran Probe. Ames plays the two tones
+for Alpha. The first comes from the station. The second can come
+from any working rescue set, even aboard an empty ship.
 
-Alpha escorts the probe to an evacuated station on a known patrol track,
-then takes cover where the pilot can see both the station and the probe.
-Serrano orders Alpha to hold fire and identify the passing scout. On
-the first challenge the probe stays silent. The scout flies on. With
-Alpha watching the same contact, the probe answers the next challenge.
-The scout turns away from the station toward the probe. The probe moves
-across the patrol track and replies again. The scout changes course
-to follow. Jansky has the record of both turns.
+Alpha escorts the probe to an evacuated rescue station on a known
+patrol route. The pilot has to keep the same scout under observation
+without drawing it into combat.
 
-A second flight comes in across Alpha's return route. Serrano calls
-off the observation. Alpha must break contact at a rally point away
-from the cloud before returning to Renown. The probe continues away
-from the convoy. A pilot who stays concealed can slip past. A pilot
-who is spotted must shake the pursuit or clear it at the rally point.
+Serrano — “Alpha, take the observation mark and target the lead scout.
+Hold fire. I need to know where he turns.”
 
-The scouts can follow the rescue reply in normal space. Only the duty
-rescue ship had been broadcasting it, at a range meant for lost boats.
-Morrow orders all such sets to stay off. Ships in formation can still
-speak on their short-range channel. With the convoy concealed she can
-spare Alpha for the next 04:00 search for Sounder. The survey ship's
-written rendezvous orders now give its crew their best chance of rescue.
+Once Alpha has identified the scout, the station issues a challenge.
+There is a pause where the second tone should be. The scout flies on.
+On the next challenge the probe answers from one side of the station.
+The scout turns toward it. The probe goes silent and moves across the
+patrol track. The scout keeps searching the first position.
+
+Alpha moves to the second lookout and reacquires the same scout.
+On Alpha's signal the probe answers the next challenge. The scout
+leaves the first position and turns toward the new bearing. Alpha
+has seen both turns. The station has stayed in the same place
+throughout.
+
+A second Shivan flight cuts across Alpha's way out. The probe continues
+away from Aeolus. Serrano directs Alpha to a separate rally point
+to check for pursuit. A pilot who stayed concealed can slip past
+without firing. If spotted, break contact or clear the pursuit there
+before returning to Renown. The flight brings home the record of the
+test. The probe is expendable.
+
+Jansky can now show Morrow that the scouts home on the last rescue
+reply in normal space. A false reply could draw them away from a
+ship. Nobody yet knows whether a cruiser guarding a node would follow.
+
+Morrow — “All ships, keep your rescue locators off until we reach
+Sirius. Keep the short-range channel open. If you lose the convoy,
+go to your assigned rendezvous.”
+Ames — “Admiral, Sounder's still out there.”
+Morrow — “I know. Serrano, put Alpha over the east survey mark at
+04:00.”
+
+Serrano opens the survey crew's written instructions. For the first
+time since Harrow he can put a flight against Sounder's name. Alpha
+has until 04:00 on the 22nd to recover, rearm and reach the survey line.
 
 
 ACT III  PASSAGE
@@ -562,18 +667,41 @@ Ahn holds short of transit until the deck is clear. A living Alpha 1
 returning to the bay on orders completes the flight. Jumping out alone
 is an unauthorized departure. No enemy kill is required for release.
 
-Treat concealment as a position a pilot can fly. Brief the patrol track,
-mark the safe lane, and give the wing sensible hold-fire orders. Define
-detection by an observable approach or hit and the patrol's response.
-In the cloud layer, space buoys within the reduced sensor range and give
-ships separate depth and turning clearance. A pilot who keeps the order
-can bring a ship through without killing a scout. A pilot who loses the
-mark gets a bearing from the last ship in station.
+In Missions 5 and 7 mark the lookouts, brief the patrol track and give
+Alpha's wingmen hold-fire orders. Tie detection to crossing a visible
+boundary or firing on the patrol. A disciplined wing can finish either
+sortie without a kill. In the belt, time Jansky's warning to the first
+patrol reaching the gap. Hold the convoy under cover until Alpha has
+observed the patrol pass or driven it off. Repeat the two rescue tones
+and their captions from Harrow so the evidence survives a noisy fight.
 
-Time Jansky's radio calls to a patrol reaching a point on its approach.
-Allow enough lead time for Sheaf to stop short of the gap or for Bulwark
-to reach the lower layer at cruiser speed. Keep the fighter's ordinary
-radar and nebula sensor range. A silent contact still needs a lookout.
+At Aeolus use FSO full nebula [6]. With a 2 km sensor range, space
+the buoys about 1.4 km apart on the descent. Losing one leaves a
+2.8 km gap. Give Alpha a bearing back if the pilot misses a light.
+Bulwark makes only 10 m/s at full speed. Allow time for Tally and
+Gamma to clear the area before the scouts reach the cruiser. Start
+the recharge clock at Bulwark's arrival on the 20th [2]. Alpha launched
+from Renown with charged drives. If the search runs long, acknowledge
+that Bulwark is ready and omit any claim that she cannot jump yet.
+
+Count all three hostile wings in Mission 6. A contact disappearing in
+cloud is still alive. Send the last scout across Alpha's flight path
+before it climbs. Call its bearing and allow a missed pass. If it
+escapes for good, recall Alpha for a repeat. Require a live Bulwark,
+her charged drive and destruction of the entire group before her jump.
+Release Alpha on Bulwark's confirmed departure. An early player jump
+cannot advance. Use the same hull assessment for Bulwark's drive
+report and the debrief. Allow time for repairs at Cloud Base before
+the Sirius crossing. No further fleet loss is scheduled in Act II.
+
+At the rescue station, reaching each lookout and targeting the same
+scout gives the signal for the next observation. Let the pilot regain
+contact before the next reply. If the scout is destroyed, leaves the
+area or turns to engage Alpha before both observations are complete,
+recall the wing for a repeat. Once both turns are recorded,
+allow either a quiet withdrawal or a fight at the rally point. Release
+Alpha only when the flight is clear of pursuit. Never require a live
+probe after the second observation.
 
 The campaign advances linearly. On every advancing outcome the named
 ships needed later survive or clear the area. Every ship Alpha is
