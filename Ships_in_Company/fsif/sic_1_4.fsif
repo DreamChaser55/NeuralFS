@@ -1,0 +1,1955 @@
+# Ships in Company / Act I - Withdrawal     Mission 4 of 10 - The Last Way Out
+# Home records the first terminal outcome in its cargo. Cleared and Recalled close the flight.
+# A node clearance requires a center fix within 100 m and the preceding transit. Confirm the warp separately. FSO 25 did not tag Bulwark with depart-node-delay.
+# Balance advisory: the eleven aircraft arriving astern screen the blockade. Their arrival signals recovery. Alpha does not need to fight them.
+# The first tactical map is the probe record. Home is a cloaked, noncolliding HUD reference, placed from the stopped carrier on clearance.
+# The local Orion bay paths converge at x 168 to 250, y -78, z 240. The approach and threshold move with Renown.
+# The HUD clock resets on landing clearance. The player has three minutes. The remaining landings are accounted for in the report.
+fsif_version: '1.0'
+mission_info:
+  name: The Last Way Out
+  author: NeuralFS
+  description: 18 February 2335, 17:20 fleet time Harrow side of the Regulus node. Cover Sheaf and her
+    ammunition tow on the last convoy out of Harrow. Recover aboard Renown for the crossing.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [35, 39, 55]
+  suns:
+    - texture: SunWhite
+      angles: [-0.31, -2.16]
+      scale: 1.1
+  background_bitmaps:
+    - texture: dneb11
+      angles: [0.24, 0.1, 0.78]
+      scale: 2.2
+    - texture: dneb08
+      angles: [-0.67, 0.33, -2.62]
+      scale: 1.6
+    - texture: dneb14
+      angles: [1.16, -0.3, 1.52]
+      scale: 1.6
+audio:
+  tts_provider: google
+  mission_music: 'FS1-7: Marauder'
+  briefing_music: FS1-BRIEF4
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo Alpha:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 33
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Scorpion Vishnu:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 93
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+        secondary_ammo_counts: [0]
+    Shaitan Durga:
+      class: SB Shaitan
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 60
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+    Basilisk Rama:
+      class: SF Basilisk
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 65
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan, MX-50#Shivan]
+    Shaitan Kali:
+      class: SB Shaitan
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 65
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+  ships:
+    - name: Home
+      position: [-4080, -760, 1300]
+      orientation: [1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, invulnerable, immobile, protect-ship, cloaked, no_collide, hidden-from-sensors,
+        hide-in-mission-log]
+    - name: Bulwark
+      position: [0, 0, 2040]
+      orientation: Bulwark transit:1
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( is-event-true-delay "Bulwark at node" 0 ) )
+      class: GTC Leviathan
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 100
+      flags: [cargo-known, no-builtin-messages]
+    - name: Jansky
+      position: [-380, 200, 1480]
+      orientation: Jansky wait:1
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( is-event-true-delay "Jansky at node" 0 ) )
+      class: GTSC Faustus
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 80
+      flags: [cargo-known, no-builtin-messages]
+    - name: Tally
+      position: [330, -140, 980]
+      orientation: Tally wait:1
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( is-event-true-delay "Tally at node" 0 ) )
+      class: GTT Elysium
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 60
+      flags: [cargo-known, no-builtin-messages]
+      cargo: Depot crew
+    - name: Sheaf
+      position: [0, 0, -1940]
+      orientation: Sheaf wait:1
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( is-event-true-delay "Sheaf at node" 0 ) )
+      class: GTFr Poseidon
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 40
+      flags: [cargo-known, no-builtin-messages, escort]
+      escort_list_priority: 10
+    - name: Plover
+      position: [-510, -270, -2420]
+      orientation: Plover wait:1
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( is-event-true-delay "Plover at node" 0 ) )
+      class: GTC Fenris
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 100
+      flags: [cargo-known, no-builtin-messages, escort]
+      escort_list_priority: 7
+    - name: Sheaf Tow
+      position: [0, 0, -2100]
+      orientation: Sheaf
+      arrival_cue: |-
+        ( false )
+      class: TAC 1
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, escort]
+      dock:
+        dockee: Sheaf
+        docker_point: cargo dockpoint
+        dockee_point: cargo dock
+      cargo: Reserve ammunition
+      escort_list_priority: 9
+    - name: Kite
+      position: [850, 130, 730]
+      orientation: Kite block:1
+      class: GTC Fenris
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, guardian, no-builtin-messages]
+    - name: Renown
+      position: [-2050, -490, 120]
+      orientation: Close node:1
+      class: GTD Orion
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, no-builtin-messages]
+    - name: Cain
+      position: [820, 60, -110]
+      orientation: Cain run:1
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( is-event-true-delay "Cruiser sighted" 0 ) )
+      departure_cue: |-
+        ( is-event-true-delay "Disengage" 100 )
+      class: SC Cain
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, invulnerable, lock-all-turrets]
+    - name: Demon
+      position: [-8050, -510, -6460]
+      orientation: Renown
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( has-departed-delay 0 "Plover" ) )
+      class: SD Demon
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+    - name: Port Cain
+      position: [-9900, -1600, -4810]
+      orientation: Renown
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( has-departed-delay 5 "Plover" ) )
+      class: SC Cain
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+    - name: Starboard Cain
+      position: [-6200, -1340, -8110]
+      orientation: Renown
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( has-departed-delay 8 "Plover" ) )
+      class: SC Cain
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+  wings:
+    - name: Alpha
+      position: [540.0, 280, -1810]
+      orientation: [0.995953, 0, -0.089879, 0, 1, 0, 0.089879, 0, 0.995953]
+      initial_orders: |-
+        ( ai-chase-any 5 )
+      count: 4
+      template: Apollo Alpha
+      member_spacing: 100
+      flags: [no-arrival-message]
+    - name: Vishnu
+      position: [3640, 740, 1220]
+      orientation: Scout turn:1
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( has-departed-delay 0 "Tally" ) )
+      departure_cue: |-
+        ( or ( is-event-true-delay "Scouts away" 0 ) ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Scout turn" 80 )
+      count: 3
+      template: Scorpion Vishnu
+      member_spacing: 100
+      flags: [no-arrival-message, no-arrival-warp, no-dynamic]
+    - name: Durga
+      position: [5410, -960, 350]
+      orientation: Sheaf
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( is-event-true-delay "Engine hit" 12 ) )
+      departure_cue: |-
+        ( or ( has-departed-delay 0 "Sheaf" ) ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+      initial_orders: |-
+        ( ai-chase "Sheaf" 55 )
+      count: 3
+      template: Shaitan Durga
+      member_spacing: 180
+      flags: [no-arrival-message, no-dynamic, no-arrival-warp]
+    - name: Rama
+      position: [-7950, 1180, -6300]
+      orientation: Renown
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( has-departed-delay 11 "Plover" ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Port screen" 80 )
+      count: 4
+      template: Basilisk Rama
+      member_spacing: 130
+      flags: [no-arrival-message, no-dynamic]
+    - name: Indra
+      position: [-6000, 840, -8050]
+      orientation: Renown
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( has-departed-delay 14 "Plover" ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Starboard screen" 80 )
+      count: 4
+      template: Basilisk Rama
+      member_spacing: 130
+      flags: [no-arrival-message, no-dynamic]
+    - name: Kali
+      position: [-8870, -2570, -5800]
+      orientation: Renown
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( has-departed-delay 17 "Plover" ) )
+      initial_orders: |-
+        ( ai-guard "Demon" 80 )
+      count: 3
+      template: Shaitan Kali
+      member_spacing: 130
+      flags: [no-arrival-message, no-dynamic]
+  waypoints:
+    Bay axis:
+      - [-1895, -568, -10]
+    Jansky wait:
+      - [-380, 200, 1870]
+    Tally wait:
+      - [330, -140, 1570]
+    Sheaf wait:
+      - [0, 0, -400]
+    Plover wait:
+      - [-510, -270, -880]
+    Plover flank:
+      - [-510, -270, 1830]
+    Kite block:
+      - [850, 130, 20]
+    Cain run:
+      - [1630, 60, -110]
+    Cain break:
+      - [5100, 400, -650]
+    Scout turn:
+      - [2670, 620, 1070]
+      - [5100, 2500, 3000]
+    Low one:
+      - [3000, -1090, 250]
+    Low two:
+      - [2770, -880, -295]
+    Low three:
+      - [2720, -1170, -910]
+    Port screen:
+      - [-5290, 1150, -3390]
+    Starboard screen:
+      - [-4140, 720, -4520]
+    Close node:
+      - [-1915, -490, 267]
+    Bulwark transit:
+      - [0, 0, 2350]
+    Jansky transit:
+      - [-30, 15, 2340]
+    Tally transit:
+      - [25, -15, 2350]
+    Sheaf transit:
+      - [0, 0, 2360]
+    Plover transit:
+      - [-30, -20, 2360]
+  jump_nodes:
+    - name: Regulus Node
+      position: [0, 0, 2350]
+mission_flow:
+  command_briefing:
+    stages:
+      - text: |-
+          $f Jansky has spent most of the day trying to get another reading on the Antares passage. We still have none. We have no word from Petty Officer Gill. Our only way out of Harrow leads into occupied Regulus.
+
+          I sent $f Jansky's survey probe through to Regulus. It came back a few minutes ago. Its last sweep shows no $h Shivan ships between the node and the edge of the rubble belt.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: |-
+          $f Kite has timed every patrol past our end of the passage. Even on their longest circuit they'll be back before we can get the last ship through. If I wait another circuit, there could be a guard at the far end as well.
+
+          $f Bulwark will go first and cover our arrivals. $f Kite reports the patrol on this side has turned away. We're going now.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: Here's the last sweep from $f Jansky's probe. The strip between Arrival Beacon and the node
+          was clear when it left. Beyond that strip we have no reading.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Regulus
+            map_position: [-900, -450]
+            team: Friendly
+            icon_type: Jump Node
+          - label: Probe
+            map_position: [-120, 750]
+            team: Friendly
+            display_class: Terran Probe
+            icon_type: Fighter
+          - label: Arrival Beacon
+            map_position: [800, 1600]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+          - label: Rubble belt
+            map_position: [1450, 3000]
+            team: Friendly
+            icon_type: Asteroid Field
+            highlighted: true
+      - text: |-
+          $f Alpha, stay with $f Sheaf. $f Plover will follow her through the node. $f Kite has the outer flank. $f Renown goes last. When I call you in, return to our flight deck. We'll take you across.
+
+          You'll see $f Bulwark, $f Jansky and $f Tally go ahead of you. Once each ship enters Regulus we lose radio contact with her. I'll call the next ship forward when the lane is clear.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Regulus Node
+            map_position: [0, 3230]
+            team: Friendly
+            icon_type: Jump Node
+            highlighted: true
+          - label: Bulwark
+            map_position: [-70, 2240]
+            team: Friendly
+            display_class: GTC Leviathan
+            icon_type: Cruiser
+          - label: Jansky
+            map_position: [-930, 1610]
+            team: Friendly
+            display_class: GTSC Faustus
+            icon_type: Science Cruiser
+          - label: Tally
+            map_position: [295, 910]
+            team: Friendly
+            display_class: GTT Elysium
+            icon_type: Transport
+          - label: Sheaf
+            map_position: [0, -1940]
+            team: Friendly
+            display_class: GTFr Poseidon
+            icon_type: Freighter (has cargo)
+          - label: Sheaf Tow
+            map_position: [0, -3020]
+            team: Friendly
+            display_class: TAC 1
+            icon_type: Cargo
+          - label: Plover
+            map_position: [-1180, -3110]
+            team: Friendly
+            display_class: GTC Fenris
+            icon_type: Cruiser
+          - label: Kite
+            map_position: [1500, 440]
+            team: Friendly
+            display_class: GTC Fenris
+            icon_type: Cruiser
+          - label: Renown
+            map_position: [-2050, 120]
+            team: Friendly
+            display_class: GTD Orion
+            icon_type: Capital Ship
+      - text: |-
+          $f Sheaf carries the reserve ammunition for our bombers. If fighters turn away from the convoy, let them go. Watch below $f Kite for bombers. Intercept them as far out as you can. Leave one fighter over $f Sheaf.
+
+          The armored container behind her is marked $f Sheaf Tow. Try to get it across without a hit. The loading crew will have to open it by hand if the doors buckle.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Sheaf
+            map_position: [0, -1940]
+            team: Friendly
+            display_class: GTFr Poseidon
+            icon_type: Freighter (has cargo)
+            highlighted: true
+          - label: Sheaf Tow
+            map_position: [0, -3020]
+            team: Friendly
+            display_class: TAC 1
+            icon_type: Cargo
+            highlighted: true
+          - label: Kite
+            map_position: [1500, 440]
+            team: Friendly
+            display_class: GTC Fenris
+            icon_type: Cruiser
+          - label: Alpha
+            map_position: [1000, -1460]
+            team: Friendly
+            display_class: GTF Apollo
+            icon_type: Player Fighter Wing
+          - label: Patrol track
+            map_position: [3500, -490]
+            team: Friendly
+            icon_type: Waypoint
+      - text: Stay with $f Plover until she's through. On my order, take the mark called Home. It will
+          line you up with $f Renown's fighter bay. Slow to forty metres a second or less and fly in.
+          Keep clear of the main engines. Your fighter's jump drive can only take you to another part
+          of Harrow. The deck will stay open for three minutes. The clock starts at zero when I clear
+          you.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Plover
+            map_position: [-1180, -3110]
+            team: Friendly
+            display_class: GTC Fenris
+            icon_type: Cruiser
+          - label: Regulus Node
+            map_position: [0, 3230]
+            team: Friendly
+            icon_type: Jump Node
+          - label: Renown
+            map_position: [-2050, 120]
+            team: Friendly
+            display_class: GTD Orion
+            icon_type: Capital Ship
+            highlighted: true
+          - label: Home
+            map_position: [-1190, 1110]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+  goals:
+    - name: Cover the crossing
+      objective_text: Cover Bulwark, Jansky, Tally, Sheaf with her tow, and Plover through Regulus Node.
+      type: Primary
+      formula: |-
+        ( and
+          ( has-departed-delay 0 "Bulwark" )
+          ( has-departed-delay 0 "Jansky" )
+          ( has-departed-delay 0 "Tally" )
+          ( has-departed-delay 0 "Sheaf" )
+          ( has-departed-delay 0 "Plover" ) )
+    - name: Return to the fleet
+      objective_text: Recover in Renown's bay on clearance at 40 m/s or less. Do not jump.
+      type: Primary
+      formula: |-
+        ( is-event-true-delay "Flight complete" 0 )
+    - name: Intact seals
+      objective_text: Get Sheaf Tow across without hull damage.
+      type: Secondary
+      formula: |-
+        ( and ( has-departed-delay 0 "Sheaf" ) ( not ( is-event-true-delay "Bent clamps" 0 ) ) )
+  events:
+    - name: Form up
+      formula: |-
+        ( when
+          ( true )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 4" ( ai-form-on-wing "Alpha 1" ) ) )
+    - name: Renown lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-destroyed-delay 0 "Renown" ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Renown lost" ) )
+    - name: Bulwark lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-destroyed-delay 0 "Bulwark" ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Bulwark lost" ) )
+    - name: Jansky lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-destroyed-delay 0 "Jansky" ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Jansky lost" ) )
+    - name: Tally lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-destroyed-delay 0 "Tally" ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Tally lost" ) )
+    - name: Sheaf lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-destroyed-delay 0 "Sheaf" ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Sheaf lost" ) )
+    - name: Sheaf Tow lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-destroyed-delay 0 "Sheaf Tow" ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Sheaf Tow lost" ) )
+    - name: Plover lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-destroyed-delay 0 "Plover" ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Plover lost" ) )
+    - name: Bulwark at node
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( true )
+              ( < ( distance-to-center "Bulwark" "Bulwark transit:1" ) 86 )
+              ( < ( distance-to-center "Bulwark" "Bulwark transit:1" ) 101 ) ) )
+          ( do-nothing ) )
+    - name: Jansky at node
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-departed-delay 0 "Bulwark" )
+              ( < ( distance-to-center "Jansky" "Jansky transit:1" ) 86 )
+              ( < ( distance-to-center "Jansky" "Bulwark transit:1" ) 101 ) ) )
+          ( do-nothing ) )
+    - name: Tally at node
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-departed-delay 0 "Jansky" )
+              ( < ( distance-to-center "Tally" "Tally transit:1" ) 86 )
+              ( < ( distance-to-center "Tally" "Bulwark transit:1" ) 101 ) ) )
+          ( do-nothing ) )
+    - name: Sheaf at node
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( and
+                ( has-departed-delay 0 "Tally" )
+                ( is-destroyed-delay 0 "Kite" )
+                ( is-event-true-delay "Thrust" 0 )
+                ( is-docked "Sheaf" "Sheaf Tow" ) )
+              ( < ( distance-to-center "Sheaf" "Sheaf transit:1" ) 86 )
+              ( < ( distance-to-center "Sheaf" "Bulwark transit:1" ) 101 ) ) )
+          ( do-nothing ) )
+    - name: Plover at node
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-departed-delay 0 "Sheaf" )
+              ( < ( distance-to-center "Plover" "Plover transit:1" ) 86 )
+              ( < ( distance-to-center "Plover" "Bulwark transit:1" ) 101 ) ) )
+          ( do-nothing ) )
+    - name: Under way
+      formula: |-
+        ( when
+          ( and ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) ) ( true ) )
+          ( add-remove-hotkey ( true ) 3 "Sheaf" )
+          ( ship-subsys-guardian-threshold 10 "Renown" "engines" "navigation" "fighterbay" )
+          ( ship-subsys-guardian-threshold 10 "Kite" "engine" )
+          ( set-player-orders "Plover" ( false ) "Attack Target" "Disable Target" "Disarm Target" "Destroy Subsystem" "Protect Target" "Ignore Target" "Form on my wing" "Cover me" "Engage Enemy" "Depart" )
+          ( set-player-orders "Kite" ( false ) "Attack Target" "Disable Target" "Disarm Target" "Destroy Subsystem" "Protect Target" "Ignore Target" "Form on my wing" "Cover me" "Engage Enemy" "Depart" )
+          ( set-player-orders "Sheaf" ( false ) "Attack Target" "Disable Target" "Disarm Target" "Destroy Subsystem" "Protect Target" "Ignore Target" "Form on my wing" "Cover me" "Engage Enemy" "Depart" )
+          ( clear-goals "Bulwark" )
+          ( cap-waypoint-speed "Bulwark" 10 )
+          ( add-goal "Bulwark" ( ai-waypoints-once "Bulwark transit" 80 ) )
+          ( clear-goals "Jansky" )
+          ( cap-waypoint-speed "Jansky" 20 )
+          ( add-goal "Jansky" ( ai-waypoints-once "Jansky wait" 80 ) )
+          ( clear-goals "Tally" )
+          ( cap-waypoint-speed "Tally" 24 )
+          ( add-goal "Tally" ( ai-waypoints-once "Tally wait" 80 ) )
+          ( clear-goals "Sheaf" )
+          ( cap-waypoint-speed "Sheaf" 20 )
+          ( add-goal "Sheaf" ( ai-waypoints-once "Sheaf wait" 80 ) )
+          ( clear-goals "Plover" )
+          ( cap-waypoint-speed "Plover" 20 )
+          ( add-goal "Plover" ( ai-waypoints-once "Plover wait" 80 ) ) )
+    - name: Column 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-time-elapsed 1 ) )
+          ( send-message "Kite" "Normal" "Column 1" ) )
+    - name: Column 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-time-elapsed 5 ) )
+          ( send-message "#Command" "Normal" "Column 2" ) )
+    - name: Column 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-time-elapsed 9 ) )
+          ( send-message "Bulwark" "Normal" "Column 3" ) )
+    - name: Column 4
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-time-elapsed 14 ) )
+          ( send-message "#Command" "Normal" "Column 4" ) )
+    - name: Lead through
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-departed-delay 0 "Bulwark" ) )
+          ( send-message "#Command" "Normal" "Lead through" )
+          ( clear-goals "Jansky" )
+          ( cap-waypoint-speed "Jansky" 23 )
+          ( add-goal "Jansky" ( ai-waypoints-once "Jansky transit" 80 ) ) )
+    - name: Probe stowed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Lead through" 4 ) ( not ( destroyed-or-departed-delay 0 "Jansky" ) ) ) )
+          ( send-message "Jansky" "Normal" "Probe stowed" ) )
+    - name: Science through
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-departed-delay 0 "Jansky" ) )
+          ( send-message "#Command" "Normal" "Science through" )
+          ( clear-goals "Tally" )
+          ( cap-waypoint-speed "Tally" 32 )
+          ( add-goal "Tally" ( ai-waypoints-once "Tally transit" 80 ) ) )
+    - name: Offer a bearing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Science through" 4 )
+              ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) )
+          ( send-message "#Command" "Normal" "Offer a bearing" ) )
+    - name: Locator on
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Science through" 10 )
+              ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) )
+          ( send-message "Tally" "Normal" "Locator on" ) )
+    - name: Tally through
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-departed-delay 0 "Tally" ) )
+          ( send-message "#Command" "Normal" "Tally through" ) )
+    - name: Patrol returns
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( has-arrived-delay 4 "Vishnu" ) ( not ( destroyed-or-departed-delay 0 "Vishnu" ) ) ) )
+          ( send-message "Kite" "Normal" "Patrol returns" ) )
+    - name: Scouts away
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( or ( has-arrived-delay 57 "Vishnu" ) ( < ( distance-to-center "Vishnu" "Scout turn:2" ) 281 ) ) )
+          ( do-nothing ) )
+    - name: Let them go
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( has-arrived-delay 16 "Vishnu" ) ( not ( destroyed-or-departed-delay 0 "Vishnu" ) ) ) )
+          ( send-message "#Command" "Normal" "Let them go" ) )
+    - name: Long plot
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Tally through" 12 ) )
+          ( send-message "Kite" "Normal" "Long plot" )
+          ( clear-goals "Sheaf" )
+          ( cap-waypoint-speed "Sheaf" 20 )
+          ( add-goal "Sheaf" ( ai-waypoints-once "Sheaf transit" 80 ) )
+          ( clear-goals "Plover" )
+          ( cap-waypoint-speed "Plover" 20 )
+          ( add-goal "Plover" ( ai-waypoints-once "Plover flank" 80 ) ) )
+    - name: Plot received
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Long plot" 5 ) )
+          ( send-message "#Command" "Normal" "Plot received" ) )
+    - name: Cruiser sighted
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Long plot" 11 ) ( > ( get-object-z "Sheaf" ) -190 ) ) )
+          ( send-message "Kite" "Normal" "Cruiser sighted" ) )
+    - name: Opening salvo
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Cain" ) )
+          ( weapon-create "Cain" "Shivan Heavy Laser" 705 45 -100 4 0 267 "Sheaf" )
+          ( weapon-create "Cain" "Shivan Heavy Laser" 835 82 45 -4 0 2 "Kite" ) )
+    - name: Engine hit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Opening salvo" 2 ) ( > ( get-object-z "Sheaf" ) -40 ) ) )
+          ( explosion-effect ( get-object-x "Sheaf" "<none>" 14 3 -48 ) ( get-object-y "Sheaf" "<none>" 14 3 -48 ) ( get-object-z "Sheaf" "<none>" 14 3 -48 ) 0 0 46 1 46 0 1 7 )
+          ( cap-waypoint-speed "Sheaf" 5 )
+          ( cap-waypoint-speed "Plover" 5 )
+          ( clear-goals "Kite" )
+          ( cap-waypoint-speed "Kite" 20 )
+          ( add-goal "Kite" ( ai-waypoints-once "Kite block" 80 ) )
+          ( clear-goals "Cain" )
+          ( cap-waypoint-speed "Cain" 25 )
+          ( add-goal "Cain" ( ai-waypoints-once "Cain run" 80 ) ) )
+    - name: Cut power
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Engine hit" 0 )
+              ( > ( hits-left-subsystem-specific "Sheaf" "engine" ) 40 ) ) )
+          ( set-subsystem-strength "Sheaf" "engine" 40 ) )
+    - name: Kite hit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Engine hit" 2 ) )
+          ( explosion-effect ( get-object-x "Kite" "<none>" 26 5 95 ) ( get-object-y "Kite" "<none>" 26 5 95 ) ( get-object-z "Kite" "<none>" 26 5 95 ) 0 0 65 1 65 0 1 7 )
+          ( turret-set-forced-target "Kite" "Cain" "turret01" "turret02" "turret03" "turret04" "turret05" "turret06" "turret07" "turret08" )
+          ( turret-free-all "Cain" )
+          ( ship-vulnerable "Cain" ) )
+    - name: Losing speed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Engine hit" 0 ) )
+          ( send-message "Sheaf" "Normal" "Losing speed" ) )
+    - name: Match five
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Engine hit" 5 ) )
+          ( send-message "Plover" "Normal" "Match five" ) )
+    - name: Hold course
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Engine hit" 8 ) )
+          ( send-message "Kite" "Normal" "Hold course" ) )
+    - name: Below Kite
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Durga" ) )
+          ( send-message "#Command" "High" "Below Kite" )
+          ( add-remove-hotkey ( true ) 2 "Durga" )
+          ( add-goal "Alpha 2" ( ai-chase-wing "Durga" 80 ) )
+          ( add-goal "Alpha 3" ( ai-chase-wing "Durga" 80 ) )
+          ( add-goal "Alpha 4" ( ai-guard "Sheaf" 80 ) )
+          ( clear-goals "Durga" )
+          ( add-goal "Durga 1" ( ai-waypoints-once "Low one" 85 ) )
+          ( add-goal "Durga 2" ( ai-waypoints-once "Low two" 85 ) )
+          ( add-goal "Durga 3" ( ai-waypoints-once "Low three" 85 ) ) )
+    - name: Attack one
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Durga" )
+              ( not ( destroyed-or-departed-delay 0 "Durga 1" ) )
+              ( not ( has-departed-delay 0 "Sheaf" ) )
+              ( or ( are-waypoints-done-delay "Durga 1" "Low one" 0 ) ( has-arrived-delay 59 "Durga" ) ) ) )
+          ( clear-goals "Durga 1" )
+          ( add-goal "Durga 1" ( ai-chase "Sheaf" 80 ) ) )
+    - name: Attack two
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Durga" )
+              ( not ( destroyed-or-departed-delay 0 "Durga 2" ) )
+              ( not ( has-departed-delay 0 "Sheaf" ) )
+              ( or ( are-waypoints-done-delay "Durga 2" "Low two" 0 ) ( has-arrived-delay 59 "Durga" ) ) ) )
+          ( clear-goals "Durga 2" )
+          ( add-goal "Durga 2" ( ai-chase "Sheaf" 80 ) ) )
+    - name: Attack three
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Durga" )
+              ( not ( destroyed-or-departed-delay 0 "Durga 3" ) )
+              ( not ( has-departed-delay 0 "Sheaf" ) )
+              ( or ( are-waypoints-done-delay "Durga 3" "Low three" 0 ) ( has-arrived-delay 59 "Durga" ) ) ) )
+          ( clear-goals "Durga 3" )
+          ( add-goal "Durga 3" ( ai-chase "Sheaf Tow" 80 ) ) )
+    - name: Cover low
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( has-arrived-delay 6 "Durga" ) ( not ( destroyed-or-departed-delay 0 "Durga" ) ) ) )
+          ( send-message "Plover" "Normal" "Cover low" ) )
+    - name: Stern bomber
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Attack three" 0 )
+              ( and
+                ( not ( destroyed-or-departed-delay 0 "Durga 3" ) )
+                ( not ( destroyed-or-departed-delay 0 "Sheaf" ) ) ) ) )
+          ( send-message "#Command" "Normal" "Stern bomber" ) )
+    - name: Bent clamps
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( and
+                ( not ( destroyed-or-departed-delay 0 "Sheaf" ) )
+                ( not ( destroyed-or-departed-delay 0 "Sheaf Tow" ) ) )
+              ( < ( hits-left "Sheaf Tow" ) 100 ) ) )
+          ( send-message "Sheaf" "Normal" "Bent clamps" ) )
+    - name: Take the watch
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Engine hit" 58 ) )
+          ( send-message "Kite" "Normal" "Take the watch" )
+          ( explosion-effect ( get-object-x "Kite" "<none>" 23 30 88 ) ( get-object-y "Kite" "<none>" 23 30 88 ) ( get-object-z "Kite" "<none>" 23 30 88 ) 0 0 94 1 94 0 1 7 ) )
+    - name: Fire spreads
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Engine hit" 63 ) )
+          ( explosion-effect ( get-object-x "Kite" "<none>" 0 10 0 ) ( get-object-y "Kite" "<none>" 0 10 0 ) ( get-object-z "Kite" "<none>" 0 10 0 ) 0 0 120 1 120 0 1 7 ) )
+    - name: Magazine
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Engine hit" 68 ) )
+          ( ship-no-guardian "Kite" )
+          ( explosion-effect ( get-object-x "Kite" "<none>" 0 0 0 ) ( get-object-y "Kite" "<none>" 0 0 0 ) ( get-object-z "Kite" "<none>" 0 0 0 ) 0 0 310 1 310 0 1 7 )
+          ( destroy-instantly-with-debris "Kite" ) )
+    - name: Disengage
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-destroyed-delay 0 "Kite" ) ( not ( destroyed-or-departed-delay 0 "Cain" ) ) ) )
+          ( turret-clear-forced-target "Cain" "turret01" "turret02" "turret03" "turret04" "turret05" "turret06" "turret07" "turret08" )
+          ( clear-goals "Cain" )
+          ( cap-waypoint-speed "Cain" 25 )
+          ( add-goal "Cain" ( ai-waypoints-once "Cain break" 80 ) ) )
+    - name: Stay on them
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Magazine" 7 ) ( not ( destroyed-or-departed-delay 0 "Durga" ) ) ) )
+          ( send-message "#Command" "Normal" "Stay on them" ) )
+    - name: Rejoin
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Magazine" 7 )
+              ( destroyed-or-departed-delay 0 "Durga" )
+              ( not ( is-event-true-delay "Stay on them" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Rejoin" ) )
+    - name: Thrust
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Magazine" 20 )
+              ( > ( hits-left-subsystem-specific "Sheaf" "engine" ) 0 ) ) )
+          ( send-message "Sheaf" "Normal" "Thrust" )
+          ( set-subsystem-strength "Sheaf" "engine" 60 )
+          ( cap-waypoint-speed "Sheaf" 25 )
+          ( cap-waypoint-speed "Plover" 20 ) )
+    - name: Tell Sheaf
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Thrust" 5 ) )
+          ( send-message "Plover" "Normal" "Tell Sheaf" ) )
+    - name: Through the node
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Thrust" 10 ) )
+          ( send-message "#Command" "Normal" "Through the node" ) )
+    - name: Lights
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Thrust" 24 ) )
+          ( send-message "#Command" "Normal" "Lights" ) )
+    - name: Straight tow
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Thrust" 0 )
+              ( < ( distance-to-center "Sheaf" "Sheaf transit:1" ) 491 ) ) )
+          ( send-message "Sheaf" "Normal" "Straight tow" ) )
+    - name: Pair through
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-departed-delay 0 "Sheaf" ) )
+          ( send-message "#Command" "High" "Pair through" )
+          ( add-remove-escort "Renown" 9 )
+          ( clear-goals "Plover" )
+          ( cap-waypoint-speed "Plover" 20 )
+          ( add-goal "Plover" ( ai-waypoints-once "Plover transit" 80 ) ) )
+    - name: Rear guard
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Pair through" 6 ) ( not ( destroyed-or-departed-delay 0 "Plover" ) ) ) )
+          ( send-message "Plover" "Normal" "Rear guard" ) )
+    - name: Plover through
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-departed-delay 0 "Plover" ) )
+          ( send-message "#Command" "High" "Plover through" ) )
+    - name: Advance carrier
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( has-departed-delay 0 "Plover" ) ( > ( distance-to-center "Alpha 1" "Renown" ) 1400 ) ) )
+          ( clear-goals "Renown" )
+          ( cap-waypoint-speed "Renown" 10 )
+          ( add-goal "Renown" ( ai-waypoints-once "Close node" 80 ) ) )
+    - name: Deck steady
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-departed-delay 0 "Plover" )
+              ( or
+                ( < ( distance-to-center "Alpha 1" "Renown" ) 1401 )
+                ( < ( distance-to-center "Renown" "Close node:1" ) 41 )
+                ( is-event-true-delay "Plover through" 23 ) ) ) )
+          ( clear-goals "Renown" )
+          ( set-immobile "Renown" ) )
+    - name: Demon in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Demon" ) )
+          ( do-nothing ) )
+    - name: Port Cain in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Port Cain" ) )
+          ( do-nothing ) )
+    - name: Starboard Cain in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Starboard Cain" ) )
+          ( do-nothing ) )
+    - name: Rama in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Rama" ) )
+          ( cap-waypoint-speed "Rama 1" 45 )
+          ( cap-waypoint-speed "Rama 2" 45 )
+          ( cap-waypoint-speed "Rama 3" 45 )
+          ( cap-waypoint-speed "Rama 4" 45 ) )
+    - name: Indra in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Indra" ) )
+          ( cap-waypoint-speed "Indra 1" 45 )
+          ( cap-waypoint-speed "Indra 2" 45 )
+          ( cap-waypoint-speed "Indra 3" 45 )
+          ( cap-waypoint-speed "Indra 4" 45 ) )
+    - name: Kali in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( has-arrived-delay 0 "Kali" ) )
+          ( do-nothing ) )
+    - name: Look astern
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Demon in" 4 ) )
+          ( send-message "#Command" "Normal" "Look astern" ) )
+    - name: New contacts
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Port Cain in" 0 ) ( is-event-true-delay "Starboard Cain in" 2 ) ) )
+          ( send-message "#Command" "Normal" "New contacts" ) )
+    - name: Commit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "New contacts" 6 ) )
+          ( send-message "#Command" "Normal" "Commit" ) )
+    - name: Keep it open
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Commit" 4 ) )
+          ( send-message "#Command" "Normal" "Keep it open" ) )
+    - name: Line up Home
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Deck steady" 0 )
+              ( is-event-true-delay "Keep it open" 5 )
+              ( and
+                ( is-event-true-delay "Demon in" 0 )
+                ( is-event-true-delay "Port Cain in" 0 )
+                ( is-event-true-delay "Starboard Cain in" 0 )
+                ( is-event-true-delay "Rama in" 0 )
+                ( is-event-true-delay "Indra in" 0 )
+                ( is-event-true-delay "Kali in" 0 ) ) ) )
+          ( set-object-position "Home"
+            ( get-object-x "Renown" "<none>" 204 -78 840 )
+            ( get-object-y "Renown" "<none>" 204 -78 840 )
+            ( get-object-z "Renown" "<none>" 204 -78 840 ) )
+          ( set-object-position "Bay axis:1"
+            ( get-object-x "Renown" "<none>" 204 -78 -180 )
+            ( get-object-y "Renown" "<none>" 204 -78 -180 )
+            ( get-object-z "Renown" "<none>" 204 -78 -180 ) ) )
+    - name: Deck open
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Line up Home" 0 ) )
+          ( send-message "#Command" "High" "Deck open" )
+          ( add-remove-hotkey ( false ) 3 "Sheaf" )
+          ( add-remove-hotkey ( true ) 3 "Renown" )
+          ( set-cargo "Approach" "Home" )
+          ( ship-visible "Home" )
+          ( add-nav-ship "Home" "Home" )
+          ( select-nav "Home" )
+          ( set-hud-timer-padding ( - 0 ( mission-time ) ) )
+          ( add-goal "Alpha 2" ( ai-guard "Renown" 88 ) )
+          ( add-goal "Alpha 3" ( ai-guard "Renown" 88 ) )
+          ( add-goal "Alpha 4" ( ai-guard "Renown" 88 ) ) )
+    - name: Final approach
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Deck open" 5 ) )
+          ( send-message "#Command" "Normal" "Final approach" ) )
+    - name: Rama close
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Deck open" 101 ) ( not ( destroyed-or-departed-delay 0 "Rama" ) ) ) )
+          ( clear-goals "Rama" )
+          ( add-goal "Rama" ( ai-chase-wing "Alpha" 85 ) ) )
+    - name: Indra close
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and ( is-event-true-delay "Deck open" 101 ) ( not ( destroyed-or-departed-delay 0 "Indra" ) ) ) )
+          ( clear-goals "Indra" )
+          ( add-goal "Indra" ( ai-chase-wing "Alpha" 85 ) ) )
+    - name: Wait for recall
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-in-box "Alpha 1" 107 299 -144 -14 155 935 "Renown" )
+              ( not ( is-event-true-delay "Deck open" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Wait for recall" ) )
+    - name: On final
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Deck open" 0 )
+              ( is-in-box "Alpha 1" 107 299 -144 -14 155 935 "Renown" ) ) )
+          ( do-nothing ) )
+    - name: Wave off
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Deck open" 0 )
+              ( is-in-box "Alpha 1" 151 262 -111 -45 162 315 "Renown" )
+              ( not
+                ( and
+                  ( is-in-box "Alpha 1" 151 262 -111 -45 162 315 "Renown" )
+                  ( is-facing "Alpha 1" "Bay axis:1" 23 )
+                  ( < ( current-speed "Alpha 1" ) 41 ) ) ) ) )
+          ( send-message "#Command" "Normal" "Wave off" ) )
+    - name: One minute out
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Deck open" 60 ) )
+          ( send-message "#Command" "Normal" "One minute out" ) )
+    - name: Last minute
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Deck open" 120 ) )
+          ( send-message "#Command" "Normal" "Last minute" ) )
+    - name: Bulwark stopped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-time-elapsed 2 )
+              ( not ( destroyed-or-departed-delay 0 "Bulwark" ) )
+              ( < ( current-speed "Bulwark" ) 2 ) ) )
+          ( do-nothing ) )
+    - name: Reset Bulwark
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Bulwark stopped" 0 )
+              ( not
+                ( and
+                  ( has-time-elapsed 2 )
+                  ( not ( destroyed-or-departed-delay 0 "Bulwark" ) )
+                  ( < ( current-speed "Bulwark" ) 2 ) ) ) ) )
+          ( reset-event "Bulwark stopped" ) )
+    - name: Bulwark retry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( and
+                ( has-time-elapsed 2 )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) )
+                ( < ( current-speed "Bulwark" ) 2 ) )
+              ( is-event-true-delay "Bulwark stopped" 60 ) ) )
+          ( clear-goals "Bulwark" )
+          ( cap-waypoint-speed "Bulwark" 10 )
+          ( add-goal "Bulwark" ( ai-waypoints-once "Bulwark transit" 80 ) ) )
+    - name: Jansky stopped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-departed-delay 0 "Bulwark" )
+              ( not ( destroyed-or-departed-delay 0 "Jansky" ) )
+              ( < ( current-speed "Jansky" ) 2 ) ) )
+          ( do-nothing ) )
+    - name: Reset Jansky
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Jansky stopped" 0 )
+              ( not
+                ( and
+                  ( has-departed-delay 0 "Bulwark" )
+                  ( not ( destroyed-or-departed-delay 0 "Jansky" ) )
+                  ( < ( current-speed "Jansky" ) 2 ) ) ) ) )
+          ( reset-event "Jansky stopped" ) )
+    - name: Jansky retry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( and
+                ( has-departed-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Jansky" ) )
+                ( < ( current-speed "Jansky" ) 2 ) )
+              ( is-event-true-delay "Jansky stopped" 60 ) ) )
+          ( clear-goals "Jansky" )
+          ( cap-waypoint-speed "Jansky" 23 )
+          ( add-goal "Jansky" ( ai-waypoints-once "Jansky transit" 80 ) ) )
+    - name: Tally stopped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-departed-delay 0 "Jansky" )
+              ( not ( destroyed-or-departed-delay 0 "Tally" ) )
+              ( < ( current-speed "Tally" ) 2 ) ) )
+          ( do-nothing ) )
+    - name: Reset Tally
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Tally stopped" 0 )
+              ( not
+                ( and
+                  ( has-departed-delay 0 "Jansky" )
+                  ( not ( destroyed-or-departed-delay 0 "Tally" ) )
+                  ( < ( current-speed "Tally" ) 2 ) ) ) ) )
+          ( reset-event "Tally stopped" ) )
+    - name: Tally retry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( and
+                ( has-departed-delay 0 "Jansky" )
+                ( not ( destroyed-or-departed-delay 0 "Tally" ) )
+                ( < ( current-speed "Tally" ) 2 ) )
+              ( is-event-true-delay "Tally stopped" 60 ) ) )
+          ( clear-goals "Tally" )
+          ( cap-waypoint-speed "Tally" 32 )
+          ( add-goal "Tally" ( ai-waypoints-once "Tally transit" 80 ) ) )
+    - name: Sheaf stopped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Magazine" 20 )
+              ( not ( destroyed-or-departed-delay 0 "Sheaf" ) )
+              ( < ( current-speed "Sheaf" ) 2 ) ) )
+          ( do-nothing ) )
+    - name: Reset Sheaf
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Sheaf stopped" 0 )
+              ( not
+                ( and
+                  ( is-event-true-delay "Magazine" 20 )
+                  ( not ( destroyed-or-departed-delay 0 "Sheaf" ) )
+                  ( < ( current-speed "Sheaf" ) 2 ) ) ) ) )
+          ( reset-event "Sheaf stopped" ) )
+    - name: Sheaf retry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Magazine" 20 )
+                ( not ( destroyed-or-departed-delay 0 "Sheaf" ) )
+                ( < ( current-speed "Sheaf" ) 2 ) )
+              ( is-event-true-delay "Sheaf stopped" 60 ) ) )
+          ( clear-goals "Sheaf" )
+          ( cap-waypoint-speed "Sheaf" 25 )
+          ( add-goal "Sheaf" ( ai-waypoints-once "Sheaf transit" 80 ) ) )
+    - name: Plover stopped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( has-departed-delay 0 "Sheaf" )
+              ( not ( destroyed-or-departed-delay 0 "Plover" ) )
+              ( < ( current-speed "Plover" ) 2 ) ) )
+          ( do-nothing ) )
+    - name: Reset Plover
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Plover stopped" 0 )
+              ( not
+                ( and
+                  ( has-departed-delay 0 "Sheaf" )
+                  ( not ( destroyed-or-departed-delay 0 "Plover" ) )
+                  ( < ( current-speed "Plover" ) 2 ) ) ) ) )
+          ( reset-event "Plover stopped" ) )
+    - name: Plover retry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( and
+                ( has-departed-delay 0 "Sheaf" )
+                ( not ( destroyed-or-departed-delay 0 "Plover" ) )
+                ( < ( current-speed "Plover" ) 2 ) )
+              ( is-event-true-delay "Plover stopped" 60 ) ) )
+          ( clear-goals "Plover" )
+          ( cap-waypoint-speed "Plover" 20 )
+          ( add-goal "Plover" ( ai-waypoints-once "Plover transit" 80 ) ) )
+    - name: Passage blocked
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( or
+              ( and
+                ( and
+                  ( has-time-elapsed 2 )
+                  ( not ( destroyed-or-departed-delay 0 "Bulwark" ) )
+                  ( < ( current-speed "Bulwark" ) 2 ) )
+                ( is-event-true-delay "Bulwark stopped" 120 )
+                ( is-event-true-delay "Bulwark retry" 60 ) )
+              ( and ( has-departed-delay 0 "Bulwark" ) ( not ( is-event-true-delay "Bulwark at node" 0 ) ) )
+              ( and
+                ( and
+                  ( has-departed-delay 0 "Bulwark" )
+                  ( not ( destroyed-or-departed-delay 0 "Jansky" ) )
+                  ( < ( current-speed "Jansky" ) 2 ) )
+                ( is-event-true-delay "Jansky stopped" 120 )
+                ( is-event-true-delay "Jansky retry" 60 ) )
+              ( and ( has-departed-delay 0 "Jansky" ) ( not ( is-event-true-delay "Jansky at node" 0 ) ) )
+              ( and ( has-departed-delay 0 "Jansky" ) ( not ( has-departed-delay 0 "Bulwark" ) ) )
+              ( and
+                ( and
+                  ( has-departed-delay 0 "Jansky" )
+                  ( not ( destroyed-or-departed-delay 0 "Tally" ) )
+                  ( < ( current-speed "Tally" ) 2 ) )
+                ( is-event-true-delay "Tally stopped" 120 )
+                ( is-event-true-delay "Tally retry" 60 ) )
+              ( and ( has-departed-delay 0 "Tally" ) ( not ( is-event-true-delay "Tally at node" 0 ) ) )
+              ( and ( has-departed-delay 0 "Tally" ) ( not ( has-departed-delay 0 "Jansky" ) ) )
+              ( and
+                ( and
+                  ( is-event-true-delay "Magazine" 20 )
+                  ( not ( destroyed-or-departed-delay 0 "Sheaf" ) )
+                  ( < ( current-speed "Sheaf" ) 2 ) )
+                ( is-event-true-delay "Sheaf stopped" 120 )
+                ( is-event-true-delay "Sheaf retry" 60 ) )
+              ( and ( has-departed-delay 0 "Sheaf" ) ( not ( is-event-true-delay "Sheaf at node" 0 ) ) )
+              ( and ( has-departed-delay 0 "Sheaf" ) ( not ( has-departed-delay 0 "Tally" ) ) )
+              ( and
+                ( and
+                  ( has-departed-delay 0 "Sheaf" )
+                  ( not ( destroyed-or-departed-delay 0 "Plover" ) )
+                  ( < ( current-speed "Plover" ) 2 ) )
+                ( is-event-true-delay "Plover stopped" 120 )
+                ( is-event-true-delay "Plover retry" 60 ) )
+              ( and ( has-departed-delay 0 "Plover" ) ( not ( is-event-true-delay "Plover at node" 0 ) ) )
+              ( and ( has-departed-delay 0 "Plover" ) ( not ( has-departed-delay 0 "Sheaf" ) ) )
+              ( and
+                ( is-event-true-delay "Plover through" 78 )
+                ( not
+                  ( and
+                    ( is-event-true-delay "Demon in" 0 )
+                    ( is-event-true-delay "Port Cain in" 0 )
+                    ( is-event-true-delay "Starboard Cain in" 0 )
+                    ( is-event-true-delay "Rama in" 0 )
+                    ( is-event-true-delay "Indra in" 0 )
+                    ( is-event-true-delay "Kali in" 0 ) ) ) )
+              ( and ( has-time-elapsed 720 ) ( not ( has-departed-delay 0 "Plover" ) ) )
+              ( and ( is-event-true-delay "Plover through" 95 ) ( not ( is-event-true-delay "Deck open" 0 ) ) ) ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Passage blocked" ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( and
+              ( is-event-true-delay "Deck open" 0 )
+              ( or
+                ( is-event-true-delay "On final" 0 )
+                ( is-in-box "Alpha 1" 107 299 -144 -14 155 935 "Renown" ) )
+              ( and
+                ( is-in-box "Alpha 1" 151 262 -111 -45 162 315 "Renown" )
+                ( is-facing "Alpha 1" "Bay axis:1" 23 )
+                ( < ( current-speed "Alpha 1" ) 41 ) )
+              ( not ( destroyed-or-departed-delay 0 "Renown" ) ) ) )
+          ( set-cargo "Cleared" "Home" )
+          ( end-mission ( false ) ) )
+    - name: Deck shut
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Deck open" 180 ) )
+          ( set-cargo "Recalled" "Home" )
+          ( send-message "#Command" "High" "Deck shut" ) )
+    - name: Rendezvous
+      formula: |-
+        ( when ( is-event-true-delay "Deck shut" 3 ) ( send-message "#Command" "High" "Rendezvous" ) )
+    - name: Guard the tow
+      formula: |-
+        ( when ( has-departed-delay 0 "Sheaf" ) ( do-nothing ) )
+      hud_directive_text: Escort Sheaf and Sheaf Tow
+    - name: Intercept
+      formula: |-
+        ( when ( or ( is-destroyed-delay 0 "Kite" ) ( destroyed-or-departed-delay 0 "Durga" ) ) ( do-nothing ) )
+      hud_directive_text: Intercept Durga below Kite
+    - name: Stay with Plover
+      formula: |-
+        ( when ( has-departed-delay 0 "Plover" ) ( do-nothing ) )
+      hud_directive_text: Stay with Plover to the node
+    - name: Land at forty
+      formula: |-
+        ( when
+          ( and
+            ( is-cargo "Approach" "Home" )
+            ( and
+              ( is-in-box "Alpha 1" 151 262 -111 -45 162 315 "Renown" )
+              ( is-facing "Alpha 1" "Bay axis:1" 23 )
+              ( < ( current-speed "Alpha 1" ) 41 ) ) )
+          ( do-nothing ) )
+      hud_directive_text: On recall land via Home at 40 m/s or less
+  messages:
+    - name: Renown lost
+      text: Renown destroyed. Emergency rendezvous in Harrow. Jump now.
+      voice_name: Aoede
+      voice_style_instructions: Automatic station announcement.
+    - name: Bulwark lost
+      text: Bulwark's gone. We have no cover on the far side. Alpha, jump to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Jansky lost
+      text: We've lost Jansky. Alpha, break off and jump to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Tally lost
+      text: Tally's gone. Alpha, withdraw to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Sheaf lost
+      text: Sheaf has been destroyed. Alpha, break off. Jump to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Sheaf Tow lost
+      text: We've lost the ammunition tow. Alpha, jump to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Plover lost
+      text: We've lost Plover. Alpha, return to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Column 1
+      text: Renown, Kite. Patrol still going away.
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: Column 2
+      text: Bulwark, take the column through.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Column 3
+      text: We'll be waiting for you at the other end.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Column 4
+      text: Alpha, you have Sheaf. Keep the tow in sight.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Lead through
+      text: Bulwark's through. Jansky, go ahead.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Probe stowed
+      text: Probe secured. I'm taking the original record with us.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Science through
+      text: Jansky clear. Tally, your turn.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Offer a bearing
+      text: Tally, make your signal available at the rendezvous. We'll be coming through one at a time.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Locator on
+      text: The set's on, Admiral. Anybody who gets separated can take a bearing on us.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: Tally through
+      text: Tally's clear. Sheaf, bring the tow up.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Patrol returns
+      text: Three scouts coming back across our flank. Range closing.
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: Let them go
+      text: They're turning away. Alpha, stay with Sheaf.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Long plot
+      text: Control, I'm sending our last sweep astern. Three big returns just went off my scope.
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: Plot received
+      text: I have your plot, Kite.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Cruiser sighted
+      text: Cruiser coming in on the right. Cain class. Sheaf, watch your engines!
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: Losing speed
+      text: Hit in the engine room. We're losing speed. Jump drive checks good. We can make the jump if
+        we can get there.
+      voice_name: Umbriel
+      voice_style_instructions: Working freighter master. Candid and matter of fact.
+    - name: Match five
+      text: Plover, slow to five. Let the tow run ahead of us.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Hold course
+      text: Sheaf, hold your course. We've got the cruiser.
+      voice_name: Sadaltager
+      voice_style_instructions: Cruiser captain. Give Sheaf a calm, direct order.
+    - name: Below Kite
+      text: Alpha, bombers coming under Kite. Keep them off Sheaf.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Cover low
+      text: I can cover her from here. Keep the low side clear.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Stern bomber
+      text: One's going round behind Sheaf. He's after the container.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Bent clamps
+      text: The tow took a hit. Both clamps are holding.
+      voice_name: Umbriel
+      voice_style_instructions: Working freighter master. Candid and matter of fact.
+    - name: Take the watch
+      text: Alpha, Kite. I can't see past the fire from here. You have the watch.
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: Stay on them
+      text: Alpha, stay on those bombers. Plover has the column.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Rejoin
+      text: Alpha, come back over Sheaf.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Thrust
+      text: Plover, we've got thrust again. Tell Kite we're moving.
+      voice_name: Umbriel
+      voice_style_instructions: Working freighter master. Candid and matter of fact.
+    - name: Tell Sheaf
+      text: Kite's gone, Sheaf. Keep moving. I'm right behind you.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Through the node
+      text: Alpha, cover Sheaf to Regulus Node.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Lights
+      text: Flight deck, bring up the recovery lights. Keep the outside lane clear for Alpha.
+      voice_name: Orus
+      voice_style_instructions: Ship captain with controlled urgency.
+    - name: Straight tow
+      text: Tow's straight. Taking her through.
+      voice_name: Umbriel
+      voice_style_instructions: Working freighter master. Candid and matter of fact.
+    - name: Pair through
+      text: Sheaf and her tow are through. Plover, take the lane. Alpha, stay with her.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Rear guard
+      text: Control, Plover. We're going through now.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Plover through
+      text: Plover clear. Alpha, hold outside the bay.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Look astern
+      text: Alpha, look astern of Renown. Just above the flight deck.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: New contacts
+      text: New contacts astern of Renown. Destroyer, two cruisers. More coming in.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Commit
+      text: Captain, take us in.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Keep it open
+      text: Bring her up to the node. Deck stays open for Alpha.
+      voice_name: Orus
+      voice_style_instructions: Ship captain with controlled urgency.
+    - name: Deck open
+      text: Alpha, break off. Return to Renown's fighter bay now.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Final approach
+      text: Alpha One, steer for Home. Turn in toward the bay. Forty metres a second or less.
+      voice_name: Alnilam
+      voice_style_instructions: Brisk flight deck officer.
+    - name: Wait for recall
+      text: Alpha, hold clear of the flight deck. Wait for Control to bring you in.
+      voice_name: Alnilam
+      voice_style_instructions: Brisk flight deck officer.
+    - name: Wave off
+      text: Come round to Home. Face the opening and slow to forty.
+      voice_name: Alnilam
+      voice_style_instructions: Brisk flight deck officer.
+    - name: One minute out
+      text: Alpha, leave the contacts behind us. Bring your flight in.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Last minute
+      text: Alpha, one minute to get aboard. The captain's closing the deck.
+      voice_name: Alnilam
+      voice_style_instructions: Brisk flight deck officer.
+    - name: Passage blocked
+      text: We can't clear the passage. Alpha, jump to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Deck shut
+      text: Secure the bay. We have to move.
+      voice_name: Orus
+      voice_style_instructions: Ship captain with controlled urgency.
+    - name: Rendezvous
+      text: Alpha, jump to the emergency rendezvous.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-event-true-delay "Bent clamps" 0 ) )
+        text: |-
+          $f Sheaf brought the ammunition through. The loading crew has had to open the damaged casing by hand and check the rounds. The master has asked for the mechanics who freed his tow at the depot to help him with the engines.
+
+          Captain Ahn waited for the deck officer's count. As soon as every surviving pilot was aboard he took $f Renown through. $f Bulwark was waiting. She sent each ship straight on into the rubble belt.
+
+          $f Tally answered one call from Arrival Beacon. Those of us still looking for the entrance took a bearing on her reply. By the time the first scouts came through, $f Renown was behind North Ridge. Ames sent the six fitters from $f{ Yard Six $} over to $f Sheaf. Then she kept watch all night. The set never got another call.
+
+          I've been over $f Kite's last report. She had a destroyer and two cruisers a long way astern of us in Harrow. The same number jumped in behind $f Renown while we were bringing you home. We need a lookout at the ridge to see how many followed us through.
+
+          I've struck $f Kite from the sailing list. Lost in action at Harrow, covering $f Sheaf. $f Bulwark, $f Jansky, $f Tally, $f Sheaf, $f Plover and $f Renown are here. $f Farrier is secured aboard $f Renown. Seven ships in company.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Bent clamps" 0 ) ) )
+        text: |-
+          $f Sheaf brought the ammunition through with the seals intact. Her crew can put everybody available on the engines. The master has asked for the mechanics who freed his tow at the depot.
+
+          Captain Ahn waited for the deck officer's count. As soon as every surviving pilot was aboard he took $f Renown through. $f Bulwark was waiting. She sent each ship straight on into the rubble belt.
+
+          $f Tally answered one call from Arrival Beacon. Those of us still looking for the entrance took a bearing on her reply. By the time the first scouts came through, $f Renown was behind North Ridge. Ames sent the six fitters from $f{ Yard Six $} over to $f Sheaf. Then she kept watch all night. The set never got another call.
+
+          I've been over $f Kite's last report. She had a destroyer and two cruisers a long way astern of us in Harrow. The same number jumped in behind $f Renown while we were bringing you home. We need a lookout at the ridge to see how many followed us through.
+
+          I've struck $f Kite from the sailing list. Lost in action at Harrow, covering $f Sheaf. $f Bulwark, $f Jansky, $f Tally, $f Sheaf, $f Plover and $f Renown are here. $f Farrier is secured aboard $f Renown. Seven ships in company.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Renown lost" 0 )
+        text: We lost the flight deck that was to take $f Alpha across. Keep the enemy away from $f Renown
+          and come straight back on the recall.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Bulwark lost" 0 )
+        text: $f Bulwark never reached Regulus. The first ship through has to cover the arrivals. Keep
+          the approach clear while she makes her run.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Jansky lost" 0 )
+        text: $f Jansky failed to cross. We need her people and instruments to find a route out of Regulus.
+          Stay clear of her lane behind $f Bulwark.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Tally lost" 0 )
+        text: We lost $f Tally with the depot crew aboard. Cover the column while she moves up behind
+          $f Jansky. Leave her room to turn toward the node.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Sheaf lost" 0 )
+        text: $f Sheaf went down with her ammunition. Stay close when the scouts turn away. Send your
+          wing against the bombers below $f Kite and turn back with them if they get past you.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Sheaf Tow lost" 0 )
+        text: $f Sheaf lost the container we brought out of Harrow depot. Keep a fighter over the tow.
+          Watch for the bomber coming up from behind.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Plover lost" 0 )
+        text: $f Plover never cleared the passage. Keep the returning bombers off her side of the column
+          and cover her after $f Sheaf goes through.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Passage blocked" 0 )
+        text: We lost the interval between patrols before we could complete the withdrawal. Keep the flight
+          path through the node clear. Guard the ships still waiting to cross.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Deck shut" 0 )
+        text: $f Renown had to move with your aircraft still out. Head for Home as soon as Control calls
+          you in. Turn toward the bay and slow to forty.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Renown lost" 0 )
+                ( is-event-true-delay "Bulwark lost" 0 )
+                ( is-event-true-delay "Jansky lost" 0 )
+                ( is-event-true-delay "Tally lost" 0 )
+                ( is-event-true-delay "Sheaf lost" 0 )
+                ( is-event-true-delay "Sheaf Tow lost" 0 )
+                ( is-event-true-delay "Plover lost" 0 )
+                ( is-event-true-delay "Passage blocked" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Deck shut" 0 ) ) )
+            ( is-event-true-delay "Deck open" 0 ) )
+        text: Your jump took you to another position in Harrow. $f Renown was waiting to take you through
+          the passage. When Control calls you home, fly to the bay and land.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( and
+              ( not
+                ( or
+                  ( is-event-true-delay "Renown lost" 0 )
+                  ( is-event-true-delay "Bulwark lost" 0 )
+                  ( is-event-true-delay "Jansky lost" 0 )
+                  ( is-event-true-delay "Tally lost" 0 )
+                  ( is-event-true-delay "Sheaf lost" 0 )
+                  ( is-event-true-delay "Sheaf Tow lost" 0 )
+                  ( is-event-true-delay "Plover lost" 0 )
+                  ( is-event-true-delay "Passage blocked" 0 )
+                  ( is-event-true-delay "Flight complete" 0 )
+                  ( is-event-true-delay "Deck shut" 0 ) ) )
+              ( not ( is-event-true-delay "Deck open" 0 ) ) )
+            ( has-departed-delay 0 "Sheaf" ) )
+        text: You left before Control cleared the flight to land. Stay with $f Plover until she's through,
+          then hold for the order to come in.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( and
+              ( not
+                ( or
+                  ( is-event-true-delay "Renown lost" 0 )
+                  ( is-event-true-delay "Bulwark lost" 0 )
+                  ( is-event-true-delay "Jansky lost" 0 )
+                  ( is-event-true-delay "Tally lost" 0 )
+                  ( is-event-true-delay "Sheaf lost" 0 )
+                  ( is-event-true-delay "Sheaf Tow lost" 0 )
+                  ( is-event-true-delay "Plover lost" 0 )
+                  ( is-event-true-delay "Passage blocked" 0 )
+                  ( is-event-true-delay "Flight complete" 0 )
+                  ( is-event-true-delay "Deck shut" 0 ) ) )
+              ( not ( is-event-true-delay "Deck open" 0 ) ) )
+            ( not ( has-departed-delay 0 "Sheaf" ) ) )
+        text: You left the freighter without her escort. Stay with $f Sheaf until the ship and her tow
+          are through Regulus Node.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.

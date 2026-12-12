@@ -1,0 +1,158 @@
+markers: [Return One]
+watch_events: [Tally lost, Plover lost, Pod lost, Relief needed, Flight complete]
+cases:
+  early-jump:
+    assignment: Stay near your initial position and initiate a normal local jump after ten seconds.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Return to the debrief.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Control records the early return.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: jumped
+    campaign_checks:
+      - name: Campaign opens the correct briefing.
+        source: Ships_in_Company.fcif
+        after:
+          kind: debrief
+          campaign: true
+        expect:
+          kind: handoff
+          mission: sic_1_3
+          campaign: true
+  on-station:
+    assignment: Take over the watch. Intercept incoming bombers, turn back if the pod is threatened and
+      cover both ships to their jumps. Return on orders.
+    mission_timeout: 590
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: escort
+          target: Escort 1
+          duration: 45
+          match_speed: true
+          stop: contact reported
+      - when:
+          kind: radio
+          text__contains: Durga bombers
+        do:
+          action: engage
+          duration: 380
+          stop: withdrawal ordered
+      - when:
+          kind: radio
+          text__contains: Three scouts
+        do:
+          action: engage
+          target: Vishnu 1
+          duration: 100
+          stop: pod safe
+      - when:
+          kind: radio
+          text__contains: escort Tally to Return One
+        do:
+          action: approach
+          target: Return One
+          duration: 130
+          stop: Tally clear
+      - when:
+          kind: radio
+          text__contains: stay with Plover
+        do:
+          action: engage
+          duration: 200
+          stop: Morrow recalls Alpha
+      - when:
+          kind: radio
+          text__contains: We're leaving through Regulus
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Alpha, return to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Bulwark is taking over
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Bulwark is coming
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Complete the first primary objective.
+        source: mission_flow.goals
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: goal
+          name: Recover Four
+          status: complete
+          phase: debrief
+        on_miss: inconclusive
+      - name: The first hostile flight enters the mission.
+        source: entities.wings
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: arrival
+          name: Durga 1
+      - name: Release permits the flight to return.
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          phase: debrief
+          name: Return to the fleet
+          status: complete
+      - name: A released pilot receives the fleet report.
+        source: mission_flow.debriefing
+        after:
+          kind: goal
+          phase: debrief
+          name: Return to the fleet
+          status: complete
+        expect:
+          kind: stage
+          text__contains: Orlov
+    campaign_checks:
+      - name: Advance on clearance.
+        source: Ships_in_Company.fcif
+        after:
+          kind: goal
+          name: Return to the fleet
+          status: complete
+          phase: debrief
+        expect:
+          kind: handoff
+          mission: sic_1_4
+          campaign: true

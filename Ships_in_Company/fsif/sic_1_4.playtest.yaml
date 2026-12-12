@@ -1,0 +1,181 @@
+markers: [Home]
+watch_events: [Renown lost, Bulwark lost, Jansky lost, Tally lost, Sheaf lost, Sheaf Tow lost, Plover
+    lost, Passage blocked, Flight complete, Deck shut, Bulwark at node, Jansky at node, Tally at node,
+  Sheaf at node, Plover at node, Tally through, Engine hit, Magazine, Thrust, Pair through, Plover through,
+  Deck steady, Deck open, On final]
+cases:
+  early-jump:
+    assignment: Stay near your initial position and initiate a normal local jump after ten seconds.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Return to the debrief.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Control records the early return.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left
+    campaign_checks:
+      - name: Campaign opens the correct briefing.
+        source: Ships_in_Company.fcif
+        after:
+          kind: debrief
+          campaign: true
+        expect:
+          kind: handoff
+          mission: sic_1_4
+          campaign: true
+  on-station:
+    assignment: Stay with Sheaf and her tow. Intercept incoming bombers, cover Plover to the node, then
+      use Home to line up with the bay when cleared. Face in and enter at 40 m/s or less.
+    mission_timeout: 960
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: escort
+          target: Escort 1
+          duration: 330
+          match_speed: true
+          stop: bomber warning
+      - when:
+          kind: radio
+          text__contains: bombers coming under
+        do:
+          action: engage
+          target: Durga 1
+          duration: 90
+          stop: clear the bomber approach
+      - when:
+          kind: radio
+          text__contains: after the container
+        do:
+          action: engage
+          target: Durga 3
+          duration: 85
+          stop: tow safe
+      - when:
+          kind: radio
+          text__contains: cover Sheaf to Regulus
+        do:
+          action: escort
+          target: Escort 1
+          duration: 180
+          match_speed: true
+          stop: crossing
+      - when:
+          kind: radio
+          text__contains: fighter bay now
+        do:
+          action: approach
+          target: Home
+          duration: 150
+          stop: approach mark
+      - when:
+          kind: radio
+          text__contains: emergency rendezvous
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Complete the first primary objective.
+        source: mission_flow.goals
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: goal
+          name: Cover the crossing
+          status: complete
+          phase: debrief
+        on_miss: inconclusive
+      - name: Landing in the bay closes the sailing list.
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: Seven ships in company
+  jump-on-recall:
+    assignment: Cover the column through the crossing. Test a solo jump when ordered to land.
+    mission_timeout: 900
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: escort
+          target: Escort 1
+          duration: 330
+          match_speed: true
+          stop: bomber warning
+      - when:
+          kind: radio
+          text__contains: bombers coming under
+        do:
+          action: engage
+          target: Durga 1
+          duration: 90
+          stop: clear the bomber approach
+      - when:
+          kind: radio
+          text__contains: after the container
+        do:
+          action: engage
+          target: Durga 3
+          duration: 85
+          stop: tow safe
+      - when:
+          kind: radio
+          text__contains: cover Sheaf to Regulus
+        do:
+          action: escort
+          target: Escort 1
+          duration: 180
+          match_speed: true
+          stop: crossing
+      - when:
+          kind: radio
+          text__contains: fighter bay now
+        do:
+          action: jump
+          stop: jump initiated
+      - when:
+          kind: radio
+          text__contains: emergency rendezvous
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: The convoy crosses before recall.
+        source: mission_flow.events.Deck open
+        after:
+          kind: departure
+          name: Plover
+        expect:
+          kind: radio
+          text__contains: fighter bay now
+      - name: A jump after recall strands Alpha in Harrow.
+        source: mission_flow.debriefing
+        after:
+          kind: radio
+          text__contains: fighter bay now
+        expect:
+          kind: stage
+          text__contains: another position in Harrow

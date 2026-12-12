@@ -1,0 +1,117 @@
+markers: [Screen One]
+watch_events: [Tally lost, Launch lost, Plover lost, Bulwark lost, Jansky lost, Flight complete, Kite
+    recalled]
+cases:
+  early-jump:
+    assignment: Stay near your initial position and initiate a normal local jump after ten seconds.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Return to the debrief.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Control records the early return.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: jumped
+    campaign_checks:
+      - name: Campaign opens the correct briefing.
+        source: Ships_in_Company.fcif
+        after:
+          kind: debrief
+          campaign: true
+        expect:
+          kind: handoff
+          mission: sic_1_1
+          campaign: true
+  on-station:
+    assignment: Fly to Screen One. Intercept incoming bombers, cover the handover and the departing ships,
+      and jump on the order from Control.
+    mission_timeout: 430
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          target: Screen One
+          duration: 45
+          stop: on screen
+      - when:
+          kind: radio
+          text__contains: intercept Durga
+        do:
+          action: engage
+          duration: 290
+          stop: Control recalls Alpha
+      - when:
+          kind: radio
+          text__contains: jump back
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: The flight earns release.
+        source: mission_flow.goals
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: goal
+          name: Protect the transfer
+          status: complete
+          phase: debrief
+        on_miss: inconclusive
+      - name: The first hostile flight enters the mission.
+        source: entities.wings
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: arrival
+          name: Durga 1
+      - name: Release permits the flight to return.
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          phase: debrief
+          name: Return to the fleet
+          status: complete
+      - name: A released pilot receives the fleet report.
+        source: mission_flow.debriefing
+        after:
+          kind: goal
+          phase: debrief
+          name: Return to the fleet
+          status: complete
+        expect:
+          kind: stage
+          text__contains: All seven people
+    campaign_checks:
+      - name: Advance on clearance.
+        source: Ships_in_Company.fcif
+        after:
+          kind: goal
+          name: Return to the fleet
+          status: complete
+          phase: debrief
+        expect:
+          kind: handoff
+          mission: sic_1_2
+          campaign: true

@@ -1,0 +1,796 @@
+# Ships in Company / Act I - Withdrawal     Mission 1 of 10 - Ships in Company
+# Screen One records the first terminal outcome in its cargo. Cleared and Recalled close the flight.
+fsif_version: '1.0'
+mission_info:
+  name: Ships in Company
+  author: NeuralFS
+  description: 16 February 2335, 22:10 fleet time Harrow supply anchorage. Take over Plover's station
+    and protect the last personnel lift out of Harrow depot.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [35, 39, 55]
+  suns:
+    - texture: SunWhite
+      angles: [-0.31, -2.16]
+      scale: 1.1
+  background_bitmaps:
+    - texture: dneb11
+      angles: [0.24, 0.1, 0.78]
+      scale: 2.2
+    - texture: dneb08
+      angles: [-0.67, 0.33, -2.62]
+      scale: 1.6
+    - texture: dneb14
+      angles: [1.16, -0.3, 1.52]
+      scale: 1.6
+audio:
+  tts_provider: google
+  mission_music: 'FS1-1: Fortress'
+  briefing_music: FS1-BRIEF1
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo Alpha:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 40
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Shaitan Durga:
+      class: SB Shaitan
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 60
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+    Scorpion Vishnu:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 60
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+  ships:
+    - name: Screen One
+      position: [0, 250, 1800]
+      orientation: [1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, invulnerable, immobile, protect-ship]
+    - name: Tally
+      position: [0, 0, 0]
+      orientation: [-1.0, 0, -0.0, 0, 1, 0, 0.0, 0, -1.0]
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ) ( are-waypoints-done-delay "Tally" "Assembly" 0 ) )
+      class: GTT Elysium
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, escort]
+      cargo: Depot watch
+      escort_list_priority: 10
+    - name: Yard Six
+      position: [1000, 70, 1730]
+      orientation: Hand lamp:1
+      class: GTT Elysium
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, escort]
+      cargo: Seven aboard
+      escort_list_priority: 9
+    - name: Plover
+      position: [1850, -350, 1300]
+      orientation: Cover launch:1
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ) ( has-departed-delay 0 "Tally" ) )
+      class: GTC Fenris
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, escort]
+      escort_list_priority: 4
+    - name: Harrow Depot
+      position: [2600, -450, 3950]
+      orientation: [0.968912, 0, -0.247404, 0, 1, 0, 0.247404, 0, 0.968912]
+      class: GTI Arcadia
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, invulnerable, lock-all-turrets, protect-ship]
+    - name: Bulwark
+      position: [-3900, -400, -1600]
+      orientation: [-1.0, 0, -0.0, 0, 1, 0, 0.0, 0, -1.0]
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ) ( has-time-elapsed 52 ) )
+      class: GTC Leviathan
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+    - name: Jansky
+      position: [-3150, -180, -1250]
+      orientation: [-1.0, 0, -0.0, 0, 1, 0, 0.0, 0, -1.0]
+      departure_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ) ( has-time-elapsed 60 ) )
+      class: GTSC Faustus
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+  wings:
+    - name: Alpha
+      position: [150.0, 250, 500]
+      orientation: [1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0]
+      initial_orders: |-
+        ( ai-chase-any 5 )
+      count: 4
+      template: Apollo Alpha
+      member_spacing: 100
+      flags: [no-arrival-message]
+    - name: Durga
+      position: [600, 420, 5950]
+      orientation: Tally
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ) ( has-time-elapsed 40 ) )
+      departure_cue: |-
+        ( or ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ( has-departed-delay 0 "Tally" ) )
+      initial_orders: |-
+        ( ai-chase "Tally" 75 )
+      count: 3
+      template: Shaitan Durga
+      member_spacing: 100
+      flags: [no-arrival-message, no-dynamic]
+    - name: Vishnu
+      position: [-2150, 680, 4200]
+      orientation: Alpha 1
+      arrival_cue: |-
+        ( and ( not ( or ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ( has-departed-delay 0 "Tally" ) ) ) ( has-arrived-delay 35 "Durga" ) ( or ( percent-ships-destroyed 66 "Durga" ) ( is-event-true-delay "Seven aboard" 0 ) ) )
+      departure_cue: |-
+        ( or ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) ( has-departed-delay 0 "Tally" ) )
+      initial_orders: |-
+        ( ai-chase-wing "Alpha" 75 )
+      count: 3
+      template: Scorpion Vishnu
+      member_spacing: 100
+      flags: [no-arrival-message]
+  waypoints:
+    Hand lamp:
+      - [70, 10, 120]
+    Cover launch:
+      - [1650, -410, 550]
+    Assembly:
+      - [0, -150, -1500]
+  jump_nodes: []
+mission_flow:
+  command_briefing:
+    stages:
+      - text: $h Shivan forces are advancing through Harrow. Terran Command has ordered the Sixth Fleet
+          to withdraw to Antares. Most of the depot crew are already aboard the transport $f Tally. Seven
+          people are still out there. $f Alpha, your assignment is to get them back to the fleet.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: Harrow has one maintenance launch still in flight. Its pilot can follow $f Tally's rescue
+          signal even if he loses sight of her. I've ordered $f Tally to keep that signal available until
+          everyone is aboard. $f Kite is guarding the approach to the depot. At 22:16 I have to send her
+          ahead to protect the fleet as it gathers for the withdrawal. That gives us six minutes from
+          the start of your patrol.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: Six mechanics went back to free a jammed loading arm. The launch $f{ Yard Six $} is bringing
+          them out, but it has only enough power to reach $f Tally. Both ships will have to stop while
+          the mechanics and their pilot cross in suits. Protect both ships until Lieutenant Ames reports
+          all seven aboard.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Tally
+            map_position: [0, 0]
+            team: Friendly
+            display_class: GTT Elysium
+            icon_type: Transport
+            highlighted: true
+          - label: Yard Six
+            map_position: [1000, 1730]
+            team: Friendly
+            display_class: GTT Elysium
+            icon_type: Transport
+            highlighted: true
+          - label: Harrow Depot
+            map_position: [2600, 3950]
+            team: Friendly
+            display_class: GTI Arcadia
+            icon_type: Installation
+      - text: The cruiser $f Plover is guarding the route from the depot to $f Tally. If $f Plover goes
+          to meet $f{ Yard Six$}, I'll send you to the buoy marked Screen One. From there you can intercept
+          any bombers coming around the depot before they can fire on $f Tally. Give those bombers priority
+          over their fighters.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Tally
+            map_position: [0, 0]
+            team: Friendly
+            display_class: GTT Elysium
+            icon_type: Transport
+          - label: Yard Six
+            map_position: [1000, 1730]
+            team: Friendly
+            display_class: GTT Elysium
+            icon_type: Transport
+          - label: Harrow Depot
+            map_position: [2600, 3950]
+            team: Friendly
+            display_class: GTI Arcadia
+            icon_type: Installation
+          - label: Plover
+            map_position: [1850, 1300]
+            team: Friendly
+            display_class: GTC Fenris
+            icon_type: Cruiser
+            highlighted: true
+          - label: Alpha
+            map_position: [-500, 840]
+            team: Friendly
+            display_class: GTF Apollo
+            icon_type: Player Fighter Wing
+          - label: Screen One
+            map_position: [0, 1800]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+      - text: $f Bulwark and $f Jansky will leave first. Once everyone is aboard, escort $f Tally until
+          she jumps. Try to keep her hull at seventy-five percent or better so she can take on more passengers.
+          $f Plover will follow her out. When all four ships are clear, I'll order you to jump back to
+          $f Renown.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Tally
+            map_position: [0, 0]
+            team: Friendly
+            display_class: GTT Elysium
+            icon_type: Transport
+            highlighted: true
+          - label: Plover
+            map_position: [1850, 1300]
+            team: Friendly
+            display_class: GTC Fenris
+            icon_type: Cruiser
+          - label: Bulwark
+            map_position: [-3900, -1600]
+            team: Friendly
+            display_class: GTC Leviathan
+            icon_type: Cruiser
+          - label: Jansky
+            map_position: [-3150, -1250]
+            team: Friendly
+            display_class: GTSC Faustus
+            icon_type: Science Cruiser
+          - label: Assembly
+            map_position: [-1200, -2300]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+  goals:
+    - name: Protect the transfer
+      objective_text: Protect both transports until Ames has all seven aboard.
+      type: Primary
+      formula: |-
+        ( is-event-true-delay "Seven aboard" 0 )
+    - name: Return to the fleet
+      objective_text: Cover Tally, Plover, Bulwark and Jansky until all four have jumped.
+      type: Primary
+      formula: |-
+        ( is-event-true-delay "Flight complete" 0 )
+    - name: Fit for duty
+      objective_text: Get Tally away with at least 75% hull.
+      type: Secondary
+      formula: |-
+        ( and ( has-departed-delay 0 "Tally" ) ( not ( is-event-true-delay "Seal compartment" 0 ) ) )
+  events:
+    - name: Form up
+      formula: |-
+        ( when
+          ( true )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 4" ( ai-form-on-wing "Alpha 1" ) ) )
+    - name: Tally lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( is-destroyed-delay 0 "Tally" ) )
+          ( set-cargo "Recalled" "Screen One" )
+          ( send-message "#Command" "High" "Tally lost" ) )
+    - name: Launch lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and ( is-destroyed-delay 0 "Yard Six" ) ( not ( is-event-true-delay "Seven aboard" 0 ) ) ) )
+          ( set-cargo "Recalled" "Screen One" )
+          ( send-message "#Command" "High" "Launch lost" ) )
+    - name: Plover lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( is-destroyed-delay 0 "Plover" ) )
+          ( set-cargo "Recalled" "Screen One" )
+          ( send-message "#Command" "High" "Plover lost" ) )
+    - name: Bulwark lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( is-destroyed-delay 0 "Bulwark" ) )
+          ( set-cargo "Recalled" "Screen One" )
+          ( send-message "#Command" "High" "Bulwark lost" ) )
+    - name: Jansky lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( is-destroyed-delay 0 "Jansky" ) )
+          ( set-cargo "Recalled" "Screen One" )
+          ( send-message "#Command" "High" "Jansky lost" ) )
+    - name: Coxswain
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 1 ) )
+          ( send-message "Yard Six" "Normal" "Coxswain" ) )
+    - name: Depot call
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 8 ) )
+          ( send-message "#Command" "Normal" "Depot call" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Locator
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 10 ) )
+          ( send-message "#Command" "Normal" "Locator" )
+          ( play-sound-from-table 0 0 0 10 )
+          ( clear-goals "Yard Six" )
+          ( cap-waypoint-speed "Yard Six" 20 )
+          ( add-goal "Yard Six" ( ai-waypoints-once "Hand lamp" 80 ) ) )
+    - name: Bearing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 13 ) )
+          ( send-message "Yard Six" "Normal" "Bearing" ) )
+    - name: Permission
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 17 ) )
+          ( send-message "Plover" "Normal" "Permission" ) )
+    - name: Close the gap
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 23 ) )
+          ( send-message "#Command" "Normal" "Close the gap" )
+          ( clear-goals "Plover" )
+          ( add-goal "Plover" ( ai-waypoints-once "Cover launch" 80 ) ) )
+    - name: Turn in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 29 ) )
+          ( send-message "Plover" "Normal" "Turn in" ) )
+    - name: Survey team
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 33 ) )
+          ( send-message "Jansky" "Normal" "Survey team" ) )
+    - name: Passive contact
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Durga" )
+              ( not ( destroyed-or-departed-delay 0 "Durga" ) )
+              ( not ( destroyed-or-departed-delay 0 "Jansky" ) ) ) )
+          ( send-message "Jansky" "Normal" "Passive contact" )
+          ( add-goal "Alpha 2" ( ai-chase-wing "Durga" 65 ) )
+          ( add-goal "Alpha 3" ( ai-chase-wing "Durga" 65 ) )
+          ( add-goal "Alpha 4" ( ai-chase-wing "Durga" 65 ) ) )
+    - name: Intercept
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and ( has-arrived-delay 4 "Durga" ) ( not ( destroyed-or-departed-delay 0 "Durga" ) ) ) )
+          ( send-message "#Command" "High" "Intercept" ) )
+    - name: Outer screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-departed-delay 0 "Bulwark" "Jansky" ) )
+          ( send-message "#Command" "Normal" "Outer screen" ) )
+    - name: Scorpions
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu" ) )
+              ( not ( has-departed-delay 0 "Tally" ) ) ) )
+          ( send-message "#Command" "Normal" "Scorpions" ) )
+    - name: Seal compartment
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ( < ( hits-left "Tally" ) 75 ) ) )
+          ( send-message "Tally" "Normal" "Seal compartment" ) )
+    - name: First pair
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and
+              ( < ( distance-to-center "Yard Six" "Hand lamp:1" ) 51 )
+              ( < ( distance-to-center "Yard Six" "Tally" ) 201 )
+              ( < ( current-speed "Yard Six" ) 4 )
+              ( < ( current-speed "Tally" ) 4 )
+              ( and
+                ( not ( destroyed-or-departed-delay 0 "Yard Six" ) )
+                ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) ) )
+          ( send-message "Yard Six" "Normal" "First pair" ) )
+    - name: Crossing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and
+              ( < ( distance-to-center "Yard Six" "Hand lamp:1" ) 51 )
+              ( < ( distance-to-center "Yard Six" "Tally" ) 201 )
+              ( < ( current-speed "Yard Six" ) 4 )
+              ( < ( current-speed "Tally" ) 4 )
+              ( and
+                ( not ( destroyed-or-departed-delay 0 "Yard Six" ) )
+                ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Crossing
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing" 0 )
+              ( not
+                ( and
+                  ( < ( distance-to-center "Yard Six" "Hand lamp:1" ) 51 )
+                  ( < ( distance-to-center "Yard Six" "Tally" ) 201 )
+                  ( < ( current-speed "Yard Six" ) 4 )
+                  ( < ( current-speed "Tally" ) 4 )
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Yard Six" ) )
+                    ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) ) )
+              ( not ( is-event-true-delay "Seven aboard" 0 ) ) ) )
+          ( reset-event "Crossing" ) )
+    - name: Seven aboard
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing" 35 )
+              ( and
+                ( < ( distance-to-center "Yard Six" "Hand lamp:1" ) 51 )
+                ( < ( distance-to-center "Yard Six" "Tally" ) 201 )
+                ( < ( current-speed "Yard Six" ) 4 )
+                ( < ( current-speed "Tally" ) 4 )
+                ( and
+                  ( not ( destroyed-or-departed-delay 0 "Yard Six" ) )
+                  ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) ) ) )
+          ( send-message "Tally" "Normal" "Count" )
+          ( set-cargo "Empty" "Yard Six" )
+          ( set-cargo "All hands" "Tally" )
+          ( deactivate-glow-points "Harrow Depot" )
+          ( add-remove-escort "Yard Six" 0 )
+          ( clear-goals "Tally" )
+          ( cap-waypoint-speed "Tally" 32 )
+          ( add-goal "Tally" ( ai-waypoints-once "Assembly" 80 ) ) )
+    - name: Rear guard
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( is-event-true-delay "Seven aboard" 5 ) )
+          ( send-message "Plover" "Normal" "Rear guard" ) )
+    - name: Escort out
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and ( is-event-true-delay "Seven aboard" 10 ) ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) )
+          ( send-message "#Command" "Normal" "Escort out" ) )
+    - name: Picket warning
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 300 ) )
+          ( send-message "#Command" "Normal" "Picket warning" ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( and
+              ( is-event-true-delay "Seven aboard" 0 )
+              ( has-departed-delay 0 "Tally" "Plover" "Bulwark" "Jansky" ) ) )
+          ( set-cargo "Cleared" "Screen One" )
+          ( send-message "#Command" "High" "Flight complete" )
+          ( allow-ship "GTB Medusa" )
+          ( allow-weapon "Tsunami" ) )
+    - name: Kite recalled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Screen One" ) ( is-cargo "Recalled" "Screen One" ) ) )
+            ( has-time-elapsed 360 ) )
+          ( set-cargo "Recalled" "Screen One" )
+          ( send-message "#Command" "High" "Kite recalled" ) )
+    - name: Screen
+      formula: |-
+        ( when
+          ( or ( < ( distance-to-center "Alpha 1" "Screen One" ) 501 ) ( has-time-elapsed 40 ) )
+          ( do-nothing ) )
+      hud_directive_text: Fly to Screen One
+    - name: Transfer
+      formula: |-
+        ( when ( is-cargo "Empty" "Yard Six" ) ( do-nothing ) )
+      hud_directive_text: Cover Tally and Yard Six
+    - name: Bombers
+      formula: |-
+        ( when
+          ( or ( destroyed-or-departed-delay 0 "Durga" ) ( has-departed-delay 0 "Tally" ) )
+          ( do-nothing ) )
+      hud_directive_text: Intercept Durga bombers
+    - name: Outbound
+      formula: |-
+        ( when ( has-departed-delay 0 "Tally" ) ( do-nothing ) )
+      hud_directive_text: Escort Tally until she jumps
+  messages:
+    - name: Tally lost
+      text: Tally's gone. Alpha, break off. Return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Launch lost
+      text: Yard Six was destroyed before the transfer finished. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Plover lost
+      text: We've lost Plover. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Bulwark lost
+      text: We've lost Bulwark. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Jansky lost
+      text: We've lost Jansky. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Coxswain
+      text: Tally, this is Yard Six. I've got all six mechanics. I can't see your lights. Can you give
+        me a signal?
+      voice_name: Achird
+      voice_style_instructions: Coxswain on a weak handset. Speak clearly over the interference.
+    - name: Depot call
+      text: Depot requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Locator
+      text: Tally sends rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Bearing
+      text: Got you, Tally. Heading your way.
+      voice_name: Achird
+      voice_style_instructions: Coxswain on a weak handset. Speak clearly over the interference.
+    - name: Permission
+      text: Control, I can see Yard Six from here. Request permission to take Plover in and guide them.
+      voice_name: Kore
+      voice_style_instructions: Ada Rook, quiet authority on a busy bridge.
+    - name: Close the gap
+      text: Go ahead, Plover. Alpha, fly to the Screen One buoy and protect Tally.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Turn in
+      text: Turning toward Yard Six, Captain.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Survey team
+      text: Renown, Jansky. Survey team aboard. We're moving alongside Bulwark.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Passive contact
+      text: Control, Jansky. We're picking up radar from beyond the depot.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Intercept
+      text: Alpha, intercept Durga wing. Those three Shaitan bombers are heading for Tally.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Outer screen
+      text: Bulwark and Jansky have jumped.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Scorpions
+      text: Alpha, Scorpion fighters are approaching from above the buoy. Keep your wing close enough
+        to defend Tally.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Seal compartment
+      text: Control, Tally. We've sealed the rear compartment. We can still fly.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: First pair
+      text: Tally, the first pair are crossing now. I'll come over last. You'll know me by the hand lamp.
+      voice_name: Achird
+      voice_style_instructions: Coxswain on a weak handset. Speak clearly over the interference.
+    - name: Count
+      text: Six mechanics and the pilot. All seven aboard, Control. We're ready to leave.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: Rear guard
+      text: Tally, Plover is right behind you. We'll stay until you're clear.
+      voice_name: Kore
+      voice_style_instructions: Ada Rook, quiet authority on a busy bridge.
+    - name: Escort out
+      text: Alpha, escort Tally until she jumps.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Picket warning
+      text: Alpha, Kite leaves the depot in one minute. Protect the ships still here.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Flight complete
+      text: Tally and Plover are clear. All eight ships accounted for. Alpha, jump back to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Kite recalled
+      text: Kite has left. The depot approach is exposed. Alpha, break off and return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-event-true-delay "Seal compartment" 0 ) )
+        text: |-
+          All seven people from $f{ Yard Six $} reached the fleet. $f Tally took enough damage that Ames had to seal the rear compartment. Until repairs are complete, $f Renown will take any additional passengers.
+
+          $f Bulwark and $f Jansky cleared the outer screen. $f Plover and $f Tally reached the rendezvous. $f Sheaf brought her ammunition tow through. $f Kite has the approach. Seven ships are flying independently. $f Farrier is secured aboard $f Renown, bringing the sailing list to eight. Refuel for the Antares run.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Seal compartment" 0 ) ) )
+        text: |-
+          All seven people from $f{ Yard Six $} reached the fleet. Commander Rook reports that you covered the depot approach while $f Plover guided the launch in. $f Tally is ready to take more passengers.
+
+          $f Bulwark and $f Jansky cleared the outer screen. $f Plover and $f Tally reached the rendezvous. $f Sheaf brought her ammunition tow through. $f Kite has the approach. Seven ships are flying independently. $f Farrier is secured aboard $f Renown, bringing the sailing list to eight. Refuel for the Antares run.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Tally lost" 0 )
+        text: With $f Tally we lost the transport carrying the depot crew. When the $h Shaitan bombers
+          appear, order your wing to attack them. Each one you intercept at the buoy is one less bomber
+          firing on the transport.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Launch lost" 0 )
+        text: $f{ Yard Six $} was destroyed before Ames could confirm everyone was aboard. Stay close
+          enough to protect both transports while the crew crosses.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( or
+            ( is-event-true-delay "Plover lost" 0 )
+            ( is-event-true-delay "Bulwark lost" 0 )
+            ( is-event-true-delay "Jansky lost" 0 ) )
+        text: We lost one of the cruisers covering the evacuation. The rest of the fleet must regroup
+          before it can continue toward Antares. Your wing is responsible for protecting the escaping
+          ships until Control recalls you.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Kite recalled" 0 )
+        text: The convoy was still leaving the depot when $f Kite had to move ahead. After the crew transfer,
+          stay with $f Tally and protect the ships as they jump. Chasing fighters away from the depot
+          leaves the convoy exposed.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Tally lost" 0 )
+                ( is-event-true-delay "Launch lost" 0 )
+                ( is-event-true-delay "Plover lost" 0 )
+                ( is-event-true-delay "Bulwark lost" 0 )
+                ( is-event-true-delay "Jansky lost" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Kite recalled" 0 ) ) )
+            ( is-event-true-delay "Seven aboard" 0 ) )
+        text: You got all seven aboard, then jumped while the fleet was still withdrawing. The ships also
+          need cover as they leave. Stay until Control orders you back to $f Renown.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Tally lost" 0 )
+                ( is-event-true-delay "Launch lost" 0 )
+                ( is-event-true-delay "Plover lost" 0 )
+                ( is-event-true-delay "Bulwark lost" 0 )
+                ( is-event-true-delay "Jansky lost" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Kite recalled" 0 ) ) )
+            ( not ( is-event-true-delay "Seven aboard" 0 ) ) )
+        text: You jumped before Ames confirmed the crew was aboard $f Tally. Both transports needed your
+          protection during the transfer. Stay with them until Control orders you back to $f Renown.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.

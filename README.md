@@ -12,22 +12,36 @@ NeuralFS is an agentic AI framework that can create fully playable original camp
 
 ## Quickstart
 
-From the checkout, install NeuralFS and validate the first Ships in Company mission and its campaign. [Python environment setup](developer_setup.md)
+[Ships in Company](Ships_in_Company/) is a ten-mission campaign in three acts. The four missions of **Act I — Withdrawal** are available as standalone missions. The campaign file is still in development.
+
+From the checkout root, [set up Python](developer_setup.md), install NeuralFS, and validate the first mission.
 
 ```sh
 python -m pip install -e .
 fsif-convert Ships_in_Company/fsif/sic_1_1.fsif --validate-only
-fcif-convert Ships_in_Company/Ships_in_Company.fcif --validate-only
 ```
 
-With FreeSpace Open and FreeSpace Port MediaVPs installed, run the prepared `early-jump` case. The runner stages the campaign and leaves its report under `.neuralfs-playtests/`. [Game and mod setup](Documentation/runtime-playtesting.md#configure-the-game)
+To convert all four missions, run the following commands. Each writes an `.fs2` file beside its [FSIF source](Ships_in_Company/fsif/).
+
+```sh
+fsif-convert Ships_in_Company/fsif/sic_1_1.fsif
+fsif-convert Ships_in_Company/fsif/sic_1_2.fsif
+fsif-convert Ships_in_Company/fsif/sic_1_3.fsif
+fsif-convert Ships_in_Company/fsif/sic_1_4.fsif
+```
+
+The fourth mission's balance warning is expected. When the larger enemy force arrives, Alpha's orders are to return to the carrier.
+
+To play the missions individually, copy the four `.fs2` files into `data/missions/` in a [local mod](<Documentation/User manuals/Using NeuralFS with Agent Skills.md#play-the-finished-campaign>) with FreeSpace Port MediaVPs as a dependency.
+
+For an automated check, [configure FreeSpace Open and FreeSpace Port MediaVPs](Documentation/runtime-playtesting.md#configure-the-game), then run the first mission's `early-jump` case.
 
 ```sh
 neuralfs-playtest doctor
-neuralfs-playtest run Ships_in_Company/fsif/sic_1_1.fsif --case early-jump --campaign Ships_in_Company/Ships_in_Company.fcif
+neuralfs-playtest run Ships_in_Company/fsif/sic_1_1.fsif --case early-jump
 ```
 
-To play the whole act yourself, convert the three FSIF files and the FCIF without `--validate-only`, then install the generated files in a local mod. [Ships in Company sources](Ships_in_Company/) [Local mod installation](<Documentation/User manuals/Using NeuralFS with Agent Skills.md#play-the-finished-campaign>)
+The pilot jumps after ten seconds to check the early-departure debrief. Use `--case on-station` to fly the escort instead. The runner saves reports under `.neuralfs-playtests/`.
 
 ## Main Components
 

@@ -1,0 +1,176 @@
+markers: [Return One]
+watch_events: [Bomber lost, Pod lost, No relief, Patrol released, Contact lost, Flight complete, Recovery
+    closed, Around pylon, Hold Beta 1, Hold Beta 2, Hold Beta 3, Brake Four, At berth, Ejection, Relieved,
+  Jump Beta 1, Jump Beta 2, Jump Beta 3]
+cases:
+  early-jump:
+    assignment: Stay near your initial position and initiate a normal local jump after ten seconds.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Return to the debrief.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Control records the early return.
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left
+    campaign_checks:
+      - name: Campaign opens the correct briefing.
+        source: Ships_in_Company.fcif
+        after:
+          kind: debrief
+          campaign: true
+        expect:
+          kind: handoff
+          mission: sic_1_2
+          campaign: true
+  on-station:
+    assignment: Cover the Medusas. Check the flank on request. Take Four to shelter, wait for relief and
+      follow the other bombers to Return One. Jump on release.
+    mission_timeout: 760
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: escort
+          target: Escort 1
+          duration: 45
+          match_speed: true
+          stop: contact reported
+      - when:
+          kind: radio
+          text__contains: Rama wing
+        do:
+          action: engage
+          duration: 380
+          stop: withdrawal ordered
+      - when:
+          kind: radio
+          text__contains: Indra's on
+        do:
+          action: engage
+          target: Indra 1
+          duration: 55
+          stop: threat neutralized
+      - when:
+          kind: radio
+          text__contains: Starting our run
+        do:
+          action: engage
+          target: Indra 3
+          duration: 280
+          stop: strike recalled
+      - when:
+          kind: radio
+          text__contains: escort Beta to Survey Pylon
+        do:
+          action: escort
+          target: Escort 1
+          duration: 180
+          match_speed: true
+          stop: relief
+      - when:
+          kind: radio
+          text__contains: Gamma has Beta
+        do:
+          action: approach
+          target: Return One
+          duration: 180
+          stop: release
+      - when:
+          kind: radio
+          text__contains: jump back to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: break off
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: The Antares patrol has
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Jump now
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: lost Gamma
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Complete the first primary objective.
+        source: mission_flow.goals
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: goal
+          name: Cover the strike
+          status: complete
+          phase: debrief
+        on_miss: inconclusive
+      - name: The first hostile flight enters the mission.
+        source: entities.wings
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: arrival
+          name: Indra 1
+      - name: Release permits the flight to return.
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          phase: debrief
+          name: Return to the fleet
+          status: complete
+      - name: A released pilot receives the fleet report.
+        source: mission_flow.debriefing
+        after:
+          kind: goal
+          phase: debrief
+          name: Return to the fleet
+          status: complete
+        expect:
+          kind: stage
+          text__contains: Indra
+    campaign_checks:
+      - name: Advance on clearance.
+        source: Ships_in_Company.fcif
+        after:
+          kind: goal
+          name: Return to the fleet
+          status: complete
+          phase: debrief
+        expect:
+          kind: handoff
+          mission: sic_1_3
+          campaign: true

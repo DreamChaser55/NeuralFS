@@ -1,0 +1,1150 @@
+# Ships in Company / Act I - Withdrawal     Mission 2 of 10 - The Antares Road
+# Return One records the first terminal outcome in its cargo. Cleared and Recalled close the flight.
+# FSO exposes whole-shield energy. The aft burst takes a quarter of the charge. The three Medusa banks carry ammunition in bank two alone.
+fsif_version: '1.0'
+mission_info:
+  name: The Antares Road
+  author: NeuralFS
+  description: 17 February 2335, 23:20 fleet time Harrow side of the Antares node. Escort four Medusas
+    on a strike against Alastor, the cruiser covering the fleet's way home.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [35, 39, 55]
+  suns:
+    - texture: SunWhite
+      angles: [-0.31, -2.16]
+      scale: 1.1
+  background_bitmaps:
+    - texture: dneb11
+      angles: [0.24, 0.1, 0.78]
+      scale: 2.2
+    - texture: dneb08
+      angles: [-0.67, 0.33, -2.62]
+      scale: 1.6
+    - texture: dneb14
+      angles: [1.16, -0.3, 1.52]
+      scale: 1.6
+audio:
+  tts_provider: google
+  mission_music: 'FS1-8: Strike'
+  briefing_music: FS1-BRIEF2
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo Alpha:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 60
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Medusa Beta:
+      class: GTB Medusa
+      team: Friendly
+      ai_class: Captain
+      initial_speed_percent: 100
+      flags: [cargo-known, escort, locked, weapons-locked, no-dynamic]
+      weapons:
+        primary: [Avenger]
+        secondary: [Tsunami, Tsunami, Tsunami]
+        secondary_ammo_counts: [0, 80, 0]
+    Basilisk Rama:
+      class: SF Basilisk
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 60
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan, MX-50#Shivan]
+    Shaitan Durga:
+      class: SB Shaitan
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 60
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+  ships:
+    - name: Survey Pylon
+      position: [0, 0, 0]
+      orientation: [0.995004, 0, -0.099833, 0, 1, 0, 0.099833, 0, 0.995004]
+      class: GTI Polaris Pylon
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, invulnerable, lock-all-turrets, protect-ship]
+    - name: Return One
+      position: [-800, 400, -3700]
+      orientation: [1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, invulnerable, immobile, protect-ship]
+    - name: Alastor
+      position: [450, 150, 5500]
+      orientation: [0.000796, 0, -1.0, 0, 1, 0, 1.0, 0, 0.000796]
+      departure_cue: |-
+        ( < ( hits-left "Alastor" ) 81 )
+      class: SC Cain
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+    - name: Scylla
+      position: [4900, -850, 2600]
+      orientation: [-0.0292, 0, 0.999574, 0, 1, 0, -0.999574, 0, -0.0292]
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) ) ( is-event-true-delay "Lane clear" 8 ) ( is-event-true-delay "Bomb run" 0 ) )
+      class: SC Cain
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+    - name: Beta 4 Pod
+      position: [-150, 100, -1630]
+      orientation: [-1.0, 0, -0.0, 0, 1, 0, 0.0, 0, -1.0]
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) ) ( is-event-true-delay "At berth" 0 ) )
+      class: GTEP Hermes
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, no-subspace-drive, no-arrival-warp, escort]
+      escort_list_priority: 9
+  wings:
+    - name: Alpha
+      position: [1700.0, 400, -350]
+      orientation: Beta 1
+      initial_orders: |-
+        ( ai-chase-any 5 )
+      count: 4
+      template: Apollo Alpha
+      member_spacing: 100
+      flags: [no-arrival-message]
+    - name: Beta
+      position: [1540, 100, 750]
+      orientation: [1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0]
+      initial_orders: |-
+        ( ai-waypoints-once "Run in" 80 )
+      count: 4
+      template: Medusa Beta
+      member_spacing: 150
+      flags: [no-arrival-message, no-dynamic]
+    - name: Rama
+      position: [-1050, 650, 3970]
+      orientation: Beta 1
+      departure_cue: |-
+        ( is-event-true-delay "About turn" 0 )
+      initial_orders: |-
+        ( ai-waypoints-once "Rama station" 80 )
+      count: 3
+      template: Basilisk Rama
+      member_spacing: 150
+      flags: [no-arrival-message]
+    - name: Indra
+      position: [850, 400, 1600]
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) ) ( is-event-true-delay "Tail contact" 0 ) )
+      departure_cue: |-
+        ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) )
+      initial_orders: |-
+        ( ai-chase-wing "Alpha" 50 )
+      count: 3
+      template: Basilisk Rama
+      member_spacing: 150
+      flags: [no-arrival-message]
+      arrival_method: In back of ship
+      arrival_anchor: Beta 4
+      arrival_distance: 850
+    - name: Durga
+      position: [3800, -400, 2650]
+      orientation: Patrol:1
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) ) ( is-event-true-delay "Lane clear" 8 ) ( is-event-true-delay "Bomb run" 0 ) )
+      initial_orders: |-
+        ( ai-waypoints "Patrol" 85 )
+      count: 3
+      template: Shaitan Durga
+      member_spacing: 100
+      flags: [no-arrival-message, no-dynamic]
+    - name: Gamma
+      position: [-600, 1100, -4500]
+      orientation: Relief:1
+      arrival_cue: |-
+        ( and ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) ) ( is-event-true-delay "About turn" 35 ) )
+      initial_orders: |-
+        ( ai-waypoints "Relief" 85 )
+      count: 4
+      template: Apollo Alpha
+      member_spacing: 100
+      flags: [no-arrival-message, no-dynamic]
+  waypoints:
+    Run in:
+      - [530, 100, 3890]
+    Break right:
+      - [2600, 530, 3200]
+    Patrol:
+      - [4000, -720, 1600]
+      - [4450, -320, 4400]
+    Shelter:
+      - [1740, 250, 1030]
+      - [1640, 195, -1210]
+      - [-150, 100, -1450]
+    Relief:
+      - [-150, 550, -1630]
+      - [-400, 530, -1920]
+      - [110, 510, -1970]
+    Rama station:
+      - [-1250, 440, 3550]
+    Station 1:
+      - [1430, 880, 900]
+      - [1430, 870, -1260]
+    Return 1:
+      - [-500, 400, -3700]
+    Station 2:
+      - [1820, 880, 900]
+      - [1820, 870, -1260]
+    Return 2:
+      - [-950, 660, -3700]
+    Station 3:
+      - [2210, 880, 900]
+      - [2210, 870, -1260]
+    Return 3:
+      - [-950, 140, -3700]
+  jump_nodes:
+    - name: Antares Node
+      position: [0, 30, 7100]
+mission_flow:
+  command_briefing:
+    stages:
+      - text: |-
+          Yesterday we brought the last people out of Harrow depot. Since then, every other outpost in the system has missed its report. Antares is our only direct route back to Terran space. I held the convoy here until I knew what our ships would find on the other side.
+
+          Petty Officer Gill has just called from Antares. Her reading on the jump node matches Survey Pylon's. Her patrol holds the far end and can cover our ships as they come through.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: |-
+          $f Kite has identified one $h Shivan cruiser, $h Alastor, on our side of the node. Her guns cover the route our transports must fly to make the jump. $f Beta will attack her with Tsunami bombs. Gill can wait five minutes for word that our approach is clear. If she gets that word, her patrol will stay until our last ship is through. Otherwise it has orders to move on.
+
+          Our ships have to cross one at a time. Once the lead ships enter Antares, they can't cover the rest of the convoy here in Harrow. I'm holding everyone back until $f Kite confirms the approach is clear for the last ship as well as the first.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: $f Alpha, form up with $f Beta at Survey Pylon. Four $f Medusas are making the run on $h
+          Alastor. $f Kite saw fighters patrolling close to the cruiser. Stay with the bombers. If those
+          fighters come out, intercept them before they reach $f Beta. The $f Medusas have to fly straight
+          on their final run.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Alpha
+            map_position: [1650, -700]
+            team: Friendly
+            display_class: GTF Apollo
+            icon_type: Player Fighter Wing
+            highlighted: true
+          - label: Beta
+            map_position: [900, 1300]
+            team: Friendly
+            display_class: GTB Medusa
+            icon_type: Bomber Wing
+            highlighted: true
+          - label: Survey Pylon
+            map_position: [0, 0]
+            team: Friendly
+            display_class: GTI Polaris Pylon
+            icon_type: Installation
+          - label: Alastor
+            map_position: [450, 5500]
+            team: Hostile
+            display_class: SC Cain
+            icon_type: Cruiser
+          - label: Antares Node
+            map_position: [0, 7100]
+            team: Friendly
+            icon_type: Jump Node
+          - label: Convoy
+            map_position: [4900, 200]
+            team: Friendly
+            icon_type: Waypoint
+      - text: $f Kite is watching the approach. She'll tell us when $h Alastor's guns are clear. If $f
+          Beta needs another pass, stay with them. Once $f Kite calls it clear, keep flying with $f Beta
+          and listen for Admiral Morrow's order. If $f Jansky sends a bearing, F8 selects the contact.
+          Hold it targeted for two seconds to identify it. $f Kite has the watch if you're busy.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Beta
+            map_position: [900, 1300]
+            team: Friendly
+            display_class: GTB Medusa
+            icon_type: Bomber Wing
+          - label: Kite
+            map_position: [4400, 2000]
+            team: Friendly
+            display_class: GTC Fenris
+            icon_type: Cruiser
+            highlighted: true
+          - label: Alastor
+            map_position: [450, 5500]
+            team: Hostile
+            display_class: SC Cain
+            icon_type: Cruiser
+            highlighted: true
+          - label: Antares Node
+            map_position: [0, 7100]
+            team: Friendly
+            icon_type: Jump Node
+          - label: Convoy
+            map_position: [4900, 200]
+            team: Friendly
+            icon_type: Waypoint
+      - text: |-
+          If a bomber can't jump, take it behind Survey Pylon, on the side away from the node. Cover its crew until I send relief. The buoy beyond the pylon is Return One. The returning bombers will make their local jumps there, clear of the convoy. Stay with them until they jump. I'll give you the order to return to $f Renown.
+
+          Try to bring the returning bombers home with at least seventy-five percent of their hulls intact. We may need them again tonight.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        icons:
+          - label: Alpha
+            map_position: [1650, -700]
+            team: Friendly
+            display_class: GTF Apollo
+            icon_type: Player Fighter Wing
+          - label: Beta
+            map_position: [900, 1300]
+            team: Friendly
+            display_class: GTB Medusa
+            icon_type: Bomber Wing
+          - label: Survey Pylon
+            map_position: [0, 0]
+            team: Friendly
+            display_class: GTI Polaris Pylon
+            icon_type: Installation
+            highlighted: true
+          - label: Shelter
+            map_position: [-200, -1600]
+            team: Friendly
+            icon_type: Waypoint
+          - label: Return One
+            map_position: [-800, -3700]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+  goals:
+    - name: Cover the strike
+      objective_text: Keep all four Medusas alive until Alastor is clear.
+      type: Primary
+      formula: |-
+        ( is-event-true-delay "Lane clear" 0 )
+    - name: Return to the fleet
+      objective_text: Cover Beta 4 through relief and the other three until their jumps.
+      type: Primary
+      formula: |-
+        ( is-event-true-delay "Flight complete" 0 )
+    - name: Fit for service
+      objective_text: Recover Beta 1, 2 and 3 with at least 75% hull each.
+      type: Secondary
+      formula: |-
+        ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Repair list" 0 ) ) )
+  events:
+    - name: Form up
+      formula: |-
+        ( when
+          ( true )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 4" ( ai-form-on-wing "Alpha 1" ) ) )
+    - name: Start run
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( true ) )
+          ( ship-guardian-threshold 100 "Beta 1" "Beta 2" "Beta 3" "Beta 4" )
+          ( ship-subsys-guardian-threshold 100 "Beta 1" "engine" )
+          ( ship-subsys-guardian-threshold 100 "Beta 2" "engine" )
+          ( ship-subsys-guardian-threshold 100 "Beta 3" "engine" )
+          ( ship-subsys-guardian-threshold 100 "Beta 4" "engine" )
+          ( set-player-orders "Beta 1" ( false ) "Attack Target" "Disable Target" "Disarm Target" "Destroy Subsystem" "Protect Target" "Ignore Target" "Form on my wing" "Cover me" "Engage Enemy" "Depart" )
+          ( set-player-orders "Beta 2" ( false ) "Attack Target" "Disable Target" "Disarm Target" "Destroy Subsystem" "Protect Target" "Ignore Target" "Form on my wing" "Cover me" "Engage Enemy" "Depart" )
+          ( set-player-orders "Beta 3" ( false ) "Attack Target" "Disable Target" "Disarm Target" "Destroy Subsystem" "Protect Target" "Ignore Target" "Form on my wing" "Cover me" "Engage Enemy" "Depart" )
+          ( set-player-orders "Beta 4" ( false ) "Attack Target" "Disable Target" "Disarm Target" "Destroy Subsystem" "Protect Target" "Ignore Target" "Form on my wing" "Cover me" "Engage Enemy" "Depart" ) )
+    - name: Bomber lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( or
+              ( or
+                ( is-destroyed-delay 0 "Beta 1" )
+                ( is-destroyed-delay 0 "Beta 2" )
+                ( is-destroyed-delay 0 "Beta 3" ) )
+              ( and ( is-destroyed-delay 0 "Beta 4" ) ( not ( has-arrived-delay 0 "Beta 4 Pod" ) ) ) ) )
+          ( set-cargo "Recalled" "Return One" )
+          ( send-message "#Command" "High" "Bomber lost" )
+          ( ship-guardian-threshold 0 "Beta 1" "Beta 2" "Beta 3" "Beta 4" )
+          ( ship-subsys-guardian-threshold 0 "Beta 1" "engine" )
+          ( ship-subsys-guardian-threshold 0 "Beta 2" "engine" )
+          ( ship-subsys-guardian-threshold 0 "Beta 3" "engine" )
+          ( ship-subsys-guardian-threshold 0 "Beta 4" "engine" ) )
+    - name: Pod lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and ( is-destroyed-delay 0 "Beta 4 Pod" ) ( not ( is-event-true-delay "Relieved" 0 ) ) ) )
+          ( set-cargo "Recalled" "Return One" )
+          ( send-message "#Command" "High" "Pod lost" ) )
+    - name: No relief
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Gamma" )
+              ( is-destroyed-delay 0 "Gamma" )
+              ( not ( is-event-true-delay "Relieved" 0 ) ) ) )
+          ( set-cargo "Recalled" "Return One" )
+          ( send-message "#Command" "High" "No relief" ) )
+    - name: Passing pylon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( has-time-elapsed 1 ) )
+          ( send-message "Beta 1" "Normal" "Passing pylon" ) )
+    - name: Escort duty
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( has-time-elapsed 5 ) )
+          ( send-message "#Command" "Normal" "Escort duty" ) )
+    - name: Rama turns
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( has-time-elapsed 8 ) )
+          ( send-message "#Command" "Normal" "Rama turns" )
+          ( clear-goals "Rama" )
+          ( add-goal "Rama 1" ( ai-chase "Beta 1" 75 ) )
+          ( add-goal "Rama 2" ( ai-chase-wing "Alpha" 75 ) )
+          ( add-goal "Rama 3" ( ai-chase-wing "Alpha" 75 ) )
+          ( add-goal "Alpha 2" ( ai-chase-wing "Rama" 55 ) )
+          ( add-goal "Alpha 3" ( ai-chase-wing "Rama" 55 ) )
+          ( add-goal "Alpha 4" ( ai-chase-wing "Rama" 55 ) ) )
+    - name: Tail contact
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( or ( has-time-elapsed 40 ) ( > ( get-object-z "Beta 1" ) 2449 ) ) )
+          ( send-message "#Command" "High" "Tail contact" ) )
+    - name: Opening burst
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( has-arrived-delay 0 "Indra 1" ) )
+          ( add-remove-hotkey ( true ) 2 "Indra" )
+          ( add-goal "Alpha 2" ( ai-guard "Beta 4" 70 ) )
+          ( add-goal "Indra 1" ( ai-waypoints-once "Break right" 80 ) )
+          ( add-goal "Indra 3" ( ai-chase "Beta 3" 75 ) )
+          ( weapon-create "Indra 1" "Shivan Light Laser" ( get-object-x "Beta 4" "<none>" 0 0 -300 ) ( get-object-y "Beta 4" "<none>" 0 0 -300 ) ( get-object-z "Beta 4" "<none>" 0 0 -300 ) 0 0 0 "Beta 4" ) )
+    - name: Drive warning
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "Opening burst" 1 ) )
+          ( send-message "Beta 4" "Normal" "Drive warning" )
+          ( ship-guardian-threshold 80 "Beta 4" )
+          ( set-shield-energy 75 "Beta 4" )
+          ( set-subsystem-strength "Beta 4" "Hull" 80 )
+          ( break-warp "Beta 4" ) )
+    - name: Formation check
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "Drive warning" 3 ) )
+          ( send-message "Beta 1" "Normal" "Formation check" ) )
+    - name: Drive reset
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "Drive warning" 7 ) )
+          ( send-message "Beta 4" "Normal" "Drive reset" ) )
+    - name: Bomb run
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "Drive warning" 6 ) )
+          ( ship-guardian-threshold 0 "Beta 1" "Beta 2" "Beta 3" "Beta 4" )
+          ( ship-subsys-guardian-threshold 0 "Beta 1" "engine" )
+          ( ship-subsys-guardian-threshold 0 "Beta 2" "engine" )
+          ( ship-subsys-guardian-threshold 0 "Beta 3" "engine" )
+          ( ship-subsys-guardian-threshold 0 "Beta 4" "engine" )
+          ( clear-goals "Beta" )
+          ( add-goal "Beta" ( ai-chase "Alastor" 85 ) ) )
+    - name: Second pass
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( are-waypoints-done-delay "Indra 1" "Break right" 0 ) )
+          ( add-goal "Indra 1" ( ai-chase "Beta 4" 85 ) ) )
+    - name: Got him
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "Drive reset" 4 )
+              ( is-destroyed-delay 0 "Indra 1" )
+              ( not ( is-event-true-delay "Second pass" 0 ) )
+              ( not ( is-event-true-delay "About turn" 0 ) ) ) )
+          ( send-message "Beta 4" "Normal" "Got him" ) )
+    - name: Tsunami range
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "Bomb run" 0 )
+              ( < ( distance-to-center "Beta" "Alastor" ) 1651 )
+              ( not ( or ( destroyed-or-departed-delay 0 "Alastor" ) ( is-disarmed-delay 0 "Alastor" ) ) ) ) )
+          ( send-message "Beta 1" "Normal" "Tsunami range" ) )
+    - name: Bombs away
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( = ( get-secondary-ammo "Beta 1" 3 ) 0 )
+              ( = ( get-secondary-ammo "Beta 2" 3 ) 0 )
+              ( = ( get-secondary-ammo "Beta 3" 3 ) 0 )
+              ( = ( get-secondary-ammo "Beta 4" 3 ) 0 ) ) )
+          ( do-nothing ) )
+    - name: Guns
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "Bombs away" 26 )
+              ( not ( or ( destroyed-or-departed-delay 0 "Alastor" ) ( is-disarmed-delay 0 "Alastor" ) ) ) ) )
+          ( send-message "#Command" "Normal" "Guns" )
+          ( add-remove-escort "Alastor" 9 )
+          ( clear-goals "Beta" )
+          ( add-goal "Beta" ( ai-guard "Alpha 1" 65 ) ) )
+    - name: Final minute
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( has-time-elapsed 240 )
+              ( not ( or ( destroyed-or-departed-delay 0 "Alastor" ) ( is-disarmed-delay 0 "Alastor" ) ) ) ) )
+          ( send-message "#Command" "Normal" "Final minute" ) )
+    - name: Lane clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( or ( destroyed-or-departed-delay 0 "Alastor" ) ( is-disarmed-delay 0 "Alastor" ) ) )
+          ( send-message "#Command" "Normal" "Lane clear" ) )
+    - name: Patrol released
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( has-time-elapsed 300 )
+              ( not ( or ( destroyed-or-departed-delay 0 "Alastor" ) ( is-disarmed-delay 0 "Alastor" ) ) ) ) )
+          ( set-cargo "Recalled" "Return One" )
+          ( send-message "#Command" "High" "Patrol released" ) )
+    - name: Contact lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( or
+              ( and ( has-time-elapsed 65 ) ( not ( is-event-true-delay "Bomb run" 0 ) ) )
+              ( and ( is-event-true-delay "Lane clear" 90 ) ( not ( is-event-true-delay "About turn" 0 ) ) ) ) )
+          ( set-cargo "Recalled" "Return One" )
+          ( send-message "#Command" "High" "Contact lost" ) )
+    - name: Flank
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( has-arrived-delay 0 "Scylla" ) )
+          ( send-message "#Command" "Normal" "Flank" )
+          ( add-remove-hotkey ( true ) 3 "Scylla" ) )
+    - name: Alpha sighting
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "Flank" 0 )
+              ( not ( is-event-true-delay "Kite sighting" 0 ) )
+              ( targeted "Scylla" 2 )
+              ( not ( is-event-true-delay "Flank" 5 ) ) ) )
+          ( send-message "#Command" "Normal" "Alpha sighting" ) )
+    - name: Kite sighting
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and ( is-event-true-delay "Flank" 5 ) ( not ( is-event-true-delay "Alpha sighting" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Kite sighting" ) )
+    - name: Hold Beta 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "About turn" 0 )
+              ( not ( is-event-true-delay "Relieved" 0 ) )
+              ( < ( distance-to-center "Beta 1" "Station 1:2" ) 111 ) ) )
+          ( clear-goals "Beta 1" )
+          ( set-immobile "Beta 1" ) )
+    - name: Jump Beta 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and ( is-event-true-delay "Relieved" 0 ) ( < ( distance-to-center "Beta 1" "Return 1:1" ) 181 ) ) )
+          ( clear-goals "Beta 1" )
+          ( add-goal "Beta 1" ( ai-warp-out 89 ) ) )
+    - name: Hold Beta 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "About turn" 0 )
+              ( not ( is-event-true-delay "Relieved" 0 ) )
+              ( < ( distance-to-center "Beta 2" "Station 2:2" ) 111 ) ) )
+          ( clear-goals "Beta 2" )
+          ( set-immobile "Beta 2" ) )
+    - name: Jump Beta 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and ( is-event-true-delay "Relieved" 0 ) ( < ( distance-to-center "Beta 2" "Return 2:1" ) 181 ) ) )
+          ( clear-goals "Beta 2" )
+          ( add-goal "Beta 2" ( ai-warp-out 89 ) ) )
+    - name: Hold Beta 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "About turn" 0 )
+              ( not ( is-event-true-delay "Relieved" 0 ) )
+              ( < ( distance-to-center "Beta 3" "Station 3:2" ) 111 ) ) )
+          ( clear-goals "Beta 3" )
+          ( set-immobile "Beta 3" ) )
+    - name: Jump Beta 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and ( is-event-true-delay "Relieved" 0 ) ( < ( distance-to-center "Beta 3" "Return 3:1" ) 181 ) ) )
+          ( clear-goals "Beta 3" )
+          ( add-goal "Beta 3" ( ai-warp-out 89 ) ) )
+    - name: About turn
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( or ( is-event-true-delay "Alpha sighting" 8 ) ( is-event-true-delay "Kite sighting" 8 ) ) )
+          ( send-message "#Command" "High" "About turn" )
+          ( alter-wing-flag "waypoints-no-formation" ( true ) "Beta" )
+          ( clear-goals "Beta" )
+          ( clear-goals "Beta 4" )
+          ( add-goal "Beta 4" ( ai-waypoints-once "Shelter" 80 ) )
+          ( add-goal "Alpha 2" ( ai-guard-wing "Beta" 82 ) )
+          ( add-goal "Alpha 3" ( ai-guard-wing "Beta" 82 ) )
+          ( add-goal "Alpha 4" ( ai-guard-wing "Beta" 82 ) )
+          ( clear-goals "Beta 1" )
+          ( add-goal "Beta 1" ( ai-waypoints-once "Station 1" 80 ) )
+          ( clear-goals "Beta 2" )
+          ( add-goal "Beta 2" ( ai-waypoints-once "Station 2" 80 ) )
+          ( clear-goals "Beta 3" )
+          ( add-goal "Beta 3" ( ai-waypoints-once "Station 3" 80 ) ) )
+    - name: Withdrawal 6
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 6 ) )
+          ( send-message "#Command" "Normal" "Withdrawal 6" ) )
+    - name: Withdrawal 12
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 12 ) )
+          ( send-message "Beta 4" "Normal" "Withdrawal 12" ) )
+    - name: Withdrawal 18
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 18 ) )
+          ( send-message "Beta 1" "Normal" "Withdrawal 18" ) )
+    - name: Withdrawal 23
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 23 ) )
+          ( send-message "#Command" "Normal" "Withdrawal 23" ) )
+    - name: Withdrawal 31
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 31 ) )
+          ( send-message "#Command" "Normal" "Withdrawal 31" ) )
+    - name: Withdrawal 42
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 42 ) )
+          ( send-message "#Command" "Normal" "Withdrawal 42" ) )
+    - name: Withdrawal 49
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 49 ) )
+          ( send-message "#Command" "Normal" "Withdrawal 49" ) )
+    - name: Withdrawal 300
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 300 ) )
+          ( send-message "#Command" "Normal" "Withdrawal 300" ) )
+    - name: Pursuit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "About turn" 37 )
+              ( < ( distance-to-center "Beta" "Indra" ) 1901 )
+              ( not ( destroyed-or-departed-delay 0 "Indra" ) ) ) )
+          ( send-message "#Command" "Normal" "Pursuit" ) )
+    - name: Around pylon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and ( is-event-true-delay "About turn" 0 ) ( < ( distance-to-center "Beta 4" "Shelter:2" ) 351 ) ) )
+          ( do-nothing ) )
+    - name: Brake Four
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "About turn" 32 )
+              ( < ( distance-to-center "Beta 4" "Shelter:3" ) 111 ) ) )
+          ( clear-goals "Beta 4" )
+          ( ship-maneuver "Beta 4" 1500 0 0 0 ( true ) 0 0 0 ( true ) 4 )
+          ( set-immobile "Beta 4" ) )
+    - name: At berth
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( is-event-true-delay "Brake Four" 0 )
+              ( < ( distance-to-center "Beta 4" "Shelter:3" ) 121 )
+              ( < ( current-speed "Beta 4" ) 10 ) ) )
+          ( do-nothing ) )
+    - name: Ejection
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( has-arrived-delay 0 "Beta 4 Pod" ) )
+          ( add-remove-escort "Beta 4" 0 )
+          ( add-remove-escort "Beta 4 Pod" 9 )
+          ( turret-lock-all "Beta 4" )
+          ( alter-ship-flag "no-builtin-messages" ( true ) ( false ) "Beta 4" ) )
+    - name: Pod call
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Beta 4 Pod" )
+              ( not ( < ( distance-to-center "Beta 4 Pod" "Gamma" ) 751 ) ) ) )
+          ( send-message "Beta 4 Pod" "Normal" "Pod call" ) )
+    - name: Relieved
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Beta 4 Pod" )
+              ( < ( distance-to-center "Beta 4 Pod" "Gamma" ) 751 )
+              ( not ( destroyed-or-departed-delay 0 "Beta 4 Pod" ) ) ) )
+          ( send-message "#Command" "High" "Relieved" )
+          ( add-remove-escort "Beta 4 Pod" 0 )
+          ( ship-invulnerable "Beta 4 Pod" "Gamma 1" "Gamma 2" "Gamma 3" "Gamma 4" )
+          ( clear-goals "Gamma" )
+          ( add-goal "Gamma" ( ai-guard "Beta 4 Pod" 65 ) )
+          ( set-mobile "Beta 1" )
+          ( clear-goals "Beta 1" )
+          ( add-goal "Beta 1" ( ai-waypoints-once "Return 1" 80 ) )
+          ( set-mobile "Beta 2" )
+          ( clear-goals "Beta 2" )
+          ( add-goal "Beta 2" ( ai-waypoints-once "Return 2" 80 ) )
+          ( set-mobile "Beta 3" )
+          ( clear-goals "Beta 3" )
+          ( add-goal "Beta 3" ( ai-waypoints-once "Return 3" 80 ) ) )
+    - name: Corrections
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "Relieved" 7 ) )
+          ( send-message "#Command" "Normal" "Corrections" ) )
+    - name: Repair list
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( or
+              ( and ( not ( destroyed-or-departed-delay 0 "Beta 1" ) ) ( < ( hits-left "Beta 1" ) 75 ) )
+              ( and ( not ( destroyed-or-departed-delay 0 "Beta 2" ) ) ( < ( hits-left "Beta 2" ) 75 ) )
+              ( and ( not ( destroyed-or-departed-delay 0 "Beta 3" ) ) ( < ( hits-left "Beta 3" ) 75 ) ) ) )
+          ( do-nothing ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( and ( is-event-true-delay "Relieved" 0 ) ( has-departed-delay 0 "Beta 1" "Beta 2" "Beta 3" ) ) )
+          ( set-cargo "Cleared" "Return One" )
+          ( send-message "#Command" "High" "Flight complete" ) )
+    - name: Recovery closed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Return One" ) ( is-cargo "Recalled" "Return One" ) ) )
+            ( is-event-true-delay "About turn" 360 ) )
+          ( set-cargo "Recalled" "Return One" )
+          ( send-message "#Command" "High" "Recovery closed" ) )
+    - name: Cover strike
+      formula: |-
+        ( when ( has-arrived-delay 0 "Indra" ) ( do-nothing ) )
+      hud_directive_text: Cover Beta against Rama
+    - name: Indra astern
+      formula: |-
+        ( when
+          ( or ( destroyed-or-departed-delay 0 "Indra" ) ( has-arrived-delay 0 "Scylla" ) )
+          ( do-nothing ) )
+      hud_directive_text: Intercept Indra behind Beta.
+    - name: Attack run
+      formula: |-
+        ( when
+          ( or ( destroyed-or-departed-delay 0 "Alastor" ) ( is-disarmed-delay 0 "Alastor" ) )
+          ( do-nothing ) )
+      hud_directive_text: Clear Alastor from the lane
+    - name: Medusas away
+      formula: |-
+        ( when ( has-departed-delay 0 "Beta 1" "Beta 2" "Beta 3" ) ( do-nothing ) )
+      hud_directive_text: Escort Beta to Return One
+  messages:
+    - name: Bomber lost
+      text: We've lost a bomber with its crew aboard. Alpha, break off and return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Pod lost
+      text: A crew pod has been destroyed. Alpha, break off. Return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: No relief
+      text: We've lost Gamma. Plover, cover Survey Pylon for Tally. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Passing pylon
+      text: Control, Beta. Four ships together. Passing Survey Pylon now.
+      voice_name: Algieba
+      voice_style_instructions: Focused strike leader.
+    - name: Escort duty
+      text: Alpha, stay with Beta. You have the escort.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Rama turns
+      text: Rama wing is coming out from Alastor. Alpha, intercept. Stay close to the bombers.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Tail contact
+      text: Fighters jumping in behind Beta! Alpha, turn back. Indra's on Beta 4!
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Drive warning
+      text: Hit aft! I've got a drive warning.
+      voice_name: Autonoe
+      voice_style_instructions: Bomber pilot. Calm checklist delivery, increasing strain.
+    - name: Formation check
+      text: Four, can you hold formation?
+      voice_name: Algieba
+      voice_style_instructions: Focused strike leader.
+    - name: Drive reset
+      text: Warning's cleared. Engines are good. I'm with you.
+      voice_name: Autonoe
+      voice_style_instructions: Bomber pilot. Calm checklist delivery, increasing strain.
+    - name: Got him
+      text: Alpha, you got him. Still with you, Lead.
+      voice_name: Autonoe
+      voice_style_instructions: Bomber pilot. Calm checklist delivery, increasing strain.
+    - name: Tsunami range
+      text: Starting our run. Alpha, keep those fighters off us.
+      voice_name: Algieba
+      voice_style_instructions: Focused strike leader.
+    - name: Guns
+      text: Beta is out of bombs. Alpha, take out Alastor's turrets. Beta, stay with Alpha.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Final minute
+      text: Alpha, Gill can hold the far side for one more minute.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Lane clear
+      text: Renown, Kite. Alastor's guns are clear of the approach.
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: Patrol released
+      text: The Antares patrol has been called away. The convoy can't cross. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Contact lost
+      text: Alpha, we can't confirm the flank is clear. Break off and return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Flank
+      text: Alpha, Jansky has a contact on the convoy flank. Target it if you can. Kite, check that bearing.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Alpha sighting
+      text: Kite here. Alpha's contact is a second Cain. Mark her Scylla. Three Durga bombers ahead of
+        her. If we start across now, they'll cut Sheaf off from the lead ships.
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: Kite sighting
+      text: Renown, Kite. Second cruiser on the convoy flank. Mark her Scylla. Three Durga bombers ahead
+        of her. If we start across now, they'll cut Sheaf off from the lead ships.
+      voice_name: Iapetus
+      voice_style_instructions: Alert lookout, short urgent phrases.
+    - name: About turn
+      text: Convoy, turn back now. Alpha, bring Beta back. The transports can't get through that second
+        group.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Withdrawal 6
+      text: Alpha, escort Beta to Survey Pylon. We have six minutes before Renown has to move with the
+        convoy.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Withdrawal 12
+      text: Lead, there's that warning again. Drive cut out as soon as I tried to charge it. I can't jump.
+      voice_name: Autonoe
+      voice_style_instructions: Bomber pilot. Calm checklist delivery, increasing strain.
+    - name: Withdrawal 18
+      text: Control, Four has normal thrust. We can get her to the pylon.
+      voice_name: Algieba
+      voice_style_instructions: Focused strike leader.
+    - name: Withdrawal 23
+      text: Four, Farrier can't get to you before Renown moves. Get behind Survey Pylon and eject. Alpha,
+        cover Four until Gamma takes over.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Withdrawal 31
+      text: Tally, recover Beta 4's crew. Keep your rescue signal on for anyone separated from the convoy.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Withdrawal 42
+      text: Renown, Sheaf. We're with Bulwark.
+      voice_name: Umbriel
+      voice_style_instructions: Working freighter master. Candid and matter of fact.
+    - name: Withdrawal 49
+      text: Tally here. My signal is on. Plover is bringing us around the cruiser.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: Withdrawal 300
+      text: Alpha, one minute until Renown has to move. Cover Beta.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Pursuit
+      text: Alpha, Indra is following Beta. Keep them away from Four.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Pod call
+      text: Control, Beta 4 Pod. We're all in. I can see the pylon lights.
+      voice_name: Autonoe
+      voice_style_instructions: Bomber pilot. Calm checklist delivery, increasing strain.
+    - name: Relieved
+      text: Gamma has Beta 4 Pod. Alpha, escort Beta 1, 2 and 3 to Return One. Stay with them until they
+        jump.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Corrections
+      text: Renown, Antares Range. Our bombers have made contact with a destroyer heading for our end
+        of the passage. I'll keep sending you corrections.
+      voice_name: Despina
+      voice_style_instructions: Eva Gill, quick, precise corrections over a long distance circuit.
+    - name: Flight complete
+      text: Three bombers clear. Alpha, jump back to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Recovery closed
+      text: Renown has had to move. Alpha, I'm sending her new position. Jump now.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-event-true-delay "Repair list" 0 ) )
+        text: |-
+          Three $f Medusas are back aboard $f Renown. The repair crew will have to work on them before we can put the full flight back on duty. $f Gamma has $f Beta 4 Pod in sight. $f Tally is on her way.
+
+          $h Indra jumped in behind the strike. Four took a hit on the first pass. The warning cleared, but the drive failed when the crew tried to charge it. We had to leave the bomber behind.
+
+          $f Kite confirmed the approach was clear of $h Alastor's guns. $h Scylla and her bombers could still have cut off $f Sheaf once our lead ships crossed. Admiral Morrow ordered the withdrawal while the whole convoy was still in Harrow. Gill's last report puts an enemy destroyer on its way to the Antares end of the passage. We still have contact with her station.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Repair list" 0 ) ) )
+        text: |-
+          All four crews are accounted for. $f Beta 1, 2 and 3 are on $f Renown's deck, fit for duty after rearming. $f Gamma is watching over $f Beta 4 Pod behind Survey Pylon. $f Tally is on her way.
+
+          $h Indra jumped in behind the strike. Four took a hit on the first pass. The warning cleared, but the drive failed when the crew tried to charge it. We had to leave the bomber behind.
+
+          $f Kite confirmed the approach was clear of $h Alastor's guns. $h Scylla and her bombers could still have cut off $f Sheaf once our lead ships crossed. Admiral Morrow ordered the withdrawal while the whole convoy was still in Harrow. Gill's last report puts an enemy destroyer on its way to the Antares end of the passage. We still have contact with her station.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Bomber lost" 0 )
+        text: A $f Medusa went down with its crew aboard. Keep $f Alpha between the fighters and $f Beta.
+          Send your wingmen after the nearest attacker while you cover the next bomber.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Pod lost" 0 )
+        text: Four's crew got out of their bomber, but we lost the pod. Cover the sheltered side of Survey
+          Pylon until Control confirms $f Gamma has the pod.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "No relief" 0 )
+        text: $f Gamma could no longer cover the pylon. $f Plover had to leave the convoy to take her
+          place. Engage the fighters following $f Beta so $f Gamma reaches the pod and takes over.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Patrol released" 0 )
+        text: $h Alastor was still covering the approach when our patrol had to leave the far side. Get
+          the fighters off $f Beta early so the bombers have time to make another pass.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Recovery closed" 0 )
+        text: $f Renown had to move before we could finish the withdrawal. Cover Four to the pylon. Once
+          $f Gamma has her crew, stay with the three returning bombers to Return One.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Contact lost" 0 )
+        text: Control lost the strike plot before the order to withdraw. Stay with the $f Medusas until
+          the flank is checked.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Bomber lost" 0 )
+                ( is-event-true-delay "Pod lost" 0 )
+                ( is-event-true-delay "No relief" 0 )
+                ( is-event-true-delay "Patrol released" 0 )
+                ( is-event-true-delay "Contact lost" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Recovery closed" 0 ) ) )
+            ( is-event-true-delay "About turn" 0 ) )
+        text: Admiral Morrow ordered you to bring $f Beta out. You jumped before Control released you.
+          Stay with the crews in your care until you hear that order.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Bomber lost" 0 )
+                ( is-event-true-delay "Pod lost" 0 )
+                ( is-event-true-delay "No relief" 0 )
+                ( is-event-true-delay "Patrol released" 0 )
+                ( is-event-true-delay "Contact lost" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Recovery closed" 0 ) ) )
+            ( not ( is-event-true-delay "About turn" 0 ) ) )
+        text: You left $f Beta before Admiral Morrow gave the withdrawal order. Stay with the bombers
+          on the approach and wait for orders from $f Renown.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
