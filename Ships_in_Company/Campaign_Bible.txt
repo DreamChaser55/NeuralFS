@@ -5,6 +5,12 @@ Campaign bible for FreeSpace Port
 Ten missions in three acts. The player flies as Alpha 1 from GTD Renown.
 
 
+PREMISE
+
+When the passage to Antares collapses, the 6th Fleet's only way out
+of the Harrow system leads through Shivan-occupied Regulus.
+
+
 THE WITHDRAWAL ORDER
 
 The maintenance launch is late. Six fitters went back to Harrow depot
