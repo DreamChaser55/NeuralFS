@@ -58,7 +58,7 @@ ALLOWED_SECONDARY_WEAPONS = {'Barracuda', 'D-Missile', 'D-Missile#Shivan', 'Enem
 ALLOWED_WEAPONS = ALLOWED_PRIMARY_WEAPONS | ALLOWED_SECONDARY_WEAPONS
 
 # --- 1. Spacecraft Classes ---
-ALLOWED_SHIP_CLASSES = {'GTB Athena', 'GTB Medusa', 'GTB Ursa', 'GTB Zeus', 'GTC Fenris', 'GTC Leviathan', 'GTD Hades', 'GTD Orion', 'GTDr Amazon', 'GTDr Amazon Advanced', 'GTEP Hermes', 'GTF Apollo', 'GTF Hercules', 'GTF Loki', 'GTF Ulysses', 'GTF Valkyrie', 'GTFr Chronos', 'GTFr Poseidon', 'GTI Arcadia', 'GTI Polaris Pylon', 'GTS Centaur', 'GTSC Faustus', 'GTSG Cerberus', 'GTSG Watchdog', 'GTT Elysium', 'PVB Amun', 'PVB Osiris', 'PVC Aten', 'PVD Typhon', 'PVEP Ra', 'PVF Anubis', 'PVF Horus', 'PVF Seth', 'PVF Thoth', 'PVFr Bast', "PVFr Ma'at", 'PVFr Satis', 'PVI Karnak', 'PVS Scarab', 'PVSG Ankh', 'PVT Isis', 'SAC 2', 'SB Nephilim', 'SB Seraphim', 'SB Shaitan', 'SC 5', 'SC Cain', 'SC Lilith', 'SD Demon', 'SD Lucifer', 'SF Basilisk', 'SF Dragon', 'SF Manticore', 'SF Scorpion', 'SFr Asmodeus', 'SFr Mephisto', 'SSG Trident', 'ST Azrael', 'TAC 1', 'TC 2', 'TSC 2', 'TTC 1', 'Terran NavBuoy', 'Terran Probe', 'VAC 4', 'VC 3'}
+ALLOWED_SHIP_CLASSES = {'Asteroid', 'GTB Athena', 'GTB Medusa', 'GTB Ursa', 'GTB Zeus', 'GTC Fenris', 'GTC Leviathan', 'GTD Hades', 'GTD Orion', 'GTDr Amazon', 'GTDr Amazon Advanced', 'GTEP Hermes', 'GTF Angel', 'GTF Apollo', 'GTF Hercules', 'GTF Loki', 'GTF Ulysses', 'GTF Valkyrie', 'GTFr Chronos', 'GTFr Poseidon', 'GTI Arcadia', 'GTI Polaris Extension', 'GTI Polaris Pylon', 'GTS Centaur', 'GTSC Faustus', 'GTSG Cerberus', 'GTSG Watchdog', 'GTT Elysium', 'GTT Hunter', 'Karnak Reactor', 'PVB Amun', 'PVB Osiris', 'PVB Sekhmet', 'PVC Aten', 'PVD Typhon', 'PVDr Jackal', 'PVEP Ra', 'PVF Anubis', 'PVF Horus', 'PVF Seth', 'PVF Thoth', 'PVFr Bast', "PVFr Ma'at", 'PVFr Satis', 'PVI Karnak', 'PVI Shah Extension', 'PVI Shah Pylon', 'PVS Scarab', 'PVSC Imhotep', 'PVSG Ankh', 'PVT Isis', 'SAC 2', 'SB Nahema', 'SB Nephilim', 'SB Seraphim', 'SB Shaitan', 'SC 5', 'SC Cain', 'SC Lilith', 'SD Demon', 'SD Lucifer', 'SF Basilisk', 'SF Dragon', 'SF Dragon#Terrans', 'SF Gorgon', 'SF Manticore', 'SF Scorpion', 'SFr Asmodeus', 'SFr Mephisto', 'SSG Trident', 'ST Azrael', 'TAC 1', 'TC 2', 'TSC 2', 'TTC 1', 'Terran Asteroid Base', 'Terran NavBuoy', 'Terran NavBuoy#destroyable', 'Terran Probe', 'VAC 4', 'VC 3', 'Vasudan Asteroid Base', 'Vasudan NavBuoy', 'Vasudan NavBuoy#destroyable', 'Vasudan Probe'}
 
 # Object types used by SEXPs such as is-ship-type.
 ALLOWED_SHIP_TYPES = {'AWACS', 'Bomber', 'Capital', 'Cargo', 'Corvette', 'Cruiser', 'Drydock', 'Escape Pod', 'Fighter', 'Fighter/Bomber', 'Freighter', 'Gas Miner', 'Knossos Device', 'Navbuoy', 'Sentry Gun', 'Super Cap', 'Support', 'Transport'}
@@ -451,7 +451,7 @@ SHIP_CLASS_METADATA = {
         'subsystems': {'communication', 'engines', 'sensors'},
     },
     'PVSC Imhotep': {
-        'role': 'cruiser', 'playable': False, 'fighter_bomber': False,
+        'role': 'science vessel', 'playable': False, 'fighter_bomber': False,
         'hardpoints': {'primary': 0, 'secondary': 0}, 'secondary_capacities': [],
         'bounding_box': {'min': [-40.3, -46.8, -92.5], 'max': [40.3, 36.1, 108.7]},
         'dockpoints': {'main dock'},
@@ -561,6 +561,7 @@ SHIP_CLASS_METADATA = {
     'SF Dragon#Terrans': {
         'role': 'fighter', 'playable': True, 'fighter_bomber': True,
         'hardpoints': {'primary': 2, 'secondary': 1}, 'secondary_capacities': [20],
+        'dockpoints': {'dock_1'},
         'subsystems': {'communication', 'engine', 'navigation', 'sensors', 'weapons'},
     },
     'SF Dragon#weakened': {

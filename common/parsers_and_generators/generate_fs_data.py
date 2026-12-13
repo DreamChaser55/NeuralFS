@@ -25,6 +25,7 @@ MODEL_ROLES = {
     "probe-terran.pof": "probe",
     "vprobe-low.pof": "probe",
     "science01.pof": "science vessel",
+    "imhotep.pof": "science vessel",
 }
 ROLE_FLAGS = (
     "drydock", "sentrygun", "navbuoy", "escapepod", "repair_rearm", "cargo",

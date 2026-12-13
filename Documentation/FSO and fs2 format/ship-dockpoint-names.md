@@ -103,6 +103,8 @@ When authoring FSIF missions, you must use only these exact names for ship dockp
 > (No docks)
 
 ## Terran Asteroid Base
+> Both bays share one name in the stock model. A name alone cannot distinguish them.
+
 - blahblah
 - blahblah
 
@@ -212,6 +214,9 @@ When authoring FSIF missions, you must use only these exact names for ship dockp
 - blahblah
 
 ## SF Dragon
+- dock_1
+
+## SF Dragon#Terrans
 - dock_1
 
 ## SF Basilisk

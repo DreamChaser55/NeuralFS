@@ -1,4 +1,12 @@
-This is a list of all valid spacecraft class names in Freespace, separated by faction and craft category.
+NeuralFS accepts the following FreeSpace Port classes for ships, installations and scenery in FSIF missions. Use the exact name on each list item, including any `#` suffix. Only player-flyable classes belong in the player loadout.
+
+The converter generates `ALLOWED_SHIP_CLASSES` from the bullet lines in this file. Keep notes outside the lists. After editing, run `python common/parsers_and_generators/generate_fs_data.py` from the repository root.
+
+# Scenery
+
+- Asteroid
+
+Use `Asteroid` for one stationary, non-colliding rock at a specific position. Use `environment.asteroid_field` for a field of drifting rocks.
 
 # Terran spacecraft classes
 
@@ -8,6 +16,13 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 - GTF Valkyrie
 - GTF Hercules
 - GTF Loki
+- GTF Angel
+
+## Captured fighters
+
+- SF Dragon#Terrans
+
+The captured Dragon is player-flyable and takes Terran equipment.
 	
 ## Bombers (prefix GTB)
 - GTB Athena
@@ -17,6 +32,7 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 	
 ## Transports (prefix GTT)
 - GTT Elysium
+- GTT Hunter
 	
 ## Freighters (prefix GTFr)
 - GTFr Chronos
@@ -35,6 +51,13 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 ## Installations (prefix GTI)
 - GTI Arcadia
 - GTI Polaris Pylon
+- GTI Polaris Extension
+
+## Asteroid bases
+
+- Terran Asteroid Base
+
+The stock Terran base has two docking bays named `blahblah`. FreeSpace Open warns when it loads the model. Avoid scripted docking that depends on selecting a particular bay by name.
 	
 ## Science Vessels (prefix GTSC)
 - GTSC Faustus
@@ -51,6 +74,9 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 	
 ## Navigation Buoys (no prefix)
 - Terran NavBuoy
+- Terran NavBuoy#destroyable
+
+For both factions, the ordinary buoy is a non-colliding navigation marker. The `#destroyable` version uses the cargo object type and can be hit. Use the ordinary class for playtest navigation markers.
 
 ## Probes (no prefix)
 - Terran Probe
@@ -76,6 +102,7 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 ## Bombers (prefix PVB)
 - PVB Amun
 - PVB Osiris
+- PVB Sekhmet
 	
 ## Transports (prefix PVT)
 - PVT Isis
@@ -93,6 +120,30 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 	
 ## Installations (prefix PVI)
 - PVI Karnak
+- PVI Shah Pylon
+- PVI Shah Extension
+
+## Station components and bases
+
+- Karnak Reactor
+- Vasudan Asteroid Base
+
+## Science vessels (prefix PVSC)
+
+- PVSC Imhotep
+
+## Training drones (prefix PVDr)
+
+- PVDr Jackal
+
+## Navigation buoys
+
+- Vasudan NavBuoy
+- Vasudan NavBuoy#destroyable
+
+## Probes
+
+- Vasudan Probe
 	
 ## Escape Pods (prefix PVEP)
 - PVEP Ra
@@ -114,11 +165,13 @@ This is a list of all valid spacecraft class names in Freespace, separated by fa
 - SF Basilisk
 - SF Manticore
 - SF Dragon
+- SF Gorgon
 	
 ## Bombers (prefix SB)
 - SB Shaitan
 - SB Nephilim
 - SB Seraphim
+- SB Nahema
 	
 ## Transports (prefix ST)
 - ST Azrael
