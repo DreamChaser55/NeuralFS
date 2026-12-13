@@ -2,7 +2,7 @@
 
 import pytest
 
-from FSIF_to_FS2_Converter.data_models import Event, Goal
+from FSIF_to_FS2_Converter.data_models import Event, Goal, Reinforcement
 from _fsif_test_helpers import make_valid_mission, make_validator
 
 
@@ -136,6 +136,54 @@ def test_recurring_events_run_actions_but_do_not_report_success():
     ]
     message, = warnings(mission)
     assert "Event 'Wait'" in message and "Pulse" in message and "every-time" in message
+
+
+def test_arrival_cycle_blocks_a_goal_until_an_independent_trigger_is_added():
+    mission = make_valid_mission()
+    escort = mission.ships[0].model_copy(update={
+        "name": "Escort", "arrival_cue": '(is-event-true-delay "Clearance" 1)',
+    })
+    mission.ships.append(escort)
+    mission.events = [event("Clearance", '(has-arrived-delay 2 "Alpha 1" "Escort")')]
+    mission.goals = [goal("Meet", '(has-arrived "Escort")')]
+    messages = warnings(mission)
+    assert len(messages) == 2
+    assert any("Event 'Clearance' -> Ship 'Escort' arrival_cue -> Event 'Clearance'" in w for w in messages)
+    assert any("Goal 'Meet' -> Ship 'Escort' arrival_cue" in w for w in messages)
+    escort.arrival_cue = f'(or {escort.arrival_cue} (has-time-elapsed 60))'
+    assert warnings(mission) == []
+
+
+@pytest.mark.parametrize("target", ["Alpha", "Alpha 1"])
+def test_member_and_wing_arrivals_use_the_wing_cue(target):
+    mission = make_valid_mission()
+    mission.ships[0].arrival_cue = "(false)"  # Set by the loader even for ships present at launch.
+    mission.events = [event("Gate", f'(has-arrived "{target}")')]
+    assert warnings(mission) == []
+    mission.wings[0].arrival_cue = '(is-event-true "Gate")'
+    message, = warnings(mission)
+    assert "Event 'Gate' -> Wing 'Alpha' arrival_cue -> Event 'Gate'" in message
+    mission.reinforcements = [Reinforcement(name="Alpha")]
+    assert warnings(mission) == []
+
+
+def test_disabled_arrival_only_blocks_required_positive_tests():
+    mission = make_valid_mission()
+    escort = mission.ships[0].model_copy(update={"name": "Escort", "arrival_cue": "(false)"})
+    mission.ships.append(escort)
+    mission.events = [event("Wait", '(not (has-arrived "Escort"))')]
+    assert warnings(mission) == []
+    mission.goals = [goal("Meet", '(has-arrived "Escort")')]
+    message, = warnings(mission)
+    assert "Goal 'Meet' -> Ship 'Escort' arrival_cue -> arrival is disabled" in message
+    escort.destroyed_before_mission_seconds = 10
+    assert warnings(mission) == []
+    escort.destroyed_before_mission_seconds = 0
+    mission.ships[0].docked_with = "Escort"
+    assert warnings(mission) == []
+    mission.ships[0].docked_with = None
+    escort.flags.append("reinforcement")
+    assert warnings(mission) == []
 
 
 def test_positive_success_and_failure_checks_are_exclusive_but_can_both_be_pending():

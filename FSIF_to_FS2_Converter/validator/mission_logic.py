@@ -78,7 +78,28 @@ def _contradiction(node: SexpNode) -> Optional[str]:
     return None
 
 
-def _blockers(node: SexpNode, waiting: Set[str], inverted: bool = False) -> Tuple[str, ...]:
+def _arrival_sources(mission: Mission) -> Dict[str, str]:
+    """Map each ordinary arrival to the cue that controls the first spawn."""
+    excluded = {entry.name for entry in mission.reinforcements}
+    for ship in mission.ships:
+        if ship.docked_with:
+            excluded.update((ship.name, ship.docked_with))
+        if ship.destroyed_before_mission_seconds or "reinforcement" in ship.flags:
+            excluded.add(ship.name)
+    members = {member.name for wing in mission.wings for member in wing.ships}
+    sources = {
+        ship.name: f"Ship '{ship.name}' arrival_cue" for ship in mission.ships
+        if ship.name not in excluded and ship.name not in members
+    }
+    for wing in mission.wings:
+        names = {wing.name, *(member.name for member in wing.ships)}
+        if "reinforcement" not in wing.flags and names.isdisjoint(excluded):
+            sources.update(dict.fromkeys(names, f"Wing '{wing.name}' arrival_cue"))
+    return sources
+
+
+def _blockers(node: SexpNode, waiting: Set[str], arrivals: Dict[str, str],
+              inverted: bool = False) -> Tuple[str, ...]:
     """Return a sufficient reason for failure, or () if success remains possible."""
     value = boolean_literal(node)
     if value is not None:
@@ -87,7 +108,7 @@ def _blockers(node: SexpNode, waiting: Set[str], inverted: bool = False) -> Tupl
         return ()
     op, args = node.text, node.children
     if op == "not" and len(args) == 1:
-        return _blockers(args[0], waiting, not inverted)
+        return _blockers(args[0], waiting, arrivals, not inverted)
     if op in _SUCCESS_TESTS and not inverted and args and not args[0].is_list:
         label = f"{_SUCCESS_TESTS[op]} '{args[0].text}'"
         return (label,) if label in waiting else ()
@@ -95,6 +116,12 @@ def _blockers(node: SexpNode, waiting: Set[str], inverted: bool = False) -> Tupl
         threshold = integer_literal(args[0])
         if threshold is not None and threshold > 100:
             return (f"'{op}' requires {threshold}% of the listed ships, above 100%",)
+    if op in {"has-arrived", "has-arrived-delay"} and not inverted:
+        # All listed objects must have arrived. A delay is never an alternative trigger.
+        targets = args[1:] if op == "has-arrived-delay" else args
+        for arg in targets:
+            if not arg.is_list and arg.text in arrivals and arrivals[arg.text] in waiting:
+                return (arrivals[arg.text],)
     if op not in {"and", "or", "and-in-sequence"} or len(args) < 2:
         return ()
     if op == "and-in-sequence" and inverted:
@@ -109,7 +136,7 @@ def _blockers(node: SexpNode, waiting: Set[str], inverted: bool = False) -> Tupl
             return (conflict,)
     reasons = []
     for child in args:
-        blocked = _blockers(child, waiting, inverted)
+        blocked = _blockers(child, waiting, arrivals, inverted)
         if require_all and blocked:
             return blocked
         if not require_all and not blocked:
@@ -162,9 +189,10 @@ def _explain(start: str, reasons: Dict[str, Tuple[str, ...]], reported: Set[str]
 
 
 def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
-    """Find events and goals with no start path, then check cues against those results."""
+    """Find events, goals and cues with no apparent start path."""
     conditions: Dict[str, SexpNode] = {}
-    recurring: Dict[str, Tuple[str, ...]] = {}
+    # These states cannot report success. Only warn when something depends on them.
+    unavailable: Dict[str, Tuple[str, ...]] = {}
     reasons: Dict[str, Tuple[str, ...]] = {}
     for index, event in enumerate(mission.events, 1):
         label = f"Event '{event.name}'" if event.name else f"Event #{index}"
@@ -173,7 +201,7 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
                 continue
             if root.text.startswith("every-time"):
                 # FSO runs the actions but returns SEXP_NAN (false) to the event status.
-                recurring[label] = (f"'{root.text}' runs actions without reporting success",)
+                unavailable[label] = (f"'{root.text}' runs actions without reporting success",)
             offset = 1 if root.text.endswith("-argument") else 0
             if len(root.children) >= offset + 2:
                 if offset:
@@ -190,17 +218,31 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
     for goal in mission.goals:
         for root in cache.parse(goal.formula).roots:
             conditions[f"Goal '{goal.name}'"] = root
+    arrivals = _arrival_sources(mission)
+    for kind, entities in (("Ship", mission.ships), ("Wing", mission.wings)):
+        for entity in entities:
+            for cue in ("arrival_cue", "departure_cue"):
+                formula = getattr(entity, cue)
+                if formula is None:
+                    continue
+                label = f"{kind} '{entity.name}' {cue}"
+                for root in cache.parse(formula).roots:
+                    if boolean_literal(root) is False:
+                        if arrivals.get(entity.name) == label:
+                            unavailable[label] = ("arrival is disabled by (false)",)
+                    else:
+                        conditions[label] = root
 
     # Start with no known successes. Remove a dependency as soon as any of
     # its paths could succeed. Unknown runtime predicates can always open a path.
-    waiting = set(conditions) | set(recurring) | set(reasons)
+    waiting = set(conditions) | set(unavailable) | set(reasons)
     pending = deque(conditions)
     dependents = defaultdict(set)
     while pending:
         label = pending.popleft()
         if label not in waiting:
             continue
-        blocked = _blockers(conditions[label], waiting)
+        blocked = _blockers(conditions[label], waiting, arrivals)
         if blocked:
             reasons[label] = blocked
             for dependency in blocked:
@@ -208,25 +250,12 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
                     dependents[dependency].add(label)
         else:
             reasons.pop(label, None)
-            if label not in recurring:
+            if label not in unavailable:
                 waiting.remove(label)
                 pending.extend(dependents.pop(label, ()))
 
-    for kind, entities in (("Ship", mission.ships), ("Wing", mission.wings)):
-        for entity in entities:
-            for cue in ("arrival_cue", "departure_cue"):
-                formula = getattr(entity, cue)
-                if formula is None:
-                    continue
-                for root in cache.parse(formula).roots:
-                    if boolean_literal(root) is False:
-                        continue  # Disabled departures and loader-generated member cues are normal.
-                    blocked = _blockers(root, waiting)
-                    if blocked:
-                        reasons[f"{kind} '{entity.name}' {cue}"] = blocked
-
     reported: Set[str] = set()
-    paths = {**recurring, **reasons}
+    paths = {**unavailable, **reasons}
     for label in reasons:
         message = _explain(label, paths, reported)
         if message:
