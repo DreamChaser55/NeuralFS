@@ -1,0 +1,390 @@
+markers: [Ridge One, Ridge Two, Red One, Red Two, West Beacon]
+watch_events: [Blockade sighted, Node recorded, Detected, Vishnu attacks, Sweep, Last scout clear, Column
+    moving, West challenge, Tally reply, Scouts turn, Far exit order, Bulwark clear, Jansky clear, Renown
+    clear, Tally clear, Sheaf clear, Plover clear, Flight complete, Out of area, Next patrol, Flagship
+    lost, Column broken, Ammunition lost]
+cases:
+  early-jump:
+    assignment: Stay near the launch point and make a local jump after ten seconds.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Reach debrief
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Unauthorized departure
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the watch
+  quiet-passage:
+    assignment: Take both lookout stations in order. Hold fire, watch the patrol and stay behind the lights.
+      Wait at Ridge Two for release, then jump.
+    mission_timeout: 575
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Ridge One
+          target: Ridge One
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Ridge One__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 300
+      - when:
+          kind: radio
+          text__contains: take Ridge Two
+        do:
+          action: approach
+          stop: reach Ridge Two
+          target: Ridge Two
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Ridge Two__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 340
+      - when:
+          kind: radio
+          text__contains: jump to Aeolus
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: jump to the assembly point
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: withdraw to the assembly
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Return to the assembly
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Earn flight clearance
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        on_miss: inconclusive
+      - name: Node recorded to Last scout clear
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Node recorded
+          status: 'true'
+        expect:
+          kind: event
+          name: Last scout clear
+          status: 'true'
+      - name: Last scout clear to Column moving
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Last scout clear
+          status: 'true'
+        expect:
+          kind: event
+          name: Column moving
+          status: 'true'
+      - name: West challenge to Tally reply
+        source: mission_flow.events
+        after:
+          kind: event
+          name: West challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: Tally reply
+          status: 'true'
+        within: 4
+      - name: Tally reply to Scouts turn
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Tally reply
+          status: 'true'
+        expect:
+          kind: event
+          name: Scouts turn
+          status: 'true'
+        within: 5
+      - name: Far exit order to Bulwark clear
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Far exit order
+          status: 'true'
+        expect:
+          kind: event
+          name: Bulwark clear
+          status: 'true'
+      - name: Plover clear to Flight complete
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Plover clear
+          status: 'true'
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+      - name: Take Kite's watch
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Take Kite's watch
+          status: complete
+          phase: debrief
+      - name: Cover the passage
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Cover the passage
+          status: complete
+          phase: debrief
+      - name: Pass unseen
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Pass unseen
+          status: complete
+          phase: debrief
+      - name: Empty lane
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: empty lane
+      - name: Survey log
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: three times
+  leave-column:
+    assignment: Fly the two lookout orders without firing. Jump while the ships are crossing, as soon
+      as the west repeater sounds.
+    mission_timeout: 565
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Ridge One
+          target: Ridge One
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Ridge One__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 300
+      - when:
+          kind: radio
+          text__contains: take Ridge Two
+        do:
+          action: approach
+          stop: reach Ridge Two
+          target: Ridge Two
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Ridge Two__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 340
+      - when:
+          kind: radio
+          text__contains: West Beacon requests
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Reach the crossing
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Column moving
+          status: 'true'
+        on_miss: inconclusive
+      - name: Recall an absent escort
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left ships in the open
+  alert-passage:
+    assignment: Take the first fix, then head out to West Beacon. Return to the lookouts immediately if
+      spotted. Cover the ships from Ridge Two and jump on release.
+    mission_timeout: 575
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Ridge One
+          target: Ridge One
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Ridge One__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 300
+      - when:
+          kind: radio
+          text__contains: take Ridge Two
+        do:
+          action: approach
+          stop: reach West Beacon
+          target: West Beacon
+          duration: 90
+      - when:
+          kind: radio
+          text__contains: Weapons free
+        do:
+          action: approach
+          stop: reach Ridge Two
+          target: Ridge Two
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Ridge Two__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 440
+      - when:
+          kind: radio
+          text__contains: jump to Aeolus
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: jump to the assembly point
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: withdraw to the assembly
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Return to the assembly
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Earn flight clearance
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        on_miss: inconclusive
+      - name: Detected to Vishnu attacks
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Detected
+          status: 'true'
+        expect:
+          kind: event
+          name: Vishnu attacks
+          status: 'true'
+      - name: Vishnu attacks to Last scout clear
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Vishnu attacks
+          status: 'true'
+        expect:
+          kind: event
+          name: Last scout clear
+          status: 'true'
+      - name: Cover the passage
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Cover the passage
+          status: complete
+          phase: debrief
+      - name: The watch survives exposure
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: patrol found your flight

@@ -1,0 +1,2436 @@
+# Ships in Company / Act II - Evasion     Mission 7 of 10 - Automatic Reply
+# The 3-vs-6 balance advisory is deliberate. Neither patrol has to be killed, even after detection.
+# Ames's recording is captioned in the command briefing. The live test uses the two Harrow sounds.
+# The scout loops through a fresh straight approach on a missed call. No transmission ever repeats.
+# Test Probe and Vishnu 1 are required only until the second measured turn. F8 holds the lead.
+# Rally latches the first terminal outcome. The separate return clock resets on contact or leaving.
+fsif_version: '1.0'
+mission_info:
+  name: Automatic Reply
+  author: NeuralFS
+  description: 21 February 2335, 12:30 fleet time. Evacuated rescue station, Regulus. Escort an unmanned
+    probe and find out which end of a rescue call the scouts are following.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [8, 9, 13]
+  suns:
+    - texture: SunWhite
+      angles: [-0.64, -2.36]
+      scale: 1.2
+  background_bitmaps:
+    - texture: neb11
+      angles: [0.06, 0.28, 0.42]
+      scale: 2.3
+    - texture: dneb03
+      angles: [0.03, -0.23, 0.39]
+      scale:
+        x: 2.5
+        y: 1.2
+    - texture: dneb03
+      angles: [-0.3, 0.38, 1.98]
+      scale:
+        x: 1.6
+        y: 0.6
+audio:
+  tts_provider: google
+  mission_music: 'FS1-10: Darkside'
+  briefing_music: FS1-BRIEF7
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo Alpha:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 33
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Scorpion Vishnu:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 54
+      flags: [cargo-known, no-dynamic, primaries-locked, secondaries-locked]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+        secondary_ammo_counts: [0]
+    Basilisk Indra:
+      class: SF Basilisk
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 78
+      flags: [cargo-known, no-dynamic, primaries-locked, secondaries-locked]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan, MX-50#Shivan]
+  ships:
+    - name: Lookout One
+      position: [-1600, 200, -250]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Lookout Two
+      position: [1750, 200, -250]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Red One
+      position: [-2650, 200, 450]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Red Two
+      position: [2800, 200, 450]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Gate
+      position: [3000, 220, -1200]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Rally
+      position: [3050, 120, -4400]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Rescue Station
+      position: [0, -800, 4150]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      class: GTI Polaris Pylon
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, protect-ship, immobile, lock-all-turrets, invulnerable]
+    - name: Test Probe
+      position: [-2490, -80, -1390]
+      orientation: Probe outbound:1
+      class: Terran Probe
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 67
+      flags: [cargo-known, escort, no-builtin-messages, no-dynamic]
+      escort_list_priority: 10
+      initial_orders: |-
+        ( ai-waypoints-once "Probe outbound" 80 )
+  wings:
+    - name: Alpha
+      template: Apollo Alpha
+      count: 3
+      position: [-1910, 220, -1680]
+      orientation: Lookout One
+      member_spacing: 100
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+    - name: Vishnu
+      template: Scorpion Vishnu
+      count: 3
+      position: [160, 520, 5450]
+      orientation: [-1, 0, 0, 0, 1, 0, 0, 0, -1]
+      member_spacing: 160
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-waypoints "Routine sweep" 80 )
+    - name: Indra
+      template: Basilisk Indra
+      count: 3
+      position: [3985, -130, -2140]
+      orientation: [0, 0, 1, 0, 1, 0, -1, 0, 0]
+      member_spacing: 135
+      flags: [no-arrival-message, no-arrival-warp, no-arrival-music, no-departure-warp]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+          ( is-event-true-delay "Both turns" 0 ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Cross gate 1" 80 )
+  waypoints:
+    Probe outbound:
+      - [-1950, -80, 2600]
+    Silent crossing:
+      - [1800, -80, 2600]
+    Power down:
+      - [5200, -900, 6000]
+    Routine sweep:
+      - [0, 520, 4050]
+      - [500, 520, 4050]
+      - [500, 520, 5450]
+      - [0, 520, 5450]
+    Straight run:
+      - [0, 520, 5180]
+      - [0, 520, 2130]
+      - [550, 520, 2130]
+      - [550, 520, 5600]
+      - [0, 520, 5600]
+    Left search:
+      - [-1950, 520, 2600]
+      - [-2250, 520, 2300]
+      - [-2250, 520, 2900]
+      - [-1650, 520, 2900]
+      - [-1650, 520, 2300]
+    Right search:
+      - [1800, 520, 2600]
+      - [2100, 520, 2900]
+      - [2100, 520, 2300]
+      - [1500, 520, 2300]
+      - [1500, 520, 2900]
+    High sweep 1:
+      - [640, 1900, 4000]
+      - [640, 1900, 6250]
+      - [-900, 1900, 6230]
+      - [-900, 1900, 4050]
+    High sweep 2:
+      - [1280, 1900, 4000]
+      - [1280, 1900, 6250]
+      - [-1800, 1900, 6230]
+      - [-1800, 1900, 4050]
+    Cross gate 1:
+      - [-5400, -130, -2140]
+    Cross gate 2:
+      - [-5400, -30, -2280]
+    Cross gate 3:
+      - [-5400, 70, -2420]
+    Run past Indra 1:
+      - [2690, -50, -7200]
+      - [-2850, -130, -7240]
+    Leave Indra 1:
+      - [-4100, 900, -7100]
+      - [-6500, 1100, -450]
+    Run past Indra 2:
+      - [2870, 50, -7200]
+      - [-3090, -130, -7240]
+    Leave Indra 2:
+      - [-4400, 900, -7100]
+      - [-6500, 1300, -450]
+    Run past Indra 3:
+      - [3050, 150, -7200]
+      - [-3330, -130, -7240]
+    Leave Indra 3:
+      - [-4700, 900, -7100]
+      - [-6500, 1500, -450]
+    Run past Vishnu 1:
+      - [3230, 250, -7200]
+      - [-3570, -130, -7240]
+    Leave Vishnu 1:
+      - [-5000, 900, -7100]
+      - [-6500, 1700, -450]
+    Run past Vishnu 2:
+      - [3410, 350, -7200]
+      - [-3810, -130, -7240]
+    Leave Vishnu 2:
+      - [-5300, 900, -7100]
+      - [-6500, 1900, -450]
+    Run past Vishnu 3:
+      - [3590, 450, -7200]
+      - [-4050, -130, -7240]
+    Leave Vishnu 3:
+      - [-5600, 900, -7100]
+      - [-6500, 2100, -450]
+  jump_nodes: []
+mission_flow:
+  command_briefing:
+    stages:
+      - text: $f Bulwark is back at $y{ Cloud Base$}. We kept the fighters overhead through four this
+          morning while her crew checked for damage. $f Plover has her bridge back in service and can
+          relieve them now. $f Jansky's people have compared the patrol tracks from the belt and Aeolus.
+          Both patrols turned just after $f Tally answered a rescue call. Before I send another pilot
+          out toward Sirius I need to know which end of that exchange the scouts were looking for.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: 'Here''s the call from $y{ West Beacon$}.
+
+
+          $y{ West Beacon $} requests rescue signal'
+        voice_name: Sulafat
+        voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+      - text: 'And here''s my answer.
+
+
+          $f Tally sends rescue signal'
+        voice_name: Sulafat
+        voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+      - text: I was back in the cabin helping a man into a suit when you heard that. The set answers by
+          itself. A ship could do it with nobody aboard.
+        voice_name: Sulafat
+        voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+      - text: We've put our spare set on a probe. I'm willing to spend that set to find out if we can
+          draw a patrol away from a ship in trouble. $f Tally stays here. Nobody goes back for the probe.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: Follow $f{ Test Probe $} toward the rescue station. Stop at $y{ Lookout One $} and let it
+          go on alone. Stay behind the line from $y{ Red One $} to $y{ Red Two $} and hold fire. The patrol
+          comes down the middle past the station. Your wingmen have orders to stay with you and keep their
+          guns off.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Fighter Wing
+            team: Friendly
+            map_position: [-1700, -1990]
+            label: Alpha
+            display_class: GTF Apollo
+          - icon_type: Fighter
+            team: Friendly
+            map_position: [-3000, -1360]
+            label: Test Probe
+            display_class: Terran Probe
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-1600, -390]
+            label: Lookout One
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-2790, 770]
+            label: Red One
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2800, 770]
+            label: Red Two
+          - icon_type: Installation
+            team: Friendly
+            map_position: [0, 3910]
+            label: Rescue Station
+            display_class: GTI Polaris Pylon
+          - icon_type: Fighter Wing
+            team: Hostile
+            map_position: [0, 5340]
+            label: Patrol
+            display_class: SF Scorpion
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, 1910]
+            label: Patrol track
+      - text: F8 selects $h{ Vishnu 1$}. Keep that scout targeted for two seconds within four hundred
+          metres of $y{ Lookout One$}. That's my signal to begin. Watch what he does when the station
+          calls. Stay there until I send you to $y{ Lookout Two$}. $f{ Test Probe $} will cross to the
+          right in silence. Get the same scout on your scope from $y{ Lookout Two $} and hold him again.
+          If you lose him, use F8 to pick him up. Wait for me to confirm both readings. We need the scout
+          and the probe alive for the whole test.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-1600, -390]
+            label: Lookout One
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1750, -390]
+            label: Lookout Two
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-2790, 770]
+            label: Red One
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2800, 770]
+            label: Red Two
+          - icon_type: Installation
+            team: Friendly
+            map_position: [0, 3910]
+            label: Rescue Station
+            display_class: GTI Polaris Pylon
+          - icon_type: Fighter
+            team: Hostile
+            map_position: [0, 5350]
+            label: Vishnu 1
+            display_class: SF Scorpion
+            highlighted: true
+          - icon_type: Fighter
+            team: Friendly
+            map_position: [-1950, 2330]
+            label: Test Probe
+            display_class: Terran Probe
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1800, 2330]
+            label: Second position
+      - text: Once we have the record, come out by the light marked Gate and meet at Rally. Watch for
+          other fighters crossing the route. Let them pass. If they pick you up, draw them away from the
+          station. Shake them off or destroy them. Hold within five hundred metres of Rally until I clear
+          you to jump.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1740, -240]
+            label: Lookout Two
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [3050, -1380]
+            label: Gate
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [3050, -4400]
+            label: Rally
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [4600, -5700]
+            label: Jump to Renown
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2800, 860]
+            label: Red Two
+          - icon_type: Fighter Wing
+            team: Friendly
+            map_position: [770, -260]
+            label: Alpha
+            display_class: GTF Apollo
+  goals:
+    - name: Record both changes
+      type: Primary
+      objective_text: Target Vishnu 1 from each lookout. Record the baseline and both turns.
+      formula: |-
+        ( is-event-true-delay "Both turns" 0 )
+    - name: Bring the record home
+      type: Primary
+      objective_text: Hold within 500 m of Rally for ten seconds clear of pursuit. Wait for release.
+      formula: |-
+        ( is-event-true-delay "Flight complete" 0 )
+    - name: Leave without contact
+      type: Secondary
+      objective_text: Evade both patrols through release.
+      formula: |-
+        ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Detected" 0 ) ) )
+  events:
+    - name: Escort
+      formula: |-
+        ( when
+          ( and ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) ( true ) )
+          ( disable-builtin-messages )
+          ( use-autopilot ( false ) )
+          ( lock-primary-weapon "Alpha 2" "Alpha 3" )
+          ( lock-secondary-weapon "Alpha 2" "Alpha 3" )
+          ( set-player-orders
+            "Alpha 2"
+            ( false )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( set-player-orders
+            "Alpha 3"
+            ( false )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-remove-hotkey ( true ) 3 "Vishnu 1" )
+          ( cap-waypoint-speed "Test Probe" 80 )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-waypoints "Routine sweep" 80 ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 65 )
+          ( add-goal "Vishnu 2" ( ai-waypoints "High sweep 1" 80 ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 65 )
+          ( add-goal "Vishnu 3" ( ai-waypoints "High sweep 2" 80 ) ) )
+    - name: Probe lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( not ( is-event-true-delay "Both turns" 0 ) ) ( is-destroyed-delay 0 "Test Probe" ) ) )
+          ( set-cargo "Recalled" "Rally" )
+          ( send-message "#Command" "High" "Probe lost" ) )
+    - name: Scout lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Both turns" 0 ) )
+              ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+          ( set-cargo "Recalled" "Rally" )
+          ( send-message "#Command" "High" "Scout lost" ) )
+    - name: Test exposed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Both turns" 0 ) )
+              ( or
+                ( > ( get-object-z "Alpha 1" ) 450 )
+                ( or
+                  ( primary-fired-since "Alpha 1" 0 1250 )
+                  ( secondary-fired-since "Alpha 1" 0 1250 )
+                  ( primary-fired-since "Alpha 1" 1 1250 )
+                  ( secondary-fired-since "Alpha 1" 1 1250 ) )
+                ( > ( get-damage-caused "Vishnu 1" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+                ( > ( get-damage-caused "Vishnu 2" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+                ( > ( get-damage-caused "Vishnu 3" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 ) ) ) )
+          ( set-cargo "Recalled" "Rally" )
+          ( send-message "#Command" "High" "Test exposed" ) )
+    - name: Emergency defense
+      formula: |-
+        ( when
+          ( is-cargo "Recalled" "Rally" )
+          ( enable-builtin-messages )
+          ( unlock-primary-weapon "Alpha 2" "Alpha 3" )
+          ( unlock-secondary-weapon "Alpha 2" "Alpha 3" )
+          ( set-player-orders
+            "Alpha 2"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( set-player-orders
+            "Alpha 3"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( clear-goals "Alpha 2" "Alpha 3" )
+          ( add-goal "Alpha 2" ( ai-guard "Alpha 1" 55 ) )
+          ( add-goal "Alpha 3" ( ai-guard "Alpha 1" 55 ) )
+          ( when
+            ( is-cargo "Recorded" "Lookout Two" )
+            ( lock-primary-weapon "Indra 1" "Indra 2" "Indra 3" "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+            ( lock-secondary-weapon "Indra 1" "Indra 2" "Indra 3" "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+            ( clear-goals "Indra 1" "Indra 2" "Indra 3" "Vishnu 1" "Vishnu 2" "Vishnu 3" ) )
+          ( when
+            ( not ( is-cargo "Recorded" "Lookout Two" ) )
+            ( unlock-primary-weapon "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+            ( unlock-secondary-weapon "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+            ( clear-goals "Vishnu 1" )
+            ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 80 ) )
+            ( clear-goals "Vishnu 2" )
+            ( add-goal "Vishnu 2" ( ai-chase-wing "Alpha" 80 ) )
+            ( clear-goals "Vishnu 3" )
+            ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 80 ) ) ) )
+    - name: Observation mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( has-time-elapsed 1 ) )
+          ( send-message "#Command" "Normal" "Observation mark" ) )
+    - name: Red line
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( >= ( get-object-z "Alpha 1" ) 200 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( or
+                ( not ( is-event-true-delay "Station alone" 0 ) )
+                ( is-event-true-delay "Station alone" 5 ) )
+              ( or
+                ( not ( is-event-true-delay "Left challenge" 0 ) )
+                ( is-event-true-delay "Left reply" 3 ) )
+              ( or
+                ( not ( is-event-true-delay "Right challenge" 0 ) )
+                ( is-event-true-delay "Right reply" 3 ) ) ) )
+          ( send-message "#Command" "Normal" "Red line" ) )
+    - name: At Lookout One
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( true )
+              ( not ( is-event-true-delay "First turn" 0 ) )
+              ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) ) )
+          ( set-cargo "On station" "Lookout One" )
+          ( reset-event "Select 1" ) )
+    - name: Need target 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( true )
+                ( not ( is-event-true-delay "First turn" 0 ) )
+                ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+              ( not ( targeted "Vishnu 1" ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Need target 1
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Need target 1" 0 )
+              ( not
+                ( and
+                  ( and
+                    ( true )
+                    ( not ( is-event-true-delay "First turn" 0 ) )
+                    ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+                  ( not ( targeted "Vishnu 1" ) ) ) ) ) )
+          ( reset-event "Need target 1" ) )
+    - name: Use F8 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( is-event-true-delay "Need target 1" 10 ) )
+          ( send-message "#Command" "Normal" "Use F8 1" ) )
+    - name: Watching 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( true )
+                ( not ( is-event-true-delay "First turn" 0 ) )
+                ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+              ( targeted "Vishnu 1" ) ) )
+          ( do-nothing ) )
+    - name: Reset Watching 1
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Watching 1" 0 )
+              ( not
+                ( and
+                  ( and
+                    ( true )
+                    ( not ( is-event-true-delay "First turn" 0 ) )
+                    ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+                  ( targeted "Vishnu 1" ) ) ) ) )
+          ( reset-event "Watching 1" ) )
+    - name: Brake 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( true ) ( <= ( distance-to-center "Test Probe" "Probe outbound:1" ) 97 ) ) )
+          ( clear-goals "Test Probe" )
+          ( add-goal "Test Probe" ( ai-play-dead 80 ) ) )
+    - name: Position 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( true )
+              ( <= ( distance-to-center "Test Probe" "Probe outbound:1" ) 100 )
+              ( < ( current-speed "Test Probe" ) 5 ) ) )
+          ( send-message "#Command" "Normal" "Receiver only" ) )
+    - name: Wait 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Watching 1" 2 )
+              ( not ( is-event-true-delay "Position 1" 0 ) )
+              ( not ( is-event-true-delay "First turn" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Wait 1" ) )
+    - name: Signal 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( true )
+                ( <= ( distance-to-center "Test Probe" "Probe outbound:1" ) 100 )
+                ( < ( current-speed "Test Probe" ) 5 ) )
+              ( and
+                ( true )
+                ( not ( is-event-true-delay "First turn" 0 ) )
+                ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+              ( targeted "Vishnu 1" )
+              ( is-event-true-delay "Watching 1" 2 ) ) )
+          ( set-cargo "Watching" "Lookout One" )
+          ( reset-event "Observe 1" ) )
+    - name: Lost target 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Signal 1" 0 )
+              ( not ( is-event-true-delay "First turn" 0 ) )
+              ( not
+                ( and
+                  ( and
+                    ( true )
+                    ( not ( is-event-true-delay "First turn" 0 ) )
+                    ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+                  ( targeted "Vishnu 1" ) ) )
+              ( or
+                ( not ( is-event-true-delay "Station alone" 0 ) )
+                ( is-event-true-delay "Station alone" 5 ) )
+              ( or
+                ( not ( is-event-true-delay "Left challenge" 0 ) )
+                ( is-event-true-delay "Left reply" 3 ) )
+              ( or
+                ( not ( is-event-true-delay "Right challenge" 0 ) )
+                ( is-event-true-delay "Right reply" 3 ) ) ) )
+          ( send-message "#Command" "Normal" "Regain 1" )
+          ( add-remove-hotkey ( true ) 3 "Vishnu 1" ) )
+    - name: Missing 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( has-time-elapsed 35 )
+              ( not ( is-event-true-delay "First turn" 0 ) )
+              ( > ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) ) )
+          ( send-message "#Command" "Normal" "Missing 1" )
+          ( add-nav-ship "Find 1" "Lookout One" )
+          ( select-nav "Find 1" ) )
+    - name: Found 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Missing 1" 0 )
+              ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) ) )
+          ( del-nav "Find 1" ) )
+    - name: At Lookout Two
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "First turn" 0 )
+              ( not ( is-event-true-delay "Both turns" 0 ) )
+              ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) ) )
+          ( set-cargo "On station" "Lookout Two" )
+          ( reset-event "Select 2" ) )
+    - name: Need target 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "First turn" 0 )
+                ( not ( is-event-true-delay "Both turns" 0 ) )
+                ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+              ( not ( targeted "Vishnu 1" ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Need target 2
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Need target 2" 0 )
+              ( not
+                ( and
+                  ( and
+                    ( is-event-true-delay "First turn" 0 )
+                    ( not ( is-event-true-delay "Both turns" 0 ) )
+                    ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+                  ( not ( targeted "Vishnu 1" ) ) ) ) ) )
+          ( reset-event "Need target 2" ) )
+    - name: Use F8 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( is-event-true-delay "Need target 2" 10 ) )
+          ( send-message "#Command" "Normal" "Use F8 2" ) )
+    - name: Watching 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "First turn" 0 )
+                ( not ( is-event-true-delay "Both turns" 0 ) )
+                ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+              ( targeted "Vishnu 1" ) ) )
+          ( do-nothing ) )
+    - name: Reset Watching 2
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Watching 2" 0 )
+              ( not
+                ( and
+                  ( and
+                    ( is-event-true-delay "First turn" 0 )
+                    ( not ( is-event-true-delay "Both turns" 0 ) )
+                    ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+                  ( targeted "Vishnu 1" ) ) ) ) )
+          ( reset-event "Watching 2" ) )
+    - name: Brake 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "First turn" 0 )
+              ( <= ( distance-to-center "Test Probe" "Silent crossing:1" ) 97 ) ) )
+          ( clear-goals "Test Probe" )
+          ( add-goal "Test Probe" ( ai-play-dead 80 ) ) )
+    - name: Position 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "First turn" 0 )
+              ( <= ( distance-to-center "Test Probe" "Silent crossing:1" ) 100 )
+              ( < ( current-speed "Test Probe" ) 5 ) ) )
+          ( send-message "#Command" "Normal" "Receiver right" ) )
+    - name: Wait 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Watching 2" 2 )
+              ( not ( is-event-true-delay "Position 2" 0 ) )
+              ( not ( is-event-true-delay "Both turns" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Wait 2" ) )
+    - name: Signal 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "First turn" 0 )
+                ( <= ( distance-to-center "Test Probe" "Silent crossing:1" ) 100 )
+                ( < ( current-speed "Test Probe" ) 5 ) )
+              ( and
+                ( is-event-true-delay "First turn" 0 )
+                ( not ( is-event-true-delay "Both turns" 0 ) )
+                ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+              ( targeted "Vishnu 1" )
+              ( is-event-true-delay "Watching 2" 2 ) ) )
+          ( set-cargo "Watching" "Lookout Two" )
+          ( reset-event "Observe 2" ) )
+    - name: Lost target 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Signal 2" 0 )
+              ( not ( is-event-true-delay "Both turns" 0 ) )
+              ( not
+                ( and
+                  ( and
+                    ( is-event-true-delay "First turn" 0 )
+                    ( not ( is-event-true-delay "Both turns" 0 ) )
+                    ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+                  ( targeted "Vishnu 1" ) ) )
+              ( or
+                ( not ( is-event-true-delay "Station alone" 0 ) )
+                ( is-event-true-delay "Station alone" 5 ) )
+              ( or
+                ( not ( is-event-true-delay "Left challenge" 0 ) )
+                ( is-event-true-delay "Left reply" 3 ) )
+              ( or
+                ( not ( is-event-true-delay "Right challenge" 0 ) )
+                ( is-event-true-delay "Right reply" 3 ) ) ) )
+          ( send-message "#Command" "Normal" "Regain 2" )
+          ( add-remove-hotkey ( true ) 3 "Vishnu 1" ) )
+    - name: Missing 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Position 2" 35 )
+              ( not ( is-event-true-delay "Both turns" 0 ) )
+              ( > ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) ) )
+          ( send-message "#Command" "Normal" "Missing 2" )
+          ( add-nav-ship "Find 2" "Lookout Two" )
+          ( select-nav "Find 2" ) )
+    - name: Found 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Missing 2" 0 )
+              ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) ) )
+          ( del-nav "Find 2" ) )
+    - name: Straight approach
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( is-event-true-delay "Signal 1" 0 ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-waypoints "Straight run" 80 ) ) )
+    - name: Station alone
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Straight approach" 0 )
+              ( is-event-true-delay "Signal 1" 4 )
+              ( and
+                ( and
+                  ( true )
+                  ( <= ( distance-to-center "Test Probe" "Probe outbound:1" ) 100 )
+                  ( < ( current-speed "Test Probe" ) 5 ) )
+                ( and
+                  ( true )
+                  ( not ( is-event-true-delay "First turn" 0 ) )
+                  ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+                ( targeted "Vishnu 1" )
+                ( is-event-true-delay "Watching 1" 2 ) )
+              ( and
+                ( >= ( get-object-x "Vishnu 1" ) -130 )
+                ( <= ( get-object-x "Vishnu 1" ) 130 )
+                ( < ( get-object-speed-z "Vishnu 1" ( false ) ) -37 ) )
+              ( <= ( get-object-z "Vishnu 1" ) 3850 )
+              ( > ( get-object-z "Vishnu 1" ) 3690 ) ) )
+          ( send-message "#Command" "Normal" "Station alone" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Silence
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( is-event-true-delay "Station alone" 5 ) )
+          ( send-message "#Command" "Normal" "Silence" ) )
+    - name: No turn
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( is-event-true-delay "Station alone" 12 ) ( <= ( get-object-z "Vishnu 1" ) 3250 ) ) )
+          ( send-message "#Command" "Normal" "No turn" ) )
+    - name: Left challenge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "No turn" 3 )
+              ( and
+                ( and
+                  ( true )
+                  ( <= ( distance-to-center "Test Probe" "Probe outbound:1" ) 100 )
+                  ( < ( current-speed "Test Probe" ) 5 ) )
+                ( and
+                  ( true )
+                  ( not ( is-event-true-delay "First turn" 0 ) )
+                  ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+                ( targeted "Vishnu 1" )
+                ( is-event-true-delay "Watching 1" 2 ) )
+              ( and
+                ( >= ( get-object-x "Vishnu 1" ) -130 )
+                ( <= ( get-object-x "Vishnu 1" ) 130 )
+                ( < ( get-object-speed-z "Vishnu 1" ( false ) ) -37 ) )
+              ( <= ( get-object-z "Vishnu 1" ) 3250 )
+              ( > ( get-object-z "Vishnu 1" ) 2850 ) ) )
+          ( send-message "#Command" "Normal" "Left challenge" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Left reply
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( is-event-true-delay "Left challenge" 2 ) )
+          ( send-message "#Command" "Normal" "Left reply" )
+          ( play-sound-from-table 0 0 0 10 )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-waypoints "Left search" 80 ) ) )
+    - name: First turn
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Left reply" 0 )
+              ( and
+                ( and
+                  ( true )
+                  ( <= ( distance-to-center "Test Probe" "Probe outbound:1" ) 100 )
+                  ( < ( current-speed "Test Probe" ) 5 ) )
+                ( and
+                  ( true )
+                  ( not ( is-event-true-delay "First turn" 0 ) )
+                  ( <= ( distance-to-center "Alpha 1" "Lookout One" ) 400 ) )
+                ( targeted "Vishnu 1" )
+                ( is-event-true-delay "Watching 1" 2 ) )
+              ( and
+                ( <= ( get-object-x "Vishnu 1" ) -500 )
+                ( or
+                  ( and
+                    ( < ( get-object-speed-x "Vishnu 1" ( false ) ) 0 )
+                    ( <= ( distance-to-center "Vishnu 1" "Probe outbound:1" ) 1820 ) )
+                  ( <= ( distance-to-center "Vishnu 1" "Left search:1" ) 620 ) ) ) ) )
+          ( send-message "#Command" "Normal" "Turn left" )
+          ( clear-goals "Test Probe" )
+          ( cap-waypoint-speed "Test Probe" 80 )
+          ( add-goal "Test Probe" ( ai-waypoints-once "Silent crossing" 80 ) )
+          ( set-cargo "Recorded" "Lookout One" )
+          ( reset-event "Change lookout" ) )
+    - name: Move right
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( is-event-true-delay "First turn" 5 ) )
+          ( send-message "#Command" "Normal" "Move right" ) )
+    - name: Silent transit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( is-event-true-delay "First turn" 0 ) ( >= ( get-object-x "Test Probe" ) 0 ) ) )
+          ( send-message "#Command" "Normal" "Silent transit" ) )
+    - name: Right challenge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Signal 2" 0 )
+              ( and
+                ( and
+                  ( is-event-true-delay "First turn" 0 )
+                  ( <= ( distance-to-center "Test Probe" "Silent crossing:1" ) 100 )
+                  ( < ( current-speed "Test Probe" ) 5 ) )
+                ( and
+                  ( is-event-true-delay "First turn" 0 )
+                  ( not ( is-event-true-delay "Both turns" 0 ) )
+                  ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+                ( targeted "Vishnu 1" )
+                ( is-event-true-delay "Watching 2" 2 ) )
+              ( is-event-true-delay "Position 2" 3 ) ) )
+          ( send-message "#Command" "Normal" "Right challenge" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Right reply
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( is-event-true-delay "Right challenge" 2 ) )
+          ( send-message "#Command" "Normal" "Right reply" )
+          ( play-sound-from-table 0 0 0 10 )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 52 )
+          ( add-goal "Vishnu 1" ( ai-waypoints "Right search" 80 ) ) )
+    - name: Both turns
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Right reply" 0 )
+              ( and
+                ( and
+                  ( is-event-true-delay "First turn" 0 )
+                  ( <= ( distance-to-center "Test Probe" "Silent crossing:1" ) 100 )
+                  ( < ( current-speed "Test Probe" ) 5 ) )
+                ( and
+                  ( is-event-true-delay "First turn" 0 )
+                  ( not ( is-event-true-delay "Both turns" 0 ) )
+                  ( <= ( distance-to-center "Alpha 1" "Lookout Two" ) 400 ) )
+                ( targeted "Vishnu 1" )
+                ( is-event-true-delay "Watching 2" 2 ) )
+              ( and
+                ( >= ( get-object-x "Vishnu 1" ) -1150 )
+                ( or
+                  ( and
+                    ( > ( get-object-speed-x "Vishnu 1" ( false ) ) 0 )
+                    ( <= ( distance-to-center "Vishnu 1" "Silent crossing:1" ) 3090 ) )
+                  ( <= ( distance-to-center "Vishnu 1" "Right search:1" ) 620 ) ) )
+              ( not
+                ( or
+                  ( > ( get-object-z "Alpha 1" ) 450 )
+                  ( or
+                    ( primary-fired-since "Alpha 1" 0 1250 )
+                    ( secondary-fired-since "Alpha 1" 0 1250 )
+                    ( primary-fired-since "Alpha 1" 1 1250 )
+                    ( secondary-fired-since "Alpha 1" 1 1250 ) )
+                  ( > ( get-damage-caused "Vishnu 1" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+                  ( > ( get-damage-caused "Vishnu 2" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+                  ( > ( get-damage-caused "Vishnu 3" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 ) ) )
+              ( not ( is-destroyed-delay 0 "Test Probe" ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) ) )
+          ( send-message "#Command" "Normal" "Turn right" )
+          ( add-remove-escort "Test Probe" 0 )
+          ( add-remove-hotkey ( false ) 3 "Vishnu 1" )
+          ( clear-goals "Test Probe" )
+          ( cap-waypoint-speed "Test Probe" 90 )
+          ( add-goal "Test Probe" ( ai-waypoints-once "Power down" 80 ) )
+          ( set-cargo "Recorded" "Lookout Two" )
+          ( reset-event "Crossing traffic" ) )
+    - name: Out of range
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Both turns" 0 )
+              ( not ( is-destroyed-delay 0 "Test Probe" ) )
+              ( <= ( distance-to-center "Test Probe" "Power down:1" ) 160 ) ) )
+          ( ship-vanish "Test Probe" ) )
+    - name: Ames confirms
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( is-event-true-delay "Both turns" 5 ) ( not ( is-event-true-delay "Detected" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Ames confirms" ) )
+    - name: Record closed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( is-event-true-delay "Both turns" 9 ) ( not ( is-event-true-delay "Detected" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Record closed" ) )
+    - name: Crossing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( has-arrived-delay 0 "Indra" ) )
+          ( add-remove-hotkey ( true ) 4 "Indra 3" )
+          ( clear-goals "Indra 1" )
+          ( cap-waypoint-speed "Indra 1" 65 )
+          ( add-goal "Indra 1" ( ai-waypoints-once "Cross gate 1" 80 ) )
+          ( clear-goals "Indra 2" )
+          ( cap-waypoint-speed "Indra 2" 65 )
+          ( add-goal "Indra 2" ( ai-waypoints-once "Cross gate 2" 80 ) )
+          ( clear-goals "Indra 3" )
+          ( cap-waypoint-speed "Indra 3" 65 )
+          ( add-goal "Indra 3" ( ai-waypoints-once "Cross gate 3" 80 ) ) )
+    - name: Wait at lookout
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing" 0 )
+              ( is-event-true-delay "Both turns" 13 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( not ( is-event-true-delay "Past Gate" 0 ) ) ) )
+          ( send-message "#Command" "High" "Wait at lookout" ) )
+    - name: Watch Indra
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing" 0 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( <= ( distance-to-center "Alpha 1" "Indra" ) 1600 )
+              ( > ( distance-to-center "Alpha 1" "Indra" ) 1200 ) ) )
+          ( send-message "#Command" "Normal" "Watch Indra" ) )
+    - name: Past Gate
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing" 0 )
+              ( or ( destroyed-or-departed-delay 0 "Indra 1" ) ( <= ( get-object-x "Indra 1" ) 950 ) )
+              ( or ( destroyed-or-departed-delay 0 "Indra 2" ) ( <= ( get-object-x "Indra 2" ) 950 ) )
+              ( or ( destroyed-or-departed-delay 0 "Indra 3" ) ( <= ( get-object-x "Indra 3" ) 950 ) ) ) )
+          ( add-remove-hotkey ( false ) 4 "Indra 3" )
+          ( set-cargo "Open" "Gate" )
+          ( reset-event "Rally route" ) )
+    - name: Gate open
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( is-event-true-delay "Past Gate" 0 ) ( not ( is-event-true-delay "Detected" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Gate open" ) )
+    - name: Red crossing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and ( is-event-true-delay "Both turns" 0 ) ( > ( get-object-z "Alpha 1" ) 450 ) ) )
+          ( do-nothing ) )
+    - name: Detected
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Both turns" 0 )
+              ( or
+                ( is-event-true-delay "Red crossing" 0 )
+                ( or
+                  ( primary-fired-since "Alpha 1" 0 1250 )
+                  ( secondary-fired-since "Alpha 1" 0 1250 )
+                  ( primary-fired-since "Alpha 1" 1 1250 )
+                  ( secondary-fired-since "Alpha 1" 1 1250 ) )
+                ( and
+                  ( not ( is-event-true-delay "Past Gate" 0 ) )
+                  ( < ( get-object-z "Alpha 1" ) -1250 ) )
+                ( and
+                  ( has-arrived-delay 0 "Indra" )
+                  ( <= ( distance-to-center "Alpha 1" "Indra" ) 1200 ) ) ) ) )
+          ( send-message "#Command" "High" "Detected" )
+          ( enable-builtin-messages )
+          ( unlock-primary-weapon "Alpha 2" "Alpha 3" )
+          ( unlock-secondary-weapon "Alpha 2" "Alpha 3" )
+          ( set-player-orders
+            "Alpha 2"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( set-player-orders
+            "Alpha 3"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( clear-goals "Alpha 2" "Alpha 3" )
+          ( add-goal "Alpha 2" ( ai-guard "Alpha 1" 55 ) )
+          ( add-goal "Alpha 3" ( ai-guard "Alpha 1" 55 ) )
+          ( set-cargo "Contact" "Red One" )
+          ( reset-event "Break contact" ) )
+    - name: Indra 1 pursuing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 1" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 1" ) ) ) ) )
+          ( unlock-primary-weapon "Indra 1" )
+          ( unlock-secondary-weapon "Indra 1" )
+          ( clear-goals "Indra 1" )
+          ( add-goal "Indra 1" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Indra 1 leaves
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Indra 1" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 1" ) ) )
+              ( <= ( get-object-x "Indra 1" ) -5030 )
+              ( not ( is-event-true-delay "Detected" 0 ) ) ) )
+          ( clear-goals "Indra 1" )
+          ( add-goal "Indra 1" ( ai-warp-out 88 ) ) )
+    - name: Indra 2 pursuing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 2" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 2" ) ) ) ) )
+          ( unlock-primary-weapon "Indra 2" )
+          ( unlock-secondary-weapon "Indra 2" )
+          ( clear-goals "Indra 2" )
+          ( add-goal "Indra 2" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Indra 2 leaves
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Indra 2" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 2" ) ) )
+              ( <= ( get-object-x "Indra 2" ) -5030 )
+              ( not ( is-event-true-delay "Detected" 0 ) ) ) )
+          ( clear-goals "Indra 2" )
+          ( add-goal "Indra 2" ( ai-warp-out 88 ) ) )
+    - name: Indra 3 pursuing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 3" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 3" ) ) ) ) )
+          ( unlock-primary-weapon "Indra 3" )
+          ( unlock-secondary-weapon "Indra 3" )
+          ( clear-goals "Indra 3" )
+          ( add-goal "Indra 3" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Indra 3 leaves
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Indra 3" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 3" ) ) )
+              ( <= ( get-object-x "Indra 3" ) -5030 )
+              ( not ( is-event-true-delay "Detected" 0 ) ) ) )
+          ( clear-goals "Indra 3" )
+          ( add-goal "Indra 3" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 1 pursuing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Red crossing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) ) )
+          ( unlock-primary-weapon "Vishnu 1" )
+          ( unlock-secondary-weapon "Vishnu 1" )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Vishnu 2 pursuing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Red crossing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) ) )
+          ( unlock-primary-weapon "Vishnu 2" )
+          ( unlock-secondary-weapon "Vishnu 2" )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Vishnu 3 pursuing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Red crossing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) ) )
+          ( unlock-primary-weapon "Vishnu 3" )
+          ( unlock-secondary-weapon "Vishnu 3" )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Overshoot
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( is-event-true-delay "Crossing" 0 )
+              ( <= ( distance-to-center "Alpha 1" "Rally" ) 500 )
+              ( or
+                ( and
+                  ( has-arrived-delay 0 "Indra 1" )
+                  ( not ( destroyed-or-departed-delay 0 "Indra 1" ) ) )
+                ( and
+                  ( has-arrived-delay 0 "Indra 2" )
+                  ( not ( destroyed-or-departed-delay 0 "Indra 2" ) ) )
+                ( and
+                  ( has-arrived-delay 0 "Indra 3" )
+                  ( not ( destroyed-or-departed-delay 0 "Indra 3" ) ) )
+                ( and
+                  ( is-event-true-delay "Red crossing" 0 )
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu" ) ) ) ) ) )
+          ( send-message "#Command" "Normal" "Overshoot" ) )
+    - name: Indra 1 search
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Overshoot" 0 )
+              ( is-event-true-delay "Indra 1 pursuing" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 1" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 1" ) ) ) ) )
+          ( lock-primary-weapon "Indra 1" )
+          ( lock-secondary-weapon "Indra 1" )
+          ( clear-goals "Indra 1" )
+          ( cap-waypoint-speed "Indra 1" 82 )
+          ( add-goal "Indra 1" ( ai-waypoints-once "Run past Indra 1" 80 ) ) )
+    - name: Indra 1 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 1 pursuing" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 1" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 1" ) ) )
+              ( is-disabled-delay 0 "Indra 1" )
+              ( not ( is-event-true-delay "Indra 1 safe" 0 ) ) ) )
+          ( add-remove-hotkey ( true ) 5 "Indra 1" )
+          ( add-nav-ship "Disabled Indra 1" "Indra 1" )
+          ( select-nav "Disabled Indra 1" ) )
+    - name: Indra 1 shaken
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 1 search" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 1" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 1" ) ) )
+              ( < ( get-object-z "Indra 1" ) -6300 )
+              ( > ( distance-to-center "Indra 1" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Indra 1" ) 2000 )
+              ( < ( get-object-speed-z "Indra 1" ( false ) ) 0 ) ) )
+          ( clear-goals "Indra 1" )
+          ( cap-waypoint-speed "Indra 1" 83 )
+          ( add-goal "Indra 1" ( ai-waypoints-once "Leave Indra 1" 80 ) ) )
+    - name: Indra 1 outside
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 1 search" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 1" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 1" ) ) )
+              ( or ( is-event-true-delay "Indra 1 shaken" 0 ) ( < ( get-object-x "Indra 1" ) -2100 ) )
+              ( < ( get-object-z "Indra 1" ) -6200 )
+              ( > ( distance-to-center "Indra 1" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Indra 1" ) 2000 ) ) )
+          ( clear-goals "Indra 1" )
+          ( add-goal "Indra 1" ( ai-warp-out 88 ) ) )
+    - name: Indra 1 safe
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( or
+              ( destroyed-or-departed-delay 0 "Indra 1" )
+              ( is-event-true-delay "Indra 1 shaken" 0 )
+              ( is-event-true-delay "Indra 1 outside" 0 ) ) )
+          ( do-nothing ) )
+    - name: Indra 2 search
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Overshoot" 0 )
+              ( is-event-true-delay "Indra 2 pursuing" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 2" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 2" ) ) ) ) )
+          ( lock-primary-weapon "Indra 2" )
+          ( lock-secondary-weapon "Indra 2" )
+          ( clear-goals "Indra 2" )
+          ( cap-waypoint-speed "Indra 2" 82 )
+          ( add-goal "Indra 2" ( ai-waypoints-once "Run past Indra 2" 80 ) ) )
+    - name: Indra 2 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 2 pursuing" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 2" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 2" ) ) )
+              ( is-disabled-delay 0 "Indra 2" )
+              ( not ( is-event-true-delay "Indra 2 safe" 0 ) ) ) )
+          ( add-remove-hotkey ( true ) 5 "Indra 2" )
+          ( add-nav-ship "Disabled Indra 2" "Indra 2" )
+          ( select-nav "Disabled Indra 2" ) )
+    - name: Indra 2 shaken
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 2 search" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 2" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 2" ) ) )
+              ( < ( get-object-z "Indra 2" ) -6300 )
+              ( > ( distance-to-center "Indra 2" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Indra 2" ) 2000 )
+              ( < ( get-object-speed-z "Indra 2" ( false ) ) 0 ) ) )
+          ( clear-goals "Indra 2" )
+          ( cap-waypoint-speed "Indra 2" 83 )
+          ( add-goal "Indra 2" ( ai-waypoints-once "Leave Indra 2" 80 ) ) )
+    - name: Indra 2 outside
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 2 search" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 2" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 2" ) ) )
+              ( or ( is-event-true-delay "Indra 2 shaken" 0 ) ( < ( get-object-x "Indra 2" ) -2100 ) )
+              ( < ( get-object-z "Indra 2" ) -6200 )
+              ( > ( distance-to-center "Indra 2" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Indra 2" ) 2000 ) ) )
+          ( clear-goals "Indra 2" )
+          ( add-goal "Indra 2" ( ai-warp-out 88 ) ) )
+    - name: Indra 2 safe
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( or
+              ( destroyed-or-departed-delay 0 "Indra 2" )
+              ( is-event-true-delay "Indra 2 shaken" 0 )
+              ( is-event-true-delay "Indra 2 outside" 0 ) ) )
+          ( do-nothing ) )
+    - name: Indra 3 search
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Overshoot" 0 )
+              ( is-event-true-delay "Indra 3 pursuing" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 3" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 3" ) ) ) ) )
+          ( lock-primary-weapon "Indra 3" )
+          ( lock-secondary-weapon "Indra 3" )
+          ( clear-goals "Indra 3" )
+          ( cap-waypoint-speed "Indra 3" 82 )
+          ( add-goal "Indra 3" ( ai-waypoints-once "Run past Indra 3" 80 ) ) )
+    - name: Indra 3 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 3 pursuing" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 3" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 3" ) ) )
+              ( is-disabled-delay 0 "Indra 3" )
+              ( not ( is-event-true-delay "Indra 3 safe" 0 ) ) ) )
+          ( add-remove-hotkey ( true ) 5 "Indra 3" )
+          ( add-nav-ship "Disabled Indra 3" "Indra 3" )
+          ( select-nav "Disabled Indra 3" ) )
+    - name: Indra 3 shaken
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 3 search" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 3" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 3" ) ) )
+              ( < ( get-object-z "Indra 3" ) -6300 )
+              ( > ( distance-to-center "Indra 3" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Indra 3" ) 2000 )
+              ( < ( get-object-speed-z "Indra 3" ( false ) ) 0 ) ) )
+          ( clear-goals "Indra 3" )
+          ( cap-waypoint-speed "Indra 3" 83 )
+          ( add-goal "Indra 3" ( ai-waypoints-once "Leave Indra 3" 80 ) ) )
+    - name: Indra 3 outside
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Indra 3 search" 0 )
+              ( and
+                ( has-arrived-delay 0 "Indra 3" )
+                ( not ( destroyed-or-departed-delay 0 "Indra 3" ) ) )
+              ( or ( is-event-true-delay "Indra 3 shaken" 0 ) ( < ( get-object-x "Indra 3" ) -2100 ) )
+              ( < ( get-object-z "Indra 3" ) -6200 )
+              ( > ( distance-to-center "Indra 3" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Indra 3" ) 2000 ) ) )
+          ( clear-goals "Indra 3" )
+          ( add-goal "Indra 3" ( ai-warp-out 88 ) ) )
+    - name: Indra 3 safe
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( or
+              ( destroyed-or-departed-delay 0 "Indra 3" )
+              ( is-event-true-delay "Indra 3 shaken" 0 )
+              ( is-event-true-delay "Indra 3 outside" 0 ) ) )
+          ( do-nothing ) )
+    - name: Vishnu 1 search
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Overshoot" 0 )
+              ( is-event-true-delay "Vishnu 1 pursuing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) ) )
+          ( lock-primary-weapon "Vishnu 1" )
+          ( lock-secondary-weapon "Vishnu 1" )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 82 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Run past Vishnu 1" 80 ) ) )
+    - name: Vishnu 1 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 1 pursuing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( is-disabled-delay 0 "Vishnu 1" )
+              ( not ( is-event-true-delay "Vishnu 1 safe" 0 ) ) ) )
+          ( add-remove-hotkey ( true ) 5 "Vishnu 1" )
+          ( add-nav-ship "Disabled Vishnu 1" "Vishnu 1" )
+          ( select-nav "Disabled Vishnu 1" ) )
+    - name: Vishnu 1 shaken
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 1 search" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( < ( get-object-z "Vishnu 1" ) -6300 )
+              ( > ( distance-to-center "Vishnu 1" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 )
+              ( < ( get-object-speed-z "Vishnu 1" ( false ) ) 0 ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 83 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Leave Vishnu 1" 80 ) ) )
+    - name: Vishnu 1 outside
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 1 search" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( or ( is-event-true-delay "Vishnu 1 shaken" 0 ) ( < ( get-object-x "Vishnu 1" ) -2100 ) )
+              ( < ( get-object-z "Vishnu 1" ) -6200 )
+              ( > ( distance-to-center "Vishnu 1" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 1 safe
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( or
+              ( destroyed-or-departed-delay 0 "Vishnu 1" )
+              ( is-event-true-delay "Vishnu 1 shaken" 0 )
+              ( is-event-true-delay "Vishnu 1 outside" 0 ) ) )
+          ( do-nothing ) )
+    - name: Vishnu 2 search
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Overshoot" 0 )
+              ( is-event-true-delay "Vishnu 2 pursuing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) ) )
+          ( lock-primary-weapon "Vishnu 2" )
+          ( lock-secondary-weapon "Vishnu 2" )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 82 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Run past Vishnu 2" 80 ) ) )
+    - name: Vishnu 2 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 2 pursuing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( is-disabled-delay 0 "Vishnu 2" )
+              ( not ( is-event-true-delay "Vishnu 2 safe" 0 ) ) ) )
+          ( add-remove-hotkey ( true ) 5 "Vishnu 2" )
+          ( add-nav-ship "Disabled Vishnu 2" "Vishnu 2" )
+          ( select-nav "Disabled Vishnu 2" ) )
+    - name: Vishnu 2 shaken
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 2 search" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( < ( get-object-z "Vishnu 2" ) -6300 )
+              ( > ( distance-to-center "Vishnu 2" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 )
+              ( < ( get-object-speed-z "Vishnu 2" ( false ) ) 0 ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 83 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Leave Vishnu 2" 80 ) ) )
+    - name: Vishnu 2 outside
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 2 search" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( or ( is-event-true-delay "Vishnu 2 shaken" 0 ) ( < ( get-object-x "Vishnu 2" ) -2100 ) )
+              ( < ( get-object-z "Vishnu 2" ) -6200 )
+              ( > ( distance-to-center "Vishnu 2" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 2 safe
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( or
+              ( destroyed-or-departed-delay 0 "Vishnu 2" )
+              ( is-event-true-delay "Vishnu 2 shaken" 0 )
+              ( is-event-true-delay "Vishnu 2 outside" 0 ) ) )
+          ( do-nothing ) )
+    - name: Vishnu 3 search
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Overshoot" 0 )
+              ( is-event-true-delay "Vishnu 3 pursuing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) ) )
+          ( lock-primary-weapon "Vishnu 3" )
+          ( lock-secondary-weapon "Vishnu 3" )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 82 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Run past Vishnu 3" 80 ) ) )
+    - name: Vishnu 3 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 3 pursuing" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( is-disabled-delay 0 "Vishnu 3" )
+              ( not ( is-event-true-delay "Vishnu 3 safe" 0 ) ) ) )
+          ( add-remove-hotkey ( true ) 5 "Vishnu 3" )
+          ( add-nav-ship "Disabled Vishnu 3" "Vishnu 3" )
+          ( select-nav "Disabled Vishnu 3" ) )
+    - name: Vishnu 3 shaken
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 3 search" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( < ( get-object-z "Vishnu 3" ) -6300 )
+              ( > ( distance-to-center "Vishnu 3" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 )
+              ( < ( get-object-speed-z "Vishnu 3" ( false ) ) 0 ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 83 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Leave Vishnu 3" 80 ) ) )
+    - name: Vishnu 3 outside
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 3 search" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( or ( is-event-true-delay "Vishnu 3 shaken" 0 ) ( < ( get-object-x "Vishnu 3" ) -2100 ) )
+              ( < ( get-object-z "Vishnu 3" ) -6200 )
+              ( > ( distance-to-center "Vishnu 3" "Rally" ) 2000 )
+              ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 3 safe
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( or
+              ( destroyed-or-departed-delay 0 "Vishnu 3" )
+              ( is-event-true-delay "Vishnu 3 shaken" 0 )
+              ( is-event-true-delay "Vishnu 3 outside" 0 ) ) )
+          ( do-nothing ) )
+    - name: Free of pursuit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( is-event-true-delay "Both turns" 0 )
+                ( is-event-true-delay "Crossing" 0 )
+                ( or
+                  ( and
+                    ( not ( is-event-true-delay "Detected" 0 ) )
+                    ( is-event-true-delay "Past Gate" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Detected" 0 )
+                    ( is-event-true-delay "Indra 1 safe" 0 )
+                    ( is-event-true-delay "Indra 2 safe" 0 )
+                    ( is-event-true-delay "Indra 3 safe" 0 ) ) )
+                ( or
+                  ( not ( is-event-true-delay "Red crossing" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Vishnu 1 safe" 0 )
+                    ( is-event-true-delay "Vishnu 2 safe" 0 )
+                    ( is-event-true-delay "Vishnu 3 safe" 0 ) ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Indra 1" )
+                  ( > ( distance-to-center "Alpha 1" "Indra 1" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Indra 2" )
+                  ( > ( distance-to-center "Alpha 1" "Indra 2" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Indra 3" )
+                  ( > ( distance-to-center "Alpha 1" "Indra 3" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Vishnu 1" )
+                  ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Vishnu 2" )
+                  ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Vishnu 3" )
+                  ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) ) ) )
+          ( set-cargo "Clear" "Red One" )
+          ( reset-event "Rally route" ) )
+    - name: Rally check
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( <= ( distance-to-center "Alpha 1" "Rally" ) 500 )
+              ( and
+                ( is-event-true-delay "Both turns" 0 )
+                ( is-event-true-delay "Crossing" 0 )
+                ( or
+                  ( and
+                    ( not ( is-event-true-delay "Detected" 0 ) )
+                    ( is-event-true-delay "Past Gate" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Detected" 0 )
+                    ( is-event-true-delay "Indra 1 safe" 0 )
+                    ( is-event-true-delay "Indra 2 safe" 0 )
+                    ( is-event-true-delay "Indra 3 safe" 0 ) ) )
+                ( or
+                  ( not ( is-event-true-delay "Red crossing" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Vishnu 1 safe" 0 )
+                    ( is-event-true-delay "Vishnu 2 safe" 0 )
+                    ( is-event-true-delay "Vishnu 3 safe" 0 ) ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Indra 1" )
+                  ( > ( distance-to-center "Alpha 1" "Indra 1" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Indra 2" )
+                  ( > ( distance-to-center "Alpha 1" "Indra 2" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Indra 3" )
+                  ( > ( distance-to-center "Alpha 1" "Indra 3" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Vishnu 1" )
+                  ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Vishnu 2" )
+                  ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) )
+                ( or
+                  ( destroyed-or-departed-delay 0 "Vishnu 3" )
+                  ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Rally check
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Rally check" 0 )
+              ( not
+                ( and
+                  ( <= ( distance-to-center "Alpha 1" "Rally" ) 500 )
+                  ( and
+                    ( is-event-true-delay "Both turns" 0 )
+                    ( is-event-true-delay "Crossing" 0 )
+                    ( or
+                      ( and
+                        ( not ( is-event-true-delay "Detected" 0 ) )
+                        ( is-event-true-delay "Past Gate" 0 ) )
+                      ( and
+                        ( is-event-true-delay "Detected" 0 )
+                        ( is-event-true-delay "Indra 1 safe" 0 )
+                        ( is-event-true-delay "Indra 2 safe" 0 )
+                        ( is-event-true-delay "Indra 3 safe" 0 ) ) )
+                    ( or
+                      ( not ( is-event-true-delay "Red crossing" 0 ) )
+                      ( and
+                        ( is-event-true-delay "Vishnu 1 safe" 0 )
+                        ( is-event-true-delay "Vishnu 2 safe" 0 )
+                        ( is-event-true-delay "Vishnu 3 safe" 0 ) ) )
+                    ( or
+                      ( destroyed-or-departed-delay 0 "Indra 1" )
+                      ( > ( distance-to-center "Alpha 1" "Indra 1" ) 2000 ) )
+                    ( or
+                      ( destroyed-or-departed-delay 0 "Indra 2" )
+                      ( > ( distance-to-center "Alpha 1" "Indra 2" ) 2000 ) )
+                    ( or
+                      ( destroyed-or-departed-delay 0 "Indra 3" )
+                      ( > ( distance-to-center "Alpha 1" "Indra 3" ) 2000 ) )
+                    ( or
+                      ( destroyed-or-departed-delay 0 "Vishnu 1" )
+                      ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) )
+                    ( or
+                      ( destroyed-or-departed-delay 0 "Vishnu 2" )
+                      ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) )
+                    ( or
+                      ( destroyed-or-departed-delay 0 "Vishnu 3" )
+                      ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) ) ) ) ) )
+          ( reset-event "Rally check" ) )
+    - name: Clear track
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Rally check" 0 )
+              ( and
+                ( <= ( distance-to-center "Alpha 1" "Rally" ) 500 )
+                ( and
+                  ( is-event-true-delay "Both turns" 0 )
+                  ( is-event-true-delay "Crossing" 0 )
+                  ( or
+                    ( and
+                      ( not ( is-event-true-delay "Detected" 0 ) )
+                      ( is-event-true-delay "Past Gate" 0 ) )
+                    ( and
+                      ( is-event-true-delay "Detected" 0 )
+                      ( is-event-true-delay "Indra 1 safe" 0 )
+                      ( is-event-true-delay "Indra 2 safe" 0 )
+                      ( is-event-true-delay "Indra 3 safe" 0 ) ) )
+                  ( or
+                    ( not ( is-event-true-delay "Red crossing" 0 ) )
+                    ( and
+                      ( is-event-true-delay "Vishnu 1 safe" 0 )
+                      ( is-event-true-delay "Vishnu 2 safe" 0 )
+                      ( is-event-true-delay "Vishnu 3 safe" 0 ) ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Indra 1" )
+                    ( > ( distance-to-center "Alpha 1" "Indra 1" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Indra 2" )
+                    ( > ( distance-to-center "Alpha 1" "Indra 2" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Indra 3" )
+                    ( > ( distance-to-center "Alpha 1" "Indra 3" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Vishnu 1" )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Vishnu 2" )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Vishnu 3" )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) ) ) ) )
+          ( send-message "#Command" "Normal" "Clear track" )
+          ( set-cargo "Holding" "Gate" )
+          ( reset-event "Ten seconds" ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( and
+              ( is-event-true-delay "Rally check" 10 )
+              ( and
+                ( <= ( distance-to-center "Alpha 1" "Rally" ) 500 )
+                ( and
+                  ( is-event-true-delay "Both turns" 0 )
+                  ( is-event-true-delay "Crossing" 0 )
+                  ( or
+                    ( and
+                      ( not ( is-event-true-delay "Detected" 0 ) )
+                      ( is-event-true-delay "Past Gate" 0 ) )
+                    ( and
+                      ( is-event-true-delay "Detected" 0 )
+                      ( is-event-true-delay "Indra 1 safe" 0 )
+                      ( is-event-true-delay "Indra 2 safe" 0 )
+                      ( is-event-true-delay "Indra 3 safe" 0 ) ) )
+                  ( or
+                    ( not ( is-event-true-delay "Red crossing" 0 ) )
+                    ( and
+                      ( is-event-true-delay "Vishnu 1 safe" 0 )
+                      ( is-event-true-delay "Vishnu 2 safe" 0 )
+                      ( is-event-true-delay "Vishnu 3 safe" 0 ) ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Indra 1" )
+                    ( > ( distance-to-center "Alpha 1" "Indra 1" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Indra 2" )
+                    ( > ( distance-to-center "Alpha 1" "Indra 2" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Indra 3" )
+                    ( > ( distance-to-center "Alpha 1" "Indra 3" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Vishnu 1" )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Vishnu 2" )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) )
+                  ( or
+                    ( destroyed-or-departed-delay 0 "Vishnu 3" )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) ) ) ) )
+          ( set-cargo "Cleared" "Rally" )
+          ( send-message "#Command" "High" "Flight complete" )
+          ( reset-event "Go home" ) )
+    - name: One minute
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( has-time-elapsed 480 ) )
+          ( send-message "#Command" "Normal" "One minute" ) )
+    - name: Watch expired
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) )
+            ( has-time-elapsed 540 ) )
+          ( set-cargo "Recalled" "Rally" )
+          ( send-message "#Command" "High" "Watch expired" ) )
+    - name: Hold fire
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Nothing" "Red One" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Hold fire - stay behind the red lights
+    - name: Escort probe
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Nothing" "Lookout One" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Follow Test Probe to Lookout One
+    - name: Select 1
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "On station" "Lookout One" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Target Vishnu 1 from Lookout One
+    - name: Observe 1
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Watching" "Lookout One" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Watch Vishnu 1
+    - name: Select 2
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "On station" "Lookout Two" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Target Vishnu 1 from Lookout Two
+    - name: Observe 2
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Watching" "Lookout Two" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Watch Vishnu 1
+    - name: Change lookout
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Nothing" "Lookout Two" ) )
+            ( not ( is-cargo "Recorded" "Lookout One" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Fly to Lookout Two
+    - name: Crossing traffic
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Recorded" "Lookout Two" ) )
+            ( not ( is-cargo "Nothing" "Gate" ) )
+            ( is-cargo "Contact" "Red One" ) )
+          ( do-nothing ) )
+      hud_directive_text: Hold for the crossing patrol
+    - name: Rally route
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( is-cargo "Contact" "Red One" )
+            ( is-cargo "Holding" "Gate" )
+            ( and ( not ( is-cargo "Open" "Gate" ) ) ( not ( is-cargo "Clear" "Red One" ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Fly past Gate to Rally
+    - name: Break contact
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Contact" "Red One" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Break contact or destroy pursuit
+    - name: Ten seconds
+      formula: |-
+        ( when
+          ( or
+            ( not ( not ( or ( is-cargo "Cleared" "Rally" ) ( is-cargo "Recalled" "Rally" ) ) ) )
+            ( not ( is-cargo "Holding" "Gate" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Hold at Rally for ten seconds
+    - name: Go home
+      formula: |-
+        ( when ( not ( is-cargo "Cleared" "Rally" ) ) ( do-nothing ) )
+      hud_directive_text: Jump back to Renown
+  messages:
+    - name: Probe lost
+      text: Test Probe is gone. Cancel the trial. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Scout lost
+      text: We've lost Vishnu 1. We need both turns from the same scout. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Test exposed
+      text: The patrol's reacting to us. End the test. Alpha, break off and return.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Observation mark
+      text: Alpha, take the observation mark and target the lead scout. Hold fire. I need to know where
+        he turns.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Red line
+      text: Back to the lookout. Stay behind Red One and Red Two.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Use F8 1
+      text: F8 for Vishnu 1. Keep him targeted for two seconds.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Receiver only
+      text: Test Probe in position. Receiver only.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Wait 1
+      text: Stay on Vishnu 1. We're waiting for Test Probe.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Regain 1
+      text: We can wait. Pick up Vishnu 1 again. Hold him on your scope.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Missing 1
+      text: Come back to Lookout One. Stay on this side of the red lights.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Use F8 2
+      text: F8 for Vishnu 1. Keep him targeted for two seconds.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Receiver right
+      text: Test Probe in position on the right. Receiver only.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Wait 2
+      text: Stay on Vishnu 1. We're waiting for Test Probe.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Regain 2
+      text: We can wait. Pick up Vishnu 1 again. Hold him on your scope.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Missing 2
+      text: Alpha, move right to Lookout Two. Target Vishnu 1 again.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Station alone
+      text: Rescue Station requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Silence
+      text: That's the station alone.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: No turn
+      text: No turn. Still on his course.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Left challenge
+      text: Rescue Station requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Left reply
+      text: Test Probe sends rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Turn left
+      text: He's turned left. His course takes him right over the position of that reply.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Move right
+      text: First turn recorded. Alpha, move to Lookout Two. Keep Vishnu 1 targeted.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Silent transit
+      text: Probe's halfway over. The scout's still looking where he heard it last.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: Right challenge
+      text: Rescue Station requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Right reply
+      text: Test Probe sends rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Turn right
+      text: Now he's going right, straight toward the new position. The station hasn't moved.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Ames confirms
+      text: That's my end of the call he's following.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: Record closed
+      text: Both turns recorded. Test Probe is off the air. Hold at Lookout Two.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Wait at lookout
+      text: Indra's crossing the way out. Stay this side of Gate until they pass.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Watch Indra
+      text: Too close, Alpha. Give Indra room.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Gate open
+      text: They're past Gate. Alpha, go right, past Gate to Rally. Check behind you.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Detected
+      text: They're after you. Weapons free. Break contact at Rally or destroy the pursuit.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Overshoot
+      text: Turn back to Rally. Let them run past you.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Clear track
+      text: Hold at Rally. Ten seconds while I check the track.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Flight complete
+      text: Nothing following you. Alpha, jump back to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: One minute
+      text: Alpha, one minute until the watch changes.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Watch expired
+      text: New patrol due. Alpha, break off. Use the emergency return route.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Detected" 0 ) ) )
+        text: You brought back both readings on the same scout. $h Indra crossed the way home without
+          picking up your flight. We can use that route again.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-event-true-delay "Detected" 0 ) )
+        text: You got the record before the patrol found you. We checked your track out of Rally. You
+          brought no pursuit back to the ships.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: The call went out three times. On the first call $h{ Vishnu 1 $} went straight on. The next
+          two times he turned toward the last place our set had answered. Even with the probe moving he
+          kept looking in the old position until he heard it again. That gives us a way to draw off scouts
+          in normal space. We have no evidence a cruiser guarding a passage would move. We left our only
+          spare set out there. $f Tally has the last one.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: $f Tally, keep the locator off until we reach Sirius. All ships, keep the short-range channel
+          open. If you lose the convoy, go to your assigned rendezvous.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: Admiral, $f Sounder's still out there.
+        voice_name: Sulafat
+        voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: I know. Serrano, put $f Alpha over $y{ East Mark $} at 04:00.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: I've had a place for a flight number beside $f Sounder's name since Harrow. I've put yours
+          in. Get some sleep. I'll have the survey crew's instructions for you before launch.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Probe lost" 0 )
+        text: We lost the set before we could compare both turns. Keep the patrol quiet, stay behind the
+          lights and give the probe time to cross.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Scout lost" 0 )
+        text: We lost track of the scout we needed. Keep your guns off. Select $h{ Vishnu 1 $} with F8
+          at both lights and hold him until Control confirms the reading.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Test exposed" 0 )
+        text: Once the patrol turns to fight you, we can't tell what it would have done on hearing the
+          set. Stay on the near side of the lights and hold fire until the test is over.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Watch expired" 0 ) ( not ( is-event-true-delay "Both turns" 0 ) ) )
+        text: The watch changed before we had the comparison. Stay within four hundred metres of each
+          light with $h{ Vishnu 1 $} selected. Move to the second when Control gives you the first reading.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Watch expired" 0 ) ( is-event-true-delay "Both turns" 0 ) )
+        text: You had the readings. We couldn't clear your track home in time. Take the right side past
+          Gate. Return to Rally after any pursuit overshoots and hold there.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Probe lost" 0 )
+                ( is-event-true-delay "Scout lost" 0 )
+                ( is-event-true-delay "Test exposed" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Watch expired" 0 ) ) )
+            ( not ( is-event-true-delay "Both turns" 0 ) ) )
+        text: You left the station before we had both turns. Watch the same scout from both lookouts.
+          Wait for the order to move.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Probe lost" 0 )
+                ( is-event-true-delay "Scout lost" 0 )
+                ( is-event-true-delay "Test exposed" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Watch expired" 0 ) ) )
+            ( is-event-true-delay "Both turns" 0 ) )
+        text: You brought the record straight back without clearance. We needed to check for pursuit at
+          Rally before you jumped toward the fleet.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.

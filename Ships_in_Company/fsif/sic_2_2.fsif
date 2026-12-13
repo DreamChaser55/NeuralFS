@@ -1,0 +1,2849 @@
+# Ships in Company / Act II - Evasion     Mission 6 of 10 - Cloud Base
+# Deck Light holds the first terminal result. Lower and Upper track the search and defense.
+# Gamma 4 is intentionally a detached single pilot. The rest of Gamma has already gone below.
+# Upper and Lower Light enter the plot at 2 km. Fixed waypoint coordinates still guide the cruiser.
+# Tally Bearing is a HUD-only fix at the last reply, not another working light. No autopilot.
+# The storm beyond the failed turn is local. There are no random strikes in the rescue lane.
+# A cleared handover retires the two descending ships in cloud. Only Bulwark warps to Fallback.
+# Wait for the wing count to settle and check live hull before calling the last scout.
+# Nine actual kills are required, including any by Bulwark. The 85 percent grade stays live through warp.
+fsif_version: '1.0'
+mission_info:
+  name: Cloud Base
+  author: NeuralFS
+  description: 20 February 2335, 09:15 fleet time. Upper atmosphere of Aeolus, Regulus. Check the buoy
+    line above Renown and bring in the rear guard.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [5, 5, 7]
+  suns: []
+  background_bitmaps: []
+  nebula:
+    enabled: true
+    pattern: nbackblue1
+    sensor_range: 2000
+    storm: none
+    cloud_sprites: [PoofPurp01, PoofPurp02]
+audio:
+  tts_provider: google
+  mission_music: 'FS1-6: Haunted'
+  briefing_music: FS1-BRIEF6
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo Alpha:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 33
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Scorpion Vishnu:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 65
+      flags: [cargo-known, no-dynamic]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+        secondary_ammo_counts: [0]
+    Basilisk Rama:
+      class: SF Basilisk
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 90
+      flags: [cargo-known]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan, MX-50#Shivan]
+    Shaitan Durga:
+      class: SB Shaitan
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 100
+      flags: [cargo-known, no-dynamic]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+  ships:
+    - name: Deck Light
+      position: [0, -840, -1120]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Lower Light
+      position: [0, 0, 0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( <= ( distance-to-center "Alpha 1" "Lower fix:1" ) 2000 )
+    - name: Turn Light
+      position: [0, 840, 1120]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Upper Light
+      position: [1212, 1260, 1680]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( <= ( distance-to-center "Alpha 1" "Approach:1" ) 2000 )
+    - name: Renown
+      position: [-1420, -1870, -2360]
+      orientation: Descent:1
+      class: GTD Orion
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 100
+      flags: [cargo-known, invulnerable, protect-ship, no-builtin-messages]
+      initial_orders: |-
+        ( ai-waypoints-once "Descent" 80 )
+    - name: Bulwark
+      position: [1740, 1443, 1924]
+      orientation: Approach:1
+      class: GTC Leviathan
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 100
+      flags: [cargo-known, no-builtin-messages, hidden-from-sensors, stealth, friendly-stealth-invisible,
+        escort]
+      escort_list_priority: 10
+      arrival_cue: |-
+        ( has-time-elapsed 5 )
+      initial_orders: |-
+        ( ai-waypoints-once "Approach" 80 )
+      departure_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+          ( is-event-true-delay "Fallback order" 2 ) )
+    - name: Tally
+      position: [1710, 1830, 1450]
+      orientation: Rescue run:1
+      class: GTT Elysium
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, no-builtin-messages, hidden-from-sensors, stealth, friendly-stealth-invisible]
+      cargo: Rescue team
+      initial_orders: |-
+        ( ai-play-dead 80 )
+    - name: Gamma 4
+      position: [-240, 740, 1250]
+      orientation: Lost track:1
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, no-builtin-messages, hidden-from-sensors, stealth, friendly-stealth-invisible]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    - name: Tally Bearing
+      position: [1710, 1990, 1450]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, invulnerable, immobile, protect-ship, cloaked, no_collide, no-targeting-limits,
+        no-arrival-warp, hide-in-mission-log]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+          ( is-event-true-delay "One reply" 0 ) )
+  wings:
+    - name: Alpha
+      template: Apollo Alpha
+      count: 4
+      position: [220, -1630, -2150]
+      orientation: Deck Light
+      member_spacing: 100
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+    - name: Vishnu
+      template: Scorpion Vishnu
+      count: 3
+      position: [3225, 5320, 5760]
+      orientation: Scout approach:1
+      member_spacing: 175
+      flags: [no-arrival-message, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+          ( is-event-true-delay "Run down" 30 ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Scout approach" 80 )
+    - name: Rama
+      template: Basilisk Rama
+      count: 3
+      position: [-1590, 3500, 3340]
+      orientation: Alpha 1
+      member_spacing: 160
+      flags: [no-arrival-message, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+          ( is-event-true-delay "Handover" 0 )
+          ( is-event-true-delay "Contact" 12 ) )
+      initial_orders: |-
+        ( ai-chase-wing "Alpha" 80 )
+    - name: Durga
+      template: Shaitan Durga
+      count: 3
+      position: [2070, 6780, 2320]
+      orientation: Bulwark
+      member_spacing: 350
+      flags: [no-arrival-message, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+          ( has-arrived-delay 18 "Rama" ) )
+      initial_orders: |-
+        ( ai-chase "Bulwark" 80 )
+  waypoints:
+    Lower fix:
+      - [0, 0, 0]
+    Descent:
+      - [-1420, -5700, -7460]
+    Approach:
+      - [1212, 1260, 1680]
+    Lost track:
+      - [330, 1470, 1870]
+    Rendezvous:
+      - [810, 1290, 1530]
+    Rescue run:
+      - [550, 940, 1050]
+      - [200, 150, 100]
+      - [200, -440, -680]
+      - [200, -1200, -1670]
+    Pilot run:
+      - [300, 940, 1050]
+      - [-50, 150, 100]
+      - [-50, -440, -680]
+      - [-50, -1200, -1670]
+    Scout approach:
+      - [2150, 3130, 3700]
+    Bomb run:
+      - [1720, 3330, 2150]
+    Cross low:
+      - [1200, 1740, 1700]
+      - [465, 1760, 1750]
+    Cross high:
+      - [1300, 3150, 2000]
+      - [565, 3170, 2050]
+    First climb:
+      - [1100, 3340, 1870]
+      - [3150, 3340, 1900]
+      - [3300, 3790, 2000]
+    Upper climb:
+      - [1200, 4750, 2130]
+      - [3250, 4750, 2160]
+      - [3400, 5200, 2260]
+    Free flight:
+      - [3350, 7050, 2160]
+  jump_nodes: []
+mission_flow:
+  command_briefing:
+    stages:
+      - text: $f Sheaf has both engines back in service. The $f{ Yard Six $} party is aboard $f Tally
+          again. We kept our fighters over the ships through the night. That cost us another morning at
+          $y{ East Mark$}. $f Jansky has found a bank of cloud deep enough to hide $f Renown with her
+          flight deck open. We can put a new bridge crew on duty aboard $f Plover there. I've ordered
+          the fleet down to $y{ Cloud Base$}.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: Our ships make a short jump to $y{ Entry Point$}, then follow $f Gamma's lights down on
+          ordinary engines. $f Bulwark has been covering the ships waiting to jump. She's the last one
+          in and the slowest ship we have. If you pick up a tail, stay away from $y{ Cloud Base$}. I've
+          given every crew the position of $y{ Fallback Point$}. It's on the other side of Aeolus. The
+          planet will be between you and anyone watching $y{ Entry Point$}.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: $f Alpha, you're launching from $f Renown below $y{ Entry Point$}. Check the lights as you
+          climb back up to $f Bulwark. You'll pass $y{ Lower Light$}, then $y{ Turn Light $} and $y{ Upper
+          Light$}. Radar's good for two kilometres in there. As you reach one light you should see the
+          next. $y{ Deck Light $} is just ahead of you.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Fighter Wing
+            team: Friendly
+            map_position: [260, -2650]
+            label: Alpha
+            display_class: GTF Apollo
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, -1350]
+            label: Deck Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, 0]
+            label: Lower Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, 1560]
+            label: Turn Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1650, 2390]
+            label: Upper Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2790, 3100]
+            label: Entry Point
+          - icon_type: Capital Ship
+            team: Friendly
+            map_position: [-1650, -2870]
+            label: Renown
+            display_class: GTD Orion
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-640, -4340]
+            label: Cloud Base
+      - text: There's a storm just beyond the bend. Coming up from $y{ Lower Light $} you'll turn sixty
+          degrees right at $y{ Turn Light$}. Follow the buoys. Wind has carried them east of the course
+          on your chart. $f{ Gamma 4 $} is checking the turn. $f Tally is holding at $y{ Entry Point $}
+          for rescue duty.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, 0]
+            label: Lower Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, 1560]
+            label: Turn Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1650, 2390]
+            label: Upper Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2790, 3100]
+            label: Entry Point
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-1130, 1620]
+            label: Old course
+          - icon_type: Fighter
+            team: Friendly
+            map_position: [-360, 2560]
+            label: Gamma 4
+            display_class: GTF Apollo
+          - icon_type: Transport
+            team: Friendly
+            map_position: [2010, 3880]
+            label: Tally
+            display_class: GTT Elysium
+          - icon_type: Unknown
+            team: Unknown
+            map_position: [-1780, 560]
+            label: Storm
+      - text: Find $f{ Gamma 4 $} and get within five hundred metres of $f Bulwark to check her position.
+          Stay with the cruiser while $f Gamma brings $f Tally down. If you make contact with a patrol,
+          defend $f Bulwark. Keep her hull at eighty-five percent or better if you can. Wait for my order
+          to leave. I'll tell you which way to go. If Ames has to transmit, $y{ Tally Bearing $} will
+          mark her position. $y{ Fallback Point $} is on the other side of Aeolus.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, 0]
+            label: Lower Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [0, 1560]
+            label: Turn Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1650, 2390]
+            label: Upper Light
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2790, 3100]
+            label: Entry Point
+          - icon_type: Cruiser
+            team: Friendly
+            map_position: [3410, 3990]
+            label: Bulwark
+            display_class: GTC Leviathan
+            highlighted: true
+          - icon_type: Planet
+            team: Friendly
+            map_position: [-2530, 1540]
+            label: Aeolus
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-4500, 1960]
+            label: Fallback Point
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-1520, -1580]
+            label: Cloud Base
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2000, 1250]
+            label: Tally Bearing
+  goals:
+    - name: Find the rear guard
+      type: Primary
+      objective_text: Locate Gamma 4 and Bulwark. Cover Gamma 4 and Tally down past Lower Light.
+      formula: |-
+        ( is-event-true-delay "Handover" 0 )
+    - name: Destroy the patrol
+      type: Primary
+      objective_text: Destroy all nine attackers. Let none escape the upper layer.
+      formula: |-
+        ( is-event-true-delay "Patrol destroyed" 0 )
+    - name: Cover Bulwark
+      type: Primary
+      objective_text: Keep Bulwark alive until she jumps to Fallback Point and Control releases Alpha.
+      formula: |-
+        ( is-event-true-delay "Flight complete" 0 )
+    - name: Limit the repairs
+      type: Secondary
+      objective_text: Bring Bulwark out with at least 85 percent hull.
+      formula: |-
+        ( and
+          ( is-event-true-delay "Flight complete" 0 )
+          ( not ( is-event-true-delay "Hull breach" 0 ) ) )
+  events:
+    - name: Climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( true ) )
+          ( use-autopilot ( false ) )
+          ( hud-set-max-targeting-range 2000 )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 4" ( ai-form-on-wing "Alpha 1" ) ) )
+    - name: Bulwark lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-destroyed-delay 0 "Bulwark" ) )
+          ( set-cargo "Recalled" "Deck Light" )
+          ( send-message "#Command" "High" "Bulwark lost" ) )
+    - name: Tally lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( not ( is-event-true-delay "Handover" 0 ) ) ( is-destroyed-delay 0 "Tally" ) ) )
+          ( set-cargo "Recalled" "Deck Light" )
+          ( send-message "#Command" "High" "Tally lost" ) )
+    - name: Pilot lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( not ( is-event-true-delay "Handover" 0 ) ) ( is-destroyed-delay 0 "Gamma 4" ) ) )
+          ( set-cargo "Recalled" "Deck Light" )
+          ( send-message "#Command" "High" "Pilot lost" ) )
+    - name: Patrol escaped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( or
+              ( and ( has-departed-delay 0 "Vishnu 1" ) ( not ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+              ( and ( has-departed-delay 0 "Vishnu 2" ) ( not ( is-destroyed-delay 0 "Vishnu 2" ) ) )
+              ( and ( has-departed-delay 0 "Vishnu 3" ) ( not ( is-destroyed-delay 0 "Vishnu 3" ) ) )
+              ( and ( has-departed-delay 0 "Rama 1" ) ( not ( is-destroyed-delay 0 "Rama 1" ) ) )
+              ( and ( has-departed-delay 0 "Rama 2" ) ( not ( is-destroyed-delay 0 "Rama 2" ) ) )
+              ( and ( has-departed-delay 0 "Rama 3" ) ( not ( is-destroyed-delay 0 "Rama 3" ) ) )
+              ( and ( has-departed-delay 0 "Durga 1" ) ( not ( is-destroyed-delay 0 "Durga 1" ) ) )
+              ( and ( has-departed-delay 0 "Durga 2" ) ( not ( is-destroyed-delay 0 "Durga 2" ) ) )
+              ( and ( has-departed-delay 0 "Durga 3" ) ( not ( is-destroyed-delay 0 "Durga 3" ) ) ) ) )
+          ( set-cargo "Recalled" "Deck Light" )
+          ( send-message "#Command" "High" "Patrol escaped" ) )
+    - name: Lower return
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( has-arrived-delay 0 "Lower Light" ) ( not ( is-event-true-delay "Break" 0 ) ) ) )
+          ( add-remove-hotkey ( true ) 3 "Lower Light" ) )
+    - name: Rear guard
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Bulwark" )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Rear guard" )
+          ( cap-waypoint-speed "Bulwark" 10 )
+          ( add-remove-escort "Bulwark" 0 ) )
+    - name: Light out
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( has-time-elapsed 12 )
+              ( and
+                ( not ( is-destroyed-delay 0 "Gamma 4" ) )
+                ( not ( is-event-true-delay "Handover" 0 ) ) ) ) )
+          ( send-message "Gamma 4" "Normal" "Light out" )
+          ( ship-vanish "Turn Light" )
+          ( clear-goals "Gamma 4" )
+          ( cap-waypoint-speed "Gamma 4" 45 )
+          ( add-goal "Gamma 4" ( ai-waypoints-once "Lost track" 80 ) ) )
+    - name: Lost plot
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Light out" 8 ) )
+          ( send-message "#Command" "Normal" "Lost plot" ) )
+    - name: West of turn
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Light out" 0 )
+              ( not ( is-event-true-delay "One reply" 0 ) )
+              ( <= ( distance-to-center "Gamma 4" "Lost track:1" ) 100 ) ) )
+          ( clear-goals "Gamma 4" )
+          ( add-goal "Gamma 4" ( ai-play-dead 80 ) ) )
+    - name: Deck below
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( or ( <= ( get-object-z "Renown" ) -3660 ) ( is-event-true-delay "Run down" 46 ) ) )
+          ( ship-vanish "Renown" ) )
+    - name: Sheet lightning
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Light out" 0 )
+              ( not ( is-event-true-delay "Run down" 0 ) )
+              ( = ( mod ( mission-time ) 17 ) 2 ) ) )
+          ( create-bolt "b_standard" -1650 750 650 -990 250 450 ( false ) ) )
+    - name: Storm across bow
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Sheet lightning" 7 ) )
+          ( create-bolt "b_standard" -1930 780 490 -1220 470 610 ( false ) ) )
+    - name: Station
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) )
+              ( <= ( distance-to-center "Bulwark" "Approach:1" ) 220 ) ) )
+          ( clear-goals "Bulwark" )
+          ( add-goal "Bulwark" ( ai-stay-still "Approach:1" 80 ) ) )
+    - name: Holding
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and ( is-event-true-delay "Station" 0 ) ( < ( current-speed "Bulwark" ) 2 ) )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Holding" ) )
+    - name: Pilot sighted
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( <= ( distance-to-center "Alpha 1" "Gamma 4" ) 900 ) )
+          ( ship-visible "Gamma 4" ) )
+    - name: Cruiser sighted
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) )
+              ( <= ( distance-to-center "Alpha 1" "Bulwark" ) 500 ) ) )
+          ( add-remove-escort "Bulwark" 10 )
+          ( clear-goals "Alpha 2" "Alpha 3" "Alpha 4" )
+          ( ship-visible "Bulwark" )
+          ( add-goal "Alpha 2" ( ai-guard "Bulwark" 58 ) )
+          ( add-goal "Alpha 3" ( ai-guard "Bulwark" 58 ) )
+          ( add-goal "Alpha 4" ( ai-guard "Bulwark" 58 ) ) )
+    - name: Break
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Light out" 0 )
+              ( or
+                ( <= ( distance-to-center "Alpha 1" "Lower fix:1" ) 450 )
+                ( is-in-box "Alpha 1" -1000 1000 0 1600 -1000 1300 )
+                ( is-event-true-delay "Pilot sighted" 0 )
+                ( is-event-true-delay "Cruiser sighted" 0 )
+                ( <= ( distance-to-center "Alpha 1" "Approach:1" ) 1380 ) ) ) )
+          ( add-remove-hotkey ( false ) 3 "Lower Light" )
+          ( set-cargo "Gap" "Lower Light" ) )
+    - name: Missed light
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( has-time-elapsed 55 ) ( not ( is-event-true-delay "Break" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Missed light" )
+          ( add-nav-waypoint "Climb here" "Lower fix" 1 )
+          ( select-nav "Climb here" ) )
+    - name: Clear climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Missed light" 0 ) ( is-event-true-delay "Break" 0 ) ) )
+          ( del-nav "Climb here" ) )
+    - name: Drift
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Break" 2 )
+              ( not ( is-event-true-delay "Pilot sighted" 0 ) )
+              ( not ( is-event-true-delay "Cruiser sighted" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Drift" ) )
+    - name: Orbital call
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and ( is-event-true-delay "Break" 8 ) ( is-event-true-delay "Lost plot" 4 ) )
+              ( and
+                ( not ( is-destroyed-delay 0 "Tally" ) )
+                ( not ( is-event-true-delay "Handover" 0 ) ) ) ) )
+          ( send-message "Tally" "Normal" "Orbital call" ) )
+    - name: Permission
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Orbital call" 6 ) )
+          ( send-message "#Command" "Normal" "Permission" ) )
+    - name: Challenge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Permission" 5 ) )
+          ( send-message "#Command" "Normal" "Challenge" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: One reply
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Challenge" 2 ) )
+          ( send-message "#Command" "Normal" "One reply" )
+          ( play-sound-from-table 0 0 0 10 )
+          ( ship-unstealthy "Tally" "Gamma 4" "Bulwark" )
+          ( friendly-stealth-visible "Tally" "Gamma 4" "Bulwark" )
+          ( ship-visible "Gamma 4" "Tally" "Bulwark" )
+          ( clear-goals "Gamma 4" )
+          ( cap-waypoint-speed "Gamma 4" 48 )
+          ( add-goal "Gamma 4" ( ai-waypoints-once "Rendezvous" 80 ) )
+          ( set-cargo "Bearing" "Lower Light" )
+          ( reset-event "Follow signal" ) )
+    - name: Reply position
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-arrived-delay 0 "Tally Bearing" ) )
+          ( set-object-position "Tally Bearing" 1710 1830 1450 )
+          ( add-nav-ship "Tally Bearing" "Tally Bearing" )
+          ( select-nav "Tally Bearing" )
+          ( add-remove-hotkey ( true ) 3 "Tally Bearing" ) )
+    - name: Patrol turns
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "One reply" 3 ) )
+          ( do-nothing ) )
+    - name: Gamma holds
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "One reply" 0 )
+              ( not ( is-event-true-delay "Run down" 0 ) )
+              ( <= ( distance-to-center "Gamma 4" "Rendezvous:1" ) 80 ) ) )
+          ( clear-goals "Gamma 4" )
+          ( add-goal "Gamma 4" ( ai-play-dead 80 ) ) )
+    - name: Follow reply
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "One reply" 3 )
+              ( not ( is-event-true-delay "Cruiser sighted" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Follow reply" ) )
+    - name: Turning
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "One reply" 9 )
+                ( not ( is-event-true-delay "Pilot sighted" 0 ) )
+                ( not ( is-event-true-delay "Cruiser sighted" 0 ) ) )
+              ( and
+                ( not ( is-destroyed-delay 0 "Gamma 4" ) )
+                ( not ( is-event-true-delay "Handover" 0 ) ) ) ) )
+          ( send-message "Gamma 4" "Normal" "Turning" ) )
+    - name: In sight
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "One reply" 8 )
+                ( is-event-true-delay "Pilot sighted" 0 )
+                ( is-event-true-delay "Holding" 0 )
+                ( not ( is-event-true-delay "Early sighting" 0 ) ) )
+              ( and
+                ( not ( is-destroyed-delay 0 "Gamma 4" ) )
+                ( not ( is-event-true-delay "Handover" 0 ) ) ) ) )
+          ( send-message "Gamma 4" "Normal" "In sight" ) )
+    - name: Early sighting
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "One reply" 8 )
+                ( is-event-true-delay "Pilot sighted" 0 )
+                ( not ( is-event-true-delay "Holding" 0 ) )
+                ( not ( is-event-true-delay "In sight" 0 ) ) )
+              ( and
+                ( not ( is-destroyed-delay 0 "Gamma 4" ) )
+                ( not ( is-event-true-delay "Handover" 0 ) ) ) ) )
+          ( send-message "Gamma 4" "Normal" "Early sighting" ) )
+    - name: Visual
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( or ( is-event-true-delay "In sight" 0 ) ( is-event-true-delay "Early sighting" 0 ) ) )
+          ( set-cargo "Visual" "Lower Light" )
+          ( reset-event "Close on cruiser" ) )
+    - name: Gamma mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "One reply" 35 )
+              ( not ( is-event-true-delay "Pilot sighted" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Gamma mark" )
+          ( add-nav-ship "Gamma mark" "Gamma 4" )
+          ( select-nav "Gamma mark" ) )
+    - name: Clear Gamma mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Gamma mark" 0 ) ( is-event-true-delay "Pilot sighted" 0 ) ) )
+          ( del-nav "Gamma mark" ) )
+    - name: Repeat Gamma mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Gamma mark" 35 )
+              ( not ( is-event-true-delay "Pilot sighted" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Repeat Gamma mark" )
+          ( select-nav "Gamma mark" ) )
+    - name: Cruiser mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and ( is-event-true-delay "One reply" 35 ) ( is-event-true-delay "Pilot sighted" 5 ) )
+              ( not ( is-event-true-delay "Cruiser sighted" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Cruiser mark" )
+          ( add-nav-ship "Cruiser mark" "Bulwark" )
+          ( select-nav "Cruiser mark" ) )
+    - name: Clear Cruiser mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Cruiser mark" 0 ) ( is-event-true-delay "Cruiser sighted" 0 ) ) )
+          ( del-nav "Cruiser mark" ) )
+    - name: Repeat Cruiser mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Cruiser mark" 35 )
+              ( not ( is-event-true-delay "Cruiser sighted" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Repeat Cruiser mark" )
+          ( select-nav "Cruiser mark" ) )
+    - name: Run down
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Visual" 5 )
+              ( is-event-true-delay "Cruiser sighted" 0 )
+              ( is-event-true-delay "Reply position" 0 ) ) )
+          ( send-message "#Command" "Normal" "Run down" )
+          ( add-remove-hotkey ( false ) 3 "Tally Bearing" )
+          ( del-nav "Tally Bearing" )
+          ( ship-vanish "Tally Bearing" )
+          ( add-remove-hotkey ( true ) 3 "Bulwark" )
+          ( add-remove-escort "Tally" 8 )
+          ( add-remove-escort "Gamma 4" 7 )
+          ( clear-goals "Gamma 4" )
+          ( cap-waypoint-speed "Gamma 4" 36 )
+          ( add-goal "Gamma 4" ( ai-waypoints-once "Pilot run" 80 ) )
+          ( clear-goals "Tally" )
+          ( cap-waypoint-speed "Tally" 36 )
+          ( add-goal "Tally" ( ai-waypoints-once "Rescue run" 80 ) )
+          ( set-cargo "Descent" "Lower Light" )
+          ( reset-event "Cover rescue" ) )
+    - name: Track above
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Run down" 7 ) ( is-event-true-delay "Patrol turns" 0 ) ) )
+          ( send-message "#Command" "Normal" "Track above" ) )
+    - name: Watch high
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Track above" 6 ) )
+          ( send-message "#Command" "Normal" "Watch high" ) )
+    - name: Below break
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Run down" 0 )
+                ( not ( is-event-true-delay "Handover" 0 ) )
+                ( < ( get-object-z "Tally" ) 380 ) )
+              ( and
+                ( not ( is-destroyed-delay 0 "Tally" ) )
+                ( not ( is-event-true-delay "Handover" 0 ) ) ) ) )
+          ( send-message "Tally" "Normal" "Below break" ) )
+    - name: Handover
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Run down" 0 )
+              ( and
+                ( not ( is-destroyed-delay 0 "Gamma 4" ) )
+                ( <= ( get-object-z "Gamma 4" ) -400 )
+                ( <= ( get-object-y "Gamma 4" ) -300 ) )
+              ( and
+                ( not ( is-destroyed-delay 0 "Tally" ) )
+                ( <= ( get-object-z "Tally" ) -400 )
+                ( <= ( get-object-y "Tally" ) -300 ) ) ) )
+          ( add-remove-escort "Tally" 0 )
+          ( add-remove-escort "Gamma 4" 0 )
+          ( set-cargo "Safe" "Lower Light" )
+          ( ship-invisible "Tally" "Gamma 4" )
+          ( set-cargo "Guard" "Upper Light" )
+          ( reset-event "Rear watch" ) )
+    - name: Fleet takes over
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Handover" 3 ) )
+          ( ship-vanish "Gamma 4" "Tally" ) )
+    - name: Scout approach
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-arrived-delay 0 "Vishnu" ) )
+          ( cap-waypoint-speed "Vishnu 1" 55 )
+          ( cap-waypoint-speed "Vishnu 2" 55 )
+          ( cap-waypoint-speed "Vishnu 3" 55 ) )
+    - name: Vishnu 1 high
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( not ( is-event-true-delay "Handover" 0 ) )
+              ( <= ( distance-to-center "Vishnu 1" "Bulwark" ) 2700 )
+              ( not ( is-event-true-delay "Last scout" 0 ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-play-dead 80 ) ) )
+    - name: Vishnu 1 inbound
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Handover" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( not ( is-event-true-delay "Last scout" 0 ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Vishnu 2 high
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( not ( is-event-true-delay "Handover" 0 ) )
+              ( <= ( distance-to-center "Vishnu 2" "Bulwark" ) 2700 )
+              ( not ( is-event-true-delay "Last scout" 0 ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-play-dead 80 ) ) )
+    - name: Vishnu 2 inbound
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Handover" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( not ( is-event-true-delay "Last scout" 0 ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Vishnu 3 high
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( not ( is-event-true-delay "Handover" 0 ) )
+              ( <= ( distance-to-center "Vishnu 3" "Bulwark" ) 2700 )
+              ( not ( is-event-true-delay "Last scout" 0 ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-play-dead 80 ) ) )
+    - name: Vishnu 3 inbound
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Handover" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( not ( is-event-true-delay "Last scout" 0 ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Contact
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu" )
+              ( or
+                ( <= ( distance-to-center "Vishnu" "Bulwark" ) 1900 )
+                ( <= ( distance-to-center "Alpha 1" "Vishnu" ) 1500 )
+                ( percent-ships-destroyed 1 "Vishnu" )
+                ( < ( hits-left "Vishnu 1" ) 100 )
+                ( < ( hits-left "Vishnu 2" ) 100 )
+                ( < ( hits-left "Vishnu 3" ) 100 ) ) ) )
+          ( do-nothing ) )
+    - name: High contact
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Contact" 0 )
+              ( not ( is-event-true-delay "Drive charging" 0 ) )
+              ( not ( is-event-true-delay "Drive available" 0 ) )
+              ( or
+                ( is-destroyed-delay 0 "Vishnu" )
+                ( > ( distance-to-center "Vishnu" "Bulwark" ) 1900 ) ) ) )
+          ( send-message "#Command" "Normal" "High contact" ) )
+    - name: Drive charging
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Contact" 0 )
+                ( not ( is-event-true-delay "High contact" 0 ) )
+                ( not ( is-event-true-delay "Drive available" 0 ) )
+                ( not ( has-arrived-delay 360 "Bulwark" ) )
+                ( <= ( distance-to-center "Vishnu" "Bulwark" ) 1900 ) )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Drive charging" ) )
+    - name: Drive available
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Contact" 0 )
+                ( not ( is-event-true-delay "High contact" 0 ) )
+                ( not ( is-event-true-delay "Drive charging" 0 ) )
+                ( has-arrived-delay 360 "Bulwark" )
+                ( <= ( distance-to-center "Vishnu" "Bulwark" ) 1900 ) )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Drive available" ) )
+    - name: Protect Bulwark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( is-event-true-delay "Contact" 4 ) )
+          ( send-message "#Command" "High" "Protect Bulwark" )
+          ( reset-event "Hunt" ) )
+    - name: Fighter screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-arrived-delay 0 "Rama" ) )
+          ( send-message "#Command" "Normal" "Fighter screen" ) )
+    - name: Bomber bearing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-arrived-delay 13 "Rama" ) )
+          ( send-message "#Command" "Normal" "Bomber bearing" )
+          ( add-nav-waypoint "Bombers" "Bomb run" 1 )
+          ( when ( not ( is-event-true-delay "Last scout" 0 ) ) ( select-nav "Bombers" ) ) )
+    - name: Intercept bombers
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-arrived-delay 0 "Durga" ) )
+          ( send-message "#Command" "High" "Intercept bombers" )
+          ( add-remove-hotkey ( true ) 4 "Durga" )
+          ( reset-event "Bombers overhead" )
+          ( add-goal "Alpha 2" ( ai-chase-wing "Durga" 80 ) )
+          ( add-goal "Alpha 3" ( ai-chase-wing "Durga" 80 ) )
+          ( when
+            ( not ( is-destroyed-delay 0 "Vishnu" ) )
+            ( add-goal "Alpha 4" ( ai-chase-wing "Vishnu" 76 ) ) ) )
+    - name: Bomber pass
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Intercept bombers" 0 )
+              ( or
+                ( <= ( distance-to-center "Durga" "Bulwark" ) 1800 )
+                ( is-destroyed-delay 0 "Durga" ) ) ) )
+          ( del-nav "Bombers" ) )
+    - name: Return fire
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Intercept bombers" 0 ) ( is-destroyed-delay 0 "Durga" ) ) )
+          ( add-goal "Alpha 2" ( ai-chase-any 70 ) )
+          ( add-goal "Alpha 3" ( ai-chase-any 70 ) )
+          ( add-goal "Alpha 4" ( ai-chase-any 70 ) ) )
+    - name: Hull breach
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) )
+              ( < ( hits-left "Bulwark" ) 85 ) ) )
+          ( do-nothing ) )
+    - name: Count scouts
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu" )
+              ( = ( num-ships-in-wing "Vishnu" ) 1 )
+              ( percent-ships-destroyed 66 "Vishnu" )
+              ( not ( is-destroyed-delay 0 "Vishnu" ) ) ) )
+          ( do-nothing ) )
+    - name: Last scout
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Count scouts" 1 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu" )
+                ( = ( num-ships-in-wing "Vishnu" ) 1 )
+                ( percent-ships-destroyed 66 "Vishnu" )
+                ( not ( is-destroyed-delay 0 "Vishnu" ) ) )
+              ( or
+                ( > ( hits-left "Vishnu 1" ) 0 )
+                ( > ( hits-left "Vishnu 2" ) 0 )
+                ( > ( hits-left "Vishnu 3" ) 0 ) ) ) )
+          ( send-message "#Command" "High" "Breakaway" )
+          ( set-cargo "Breakaway" "Lower Light" )
+          ( reset-event "Cut off scout" ) )
+    - name: Take high track
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Last scout" 0 ) ( > ( get-object-y "Alpha 1" ) 2445 ) ) )
+          ( do-nothing ) )
+    - name: Crossing 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Last scout" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( is-destroyed-delay 0 "Vishnu 2" )
+              ( is-destroyed-delay 0 "Vishnu 3" ) ) )
+          ( lock-primary-weapon "Vishnu 1" )
+          ( lock-secondary-weapon "Vishnu 1" )
+          ( add-nav-ship "Climbing scout" "Vishnu 1" )
+          ( select-nav "Climbing scout" )
+          ( add-remove-hotkey ( true ) 5 "Vishnu 1" )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-fly-to-ship "Alpha 1" 82 550 ) ) )
+    - name: High pass 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing 1" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( is-event-true-delay "Take high track" 0 )
+              ( or
+                ( is-event-true-delay "Crossing 1" 9 )
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 1" ) 1250 ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Cross high" 80 ) ) )
+    - name: High pass 1 climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "High pass 1" 3 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( not ( is-disabled-delay 0 "Vishnu 1" ) )
+              ( or
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 1" ) 1500 )
+                ( and
+                  ( is-event-true-delay "Crossing 1" 30 )
+                  ( or
+                    ( are-waypoints-done-delay "Vishnu 1" "Cross high" 0 )
+                    ( <= ( distance-to-center "Vishnu 1" "Cross high:1" ) 1000 ) ) ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Upper climb" 80 ) ) )
+    - name: High pass 1 final
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "High pass 1 climb" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( >= ( get-object-x "Vishnu 1" ) 3050 ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 60 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Free flight" 80 ) ) )
+    - name: Low pass 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing 1" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( not ( is-event-true-delay "Take high track" 0 ) )
+              ( or
+                ( is-event-true-delay "Crossing 1" 9 )
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 1" ) 1250 ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Cross low" 80 ) ) )
+    - name: Low pass 1 climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Low pass 1" 3 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( not ( is-disabled-delay 0 "Vishnu 1" ) )
+              ( or
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 1" ) 1500 )
+                ( and
+                  ( is-event-true-delay "Crossing 1" 30 )
+                  ( or
+                    ( are-waypoints-done-delay "Vishnu 1" "Cross low" 0 )
+                    ( <= ( distance-to-center "Vishnu 1" "Cross low:1" ) 1000 ) ) ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 50 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "First climb" 80 ) ) )
+    - name: Low pass 1 final
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Low pass 1 climb" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( >= ( get-object-x "Vishnu 1" ) 3050 ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 60 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Free flight" 80 ) ) )
+    - name: Vishnu 1 leaves
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( or
+                ( is-event-true-delay "Low pass 1 final" 0 )
+                ( is-event-true-delay "High pass 1 final" 0 ) )
+              ( >= ( get-object-y "Vishnu 1" ) 6500 )
+              ( not ( is-disabled-delay 0 "Vishnu 1" ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-warp-out 88 ) ) )
+    - name: Crossing 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Last scout" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( is-destroyed-delay 0 "Vishnu 1" )
+              ( is-destroyed-delay 0 "Vishnu 3" ) ) )
+          ( lock-primary-weapon "Vishnu 2" )
+          ( lock-secondary-weapon "Vishnu 2" )
+          ( add-nav-ship "Climbing scout" "Vishnu 2" )
+          ( select-nav "Climbing scout" )
+          ( add-remove-hotkey ( true ) 5 "Vishnu 2" )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 50 )
+          ( add-goal "Vishnu 2" ( ai-fly-to-ship "Alpha 1" 82 550 ) ) )
+    - name: High pass 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing 2" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( is-event-true-delay "Take high track" 0 )
+              ( or
+                ( is-event-true-delay "Crossing 2" 9 )
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 2" ) 1250 ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 50 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Cross high" 80 ) ) )
+    - name: High pass 2 climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "High pass 2" 3 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( not ( is-disabled-delay 0 "Vishnu 2" ) )
+              ( or
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 2" ) 1500 )
+                ( and
+                  ( is-event-true-delay "Crossing 2" 30 )
+                  ( or
+                    ( are-waypoints-done-delay "Vishnu 2" "Cross high" 0 )
+                    ( <= ( distance-to-center "Vishnu 2" "Cross high:1" ) 1000 ) ) ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 50 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Upper climb" 80 ) ) )
+    - name: High pass 2 final
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "High pass 2 climb" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( >= ( get-object-x "Vishnu 2" ) 3050 ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 60 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Free flight" 80 ) ) )
+    - name: Low pass 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing 2" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( not ( is-event-true-delay "Take high track" 0 ) )
+              ( or
+                ( is-event-true-delay "Crossing 2" 9 )
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 2" ) 1250 ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 50 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Cross low" 80 ) ) )
+    - name: Low pass 2 climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Low pass 2" 3 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( not ( is-disabled-delay 0 "Vishnu 2" ) )
+              ( or
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 2" ) 1500 )
+                ( and
+                  ( is-event-true-delay "Crossing 2" 30 )
+                  ( or
+                    ( are-waypoints-done-delay "Vishnu 2" "Cross low" 0 )
+                    ( <= ( distance-to-center "Vishnu 2" "Cross low:1" ) 1000 ) ) ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 50 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "First climb" 80 ) ) )
+    - name: Low pass 2 final
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Low pass 2 climb" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( >= ( get-object-x "Vishnu 2" ) 3050 ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 60 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Free flight" 80 ) ) )
+    - name: Vishnu 2 leaves
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( or
+                ( is-event-true-delay "Low pass 2 final" 0 )
+                ( is-event-true-delay "High pass 2 final" 0 ) )
+              ( >= ( get-object-y "Vishnu 2" ) 6500 )
+              ( not ( is-disabled-delay 0 "Vishnu 2" ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-warp-out 88 ) ) )
+    - name: Crossing 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Last scout" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( is-destroyed-delay 0 "Vishnu 1" )
+              ( is-destroyed-delay 0 "Vishnu 2" ) ) )
+          ( lock-primary-weapon "Vishnu 3" )
+          ( lock-secondary-weapon "Vishnu 3" )
+          ( add-nav-ship "Climbing scout" "Vishnu 3" )
+          ( select-nav "Climbing scout" )
+          ( add-remove-hotkey ( true ) 5 "Vishnu 3" )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 50 )
+          ( add-goal "Vishnu 3" ( ai-fly-to-ship "Alpha 1" 82 550 ) ) )
+    - name: High pass 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing 3" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( is-event-true-delay "Take high track" 0 )
+              ( or
+                ( is-event-true-delay "Crossing 3" 9 )
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 3" ) 1250 ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 50 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Cross high" 80 ) ) )
+    - name: High pass 3 climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "High pass 3" 3 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( not ( is-disabled-delay 0 "Vishnu 3" ) )
+              ( or
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 3" ) 1500 )
+                ( and
+                  ( is-event-true-delay "Crossing 3" 30 )
+                  ( or
+                    ( are-waypoints-done-delay "Vishnu 3" "Cross high" 0 )
+                    ( <= ( distance-to-center "Vishnu 3" "Cross high:1" ) 1000 ) ) ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 50 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Upper climb" 80 ) ) )
+    - name: High pass 3 final
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "High pass 3 climb" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( >= ( get-object-x "Vishnu 3" ) 3050 ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 60 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Free flight" 80 ) ) )
+    - name: Low pass 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Crossing 3" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( not ( is-event-true-delay "Take high track" 0 ) )
+              ( or
+                ( is-event-true-delay "Crossing 3" 9 )
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 3" ) 1250 ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 50 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Cross low" 80 ) ) )
+    - name: Low pass 3 climb
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Low pass 3" 3 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( not ( is-disabled-delay 0 "Vishnu 3" ) )
+              ( or
+                ( <= ( distance-to-center "Alpha 1" "Vishnu 3" ) 1500 )
+                ( and
+                  ( is-event-true-delay "Crossing 3" 30 )
+                  ( or
+                    ( are-waypoints-done-delay "Vishnu 3" "Cross low" 0 )
+                    ( <= ( distance-to-center "Vishnu 3" "Cross low:1" ) 1000 ) ) ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 50 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "First climb" 80 ) ) )
+    - name: Low pass 3 final
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Low pass 3 climb" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( >= ( get-object-x "Vishnu 3" ) 3050 ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 60 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Free flight" 80 ) ) )
+    - name: Vishnu 3 leaves
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( or
+                ( is-event-true-delay "Low pass 3 final" 0 )
+                ( is-event-true-delay "High pass 3 final" 0 ) )
+              ( >= ( get-object-y "Vishnu 3" ) 6500 )
+              ( not ( is-disabled-delay 0 "Vishnu 3" ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-warp-out 88 ) ) )
+    - name: Climbing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Last scout" 5 )
+              ( or
+                ( > ( hits-left "Vishnu 1" ) 0 )
+                ( > ( hits-left "Vishnu 2" ) 0 )
+                ( > ( hits-left "Vishnu 3" ) 0 ) )
+              ( not ( is-destroyed-delay 0 "Vishnu" ) )
+              ( or
+                ( is-event-true-delay "Low pass 1 climb" 0 )
+                ( is-event-true-delay "Low pass 2 climb" 0 )
+                ( is-event-true-delay "Low pass 3 climb" 0 )
+                ( is-event-true-delay "High pass 1 climb" 0 )
+                ( is-event-true-delay "High pass 2 climb" 0 )
+                ( is-event-true-delay "High pass 3 climb" 0 ) ) ) )
+          ( send-message "#Command" "High" "Climbing" ) )
+    - name: Last pass
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Climbing" 4 )
+              ( or
+                ( > ( hits-left "Vishnu 1" ) 0 )
+                ( > ( hits-left "Vishnu 2" ) 0 )
+                ( > ( hits-left "Vishnu 3" ) 0 ) )
+              ( not ( is-destroyed-delay 0 "Vishnu" ) )
+              ( or
+                ( and
+                  ( is-event-true-delay "Crossing 1" 0 )
+                  ( > ( get-object-x "Vishnu 1" ) 1550 )
+                  ( or
+                    ( is-event-true-delay "Low pass 1 climb" 0 )
+                    ( is-event-true-delay "High pass 1 climb" 0 ) ) )
+                ( and
+                  ( is-event-true-delay "Crossing 2" 0 )
+                  ( > ( get-object-x "Vishnu 2" ) 1550 )
+                  ( or
+                    ( is-event-true-delay "Low pass 2 climb" 0 )
+                    ( is-event-true-delay "High pass 2 climb" 0 ) ) )
+                ( and
+                  ( is-event-true-delay "Crossing 3" 0 )
+                  ( > ( get-object-x "Vishnu 3" ) 1550 )
+                  ( or
+                    ( is-event-true-delay "Low pass 3 climb" 0 )
+                    ( is-event-true-delay "High pass 3 climb" 0 ) ) ) ) ) )
+          ( send-message "#Command" "High" "Last pass" ) )
+    - name: Scout down
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Last scout" 0 ) ( is-destroyed-delay 0 "Vishnu" ) ) )
+          ( del-nav "Climbing scout" )
+          ( set-cargo "Safe" "Lower Light" ) )
+    - name: Lost Vishnu 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Vishnu 1" 0 ) )
+              ( and
+                ( and
+                  ( is-event-true-delay "Contact" 0 )
+                  ( is-event-true-delay "Handover" 0 )
+                  ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                ( and
+                  ( has-arrived-delay 0 "Vishnu 1" )
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Vishnu 1
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Vishnu 1" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Vishnu 1" 0 ) )
+                  ( and
+                    ( and
+                      ( is-event-true-delay "Contact" 0 )
+                      ( is-event-true-delay "Handover" 0 )
+                      ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                    ( and
+                      ( has-arrived-delay 0 "Vishnu 1" )
+                      ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Vishnu 1" ) )
+    - name: Mark Vishnu 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Contact" 0 )
+                ( is-event-true-delay "Handover" 0 )
+                ( not ( is-event-true-delay "Last scout" 0 ) ) )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 1" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Vishnu 1" )
+                ( and
+                  ( and
+                    ( and
+                      ( is-event-true-delay "Contact" 0 )
+                      ( is-event-true-delay "Handover" 0 )
+                      ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                    ( and
+                      ( has-arrived-delay 0 "Vishnu 1" )
+                      ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 1" ) 2000 ) )
+                  ( is-event-true-delay "Lost Vishnu 1" 20 ) ) ) ) )
+          ( add-nav-ship "Vishnu 1 track" "Vishnu 1" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Vishnu 1 track" ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Drop Vishnu 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Vishnu 1" 0 ) ( is-destroyed-delay 0 "Vishnu 1" ) ) )
+          ( del-nav "Vishnu 1 track" ) )
+    - name: Lost Vishnu 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Vishnu 2" 0 ) )
+              ( and
+                ( and
+                  ( is-event-true-delay "Contact" 0 )
+                  ( is-event-true-delay "Handover" 0 )
+                  ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                ( and
+                  ( has-arrived-delay 0 "Vishnu 2" )
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Vishnu 2
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Vishnu 2" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Vishnu 2" 0 ) )
+                  ( and
+                    ( and
+                      ( is-event-true-delay "Contact" 0 )
+                      ( is-event-true-delay "Handover" 0 )
+                      ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                    ( and
+                      ( has-arrived-delay 0 "Vishnu 2" )
+                      ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Vishnu 2" ) )
+    - name: Mark Vishnu 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Contact" 0 )
+                ( is-event-true-delay "Handover" 0 )
+                ( not ( is-event-true-delay "Last scout" 0 ) ) )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 2" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Vishnu 2" )
+                ( and
+                  ( and
+                    ( and
+                      ( is-event-true-delay "Contact" 0 )
+                      ( is-event-true-delay "Handover" 0 )
+                      ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                    ( and
+                      ( has-arrived-delay 0 "Vishnu 2" )
+                      ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 2" ) 2000 ) )
+                  ( is-event-true-delay "Lost Vishnu 2" 20 ) ) ) ) )
+          ( add-nav-ship "Vishnu 2 track" "Vishnu 2" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Vishnu 2 track" ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Drop Vishnu 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Vishnu 2" 0 ) ( is-destroyed-delay 0 "Vishnu 2" ) ) )
+          ( del-nav "Vishnu 2 track" ) )
+    - name: Lost Vishnu 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Vishnu 3" 0 ) )
+              ( and
+                ( and
+                  ( is-event-true-delay "Contact" 0 )
+                  ( is-event-true-delay "Handover" 0 )
+                  ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                ( and
+                  ( has-arrived-delay 0 "Vishnu 3" )
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Vishnu 3
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Vishnu 3" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Vishnu 3" 0 ) )
+                  ( and
+                    ( and
+                      ( is-event-true-delay "Contact" 0 )
+                      ( is-event-true-delay "Handover" 0 )
+                      ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                    ( and
+                      ( has-arrived-delay 0 "Vishnu 3" )
+                      ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Vishnu 3" ) )
+    - name: Mark Vishnu 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Contact" 0 )
+                ( is-event-true-delay "Handover" 0 )
+                ( not ( is-event-true-delay "Last scout" 0 ) ) )
+              ( and
+                ( has-arrived-delay 0 "Vishnu 3" )
+                ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Vishnu 3" )
+                ( and
+                  ( and
+                    ( and
+                      ( is-event-true-delay "Contact" 0 )
+                      ( is-event-true-delay "Handover" 0 )
+                      ( not ( is-event-true-delay "Last scout" 0 ) ) )
+                    ( and
+                      ( has-arrived-delay 0 "Vishnu 3" )
+                      ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Vishnu 3" ) 2000 ) )
+                  ( is-event-true-delay "Lost Vishnu 3" 20 ) ) ) ) )
+          ( add-nav-ship "Vishnu 3 track" "Vishnu 3" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Vishnu 3 track" ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Drop Vishnu 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Vishnu 3" 0 ) ( is-destroyed-delay 0 "Vishnu 3" ) ) )
+          ( del-nav "Vishnu 3 track" ) )
+    - name: Lost Rama 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Rama 1" 0 ) )
+              ( and
+                ( is-event-true-delay "Intercept bombers" 6 )
+                ( and
+                  ( has-arrived-delay 0 "Rama 1" )
+                  ( not ( destroyed-or-departed-delay 0 "Rama 1" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Rama 1" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Rama 1
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Rama 1" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Rama 1" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Rama 1" )
+                      ( not ( destroyed-or-departed-delay 0 "Rama 1" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Rama 1" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Rama 1" ) )
+    - name: Mark Rama 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Intercept bombers" 6 )
+              ( and
+                ( has-arrived-delay 0 "Rama 1" )
+                ( not ( destroyed-or-departed-delay 0 "Rama 1" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Rama 1" )
+                ( and
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Rama 1" )
+                      ( not ( destroyed-or-departed-delay 0 "Rama 1" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Rama 1" ) 2000 ) )
+                  ( is-event-true-delay "Lost Rama 1" 20 ) ) ) ) )
+          ( add-nav-ship "Rama 1 track" "Rama 1" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Rama 1 track" ) )
+          ( clear-goals "Rama 1" )
+          ( add-goal "Rama 1" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Drop Rama 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Rama 1" 0 ) ( is-destroyed-delay 0 "Rama 1" ) ) )
+          ( del-nav "Rama 1 track" ) )
+    - name: Lost Rama 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Rama 2" 0 ) )
+              ( and
+                ( is-event-true-delay "Intercept bombers" 6 )
+                ( and
+                  ( has-arrived-delay 0 "Rama 2" )
+                  ( not ( destroyed-or-departed-delay 0 "Rama 2" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Rama 2" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Rama 2
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Rama 2" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Rama 2" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Rama 2" )
+                      ( not ( destroyed-or-departed-delay 0 "Rama 2" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Rama 2" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Rama 2" ) )
+    - name: Mark Rama 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Intercept bombers" 6 )
+              ( and
+                ( has-arrived-delay 0 "Rama 2" )
+                ( not ( destroyed-or-departed-delay 0 "Rama 2" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Rama 2" )
+                ( and
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Rama 2" )
+                      ( not ( destroyed-or-departed-delay 0 "Rama 2" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Rama 2" ) 2000 ) )
+                  ( is-event-true-delay "Lost Rama 2" 20 ) ) ) ) )
+          ( add-nav-ship "Rama 2 track" "Rama 2" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Rama 2 track" ) )
+          ( clear-goals "Rama 2" )
+          ( add-goal "Rama 2" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Drop Rama 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Rama 2" 0 ) ( is-destroyed-delay 0 "Rama 2" ) ) )
+          ( del-nav "Rama 2 track" ) )
+    - name: Lost Rama 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Rama 3" 0 ) )
+              ( and
+                ( is-event-true-delay "Intercept bombers" 6 )
+                ( and
+                  ( has-arrived-delay 0 "Rama 3" )
+                  ( not ( destroyed-or-departed-delay 0 "Rama 3" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Rama 3" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Rama 3
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Rama 3" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Rama 3" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Rama 3" )
+                      ( not ( destroyed-or-departed-delay 0 "Rama 3" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Rama 3" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Rama 3" ) )
+    - name: Mark Rama 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Intercept bombers" 6 )
+              ( and
+                ( has-arrived-delay 0 "Rama 3" )
+                ( not ( destroyed-or-departed-delay 0 "Rama 3" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Rama 3" )
+                ( and
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Rama 3" )
+                      ( not ( destroyed-or-departed-delay 0 "Rama 3" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Rama 3" ) 2000 ) )
+                  ( is-event-true-delay "Lost Rama 3" 20 ) ) ) ) )
+          ( add-nav-ship "Rama 3 track" "Rama 3" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Rama 3 track" ) )
+          ( clear-goals "Rama 3" )
+          ( add-goal "Rama 3" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Drop Rama 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Rama 3" 0 ) ( is-destroyed-delay 0 "Rama 3" ) ) )
+          ( del-nav "Rama 3 track" ) )
+    - name: Lost Durga 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Durga 1" 0 ) )
+              ( and
+                ( is-event-true-delay "Intercept bombers" 6 )
+                ( and
+                  ( has-arrived-delay 0 "Durga 1" )
+                  ( not ( destroyed-or-departed-delay 0 "Durga 1" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Durga 1" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Durga 1
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Durga 1" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Durga 1" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Durga 1" )
+                      ( not ( destroyed-or-departed-delay 0 "Durga 1" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Durga 1" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Durga 1" ) )
+    - name: Mark Durga 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Intercept bombers" 6 )
+              ( and
+                ( has-arrived-delay 0 "Durga 1" )
+                ( not ( destroyed-or-departed-delay 0 "Durga 1" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Durga 1" )
+                ( and
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Durga 1" )
+                      ( not ( destroyed-or-departed-delay 0 "Durga 1" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Durga 1" ) 2000 ) )
+                  ( is-event-true-delay "Lost Durga 1" 20 ) ) ) ) )
+          ( add-nav-ship "Durga 1 track" "Durga 1" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Durga 1 track" ) )
+          ( clear-goals "Durga 1" )
+          ( add-goal "Durga 1" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Drop Durga 1
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Durga 1" 0 ) ( is-destroyed-delay 0 "Durga 1" ) ) )
+          ( del-nav "Durga 1 track" ) )
+    - name: Lost Durga 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Durga 2" 0 ) )
+              ( and
+                ( is-event-true-delay "Intercept bombers" 6 )
+                ( and
+                  ( has-arrived-delay 0 "Durga 2" )
+                  ( not ( destroyed-or-departed-delay 0 "Durga 2" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Durga 2" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Durga 2
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Durga 2" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Durga 2" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Durga 2" )
+                      ( not ( destroyed-or-departed-delay 0 "Durga 2" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Durga 2" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Durga 2" ) )
+    - name: Mark Durga 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Intercept bombers" 6 )
+              ( and
+                ( has-arrived-delay 0 "Durga 2" )
+                ( not ( destroyed-or-departed-delay 0 "Durga 2" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Durga 2" )
+                ( and
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Durga 2" )
+                      ( not ( destroyed-or-departed-delay 0 "Durga 2" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Durga 2" ) 2000 ) )
+                  ( is-event-true-delay "Lost Durga 2" 20 ) ) ) ) )
+          ( add-nav-ship "Durga 2 track" "Durga 2" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Durga 2 track" ) )
+          ( clear-goals "Durga 2" )
+          ( add-goal "Durga 2" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Drop Durga 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Durga 2" 0 ) ( is-destroyed-delay 0 "Durga 2" ) ) )
+          ( del-nav "Durga 2 track" ) )
+    - name: Lost Durga 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Mark Durga 3" 0 ) )
+              ( and
+                ( is-event-true-delay "Intercept bombers" 6 )
+                ( and
+                  ( has-arrived-delay 0 "Durga 3" )
+                  ( not ( destroyed-or-departed-delay 0 "Durga 3" ) ) )
+                ( > ( distance-to-center "Alpha 1" "Durga 3" ) 2000 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Lost Durga 3
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Lost Durga 3" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Mark Durga 3" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Durga 3" )
+                      ( not ( destroyed-or-departed-delay 0 "Durga 3" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Durga 3" ) 2000 ) ) ) ) ) )
+          ( reset-event "Lost Durga 3" ) )
+    - name: Mark Durga 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Intercept bombers" 6 )
+              ( and
+                ( has-arrived-delay 0 "Durga 3" )
+                ( not ( destroyed-or-departed-delay 0 "Durga 3" ) ) )
+              ( or
+                ( is-disabled-delay 0 "Durga 3" )
+                ( and
+                  ( and
+                    ( is-event-true-delay "Intercept bombers" 6 )
+                    ( and
+                      ( has-arrived-delay 0 "Durga 3" )
+                      ( not ( destroyed-or-departed-delay 0 "Durga 3" ) ) )
+                    ( > ( distance-to-center "Alpha 1" "Durga 3" ) 2000 ) )
+                  ( is-event-true-delay "Lost Durga 3" 20 ) ) ) ) )
+          ( add-nav-ship "Durga 3 track" "Durga 3" )
+          ( when
+            ( or ( not ( is-event-true-delay "Last scout" 0 ) ) ( is-destroyed-delay 0 "Vishnu" ) )
+            ( select-nav "Durga 3 track" ) )
+          ( clear-goals "Durga 3" )
+          ( add-goal "Durga 3" ( ai-chase "Bulwark" 80 ) ) )
+    - name: Drop Durga 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Mark Durga 3" 0 ) ( is-destroyed-delay 0 "Durga 3" ) ) )
+          ( del-nav "Durga 3 track" ) )
+    - name: Patrol destroyed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Durga" )
+              ( is-destroyed-delay 0 "Vishnu" )
+              ( is-destroyed-delay 0 "Rama" )
+              ( is-destroyed-delay 0 "Durga" ) ) )
+          ( set-cargo "Waiting" "Upper Light" )
+          ( reset-event "Stand by" ) )
+    - name: Drive charged
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-arrived-delay 360 "Bulwark" ) )
+          ( do-nothing ) )
+    - name: Charged on watch
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Drive charged" 0 )
+                ( not ( is-event-true-delay "Patrol destroyed" 0 ) ) )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Charged on watch" ) )
+    - name: Stand guard
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Patrol destroyed" 0 )
+              ( not ( is-event-true-delay "Drive charged" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Stand guard" ) )
+    - name: Clear to jump
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Handover" 0 )
+              ( is-event-true-delay "Patrol destroyed" 0 )
+              ( is-event-true-delay "Drive charged" 0 )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( do-nothing ) )
+    - name: Repairs
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Clear to jump" 0 )
+                ( is-event-true-delay "Hull breach" 0 )
+                ( not ( is-event-true-delay "Intact" 0 ) ) )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Repairs" ) )
+    - name: Intact
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Clear to jump" 0 )
+                ( not ( is-event-true-delay "Hull breach" 0 ) ) )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Intact" ) )
+    - name: Breach update
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( and ( is-event-true-delay "Intact" 0 ) ( is-event-true-delay "Hull breach" 0 ) )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "Bulwark" "Normal" "Breach update" ) )
+    - name: Fallback order
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and
+              ( is-event-true-delay "Clear to jump" 5 )
+              ( and
+                ( has-arrived-delay 0 "Bulwark" )
+                ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) ) )
+          ( send-message "#Command" "High" "Fallback order" ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( and ( is-event-true-delay "Fallback order" 0 ) ( has-departed-delay 0 "Bulwark" ) ) )
+          ( set-cargo "Cleared" "Deck Light" )
+          ( send-message "#Command" "High" "Flight complete" )
+          ( reset-event "To fallback" ) )
+    - name: One minute
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-time-elapsed 660 ) )
+          ( send-message "#Command" "Normal" "One minute" ) )
+    - name: Watch expired
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) )
+            ( has-time-elapsed 720 ) )
+          ( set-cargo "Recalled" "Deck Light" )
+          ( send-message "#Command" "High" "Watch expired" ) )
+    - name: Break off
+      formula: |-
+        ( when
+          ( is-cargo "Recalled" "Deck Light" )
+          ( lock-primary-weapon "Vishnu 1" "Vishnu 2" "Vishnu 3" "Rama 1" "Rama 2" "Rama 3" "Durga 1" "Durga 2" "Durga 3" )
+          ( lock-secondary-weapon "Vishnu 1" "Vishnu 2" "Vishnu 3" "Rama 1" "Rama 2" "Rama 3" "Durga 1" "Durga 2" "Durga 3" )
+          ( clear-goals "Vishnu" "Rama" "Durga" "Vishnu 1" "Vishnu 2" "Vishnu 3" "Rama 1" "Rama 2" "Rama 3" "Durga 1" "Durga 2" "Durga 3" )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Vishnu 1" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+            ( add-goal "Vishnu 1" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Vishnu 2" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+            ( add-goal "Vishnu 2" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Vishnu 3" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+            ( add-goal "Vishnu 3" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and ( has-arrived-delay 0 "Rama 1" ) ( not ( destroyed-or-departed-delay 0 "Rama 1" ) ) )
+            ( add-goal "Rama 1" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and ( has-arrived-delay 0 "Rama 2" ) ( not ( destroyed-or-departed-delay 0 "Rama 2" ) ) )
+            ( add-goal "Rama 2" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and ( has-arrived-delay 0 "Rama 3" ) ( not ( destroyed-or-departed-delay 0 "Rama 3" ) ) )
+            ( add-goal "Rama 3" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Durga 1" )
+              ( not ( destroyed-or-departed-delay 0 "Durga 1" ) ) )
+            ( add-goal "Durga 1" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Durga 2" )
+              ( not ( destroyed-or-departed-delay 0 "Durga 2" ) ) )
+            ( add-goal "Durga 2" ( ai-warp-out 88 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Durga 3" )
+              ( not ( destroyed-or-departed-delay 0 "Durga 3" ) ) )
+            ( add-goal "Durga 3" ( ai-warp-out 88 ) ) ) )
+    - name: Up the line
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Nothing" "Lower Light" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Climb to Lower Light
+    - name: Follow signal
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Bearing" "Lower Light" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Follow Tally Bearing to Gamma 4
+    - name: Close on cruiser
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Visual" "Lower Light" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Close to 500 m from Bulwark
+    - name: Cover rescue
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Descent" "Lower Light" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Cover Tally and Gamma 4
+    - name: Cut off scout
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Breakaway" "Lower Light" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Intercept the climbing scout
+    - name: Rear watch
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Guard" "Upper Light" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Defend Bulwark
+    - name: Bombers overhead
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( has-arrived-delay 0 "Durga" ) )
+            ( is-destroyed-delay 0 "Durga" ) )
+          ( do-nothing ) )
+      hud_directive_text: Intercept Durga above Bulwark
+    - name: Hunt
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Guard" "Upper Light" ) )
+            ( is-destroyed-delay 0 "Vishnu" "Rama" "Durga" ) )
+          ( do-nothing ) )
+      hud_directive_text: Destroy the patrol
+    - name: Stand by
+      formula: |-
+        ( when
+          ( or
+            ( not
+              ( not ( or ( is-cargo "Cleared" "Deck Light" ) ( is-cargo "Recalled" "Deck Light" ) ) ) )
+            ( not ( is-cargo "Waiting" "Upper Light" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Stay until Bulwark jumps
+    - name: To fallback
+      formula: |-
+        ( when ( not ( is-cargo "Cleared" "Deck Light" ) ) ( do-nothing ) )
+      hud_directive_text: Jump to Fallback Point
+  messages:
+    - name: Bulwark lost
+      text: Bulwark has been destroyed. Alpha, break off. Jump to Fallback Point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Tally lost
+      text: Tally is gone. Alpha, jump to Fallback Point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Pilot lost
+      text: We've lost Gamma Four. Alpha, withdraw to Fallback Point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Patrol escaped
+      text: One got away. Stay clear of the convoy. Alpha, jump to Fallback Point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Rear guard
+      text: Control, rear guard at Entry Point. Six minutes to charge for another jump.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Light out
+      text: Turn Light just went out. Bulwark, stop at Upper Light. You've got lightning dead ahead. I'm
+        coming back.
+      voice_name: Leda
+      voice_style_instructions: Detached pilot on a short-range circuit. Catch your breath, then give
+        a steady bearing.
+    - name: Lost plot
+      text: Alpha, go back up the buoy line. Find Bulwark and bring our pilot back. Tally, hold at Entry
+        Point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Holding
+      text: Holding at Upper Light. I can't see the next buoy.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Missed light
+      text: Alpha, come back to Lower Light. I've marked the way up from the deck.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Drift
+      text: The whole line had gone six hundred metres east when we passed. I can't give you a new fix
+        on Turn Light.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Orbital call
+      text: Renown, Tally. The orbital repeater is calling. I can give them a bearing from here.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: Permission
+      text: One reply, Tally. Then switch off and join the column.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Challenge
+      text: Orbital repeater requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: One reply
+      text: Tally sends rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Follow reply
+      text: Alpha, climb to the right. Follow Tally Bearing. Gamma Four, do you have it?
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Turning
+      text: Yes. Turning toward Tally now.
+      voice_name: Leda
+      voice_style_instructions: Detached pilot on a short-range circuit. Catch your breath, then give
+        a steady bearing.
+    - name: In sight
+      text: Alpha, I can see your wings. Those two rows of lights ahead are Bulwark's. She's stopped.
+      voice_name: Leda
+      voice_style_instructions: Detached pilot on a short-range circuit. Catch your breath, then give
+        a steady bearing.
+    - name: Early sighting
+      text: Alpha, there you are. I've got Bulwark's lights ahead. She's coming up on Upper Light.
+      voice_name: Leda
+      voice_style_instructions: Detached pilot on a short-range circuit. Catch your breath, then give
+        a steady bearing.
+    - name: Gamma mark
+      text: Gamma 4 is west of Upper Light. I've put her position on your display. Close on her.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Repeat Gamma mark
+      text: Gamma 4 is west of Upper Light. I've put her position on your display. Close on her.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Cruiser mark
+      text: Alpha, go to Upper Light. Get within five hundred metres of Bulwark.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Repeat Cruiser mark
+      text: Alpha, go to Upper Light. Get within five hundred metres of Bulwark.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Run down
+      text: I have your fix. Gamma Four, lead Tally down past the break. Alpha, cover them from Bulwark.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Track above
+      text: Control, I've got a patrol coming down through the cloud. They're heading for the spot where
+        Tally answered.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Watch high
+      text: Alpha, stay above Upper Light. Watch for scouts.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Below break
+      text: We have Lower Light. Gamma Four, keep going. I can see you now.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: High contact
+      text: Alpha's made contact above the lights. Bulwark, hold there.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Drive charging
+      text: Control, they've found us. We can't jump yet.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Drive available
+      text: Control, scouts over us. Drive's ready. Standing by.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Protect Bulwark
+      text: Bulwark, stay clear of Cloud Base. Alpha, protect Bulwark. Destroy the entire patrol. We can't
+        let them follow you home.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Fighter screen
+      text: Fighters coming across from the left. Rama wing. Keep the fight over Bulwark.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Bomber bearing
+      text: Three more coming straight down from above Bulwark. Bomber engines.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Intercept bombers
+      text: Alpha, climb. Intercept Durga before they reach Bulwark.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Breakaway
+      text: One scout left. He's crossing your flight path. Watch the mark.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Climbing
+      text: That scout's climbing out. Intercept it.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Last pass
+      text: He's coming across the top of the storm. This is your last pass.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Charged on watch
+      text: Control, Bulwark. Drive charged. Holding at Upper Light.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Stand guard
+      text: That's the whole patrol. Alpha, stay with Bulwark until her drive is ready.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Repairs
+      text: Renown, Bulwark. Hull breaches contained. Jump drive is ready.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Intact
+      text: Renown, Bulwark. Drive charged. Ready to jump.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Breach update
+      text: Control, we've taken a breach. Sealing the compartment. We can still jump.
+      voice_name: Algenib
+      voice_style_instructions: Experienced cruiser captain. Calm through damage.
+    - name: Fallback order
+      text: Bulwark, jump to Fallback Point. Radio silence on arrival.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Flight complete
+      text: Alpha, follow Bulwark. Jump now.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: One minute
+      text: Alpha, one minute left on this watch.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Watch expired
+      text: We're closing the approach. Alpha, leave the area. Jump to Fallback Point.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and
+            ( is-event-true-delay "Flight complete" 0 )
+            ( not ( is-event-true-delay "Hull breach" 0 ) ) )
+        text: $f Bulwark kept at least eighty-five percent of her hull. Her captain expects to finish
+          the inspection on the next watch. $f{ Gamma Four $} led $f Tally through the break in the lights.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-event-true-delay "Hull breach" 0 ) )
+        text: $f{ Gamma Four $} brought $f Tally down safely. $f Bulwark crossed to $y{ Fallback Point
+          $} with compartments sealed against hull breaches. We're putting an extra party aboard to work
+          on those sections.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: Nine ships destroyed. Any of them could have sent our last position before we got them.
+          That's why you spent the afternoon on the far side of Aeolus. $f Bulwark saw no pursuit. $f
+          Jansky kept the approach to $y{ Cloud Base $} under observation until the agreed hour. Then
+          $f Gamma went round to make visual contact. You brought $f Bulwark back under radio silence.
+          Repair crews are aboard.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: Ames asked me to put the time of her reply beside the time of the patrol's turn. I pulled
+          the entry from $y{ West Beacon$}. Both times the scouts turned just after the second tone. Were
+          they checking the repeater or steering on the answer? The Admiral wants a test well away from
+          the ships. $f Tally's set stays off.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Bulwark lost" 0 )
+        text: We lost the rear guard. When $f Jansky calls the bombers, climb to meet them. Leave a fighter
+          over the cruiser for the scouts.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Tally lost" 0 )
+        text: We lost our rescue ship in the clouds. Cover $f Tally until she and $f{ Gamma Four $} have
+          cleared the break together.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Pilot lost" 0 )
+        text: Our pilot never made it down to the fleet. Get a fix on $f{ Gamma Four $} and keep her in
+          sight of the rescue ship through the turn.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Patrol escaped" 0 )
+        text: A ship got out of the upper layer. We can't bring the rear guard home with a scout free
+          to follow. Take the crossing pass or cut across the climb. The mark stays on the scout beyond
+          radar range.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Watch expired" 0 )
+        text: We had to close the route with your assignment unfinished. Use the bearings from Control,
+          check for stragglers above the lights and stay until $f Bulwark has cleared.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Bulwark lost" 0 )
+                ( is-event-true-delay "Tally lost" 0 )
+                ( is-event-true-delay "Pilot lost" 0 )
+                ( is-event-true-delay "Patrol escaped" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Watch expired" 0 ) ) )
+            ( not ( is-event-true-delay "Handover" 0 ) ) )
+        text: You left the search before both ships were clear. Follow $f Tally's bearing, find $f{ Gamma
+          Four $} and close on $f Bulwark. Cover the descent.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Bulwark lost" 0 )
+                ( is-event-true-delay "Tally lost" 0 )
+                ( is-event-true-delay "Pilot lost" 0 )
+                ( is-event-true-delay "Patrol escaped" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Watch expired" 0 ) ) )
+            ( is-event-true-delay "Handover" 0 ) )
+        text: You left the cruiser on watch. Even with the drive charged, $f Bulwark needs cover until
+          the last contact is destroyed and she jumps.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.

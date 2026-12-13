@@ -1,0 +1,446 @@
+markers: [Deck Light, Lower Light, Upper Light, Tally Bearing]
+watch_events: [Light out, Pilot sighted, Cruiser sighted, Holding, Break, Challenge, One reply, Patrol
+    turns, Run down, Handover, Contact, Fighter screen, Bomber bearing, Intercept bombers, Last scout,
+  Climbing, Last pass, Patrol destroyed, Drive charged, Hull breach, Fallback order, Flight complete,
+  Patrol escaped, Bulwark lost, Tally lost, Pilot lost, Watch expired]
+cases:
+  early-jump:
+    assignment: Stay near the launch point and make a local jump after ten seconds.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Reach debrief
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Unauthorized departure
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the search
+  rear-guard:
+    assignment: Climb via Deck Light and Lower Light. Follow Tally Bearing to find Gamma 4 and close on
+      Bulwark at Upper Light. Protect them, engage the patrol, and follow the cruiser on Control's order.
+    mission_timeout: 765
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Deck Light
+          target: Deck Light
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Deck Light__lte: 380
+        do:
+          action: approach
+          stop: reach Lower Light
+          target: Lower Light
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Tally Bearing__lte: 5000
+        do:
+          action: approach
+          stop: reach Tally Bearing
+          target: Tally Bearing
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Upper Light__lte: 1350
+        do:
+          action: approach
+          stop: reach Upper Light
+          target: Upper Light
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Upper Light__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 300
+      - when:
+          kind: cockpit
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or intercepted
+          duration: 60
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: cockpit
+          action: idle
+          hostiles__gte: 1
+        do:
+          action: engage
+          stop: target lost or order to jump
+          duration: 70
+      - when:
+          kind: radio
+          text__contains: Alpha, follow Bulwark
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Alpha, jump to Fallback Point
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: withdraw to Fallback Point
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: break off. Jump
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: convoy. Alpha, jump
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: area. Jump to Fallback
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Earn flight clearance
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        on_miss: inconclusive
+      - name: Challenge to One reply
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: One reply
+          status: 'true'
+        within: 4
+      - name: One reply to Patrol turns
+        source: mission_flow.events
+        after:
+          kind: event
+          name: One reply
+          status: 'true'
+        expect:
+          kind: event
+          name: Patrol turns
+          status: 'true'
+        within: 5
+      - name: Run down to Handover
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Run down
+          status: 'true'
+        expect:
+          kind: event
+          name: Handover
+          status: 'true'
+      - name: Contact to Fighter screen
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Contact
+          status: 'true'
+        expect:
+          kind: event
+          name: Fighter screen
+          status: 'true'
+      - name: Fighter screen to Intercept bombers
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Fighter screen
+          status: 'true'
+        expect:
+          kind: event
+          name: Intercept bombers
+          status: 'true'
+        within: 23
+      - name: Drive charged to Fallback order
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Drive charged
+          status: 'true'
+        expect:
+          kind: event
+          name: Fallback order
+          status: 'true'
+      - name: Patrol destroyed to Fallback order
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Patrol destroyed
+          status: 'true'
+        expect:
+          kind: event
+          name: Fallback order
+          status: 'true'
+      - name: Fallback order to Flight complete
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Fallback order
+          status: 'true'
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+      - name: Find the rear guard
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Find the rear guard
+          status: complete
+          phase: debrief
+      - name: Destroy the patrol
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Destroy the patrol
+          status: complete
+          phase: debrief
+      - name: Cover Bulwark
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Cover Bulwark
+          status: complete
+          phase: debrief
+      - name: Afternoon watch
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: Nine ships destroyed
+      - name: Compare replies
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: Both times
+  leave-guard:
+    assignment: Make both visual contacts above the break. Stay near Upper Light until the rear guard
+      reports the scouts, then jump without clearance.
+    mission_timeout: 450
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Deck Light
+          target: Deck Light
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Deck Light__lte: 380
+        do:
+          action: approach
+          stop: reach Lower Light
+          target: Lower Light
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Tally Bearing__lte: 5000
+        do:
+          action: approach
+          stop: reach Tally Bearing
+          target: Tally Bearing
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Upper Light__lte: 1350
+        do:
+          action: approach
+          stop: reach Upper Light
+          target: Upper Light
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Upper Light__lte: 250
+        do:
+          action: hold
+          stop: hold position for orders
+          duration: 300
+      - when:
+          kind: radio
+          text__contains: they've found us
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: scouts over us
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: protect Bulwark
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Complete handover
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Handover
+          status: 'true'
+        on_miss: inconclusive
+      - name: Cover ends only on release
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the cruiser

@@ -1,0 +1,644 @@
+markers: [Lookout One, Lookout Two, Red One, Red Two, Gate, Rally]
+watch_events: [At Lookout One, Position 1, Signal 1, Station alone, Silence, No turn, Left challenge,
+  Left reply, First turn, Silent transit, Position 2, Signal 2, Right challenge, Right reply, Both turns,
+  Crossing, Past Gate, Detected, Overshoot, Free of pursuit, Rally check, Flight complete, Probe lost,
+  Scout lost, Test exposed, Watch expired]
+cases:
+  early-jump:
+    assignment: Stay near the launch point and make a local jump after ten seconds.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Reach debrief
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Unauthorized departure
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the station
+  observe:
+    assignment: Follow Test Probe. Stop at each lookout in turn and keep Vishnu 1 targeted. Wait for the
+      crossing patrol to pass and fly via Gate to Rally. Hold fire and jump on release.
+    mission_timeout: 575
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Lookout One
+          target: Lookout One
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Lookout One__lte: 250
+        do:
+          action: acquire
+          stop: hold lead scout on scope
+          target: Vishnu 1
+          duration: 32
+      - when:
+          kind: radio
+          text__contains: move to Lookout Two
+        do:
+          action: approach
+          stop: reach Lookout Two
+          target: Lookout Two
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Lookout Two__lte: 250
+        do:
+          action: acquire
+          stop: hold lead scout on scope
+          target: Vishnu 1
+          duration: 32
+      - when:
+          kind: radio
+          text__contains: past Gate to Rally
+        do:
+          action: approach
+          stop: reach Gate
+          target: Gate
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Gate__lte: 350
+        do:
+          action: approach
+          stop: reach Rally
+          target: Rally
+          duration: 90
+      - when:
+          kind: radio
+          text__contains: jump back to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: break off and return
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: emergency return route
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: return to Renown
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Earn flight clearance
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        on_miss: inconclusive
+      - name: Station alone to Silence
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Station alone
+          status: 'true'
+        expect:
+          kind: event
+          name: Silence
+          status: 'true'
+        within: 7
+      - name: No turn to Left challenge
+        source: mission_flow.events
+        after:
+          kind: event
+          name: No turn
+          status: 'true'
+        expect:
+          kind: event
+          name: Left challenge
+          status: 'true'
+      - name: Left challenge to Left reply
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Left challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: Left reply
+          status: 'true'
+        within: 4
+      - name: Left reply to First turn
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Left reply
+          status: 'true'
+        expect:
+          kind: event
+          name: First turn
+          status: 'true'
+      - name: First turn to Silent transit
+        source: mission_flow.events
+        after:
+          kind: event
+          name: First turn
+          status: 'true'
+        expect:
+          kind: event
+          name: Silent transit
+          status: 'true'
+      - name: Signal 2 to Right challenge
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Signal 2
+          status: 'true'
+        expect:
+          kind: event
+          name: Right challenge
+          status: 'true'
+      - name: Right challenge to Right reply
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Right challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: Right reply
+          status: 'true'
+        within: 4
+      - name: Right reply to Both turns
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Right reply
+          status: 'true'
+        expect:
+          kind: event
+          name: Both turns
+          status: 'true'
+      - name: Rally check to Flight complete
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Rally check
+          status: 'true'
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+      - name: Record both changes
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Record both changes
+          status: complete
+          phase: debrief
+      - name: Bring the record home
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Bring the record home
+          status: complete
+          phase: debrief
+      - name: Two bearings
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: three times
+      - name: East Mark
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: 04:00
+      - name: Leave without contact
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Leave without contact
+          status: complete
+          phase: debrief
+      - name: No contact
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: without picking up
+  expose:
+    assignment: Fly to Red One and pursue Vishnu 1 across the red line. Follow any recall immediately.
+    mission_timeout: 165
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Red One
+          target: Red One
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Red One__lte: 350
+        do:
+          action: engage
+          stop: recall from Control
+          target: Vishnu 1
+          duration: 60
+      - when:
+          kind: radio
+          text__contains: jump back to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: break off and return
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: emergency return route
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: return to Renown
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Compromise the test
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Test exposed
+          status: 'true'
+        on_miss: inconclusive
+      - name: Recall for exposure
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: turns to fight
+  evade:
+    assignment: Observe Vishnu 1 from both lights. As soon as Jansky reports the second turn head directly
+      for Rally. Shake any pursuit and hold until released.
+    mission_timeout: 575
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Lookout One
+          target: Lookout One
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Lookout One__lte: 250
+        do:
+          action: acquire
+          stop: hold lead scout on scope
+          target: Vishnu 1
+          duration: 32
+      - when:
+          kind: radio
+          text__contains: move to Lookout Two
+        do:
+          action: approach
+          stop: reach Lookout Two
+          target: Lookout Two
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Lookout Two__lte: 250
+        do:
+          action: acquire
+          stop: hold lead scout on scope
+          target: Vishnu 1
+          duration: 32
+      - when:
+          kind: radio
+          text__contains: Now he's going right
+        do:
+          action: approach
+          stop: reach Rally
+          target: Rally
+          duration: 150
+      - when:
+          kind: radio
+          text__contains: Turn back to Rally
+        do:
+          action: approach
+          stop: reach Rally
+          target: Rally
+          duration: 90
+      - when:
+          kind: radio
+          text__contains: jump back to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: break off and return
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: emergency return route
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: return to Renown
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Earn flight clearance
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        on_miss: inconclusive
+      - name: Station alone to Silence
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Station alone
+          status: 'true'
+        expect:
+          kind: event
+          name: Silence
+          status: 'true'
+        within: 7
+      - name: No turn to Left challenge
+        source: mission_flow.events
+        after:
+          kind: event
+          name: No turn
+          status: 'true'
+        expect:
+          kind: event
+          name: Left challenge
+          status: 'true'
+      - name: Left challenge to Left reply
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Left challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: Left reply
+          status: 'true'
+        within: 4
+      - name: Left reply to First turn
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Left reply
+          status: 'true'
+        expect:
+          kind: event
+          name: First turn
+          status: 'true'
+      - name: First turn to Silent transit
+        source: mission_flow.events
+        after:
+          kind: event
+          name: First turn
+          status: 'true'
+        expect:
+          kind: event
+          name: Silent transit
+          status: 'true'
+      - name: Signal 2 to Right challenge
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Signal 2
+          status: 'true'
+        expect:
+          kind: event
+          name: Right challenge
+          status: 'true'
+      - name: Right challenge to Right reply
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Right challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: Right reply
+          status: 'true'
+        within: 4
+      - name: Right reply to Both turns
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Right reply
+          status: 'true'
+        expect:
+          kind: event
+          name: Both turns
+          status: 'true'
+      - name: Rally check to Flight complete
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Rally check
+          status: 'true'
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+      - name: Record both changes
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Record both changes
+          status: complete
+          phase: debrief
+      - name: Bring the record home
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Bring the record home
+          status: complete
+          phase: debrief
+      - name: Two bearings
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: three times
+      - name: East Mark
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: 04:00
+      - name: Detected to Overshoot
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Detected
+          status: 'true'
+        expect:
+          kind: event
+          name: Overshoot
+          status: 'true'
+      - name: Overshoot to Free of pursuit
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Overshoot
+          status: 'true'
+        expect:
+          kind: event
+          name: Free of pursuit
+          status: 'true'
+      - name: Break contact
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: no pursuit back
+  leave-test:
+    assignment: Observe Vishnu 1 at both lights. Jump immediately on confirmation of the second reading,
+      before checking for pursuit.
+    mission_timeout: 555
+    rules:
+      - when:
+          kind: cockpit
+          action: idle
+        do:
+          action: approach
+          stop: reach Lookout One
+          target: Lookout One
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Lookout One__lte: 250
+        do:
+          action: acquire
+          stop: hold lead scout on scope
+          target: Vishnu 1
+          duration: 32
+      - when:
+          kind: radio
+          text__contains: move to Lookout Two
+        do:
+          action: approach
+          stop: reach Lookout Two
+          target: Lookout Two
+          duration: 90
+      - when:
+          kind: cockpit
+          markers.Lookout Two__lte: 250
+        do:
+          action: acquire
+          stop: hold lead scout on scope
+          target: Vishnu 1
+          duration: 32
+      - when:
+          kind: radio
+          text__contains: Both turns recorded
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Get both readings
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Both turns
+          status: 'true'
+        on_miss: inconclusive
+      - name: Return without checking
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: without clearance

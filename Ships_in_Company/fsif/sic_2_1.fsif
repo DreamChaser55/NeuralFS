@@ -1,0 +1,1763 @@
+# Ships in Company / Act II - Evasion     Mission 5 of 10 - Inside Passage
+# Far Exit holds the first terminal result. The other buoys track the changing watch on the HUD.
+# Each lookout has a resettable timer. A fight can clear the patrol but never substitutes for a fix.
+# Each ship runs straight east through its own departure line. Sheaf carries the docked TAC 1.
+# The converter excludes standalone Asteroid hulls. The passive field alone defines the ridge.
+# The second search takes the outside turn beyond West Beacon to allow for acceleration and warp.
+fsif_version: '1.0'
+mission_info:
+  name: Inside Passage
+  author: NeuralFS
+  description: 19 February 2335, 06:40 fleet time. Regulus, rubble belt off the Harrow node. Take Kite's
+    watch along North Ridge and cover the convoy's escape to Aeolus.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [8, 9, 13]
+  suns:
+    - texture: SunWhite
+      angles: [-0.64, -2.36]
+      scale: 1.2
+  background_bitmaps:
+    - texture: neb11
+      angles: [0.06, 0.28, 0.42]
+      scale: 2.3
+    - texture: dneb03
+      angles: [0.03, -0.23, 0.39]
+      scale:
+        x: 2.5
+        y: 1.2
+    - texture: dneb03
+      angles: [-0.3, 0.38, 1.98]
+      scale:
+        x: 1.6
+        y: 0.6
+  asteroid_field:
+    object_type: asteroid
+    behavior: passive
+    num_objects: 24
+    average_speed: 1
+    bounds:
+      min: [-4300, -1700, -350]
+      max: [2400, -700, 550]
+audio:
+  tts_provider: google
+  mission_music: 'FS1-5: Spook'
+  briefing_music: FS1-BRIEF5
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo Alpha:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 33
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Scorpion Vishnu:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, no-dynamic, primaries-locked, secondaries-locked]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+        secondary_ammo_counts: [0]
+  ships:
+    - name: Ridge One
+      position: [-1800, 300, -550]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Ridge Two
+      position: [1450, 250, -550]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Red One
+      position: [-2650, 300, 0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Red Two
+      position: [2350, 300, 0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Arrival Beacon
+      position: [-5100, -350, 2100]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: West Beacon
+      position: [3350, 170, 1450]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Far Exit
+      position: [4520, -600, -4100]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Demon
+      position: [-1700, 680, 6600]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      class: SD Demon
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, hidden-from-sensors, protect-ship, lock-all-turrets, no-dynamic]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+    - name: Cain One
+      position: [-3700, -320, 5800]
+      orientation: Harrow Node
+      class: SC Cain
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, hidden-from-sensors, protect-ship, lock-all-turrets, no-dynamic]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+    - name: Cain Two
+      position: [550, -470, 5900]
+      orientation: Harrow Node
+      class: SC Cain
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, hidden-from-sensors, protect-ship, lock-all-turrets, no-dynamic]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+    - name: Bulwark
+      position: [2750, -420, -1110]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      class: GTC Leviathan
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, lock-all-turrets, no-builtin-messages]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+      departure_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "Bulwark clear" 0 ) )
+    - name: Jansky
+      position: [2590, -210, -2130]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      class: GTSC Faustus
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, lock-all-turrets, no-builtin-messages]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+      departure_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "Jansky clear" 0 ) )
+    - name: Tally
+      position: [2250, 180, -2760]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      class: GTT Elysium
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, lock-all-turrets, no-builtin-messages, escort]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+      departure_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "Tally clear" 0 ) )
+      cargo: Rescue crew
+      escort_list_priority: 6
+    - name: Sheaf
+      position: [1950, -150, -3470]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      class: GTFr Poseidon
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, lock-all-turrets, no-builtin-messages, escort]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+      departure_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "Sheaf clear" 0 ) )
+      escort_list_priority: 10
+    - name: Renown
+      position: [1830, -480, -5350]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      class: GTD Orion
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, lock-all-turrets, no-builtin-messages]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+      departure_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "Renown clear" 0 ) )
+    - name: Plover
+      position: [1570, 250, -1610]
+      orientation: [0, 0, -1, 0, 1, 0, 1, 0, 0]
+      class: GTC Fenris
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, lock-all-turrets, no-builtin-messages, escort]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+      departure_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "Plover clear" 0 ) )
+      escort_list_priority: 9
+    - name: Sheaf Tow
+      position: [1790, -150, -3470]
+      orientation: Sheaf
+      class: TAC 1
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known]
+      arrival_cue: |-
+        ( false )
+      cargo: Reserve ammunition
+      dock:
+        dockee: Sheaf
+        docker_point: cargo dockpoint
+        dockee_point: cargo dock
+    - name: West Scout
+      position: [2650, -140, 5650]
+      orientation: Beacon check:1
+      template: Scorpion Vishnu
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "West challenge" 0 ) )
+      initial_orders: |-
+        ( ai-play-dead 80 )
+    - name: Ridge Scout
+      position: [3450, 470, 5950]
+      orientation: Outside search:1
+      template: Scorpion Vishnu
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+          ( is-event-true-delay "West challenge" 0 ) )
+      initial_orders: |-
+        ( ai-play-dead 80 )
+  wings:
+    - name: Alpha
+      template: Apollo Alpha
+      count: 3
+      position: [-1950, 300, -1930]
+      orientation: Ridge One
+      member_spacing: 100
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+    - name: Vishnu
+      template: Scorpion Vishnu
+      count: 3
+      position: [-1745, 520, 4410]
+      orientation: Sweep 1:1
+      member_spacing: 155
+      flags: [no-arrival-message, no-departure-warp]
+      initial_orders: |-
+        ( ai-play-dead 80 )
+  waypoints:
+    Bulwark lane:
+      - [3650, -420, -1110]
+    Jansky lane:
+      - [4490, -210, -2130]
+    Tally lane:
+      - [4770, 180, -2760]
+    Sheaf lane:
+      - [4470, -150, -3470]
+    Renown lane:
+      - [3570, -480, -5350]
+    Plover lane:
+      - [3950, 250, -1610]
+    Sweep 1:
+      - [-950, 490, 1700]
+      - [4550, 370, 1750]
+      - [6800, 440, 2900]
+    Retire 1:
+      - [3650, 970, 5000]
+      - [4160, 1290, 6800]
+    Sweep 2:
+      - [-910, 400, 1800]
+      - [4550, 290, 1870]
+      - [6800, 440, 3050]
+    Retire 2:
+      - [4040, 1220, 5000]
+      - [4550, 1540, 6800]
+    Sweep 3:
+      - [-870, 310, 1900]
+      - [4550, 210, 1990]
+      - [6800, 440, 3200]
+    Retire 3:
+      - [4430, 1470, 5000]
+      - [4940, 1790, 6800]
+    Beacon check:
+      - [3350, 470, 1450]
+    Outside search:
+      - [3850, 390, 1420]
+      - [4560, 300, 680]
+      - [3970, 300, 200]
+      - [3250, 300, -650]
+  jump_nodes:
+    - name: Harrow Node
+      position: [-1400, 400, 7600]
+mission_flow:
+  command_briefing:
+    stages:
+      - text: Seven ships made the rendezvous in Regulus. $f Bulwark sent us into the belt as we came
+          through. Those of us still looking for the entrance picked up $f Tally's rescue signal at $y{
+          Arrival Beacon$}. By the time the $h Shivans came through we were behind $y{ North Ridge$}.
+          $f Kite was lost covering $f Sheaf in Harrow. Her last report gave us a destroyer and two cruisers
+          behind us. I need to know how many followed us through and where their fighters are searching.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: The mechanics from $f{ Yard Six $} have been aboard $f Sheaf all night. They're ready to
+          try her engines under load. $f Plover is still steering from her emergency station. I want to
+          get both ships somewhere our repair crews can work without interruption. $f Jansky has found
+          a way out past $y{ West Beacon$}. Part of that route is in full view of the patrol. I'll move
+          the fleet when you give us the word.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: $f Alpha, take $f Kite's station. Follow the lights along $y{ North Ridge$}. Identify the
+          ships beyond it and watch the patrol at $y{ West Beacon$}. Hold fire. Fly to $y{ Ridge One $}
+          and stay within four hundred metres of the light for five seconds. Your recorder will pick up
+          the ships at $y{ Harrow Node$}. Keep the node beyond the lights marked $y{ Red One $} and $y{
+          Red Two$}. Those lights at the edge of the ridge mark your limit. Cross that line or fire a
+          weapon and you'll give away your position. F8 selects your next lookout.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Fighter Wing
+            team: Friendly
+            map_position: [-1900, -2100]
+            label: Alpha
+            display_class: GTF Apollo
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-2600, 800]
+            label: Red One
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2400, 800]
+            label: Red Two
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-1700, -500]
+            label: Ridge One
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1250, -500]
+            label: Ridge Two
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-4100, 2100]
+            label: Arrival Beacon
+          - icon_type: Jump Node
+            team: Friendly
+            map_position: [-1200, 4750]
+            label: Harrow Node
+          - icon_type: Unknown Wing
+            team: Unknown
+            map_position: [-800, 3250]
+            label: Contacts
+          - icon_type: Asteroid Field
+            team: Friendly
+            map_position: [-350, 200]
+            label: North Ridge
+      - text: Move right to $y{ Ridge Two$}. The patrol comes down from the node and turns across our
+          route. Stay by the light until the last scout passes $y{ West Beacon$}. If they spot you, drive
+          them off. I'll keep the convoy behind the ridge until you clear the gap.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Fighter Wing
+            team: Friendly
+            map_position: [-1760, -1530]
+            label: Alpha
+            display_class: GTF Apollo
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-2600, 800]
+            label: Red One
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [2400, 800]
+            label: Red Two
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [-1700, -500]
+            label: Ridge One
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [1250, -500]
+            label: Ridge Two
+            highlighted: true
+          - icon_type: Freighter (has cargo)
+            team: Friendly
+            map_position: [1420, -3260]
+            label: Sheaf
+            display_class: GTFr Poseidon
+            highlighted: true
+          - icon_type: Cruiser
+            team: Friendly
+            map_position: [1230, -1730]
+            label: Plover
+            display_class: GTC Fenris
+            highlighted: true
+          - icon_type: Unknown Wing
+            team: Hostile
+            map_position: [-1200, 3550]
+            label: Patrol
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [240, 2090]
+            label: Sweep
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [3570, 2090]
+            label: West Beacon
+            highlighted: true
+      - text: Once the ships start moving, keep watch from $y{ Ridge Two$}. $f Sheaf is towing our ammunition.
+          $f Plover will stay behind her. If we're spotted, protect those two first. Otherwise let the
+          patrol go by. When the last ship jumps I'll give you the order to follow. F8 selects $f Sheaf
+          once the column starts moving.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - icon_type: Fighter Wing
+            team: Friendly
+            map_position: [1200, -450]
+            label: Alpha
+            display_class: GTF Apollo
+          - icon_type: Freighter (has cargo)
+            team: Friendly
+            map_position: [1420, -3260]
+            label: Sheaf
+            display_class: GTFr Poseidon
+            highlighted: true
+          - icon_type: Cruiser
+            team: Friendly
+            map_position: [1230, -1730]
+            label: Plover
+            display_class: GTC Fenris
+            highlighted: true
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [3720, 1690]
+            label: West Beacon
+          - icon_type: Cruiser
+            team: Friendly
+            map_position: [3210, -1180]
+            label: Bulwark
+            display_class: GTC Leviathan
+          - icon_type: Transport
+            team: Friendly
+            map_position: [3080, -2590]
+            label: Tally
+            display_class: GTT Elysium
+          - icon_type: Science Cruiser
+            team: Friendly
+            map_position: [4510, -1850]
+            label: Jansky
+            display_class: GTSC Faustus
+          - icon_type: Capital Ship
+            team: Friendly
+            map_position: [2220, -4690]
+            label: Renown
+            display_class: GTD Orion
+          - icon_type: Waypoint
+            team: Friendly
+            map_position: [5060, -4100]
+            label: Far Exit
+            highlighted: true
+  goals:
+    - name: Take Kite's watch
+      type: Primary
+      objective_text: Record the blockade at Ridge One and confirm a clear gap at Ridge Two.
+      formula: |-
+        ( is-event-true-delay "Column moving" 0 )
+    - name: Cover the passage
+      type: Primary
+      objective_text: Cover all six ships and Sheaf Tow until Plover jumps and Control clears Alpha.
+      formula: |-
+        ( is-event-true-delay "Flight complete" 0 )
+    - name: Pass unseen
+      type: Secondary
+      objective_text: Hold fire and keep the convoy concealed through release.
+      formula: |-
+        ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Detected" 0 ) ) )
+  events:
+    - name: Take station
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( true ) )
+          ( disable-builtin-messages )
+          ( use-autopilot ( false ) )
+          ( lock-primary-weapon "Alpha 2" "Alpha 3" )
+          ( lock-secondary-weapon "Alpha 2" "Alpha 3" )
+          ( set-player-orders
+            "Alpha 2"
+            ( false )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( set-player-orders
+            "Alpha 3"
+            ( false )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-remove-hotkey ( true ) 3 "Ridge One" ) )
+    - name: Flagship lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( is-destroyed-delay 0 "Renown" ) )
+          ( set-cargo "Recalled" "Far Exit" )
+          ( send-message "#Command" "High" "Flagship lost" ) )
+    - name: Ammunition lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( or ( is-destroyed-delay 0 "Sheaf" ) ( is-destroyed-delay 0 "Sheaf Tow" ) ) )
+          ( set-cargo "Recalled" "Far Exit" )
+          ( send-message "#Command" "High" "Ammunition lost" ) )
+    - name: Column broken
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( or
+              ( is-destroyed-delay 0 "Plover" )
+              ( is-destroyed-delay 0 "Tally" )
+              ( is-destroyed-delay 0 "Jansky" )
+              ( is-destroyed-delay 0 "Bulwark" ) ) )
+          ( set-cargo "Recalled" "Far Exit" )
+          ( send-message "#Command" "High" "Column broken" ) )
+    - name: Overdue
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( has-time-elapsed 1 ) )
+          ( send-message "#Command" "Normal" "Overdue" ) )
+    - name: Three radars
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( and ( has-time-elapsed 9 ) ( not ( is-event-true-delay "Node recorded" 0 ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Jansky" ) ) ) )
+          ( send-message "Jansky" "Normal" "Three radars" ) )
+    - name: Pulse off
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and ( not ( is-event-true-delay "Detected" 0 ) ) ( = ( mod ( mission-time ) 4 ) 0 ) ) )
+          ( deactivate-glow-points "Red One" "Red Two" ) )
+    - name: Pulse on
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( or ( is-event-true-delay "Detected" 0 ) ( = ( mod ( mission-time ) 4 ) 2 ) ) )
+          ( activate-glow-points "Red One" "Red Two" ) )
+    - name: Line warning
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( >= ( get-object-z "Alpha 1" ) -200 )
+              ( < ( get-object-z "Alpha 1" ) 0 ) ) )
+          ( send-message "#Command" "Normal" "Line warning" ) )
+    - name: Node warning
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( > ( get-object-z "Alpha 1" ) 2500 ) )
+          ( send-message "#Command" "Normal" "Node warning" ) )
+    - name: Beyond ridge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( > ( get-object-z "Alpha 1" ) 2500 ) )
+          ( do-nothing ) )
+    - name: Reset Beyond ridge
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Beyond ridge" 0 )
+              ( not ( > ( get-object-z "Alpha 1" ) 2500 ) ) ) )
+          ( reset-event "Beyond ridge" ) )
+    - name: Gap exposed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Scouts turn" 0 )
+                ( and
+                  ( has-arrived-delay 0 "Ridge Scout" )
+                  ( not ( destroyed-or-departed-delay 0 "Ridge Scout" ) ) )
+                ( <= ( distance-to-center "Ridge Scout" "Outside search:4" ) 180 )
+                ( not ( has-departed-delay 0 "Bulwark" "Jansky" "Tally" "Sheaf" "Renown" "Plover" ) ) )
+              ( not ( is-event-true-delay "Detected" 0 ) ) ) )
+          ( send-message "#Command" "High" "Empty lane" ) )
+    - name: Detected
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( or
+              ( >= ( get-object-z "Alpha 1" ) 0 )
+              ( or
+                ( primary-fired-since "Alpha 1" 0 1250 )
+                ( secondary-fired-since "Alpha 1" 0 1250 )
+                ( primary-fired-since "Alpha 1" 1 1250 )
+                ( secondary-fired-since "Alpha 1" 1 1250 ) )
+              ( > ( get-damage-caused "Vishnu 1" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+              ( > ( get-damage-caused "Vishnu 2" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+              ( > ( get-damage-caused "Vishnu 3" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+              ( > ( get-damage-caused "West Scout" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+              ( > ( get-damage-caused "Ridge Scout" "Alpha 1" "Alpha 2" "Alpha 3" ) 0 )
+              ( is-event-true-delay "Gap exposed" 0 ) ) )
+          ( enable-builtin-messages )
+          ( unlock-primary-weapon "Alpha 2" "Alpha 3" )
+          ( unlock-secondary-weapon "Alpha 2" "Alpha 3" )
+          ( set-player-orders
+            "Alpha 2"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( set-player-orders
+            "Alpha 3"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( clear-goals "Alpha 2" "Alpha 3" )
+          ( add-goal "Alpha 2" ( ai-guard "Alpha 1" 55 ) )
+          ( add-goal "Alpha 3" ( ai-guard "Alpha 1" 55 ) )
+          ( turret-free-all "Bulwark" )
+          ( turret-free-all "Jansky" )
+          ( turret-free-all "Tally" )
+          ( turret-free-all "Sheaf" )
+          ( turret-free-all "Renown" )
+          ( turret-free-all "Plover" )
+          ( set-cargo "Contact" "Red One" ) )
+    - name: Vishnu attacks
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( not ( is-event-true-delay "Last scout clear" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu" ) ) ) )
+          ( send-message "#Command" "High" "Drive them off" )
+          ( unlock-primary-weapon "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+          ( unlock-secondary-weapon "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+          ( clear-goals "Vishnu" "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+          ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 80 ) )
+          ( add-goal "Vishnu 2" ( ai-chase-wing "Alpha" 80 ) )
+          ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 80 ) )
+          ( set-cargo "Intercept" "Red Two" )
+          ( reset-event "Fight for the gap" ) )
+    - name: Weapons free
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( is-event-true-delay "Last scout clear" 0 )
+              ( not ( is-event-true-delay "Vishnu attacks" 0 ) )
+              ( not ( is-event-true-delay "Gap exposed" 0 ) ) ) )
+          ( send-message "#Command" "High" "Weapons free" ) )
+    - name: Blockade sighted
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( <= ( distance-to-center "Alpha 1" "Ridge One" ) 400 ) )
+          ( ship-visible "Demon" "Cain One" "Cain Two" ) )
+    - name: Wrong light
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Node recorded" 0 ) )
+              ( or ( has-time-elapsed 45 ) ( <= ( distance-to-center "Alpha 1" "Ridge Two" ) 400 ) ) ) )
+          ( send-message "#Command" "Normal" "Wrong light" ) )
+    - name: First fix
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Node recorded" 0 ) )
+              ( <= ( distance-to-center "Alpha 1" "Ridge One" ) 400 ) ) )
+          ( do-nothing ) )
+    - name: Reset First fix
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "First fix" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Node recorded" 0 ) )
+                  ( <= ( distance-to-center "Alpha 1" "Ridge One" ) 400 ) ) ) ) )
+          ( reset-event "First fix" ) )
+    - name: Node recorded
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "First fix" 5 )
+              ( <= ( distance-to-center "Alpha 1" "Ridge One" ) 400 ) ) )
+          ( send-message "#Command" "Normal" "Node recorded" )
+          ( add-remove-hotkey ( false ) 3 "Ridge One" )
+          ( add-remove-hotkey ( true ) 3 "Ridge Two" )
+          ( set-cargo "Recorded" "Ridge One" )
+          ( reset-event "Check crossing" ) )
+    - name: Vishnu 1 on sweep
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Node recorded" 0 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 60 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Sweep 1" 80 ) ) )
+    - name: Vishnu 1 past beacon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 1 on sweep" 0 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( >= ( get-object-x "Vishnu 1" ) 3650 ) ) )
+          ( lock-primary-weapon "Vishnu 1" )
+          ( lock-secondary-weapon "Vishnu 1" ) )
+    - name: Vishnu 1 away
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 1 past beacon" 0 )
+              ( >= ( get-object-x "Vishnu 1" ) 6000 ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 1 retires
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu attacks" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( or ( is-event-true-delay "Vishnu attacks" 65 ) ( < ( hits-left "Vishnu 1" ) 50 ) ) ) )
+          ( lock-primary-weapon "Vishnu 1" )
+          ( lock-secondary-weapon "Vishnu 1" )
+          ( clear-goals "Vishnu 1" )
+          ( cap-waypoint-speed "Vishnu 1" 87 )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Retire 1" 80 ) ) )
+    - name: Vishnu 1 clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( or
+              ( is-event-true-delay "Vishnu 1 past beacon" 0 )
+              ( destroyed-or-departed-delay 0 "Vishnu 1" )
+              ( and
+                ( is-event-true-delay "Vishnu 1 retires" 0 )
+                ( >= ( get-object-z "Vishnu 1" ) 3500 ) ) ) )
+          ( do-nothing ) )
+    - name: Vishnu 1 off track
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and ( is-event-true-delay "Vishnu 1 retires" 0 ) ( >= ( get-object-z "Vishnu 1" ) 5000 ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 1 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu attacks" 0 )
+              ( not ( is-event-true-delay "Vishnu 1 clear" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( is-disabled-delay 0 "Vishnu 1" ) ) )
+          ( add-remove-hotkey ( true ) 4 "Vishnu 1" )
+          ( add-nav-ship "Straggler 1" "Vishnu 1" )
+          ( select-nav "Straggler 1" ) )
+    - name: Vishnu 2 on sweep
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Node recorded" 3 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 60 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Sweep 2" 80 ) ) )
+    - name: Vishnu 2 past beacon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 2 on sweep" 0 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( >= ( get-object-x "Vishnu 2" ) 3650 ) ) )
+          ( lock-primary-weapon "Vishnu 2" )
+          ( lock-secondary-weapon "Vishnu 2" ) )
+    - name: Vishnu 2 away
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 2 past beacon" 0 )
+              ( >= ( get-object-x "Vishnu 2" ) 6000 ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 2 retires
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu attacks" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( or ( is-event-true-delay "Vishnu attacks" 65 ) ( < ( hits-left "Vishnu 2" ) 50 ) ) ) )
+          ( lock-primary-weapon "Vishnu 2" )
+          ( lock-secondary-weapon "Vishnu 2" )
+          ( clear-goals "Vishnu 2" )
+          ( cap-waypoint-speed "Vishnu 2" 87 )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Retire 2" 80 ) ) )
+    - name: Vishnu 2 clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( or
+              ( is-event-true-delay "Vishnu 2 past beacon" 0 )
+              ( destroyed-or-departed-delay 0 "Vishnu 2" )
+              ( and
+                ( is-event-true-delay "Vishnu 2 retires" 0 )
+                ( >= ( get-object-z "Vishnu 2" ) 3500 ) ) ) )
+          ( do-nothing ) )
+    - name: Vishnu 2 off track
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and ( is-event-true-delay "Vishnu 2 retires" 0 ) ( >= ( get-object-z "Vishnu 2" ) 5000 ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 2 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu attacks" 0 )
+              ( not ( is-event-true-delay "Vishnu 2 clear" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( is-disabled-delay 0 "Vishnu 2" ) ) )
+          ( add-remove-hotkey ( true ) 4 "Vishnu 2" )
+          ( add-nav-ship "Straggler 2" "Vishnu 2" )
+          ( select-nav "Straggler 2" ) )
+    - name: Vishnu 3 on sweep
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Node recorded" 6 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 60 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Sweep 3" 80 ) ) )
+    - name: Vishnu 3 past beacon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 3 on sweep" 0 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( >= ( get-object-x "Vishnu 3" ) 3650 ) ) )
+          ( lock-primary-weapon "Vishnu 3" )
+          ( lock-secondary-weapon "Vishnu 3" ) )
+    - name: Vishnu 3 away
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 3 past beacon" 0 )
+              ( >= ( get-object-x "Vishnu 3" ) 6000 ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 3 retires
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu attacks" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( or ( is-event-true-delay "Vishnu attacks" 65 ) ( < ( hits-left "Vishnu 3" ) 50 ) ) ) )
+          ( lock-primary-weapon "Vishnu 3" )
+          ( lock-secondary-weapon "Vishnu 3" )
+          ( clear-goals "Vishnu 3" )
+          ( cap-waypoint-speed "Vishnu 3" 87 )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Retire 3" 80 ) ) )
+    - name: Vishnu 3 clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( or
+              ( is-event-true-delay "Vishnu 3 past beacon" 0 )
+              ( destroyed-or-departed-delay 0 "Vishnu 3" )
+              ( and
+                ( is-event-true-delay "Vishnu 3 retires" 0 )
+                ( >= ( get-object-z "Vishnu 3" ) 3500 ) ) ) )
+          ( do-nothing ) )
+    - name: Vishnu 3 off track
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and ( is-event-true-delay "Vishnu 3 retires" 0 ) ( >= ( get-object-z "Vishnu 3" ) 5000 ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-warp-out 88 ) ) )
+    - name: Vishnu 3 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu attacks" 0 )
+              ( not ( is-event-true-delay "Vishnu 3 clear" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( is-disabled-delay 0 "Vishnu 3" ) ) )
+          ( add-remove-hotkey ( true ) 4 "Vishnu 3" )
+          ( add-nav-ship "Straggler 3" "Vishnu 3" )
+          ( select-nav "Straggler 3" ) )
+    - name: Sweep
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Node recorded" 0 )
+                ( not ( is-event-true-delay "Detected" 0 ) )
+                ( or
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+                    ( >= ( get-object-x "Vishnu 1" ) 200 ) )
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+                    ( >= ( get-object-x "Vishnu 2" ) 200 ) )
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+                    ( >= ( get-object-x "Vishnu 3" ) 200 ) ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Jansky" ) ) ) )
+          ( send-message "Jansky" "Normal" "Sweep" ) )
+    - name: Hold ships
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Sweep" 5 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( not ( is-event-true-delay "Last scout clear" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Hold ships" ) )
+    - name: Both engines
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Node recorded" 0 )
+                ( <= ( distance-to-center "Alpha 1" "Ridge Two" ) 400 ) )
+              ( not ( destroyed-or-departed-delay 0 "Sheaf" ) ) ) )
+          ( send-message "Sheaf" "Normal" "Both engines" ) )
+    - name: Last scout clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 1 clear" 0 )
+              ( is-event-true-delay "Vishnu 2 clear" 0 )
+              ( is-event-true-delay "Vishnu 3 clear" 0 ) ) )
+          ( set-cargo "Clear" "Red Two" ) )
+    - name: Past West Beacon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Last scout clear" 0 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( > ( distance-to-center "Alpha 1" "Ridge Two" ) 400 ) ) )
+          ( send-message "#Command" "Normal" "Past West Beacon" ) )
+    - name: Return to watch
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Last scout clear" 30 )
+              ( is-event-true-delay "Node recorded" 0 )
+              ( not ( is-event-true-delay "Column moving" 0 ) )
+              ( > ( distance-to-center "Alpha 1" "Ridge Two" ) 400 ) ) )
+          ( send-message "#Command" "Normal" "Return to watch" ) )
+    - name: Watch gap
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Column moving" 0 ) )
+              ( and
+                ( is-event-true-delay "Node recorded" 0 )
+                ( is-event-true-delay "Last scout clear" 0 )
+                ( <= ( distance-to-center "Alpha 1" "Ridge Two" ) 400 ) ) ) )
+          ( do-nothing ) )
+    - name: Reset Watch gap
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Watch gap" 0 )
+              ( not
+                ( and
+                  ( not ( is-event-true-delay "Column moving" 0 ) )
+                  ( and
+                    ( is-event-true-delay "Node recorded" 0 )
+                    ( is-event-true-delay "Last scout clear" 0 )
+                    ( <= ( distance-to-center "Alpha 1" "Ridge Two" ) 400 ) ) ) ) ) )
+          ( reset-event "Watch gap" ) )
+    - name: Column moving
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Watch gap" 3 )
+              ( <= ( distance-to-center "Alpha 1" "Ridge Two" ) 400 ) ) )
+          ( send-message "#Command" "High" "Column moving" )
+          ( add-remove-hotkey ( false ) 3 "Ridge Two" )
+          ( add-remove-hotkey ( true ) 3 "Sheaf" )
+          ( set-cargo "Clear" "Ridge Two" )
+          ( reset-event "Rear guard" )
+          ( clear-goals "Bulwark" )
+          ( cap-waypoint-speed "Bulwark" 10 )
+          ( add-goal "Bulwark" ( ai-waypoints-once "Bulwark lane" 80 ) )
+          ( clear-goals "Jansky" )
+          ( cap-waypoint-speed "Jansky" 22 )
+          ( add-goal "Jansky" ( ai-waypoints-once "Jansky lane" 80 ) )
+          ( clear-goals "Tally" )
+          ( cap-waypoint-speed "Tally" 32 )
+          ( add-goal "Tally" ( ai-waypoints-once "Tally lane" 80 ) )
+          ( clear-goals "Sheaf" )
+          ( cap-waypoint-speed "Sheaf" 25 )
+          ( add-goal "Sheaf" ( ai-waypoints-once "Sheaf lane" 80 ) )
+          ( clear-goals "Renown" )
+          ( cap-waypoint-speed "Renown" 15 )
+          ( add-goal "Renown" ( ai-waypoints-once "Renown lane" 80 ) )
+          ( clear-goals "Plover" )
+          ( cap-waypoint-speed "Plover" 20 )
+          ( add-goal "Plover" ( ai-waypoints-once "Plover lane" 80 ) ) )
+    - name: West challenge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and ( is-event-true-delay "Column moving" 0 ) ( >= ( get-object-x "Tally" ) 3000 ) ) )
+          ( send-message "#Command" "Normal" "West challenge" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Tally reply
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( is-event-true-delay "West challenge" 2 ) )
+          ( send-message "#Command" "Normal" "Tally reply" )
+          ( play-sound-from-table 0 0 0 10 ) )
+    - name: Closer search
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Detected" 0 )
+              ( is-event-true-delay "West challenge" 0 )
+              ( not ( is-event-true-delay "Scouts turn" 0 ) ) ) )
+          ( set-object-position "West Scout" 3000 100 2600 )
+          ( set-object-position "Ridge Scout" 3650 370 2800 ) )
+    - name: Scouts turn
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Tally reply" 2 )
+              ( has-arrived-delay 0 "West Scout" )
+              ( has-arrived-delay 0 "Ridge Scout" ) ) )
+          ( clear-goals "West Scout" )
+          ( cap-waypoint-speed "West Scout" 52 )
+          ( add-goal "West Scout" ( ai-waypoints-once "Beacon check" 80 ) )
+          ( clear-goals "Ridge Scout" )
+          ( cap-waypoint-speed "Ridge Scout" 52 )
+          ( add-goal "Ridge Scout" ( ai-waypoints-once "Outside search" 80 ) ) )
+    - name: Over beacon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Scouts turn" 0 )
+              ( not ( is-event-true-delay "Detected" 0 ) )
+              ( <= ( distance-to-center "West Scout" "Beacon check:1" ) 95 ) ) )
+          ( clear-goals "West Scout" )
+          ( add-goal "West Scout" ( ai-play-dead 80 ) ) )
+    - name: Since Arrival Beacon
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Tally reply" 3 )
+              ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) )
+          ( send-message "Tally" "Normal" "Since Arrival Beacon" ) )
+    - name: Two more
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Scouts turn" 5 )
+              ( not ( destroyed-or-departed-delay 0 "Jansky" ) ) ) )
+          ( send-message "Jansky" "Normal" "Two more" ) )
+    - name: Around North Ridge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( and ( is-event-true-delay "Two more" 4 ) ( not ( is-event-true-delay "Detected" 0 ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Plover" ) ) ) )
+          ( send-message "Plover" "Normal" "Around North Ridge" ) )
+    - name: In our lane
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Two more" 4 )
+                ( is-event-true-delay "Detected" 0 )
+                ( not ( is-event-true-delay "Around North Ridge" 0 ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Plover" ) ) ) )
+          ( send-message "Plover" "Normal" "In our lane" ) )
+    - name: Far exit order
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( is-event-true-delay "Scouts turn" 14 ) )
+          ( send-message "#Command" "High" "Far exit order" ) )
+    - name: Head on
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Scouts turn" 21 )
+              ( is-event-true-delay "Closer search" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Sheaf" ) )
+              ( not ( destroyed-or-departed-delay 0 "Plover" ) ) ) )
+          ( send-message "#Command" "Normal" "Head on" ) )
+    - name: West Scout attacks
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Scouts turn" 0 )
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( has-arrived-delay 0 "West Scout" )
+                ( not ( destroyed-or-departed-delay 0 "West Scout" ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Sheaf" ) ) ) )
+          ( unlock-primary-weapon "West Scout" )
+          ( unlock-secondary-weapon "West Scout" )
+          ( clear-goals "West Scout" )
+          ( add-goal "West Scout" ( ai-chase "Sheaf" 80 ) )
+          ( add-goal "Alpha 2" ( ai-chase "West Scout" 70 ) )
+          ( add-goal "Alpha 3" ( ai-chase "West Scout" 70 ) ) )
+    - name: West Scout pursuit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Scouts turn" 0 )
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( has-arrived-delay 0 "West Scout" )
+                ( not ( destroyed-or-departed-delay 0 "West Scout" ) ) )
+              ( has-departed-delay 0 "Sheaf" ) ) )
+          ( unlock-primary-weapon "West Scout" )
+          ( unlock-secondary-weapon "West Scout" )
+          ( clear-goals "West Scout" )
+          ( add-goal "West Scout" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Ridge Scout attacks
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Scouts turn" 0 )
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( has-arrived-delay 0 "Ridge Scout" )
+                ( not ( destroyed-or-departed-delay 0 "Ridge Scout" ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Plover" ) ) ) )
+          ( unlock-primary-weapon "Ridge Scout" )
+          ( unlock-secondary-weapon "Ridge Scout" )
+          ( clear-goals "Ridge Scout" )
+          ( add-goal "Ridge Scout" ( ai-chase "Plover" 80 ) )
+          ( add-goal "Alpha 2" ( ai-chase "Ridge Scout" 70 ) )
+          ( add-goal "Alpha 3" ( ai-chase "Ridge Scout" 70 ) ) )
+    - name: Ridge Scout pursuit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Scouts turn" 0 )
+              ( is-event-true-delay "Detected" 0 )
+              ( and
+                ( has-arrived-delay 0 "Ridge Scout" )
+                ( not ( destroyed-or-departed-delay 0 "Ridge Scout" ) ) )
+              ( has-departed-delay 0 "Plover" ) ) )
+          ( unlock-primary-weapon "Ridge Scout" )
+          ( unlock-secondary-weapon "Ridge Scout" )
+          ( clear-goals "Ridge Scout" )
+          ( add-goal "Ridge Scout" ( ai-chase-wing "Alpha" 80 ) ) )
+    - name: Bulwark clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Column moving" 0 )
+              ( is-event-true-delay "Far exit order" 0 )
+              ( >= ( get-object-x "Bulwark" ) 3150 )
+              ( not ( destroyed-or-departed-delay 0 "Bulwark" ) ) ) )
+          ( do-nothing ) )
+    - name: Jansky clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Column moving" 0 )
+              ( has-departed-delay 0 "Bulwark" )
+              ( >= ( get-object-x "Jansky" ) 3990 )
+              ( not ( destroyed-or-departed-delay 0 "Jansky" ) ) ) )
+          ( do-nothing ) )
+    - name: Tally clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Column moving" 0 )
+              ( has-departed-delay 0 "Bulwark" )
+              ( >= ( get-object-x "Tally" ) 4270 )
+              ( not ( destroyed-or-departed-delay 0 "Tally" ) ) ) )
+          ( do-nothing ) )
+    - name: Sheaf clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Column moving" 0 )
+              ( has-departed-delay 0 "Bulwark" )
+              ( >= ( get-object-x "Sheaf" ) 3970 )
+              ( not ( destroyed-or-departed-delay 0 "Sheaf" ) ) ) )
+          ( do-nothing ) )
+    - name: Renown clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Column moving" 0 )
+              ( has-departed-delay 0 "Bulwark" )
+              ( >= ( get-object-x "Renown" ) 3070 )
+              ( not ( destroyed-or-departed-delay 0 "Renown" ) ) ) )
+          ( do-nothing ) )
+    - name: Plover clear
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Column moving" 0 )
+              ( has-departed-delay 0 "Bulwark" "Jansky" "Tally" "Sheaf" "Renown" )
+              ( >= ( get-object-x "Plover" ) 3450 )
+              ( not ( destroyed-or-departed-delay 0 "Plover" ) ) ) )
+          ( send-message "Plover" "Normal" "Last ahead" ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and
+              ( is-event-true-delay "Column moving" 0 )
+              ( has-departed-delay 0 "Bulwark" "Jansky" "Tally" "Sheaf" "Renown" "Plover" ) ) )
+          ( set-cargo "Cleared" "Far Exit" )
+          ( send-message "#Command" "High" "Flight complete" )
+          ( reset-event "To Aeolus" ) )
+    - name: Out of area
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( and ( is-event-true-delay "Beyond ridge" 20 ) ( > ( get-object-z "Alpha 1" ) 2500 ) ) )
+          ( set-cargo "Recalled" "Far Exit" )
+          ( send-message "#Command" "High" "Out of area" ) )
+    - name: Last minute
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( has-time-elapsed 480 ) )
+          ( send-message "#Command" "Normal" "Last minute" ) )
+    - name: Next patrol
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) )
+            ( has-time-elapsed 540 ) )
+          ( set-cargo "Recalled" "Far Exit" )
+          ( send-message "#Command" "High" "Next patrol" ) )
+    - name: Recall orders
+      formula: |-
+        ( when
+          ( is-cargo "Recalled" "Far Exit" )
+          ( lock-primary-weapon "Vishnu 1" )
+          ( lock-secondary-weapon "Vishnu 1" )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-play-dead 80 ) )
+          ( lock-primary-weapon "Vishnu 2" )
+          ( lock-secondary-weapon "Vishnu 2" )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-play-dead 80 ) )
+          ( lock-primary-weapon "Vishnu 3" )
+          ( lock-secondary-weapon "Vishnu 3" )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-play-dead 80 ) )
+          ( lock-primary-weapon "West Scout" )
+          ( lock-secondary-weapon "West Scout" )
+          ( clear-goals "West Scout" )
+          ( add-goal "West Scout" ( ai-play-dead 80 ) )
+          ( lock-primary-weapon "Ridge Scout" )
+          ( lock-secondary-weapon "Ridge Scout" )
+          ( clear-goals "Ridge Scout" )
+          ( add-goal "Ridge Scout" ( ai-play-dead 80 ) ) )
+    - name: Stay hidden
+      formula: |-
+        ( when
+          ( or
+            ( is-cargo "Contact" "Red One" )
+            ( not ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Hold fire - stay behind Red One and Red Two
+    - name: Node watch
+      formula: |-
+        ( when
+          ( or
+            ( is-cargo "Recorded" "Ridge One" )
+            ( not ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Hold at Ridge One for five seconds
+    - name: Check crossing
+      formula: |-
+        ( when
+          ( or
+            ( not ( is-cargo "Recorded" "Ridge One" ) )
+            ( is-cargo "Clear" "Ridge Two" )
+            ( not ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Watch West Beacon from Ridge Two
+    - name: Fight for the gap
+      formula: |-
+        ( when
+          ( or
+            ( not ( is-cargo "Intercept" "Red Two" ) )
+            ( not ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Drive off Vishnu
+    - name: Rear guard
+      formula: |-
+        ( when
+          ( or
+            ( not ( is-cargo "Clear" "Ridge Two" ) )
+            ( not ( not ( or ( is-cargo "Cleared" "Far Exit" ) ( is-cargo "Recalled" "Far Exit" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Cover Sheaf and Plover
+    - name: To Aeolus
+      formula: |-
+        ( when ( not ( is-cargo "Cleared" "Far Exit" ) ) ( do-nothing ) )
+      hud_directive_text: Jump to Aeolus
+  messages:
+    - name: Flagship lost
+      text: Flagship contact lost. Emergency rendezvous. Jump now.
+      voice_name: Aoede
+      voice_style_instructions: Automatic station announcement.
+    - name: Ammunition lost
+      text: We've lost the ammunition shipment. Alpha, break off. Return to the assembly point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Column broken
+      text: The column's broken. Alpha, withdraw to the assembly point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Overdue
+      text: Alpha, Control. At four this morning you were still covering Sheaf. I've left Sounder on the
+        overdue list. Let's get our ships out of here. Ridge One is ahead of you.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Three radars
+      text: Control, I have three search radars beyond the ridge. They're close together. Can Alpha separate
+        them?
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Line warning
+      text: Back toward the rock, Alpha. You're almost over the line.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Node warning
+      text: Alpha, turn back to North Ridge. Leave the ships at the node alone.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Empty lane
+      text: They can see the column. Alpha, intercept the two scouts at West Beacon.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Drive them off
+      text: Vishnu's turning on you. Weapons free. Drive them off, then finish your watch.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Weapons free
+      text: They've seen us. Weapons free. Keep them away from Sheaf and Plover.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Wrong light
+      text: Alpha, go to Ridge One first. Stay within four hundred metres.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Node recorded
+      text: One Demon and two Cains at Harrow Node. That's the force that came in behind us. Alpha, take
+        Ridge Two.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Sweep
+      text: Renown, the patrol is sweeping the opening. They're coming across from the left.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Hold ships
+      text: All ships, hold behind North Ridge. Alpha, watch the last one past West Beacon.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Both engines
+      text: Control, Sheaf. Both engines pulling together. We can keep station.
+      voice_name: Umbriel
+      voice_style_instructions: Working freighter master. Candid and matter of fact.
+    - name: Past West Beacon
+      text: Patrol's past West Beacon. Alpha, check the gap from Ridge Two before we move.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Return to watch
+      text: Alpha, check the crossing from Ridge Two. Hold within four hundred metres for three seconds.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Column moving
+      text: The gap is clear. Bulwark, check the far exit. All ships move. Alpha, stay over the rear of
+        the column.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: West challenge
+      text: West Beacon requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Tally reply
+      text: Tally sends rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Since Arrival Beacon
+      text: Control, that's the first call we've had since Arrival Beacon.
+      voice_name: Sulafat
+      voice_style_instructions: Jo Ames, warm and practical. Count each person distinctly.
+    - name: Two more
+      text: Two more scouts. Both turning in toward West Beacon.
+      voice_name: Erinome
+      voice_style_instructions: Measured survey watch officer. Report the observation precisely.
+    - name: Around North Ridge
+      text: Renown, Plover. Once that scout rounds North Ridge he'll see you.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: In our lane
+      text: Two coming right down our lane, Admiral.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Far exit order
+      text: All ships, take the far exit. Regroup in the upper clouds of Aeolus. Alpha, cover Sheaf and
+        Plover until they're through.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Head on
+      text: Scouts coming in on Sheaf and Plover. Take them head on.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Last ahead
+      text: There's the last of them. Plover is clear to jump.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Flight complete
+      text: All ships clear. Alpha, jump to Aeolus. Meet us in the upper clouds.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Out of area
+      text: Alpha, you've drawn the node guard. Break off. Jump to the assembly point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Last minute
+      text: One minute to the next patrol. Alpha, finish your assignment.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Next patrol
+      text: Another patrol's on the way. We missed the gap. Alpha, jump to the assembly point.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( not ( is-event-true-delay "Detected" 0 ) ) )
+        text: Ridge Scout came around $y{ North Ridge $} and looked straight down an empty lane. Your
+          flight held its fire. We got the whole column out before either scout found us.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-event-true-delay "Detected" 0 ) )
+        text: The patrol found your flight. The lookout record still gave us the interval we needed. $f
+          Sheaf and $f Plover joined us here in the clouds. All seven ships are accounted for.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: Your recorder shows the destroyer and both cruisers holding the Harrow passage. $f Jansky
+          has marked three times on the plot. $y{ West Beacon $} called, $f Tally answered, then two scouts
+          turned toward the beacon. They were already searching the belt. We can't tell what brought them
+          in.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: $f Tally, put your locator on manual. Wait for my order before you answer another call.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: The mechanics can finish $f Sheaf's engines here. $f Jansky is looking for a deeper bank
+          of cloud where we can stop to repair $f Plover.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flagship lost" 0 )
+        text: $f Renown was lost in the belt. Keep clear of the line of lights and hold your fire. The
+          patrol has to pass before the ships move.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Ammunition lost" 0 )
+        text: We needed $f Sheaf and her armored tow for the next crossing. If the scouts turn in, put
+          your wing between them and the freighter.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Column broken" 0 )
+        text: One of the ships under your watch failed to make the rendezvous. Watch from the near side
+          of the lights. Cover the column right up to $f Plover's jump.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Out of area" 0 )
+        text: You flew out to the blockade. You can identify all three ships from $y{ Ridge One$}. Return
+          to the cover of the ridge when Control warns you.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Next patrol" 0 )
+        text: The next patrol closed the opening before we could clear the column. Read the node from
+          $y{ Ridge One$}, then check the gap from $y{ Ridge Two$}. If a scout stays in the way after
+          a fight, finish it there.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Flagship lost" 0 )
+                ( is-event-true-delay "Ammunition lost" 0 )
+                ( is-event-true-delay "Column broken" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Out of area" 0 )
+                ( is-event-true-delay "Next patrol" 0 ) ) )
+            ( not ( is-event-true-delay "Column moving" 0 ) ) )
+        text: You left the watch without clearing the gap. Stay at the lookouts until Control sends the
+          ships across.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Flagship lost" 0 )
+                ( is-event-true-delay "Ammunition lost" 0 )
+                ( is-event-true-delay "Column broken" 0 )
+                ( is-event-true-delay "Flight complete" 0 )
+                ( is-event-true-delay "Out of area" 0 )
+                ( is-event-true-delay "Next patrol" 0 ) ) )
+            ( is-event-true-delay "Column moving" 0 ) )
+        text: You left ships in the open. Wait for $f Plover to jump and for Control to release you.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
