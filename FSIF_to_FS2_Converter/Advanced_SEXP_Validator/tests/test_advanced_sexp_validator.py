@@ -280,6 +280,32 @@ class TestAdvancedSexpValidator(unittest.TestCase):
                         self.assertIn("delay in milliseconds", errors[0])
                         self.assertIn("argument 6" if prefix else "argument 5", errors[0])
 
+    def test_numeric_fallbacks_are_advisory_only(self):
+        for expression, expected in (
+            ("(/ 12 3 0)", "zero divisor at argument 3"),
+            ("(mod 12 -0)", "zero divisor at argument 2"),
+            ("(rand 5 1)", "returns 5"),
+            ("(rand-multiple 1 -2)", "returns 1"),
+            ("(functional-switch 2 11 22)", "returns zero"),
+            ("(switch -1 (do-nothing))", "takes no action"),
+            ('(subsys-set-random "Alpha 1" 101 120)', "skips the action"),
+            ('(set-wing-formation "Default" 0 "Alpha")', "100 percent"),
+        ):
+            with self.subTest(expression=expression):
+                self.assertEqual(self.validate_string(expression, SexpReturnType.AMBIGUOUS), [])
+                self.assertIn(expected, self.validator.warnings[0])
+
+    def test_numeric_checks_allow_valid_bounds_dynamic_values_and_nan_handlers(self):
+        for expression in (
+            "(/ 0 1)", "(mod 0 2)", "(/ 1 (rand 0 2))", "(is-nan (/ 1 0))",
+            "(nan-to-number (mod 1 0))", "(rand 1 1)", "(rand-multiple -1 1 0)",
+            "(functional-switch 1 10 20)", "(switch 0 (do-nothing))",
+            '(subsys-set-random "Alpha 1" 0 100)', '(set-wing-formation "Default" 100 "Alpha")',
+        ):
+            with self.subTest(expression=expression):
+                self.assertEqual(self.validate_string(expression, SexpReturnType.AMBIGUOUS), [])
+                self.assertEqual(self.validator.warnings, [])
+
     def test_variadic_operators_require_complete_pairs_after_fixed_arguments(self):
         for op, fixed, key, value in (
             ("set-sound-environment", '"Cave"', '"Volume"', "100"),

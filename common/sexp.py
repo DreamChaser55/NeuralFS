@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from typing import Iterator, List, Optional
 
@@ -181,17 +182,22 @@ def argument_values(node: SexpNode) -> Iterator[Optional[str]]:
         yield text
 
 
+def integer_literal(node: SexpNode) -> Optional[int]:
+    """Read an unquoted FSO integer without guessing dynamic values or overflow."""
+    if node.is_list or node.is_quoted or not re.fullmatch(r"[+-]?[0-9]{1,31}", node.text):
+        return None
+    value = int(node.text)
+    return value if -(2**31) <= value < 2**31 else None
+
+
 def boolean_literal(node: SexpNode) -> Optional[bool]:
     """Return a known Boolean constant, or None for a runtime expression."""
     if node.is_quoted or node.children:
         return None
     if node.text in ("true", "false"):
         return node.text == "true"
-    if not node.is_list:
-        digits = node.text.lstrip("+-")
-        if digits.isdigit():
-            return any(digit != "0" for digit in digits)
-    return None
+    value = integer_literal(node)
+    return None if value is None else bool(value)
 
 
 @dataclass(frozen=True)

@@ -534,6 +534,10 @@ The check follows positive event and goal success tests in the trigger. Conditio
 
 The validator also checks for contradictory conditions in triggers, goals and arrival or departure cues. It distinguishes a simultaneous `and` from `and-in-sequence` and allows deliberately disabled `(false)` cues. These checks are advisory. A clean run cannot establish that the timing or combat outcome will let the player finish the mission.
 
+Check literal thresholds when a condition never fires. A `percent-ships-*` threshold above 100 and a `number-of` threshold above the number of literal candidates cannot succeed. For `for-counter`, use distinct endpoints and a nonzero step toward the endpoint. The default step is 1, so a descending counter needs an explicit negative step.
+
+The validator warns about literal zero divisors, reversed random ranges, invalid subsystem percentage ranges, out-of-range switch choices and a zero formation multiplier. Switch indices start at 0. Waypoint indices start at 1.
+
 ## Authoring dialogue (TTS voicing)
 
 **Required fields:**

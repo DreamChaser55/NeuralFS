@@ -4,7 +4,10 @@ from enum import IntEnum
 from typing import List, Set, Dict, Any, Optional, Union
 
 from common import fs_data
-from common.sexp import SexpCache, SexpNode, SexpParser, argument_provider_for, argument_values, boolean_literal
+from common.sexp import (
+    SexpCache, SexpNode, SexpParser, argument_provider_for, argument_values,
+    boolean_literal, integer_literal,
+)
 from FSIF_to_FS2_Converter import fs_flags_constants
 from .generated_code.sexp_definitions import SEXP_DEFINITIONS, INT_MAX
 from .generated_code.opf_definitions import *
@@ -638,6 +641,11 @@ class SexpValidator:
                     "and can replace earlier orders. Assign later orders in events.", context,
                 ))
 
+            if op_def.min_args <= num_args <= op_def.max_args:
+                warning = self._numeric_warning(node)
+                if warning:
+                    self.warnings.append(self._format_error(warning, context))
+
             # Removal needs the subject for dockpoint lookup, but issues no order.
             if actual_type == SexpReturnType.AI_GOAL and not (node.parent and node.parent.text == "remove-goal"):
                 if node.text in {"ai-waypoints", "ai-waypoints-once"}:
@@ -694,6 +702,33 @@ class SexpValidator:
             return f"[{context}] {msg}"
         return msg
 
+    @staticmethod
+    def _numeric_warning(node: SexpNode) -> Optional[str]:
+        """Flag literal arguments for which FSO substitutes a result or skips an action."""
+        op, args = node.text, node.children
+        if op in {"/", "mod"}:
+            if node.parent and node.parent.text in {"is-nan", "nan-to-number"}:
+                return None
+            for index, divisor in enumerate(args[1:], 2):
+                if integer_literal(divisor) == 0:
+                    return f"'{op}' has a zero divisor at argument {index}. FSO returns NaN."
+        elif op in {"rand", "rand-multiple"}:
+            low, high = integer_literal(args[0]), integer_literal(args[1])
+            if low is not None and high is not None and low > high:
+                return f"'{op}' range {low} to {high} is reversed. FSO returns {low} every time."
+        elif op == "subsys-set-random":
+            low, high = integer_literal(args[1]), integer_literal(args[2])
+            if low is not None and high is not None and max(0, low) > min(100, high):
+                return f"'{op}' range {low} to {high} has no valid percentage. FSO skips the action."
+        elif op in {"switch", "functional-switch"}:
+            choice = integer_literal(args[0])
+            if choice is not None and not 0 <= choice < len(args) - 1:
+                effect = "takes no action" if op == "switch" else "returns zero"
+                return f"'{op}' index {choice} is outside 0..{len(args) - 2}. FSO {effect}."
+        elif op == "set-wing-formation" and integer_literal(args[1]) == 0:
+            return "'set-wing-formation' uses a zero multiplier. FSO substitutes 100 percent."
+        return None
+
     def _validate_waypoint_order(self, node: SexpNode, context: str) -> List[str]:
         if not node.children:
             return []
@@ -706,11 +741,10 @@ class SexpValidator:
                 f"'{node.text}' cannot follow empty path '{path}'. Add a waypoint.", context,
             )]
         if count and len(node.children) >= 4:
-            index = node.children[3]
-            if (not index.is_list and self._is_number(index.text)
-                    and not 1 <= float(index.text) <= count):
+            index = integer_literal(node.children[3])
+            if index is not None and not 1 <= index <= count:
                 self.warnings.append(self._format_error(
-                    f"'{node.text}' starts at {index.text} on '{path}', outside 1..{count}. "
+                    f"'{node.text}' starts at {index} on '{path}', outside 1..{count}. "
                     "FSO will fall back to the start of the route in the selected direction.", context,
                 ))
         return []

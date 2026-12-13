@@ -3,7 +3,7 @@
 from collections import defaultdict, deque
 from typing import Dict, Iterator, Optional, Set, Tuple
 
-from common.sexp import SexpCache, SexpNode, boolean_literal
+from common.sexp import SexpCache, SexpNode, boolean_literal, integer_literal
 from FSIF_to_FS2_Converter.data_models import Mission
 
 
@@ -19,17 +19,20 @@ _FAILURE_TESTS = {
     "is-event-false-msecs-delay": "Event",
     "is-goal-false-delay": "Goal",
 }
+_PERCENT_TESTS = {
+    "percent-ships-destroyed", "percent-ships-departed", "percent-ships-arrived",
+    "percent-ships-disabled", "percent-ships-disarmed", "percent-ships-scanned",
+}
 
 # Only compare repeatable reads made in the same evaluation. Random numbers,
 # action operators, argument providers and stateful sequences are excluded.
-_READS = set(_SUCCESS_TESTS) | set(_FAILURE_TESTS) | {
+_READS = set(_SUCCESS_TESTS) | set(_FAILURE_TESTS) | _PERCENT_TESTS | {
     "is-event-incomplete", "is-goal-incomplete",
     "has-arrived", "has-arrived-delay", "has-departed", "has-departed-delay",
     "has-time-elapsed", "has-time-elapsed-msecs", "destroyed-or-departed-delay",
     "is-destroyed", "is-destroyed-delay", "is-disabled", "is-disabled-delay",
     "is-disarmed", "is-disarmed-delay", "is-subsystem-destroyed", "is-subsystem-destroyed-delay",
     "is-iff", "is-cargo", "is-cargo-known", "is-cargo-known-delay", "is-ship-class",
-    "percent-ships-destroyed", "percent-ships-departed", "percent-ships-arrived",
     "and", "or", "not", "true", "false", "=", ">", "<", ">=", "<=",
     "distance", "mission-time", "hits-left", "shields-left",
 }
@@ -88,6 +91,10 @@ def _blockers(node: SexpNode, waiting: Set[str], inverted: bool = False) -> Tupl
     if op in _SUCCESS_TESTS and not inverted and args and not args[0].is_list:
         label = f"{_SUCCESS_TESTS[op]} '{args[0].text}'"
         return (label,) if label in waiting else ()
+    if op in _PERCENT_TESTS and len(args) >= 2 and not inverted:
+        threshold = integer_literal(args[0])
+        if threshold is not None and threshold > 100:
+            return (f"'{op}' requires {threshold}% of the listed ships, above 100%",)
     if op not in {"and", "or", "and-in-sequence"} or len(args) < 2:
         return ()
     if op == "and-in-sequence" and inverted:
@@ -109,6 +116,29 @@ def _blockers(node: SexpNode, waiting: Set[str], inverted: bool = False) -> Tupl
             return ()  # An independent alternative can start a dependency cycle.
         reasons.extend(blocked)
     return tuple(dict.fromkeys(reasons))
+
+
+def _provider_failure(provider: SexpNode) -> Optional[str]:
+    """Some argument providers cannot match, even if the condition is true."""
+    args = provider.children
+    if provider.text == "number-of" and len(args) >= 2:
+        threshold = integer_literal(args[0])
+        # A container can expand to multiple values at runtime.
+        if (threshold is not None and threshold > len(args) - 1
+                and all(not arg.is_list and not arg.text.startswith(("&", "@", "<argument>"))
+                        for arg in args[1:])):
+            return f"'number-of' requires {threshold} matches from only {len(args) - 1} candidates"
+    if provider.text == "for-counter" and len(args) in (2, 3):
+        start, stop = integer_literal(args[0]), integer_literal(args[1])
+        step = integer_literal(args[2]) if len(args) == 3 else 1
+        if step == 0:
+            return "'for-counter' has a zero increment"
+        if start is not None and stop is not None:
+            if start == stop:
+                return f"'for-counter' has identical start and stop values ({start})"
+            if step is not None and (stop - start) * step < 0:
+                return f"'for-counter' step {step} moves away from {stop} when starting at {start}"
+    return None
 
 
 def _explain(start: str, reasons: Dict[str, Tuple[str, ...]], reported: Set[str]) -> Optional[str]:
@@ -135,6 +165,7 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
     """Find events and goals with no start path, then check cues against those results."""
     conditions: Dict[str, SexpNode] = {}
     recurring: Dict[str, Tuple[str, ...]] = {}
+    reasons: Dict[str, Tuple[str, ...]] = {}
     for index, event in enumerate(mission.events, 1):
         label = f"Event '{event.name}'" if event.name else f"Event #{index}"
         for root in cache.parse(event.formula).roots:
@@ -145,8 +176,16 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
                 recurring[label] = (f"'{root.text}' runs actions without reporting success",)
             offset = 1 if root.text.endswith("-argument") else 0
             if len(root.children) >= offset + 2:
-                if offset and root.children[0].text in {"number-of", "first-of"}:
-                    continue  # A runtime count can permit zero matches.
+                if offset:
+                    provider = root.children[0]
+                    failure = _provider_failure(provider)
+                    if failure:
+                        reasons[label] = (failure,)
+                        continue
+                    if provider.text == "number-of" and (
+                        not provider.children or not integer_literal(provider.children[0])
+                    ):
+                        continue  # A zero or dynamic threshold may permit zero matches.
                 conditions[label] = root.children[offset]
     for goal in mission.goals:
         for root in cache.parse(goal.formula).roots:
@@ -154,10 +193,9 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
 
     # Start with no known successes. Remove a dependency as soon as any of
     # its paths could succeed. Unknown runtime predicates can always open a path.
-    waiting = set(conditions) | set(recurring)
+    waiting = set(conditions) | set(recurring) | set(reasons)
     pending = deque(conditions)
     dependents = defaultdict(set)
-    reasons = {}
     while pending:
         label = pending.popleft()
         if label not in waiting:

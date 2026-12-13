@@ -162,6 +162,45 @@ def test_opaque_action_between_two_reads_can_change_state():
     assert warnings(mission) == []
 
 
+@pytest.mark.parametrize(("provider", "reason"), [
+    ("(for-counter 3 6 0)", "zero increment"),
+    ("(for-counter 3 3)", "identical start and stop"),
+    ("(for-counter 3 1)", "moves away"),
+    ("(for-counter 1 4 -1)", "moves away"),
+    ('(number-of 3 "Alpha 1" "Beta 1")', "3 matches from only 2"),
+])
+def test_impossible_argument_providers_block_dependent_goals(provider, reason):
+    mission = make_valid_mission()
+    mission.events = [Event(name="Count", formula=f"(when-argument {provider} (true) (do-nothing))")]
+    mission.goals = [goal("Result", '(is-event-true-delay "Count" 0)')]
+    messages = warnings(mission)
+    assert len(messages) == 2
+    assert all(reason in w for w in messages)
+    assert any("Goal 'Result' -> Event 'Count'" in w for w in messages)
+
+
+@pytest.mark.parametrize("provider", [
+    "(for-counter 3 1 -1)", "(for-counter 1 3)", "(for-counter 2 (rand 3 5))",
+    '(number-of 1 "A" "B")', '(number-of 3 "&Dynamic&")', '(first-of 4 "A" "B")',
+])
+def test_possible_or_runtime_argument_provider(provider):
+    mission = make_valid_mission()
+    mission.events = [Event(name="Count", formula=f"(when-argument {provider} (true) (do-nothing))")]
+    assert warnings(mission) == []
+
+
+def test_impossible_percentage_only_blocks_required_paths():
+    mission = make_valid_mission()
+    test = '(percent-ships-arrived 101 "Alpha")'
+    mission.events = [event("Never", test), event("Inverse", f'(not {test})')]
+    mission.goals = [
+        goal("Option", f'(or {test} (percent-ships-arrived 100 "Alpha"))'),
+        goal("Variable", '(percent-ships-arrived (rand 10 100) "Alpha")'),
+    ]
+    message, = warnings(mission)
+    assert "Event 'Never'" in message and "101%" in message
+
+
 def test_action_references_dynamic_names_and_invalid_fields_do_not_close_cycles():
     mission = make_valid_mission()
     mission.events = [
