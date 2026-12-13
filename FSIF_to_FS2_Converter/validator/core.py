@@ -218,6 +218,7 @@ class Validator(
         self.validate_briefing_text_styling_scope()
         self.validate_mission_has_briefing_text_styling()
         self.validate_sexps()
+        self.validate_mission_logic()
         self.validate_audio()
         self.validate_goals_and_directives()
         self.validate_directive_text_sexp_compatibility()

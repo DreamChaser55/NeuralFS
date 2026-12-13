@@ -12,6 +12,7 @@ from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code.opf_definition
     OPF_WHO_FROM,
 )
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code.sexp_argument_logic import get_argument_type
+from .mission_logic import mission_logic_warnings
 
 MAX_SEXP_TOKEN_LENGTH = 31
 
@@ -30,6 +31,10 @@ _DEPARTURE_CHECK_OPERATORS: Dict[str, Tuple[int, bool, bool]] = {
 }
 
 class SexpChecksMixin:
+    def validate_mission_logic(self):
+        for message in mission_logic_warnings(self.mission, self.sexp_cache):
+            self.log_warning(message)
+
     def validate_sexps(self):
         """Check field boundaries and engine token limits with the semantic validator's parser."""
         for field in iter_mission_sexps(self.mission):

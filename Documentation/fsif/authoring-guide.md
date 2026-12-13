@@ -526,6 +526,14 @@ Notes:
 - Try to include enough comms chatter (messages) in your missions to make them lively.
 - For wingman messages where specific wingman sender is not important, you should prefer '<any wingman>' wildcard sender parameter. This means the messages will reliably play even if a specific wingman is killed.
 
+### Checking mission logic
+
+Validation warns when a mission has no apparent way to start a chain of events or complete a goal. Follow the arrows in a warning to find the blocking condition. If `Launch` waits for `Clearance` and `Clearance` waits for `Launch`, give one of them an independent trigger. Adding a delay to either dependency still leaves both waiting.
+
+The check follows positive event and goal success tests in the trigger. Conditions in nested actions do not gate the enclosing event. A viable `or` branch, an unknown runtime value or a test for something that has yet to happen can provide a way in. In FSO, [`every-time` runs actions](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/parse/sexp.cpp#L28443-L28450) but [returns false](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/parse/sexp.cpp#L30412-L30415). Use a separate `when` event if another condition needs a lasting success signal.
+
+The validator also checks for contradictory conditions in triggers, goals and arrival or departure cues. It distinguishes a simultaneous `and` from `and-in-sequence` and allows deliberately disabled `(false)` cues. These checks are advisory. A clean run cannot establish that the timing or combat outcome will let the player finish the mission.
+
 ## Authoring dialogue (TTS voicing)
 
 **Required fields:**

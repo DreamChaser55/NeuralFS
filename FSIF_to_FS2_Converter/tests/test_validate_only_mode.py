@@ -110,6 +110,29 @@ mission_flow: {}"""), encoding="utf-8")
     assert not path.with_suffix(".fs2").exists()
 
 
+def test_validate_only_reports_unreachable_goal_without_blocking(tmp_path, caplog):
+    path = tmp_path / "circular.fsif"
+    path.write_text(_MINIMAL_VALID.replace("mission_flow: {}", """mission_flow:
+  events:
+    - name: "Clearance"
+      formula: |-
+        ( when ( is-event-true-delay "Request" 5 ) ( do-nothing ) )
+    - name: "Request"
+      formula: |-
+        ( when ( is-event-true-delay "Clearance" 1 ) ( do-nothing ) )
+  goals:
+    - name: "Leave"
+      objective_text: "Leave the system"
+      formula: |-
+        ( is-event-true-delay "Clearance" 0 )"""), encoding="utf-8")
+    with caplog.at_level(logging.WARNING):
+        assert process_mission(str(path), validate_only=True)
+    assert "Circular dependency" in caplog.text
+    assert "Goal 'Leave' appears unreachable" in caplog.text
+    assert "Event 'Clearance' -> Event 'Request'" in caplog.text
+    assert not path.with_suffix(".fs2").exists()
+
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
