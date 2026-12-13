@@ -38,6 +38,35 @@ _READS = set(_SUCCESS_TESTS) | set(_FAILURE_TESTS) | _PERCENT_TESTS | {
 }
 
 
+def player_arrival_at_launch(node: SexpNode, wing: str, player: str) -> Optional[bool]:
+    """Evaluate the player wing cue at load time. Unknown predicates may succeed."""
+    op, args = node.text, node.children
+    if not node.is_list or not args:
+        return boolean_literal(node)
+    if op == "not" and len(args) == 1:
+        value = player_arrival_at_launch(args[0], wing, player)
+        return None if value is None else not value
+    if op in {"and", "or"} and len(args) >= 2:
+        values = [player_arrival_at_launch(arg, wing, player) for arg in args]
+        if op == "and" and False in values:
+            return False
+        if op == "or" and True in values:
+            return True
+        return None if None in values else op == "and"
+    if op in {"has-time-elapsed", "has-time-elapsed-msecs"} and len(args) == 1:
+        delay = integer_literal(args[0])
+        return None if delay is None else delay <= 0
+    # FSO creates the player before processing events or logging goal outcomes.
+    # Event failure tests are different: they can read an initial zero result.
+    if op in _SUCCESS_TESTS or op == "is-goal-false-delay":
+        return False
+    if op in {"has-arrived", "has-arrived-delay"}:
+        targets = args[1:] if op == "has-arrived-delay" else args
+        if any(not arg.is_list and arg.text in {wing, player} for arg in targets):
+            return False
+    return None
+
+
 def _terms(node: SexpNode) -> Iterator[SexpNode]:
     """Flatten only nested uses of the same simultaneous connective."""
     for child in node.children:

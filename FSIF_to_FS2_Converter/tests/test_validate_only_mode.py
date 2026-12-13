@@ -78,6 +78,31 @@ _INVALID_FSIF = _MINIMAL_VALID.replace(
 )
 
 
+def test_validate_only_requires_the_player_wing_at_launch(tmp_path, caplog):
+    path = tmp_path / "launch.fsif"
+    path.write_text(_MINIMAL_VALID.replace(
+        "  wings:", '  reinforcement_wings:\n    - name: "Alpha"\n  wings:',
+    ), encoding="utf-8")
+    with caplog.at_level(logging.ERROR):
+        assert not process_mission(str(path), validate_only=True)
+    assert "Wing 'Alpha' is a reinforcement" in caplog.text
+    caplog.clear()
+    path.write_text(_MINIMAL_VALID.replace(
+        "      count: 1", "      count: 1\n      arrival_cue: |-\n        ( has-time-elapsed 30 )",
+    ), encoding="utf-8")
+    with caplog.at_level(logging.ERROR):
+        assert not process_mission(str(path), validate_only=True)
+    assert "Wing 'Alpha' arrival_cue" in caplog.text and "false at mission start" in caplog.text
+    caplog.clear()
+    path.write_text(_MINIMAL_VALID.replace(
+        "      count: 1", "      count: 1\n      arrival_delay: 30",
+    ), encoding="utf-8")
+    with caplog.at_level(logging.WARNING):
+        assert process_mission(str(path), validate_only=True)
+    assert "FSO resets its arrival_delay" in caplog.text
+    assert not path.with_suffix(".fs2").exists()
+
+
 def test_validate_only_rejects_wing_forming_on_its_own_member(tmp_path, caplog):
     path = tmp_path / "formation.fsif"
     path.write_text(_MINIMAL_VALID.replace(

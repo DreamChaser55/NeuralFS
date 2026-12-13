@@ -2,6 +2,8 @@ import re
 from typing import Set
 from FSIF_to_FS2_Converter import fs_flags_constants
 from common import fs_data
+from .mission_logic import player_arrival_at_launch
+
 try:
     from FSIF_to_FS2_Converter.weapons_compatibility_data import WEAPON_COMPATIBILITY
 except ImportError:
@@ -505,6 +507,7 @@ class ShipWingChecksMixin:
 
         Ensures:
         - Start ship exists.
+        - Its wing can be created before the game needs the player object.
         - Start ship is a member of a Friendly Alpha, Beta, or Gamma wing.
           Standalone player starts and starts in any other wing (including
           Friendly Delta/Epsilon or hostile wings) are a hard validation error
@@ -585,6 +588,35 @@ class ShipWingChecksMixin:
                 f"Friendly Alpha, Beta, or Gamma wing (e.g. 'Alpha 1', 'Beta 3', 'Gamma 2'). "
                 f"Define an Alpha, Beta, or Gamma wing in entities.wings and set "
                 f"player_setup.start_ship to one of its members."
+            )
+            return
+
+        # Wing members have (false) object cues. Only the wing's cue determines
+        # whether FSO can create the player before post_process_mission uses it.
+        if "reinforcement" in start_wing.flags or any(
+            r.name == start_wing.name for r in self.mission.reinforcements
+        ):
+            self.log_error(
+                f"Invalid player start ship '{start_name}'. Wing '{start_wing.name}' is a reinforcement "
+                "and will be absent at mission start. Remove the wing from reinforcements or choose another start ship."
+            )
+        else:
+            for cue in self.sexp_cache.parse(start_wing.arrival_cue).roots:
+                if player_arrival_at_launch(cue, start_wing.name, start_name) is False:
+                    self.log_error(
+                        f"Invalid player start ship '{start_name}'. Wing '{start_wing.name}' arrival_cue "
+                        f"{cue} is false at mission start. Use ( true ) or choose a ship present at launch."
+                    )
+
+        if start_wing.arrival_delay:
+            self.log_warning(
+                f"Wing '{start_wing.name}' contains player start ship '{start_name}'. "
+                f"FSO resets its arrival_delay of {start_wing.arrival_delay} seconds to zero."
+            )
+        if ship.destroyed_before_mission_seconds:
+            self.log_warning(
+                f"Player start ship '{start_name}' has destroyed_before_mission_seconds set. "
+                "The converter omits this setting for the player ship."
             )
 
     # ------------------------------------------------------------------

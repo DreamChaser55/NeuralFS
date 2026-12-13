@@ -23,6 +23,8 @@ import unittest
 import sys
 from pathlib import Path
 
+import pytest
+
 _current_dir = Path(__file__).resolve().parent
 _parent_dir = _current_dir.parent
 _repo_root = _parent_dir.parent
@@ -33,6 +35,7 @@ if str(_parent_dir) not in sys.path:
 
 from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Weapons, Wing
 from FSIF_to_FS2_Converter.validator import Validator
+from _fsif_test_helpers import make_valid_mission
 
 _REPO_ROOT = _repo_root
 
@@ -87,6 +90,57 @@ def _epsilon_wing(ships) -> Wing:
 
 def _zeta_wing(ships) -> Wing:
     return _make_wing("Zeta", ships, [1000.0, 0.0, 0.0])
+
+
+@pytest.mark.parametrize("cue", [
+    "( false )", "(not (true))", "(has-time-elapsed 1)", "(has-time-elapsed-msecs 1)",
+    '(and (is-iff "Friendly" "Beta") (has-time-elapsed 10))',
+    '(or (is-event-true-delay "Go" 0) (is-goal-true-delay "Launch" 1))',
+    '(has-arrived "Alpha")', '(has-arrived-delay 0 "Beta" "Alpha 2")',
+])
+def test_wing_cannot_create_player_at_launch(cue):
+    mission = make_valid_mission()
+    player = _ulysses("Alpha 2")
+    mission.ships.append(player)
+    mission.player_setup.start_ship = player.name
+    mission.wings[0] = _alpha_wing(mission.ships)
+    mission.wings[0].arrival_cue = cue
+    validator = _make_validator(mission)
+    validator.validate_start_ship()
+    error, = validator.errors
+    assert "Alpha 2" in error and "Wing 'Alpha' arrival_cue" in error
+    assert "false at mission start" in error
+
+
+@pytest.mark.parametrize("cue", [
+    "(true)", "(has-time-elapsed 0)", "(not (has-time-elapsed 1))",
+    '(or (has-time-elapsed 5) (is-iff "Friendly" "Beta"))',
+    '(is-event-false "Go")', '(or (false) (true))', '(has-arrived "Escort")',
+    '(has-time-elapsed (rand 0 1))', '(not (has-arrived "Alpha"))',
+])
+def test_possible_player_arrival_ignores_member_cue_and_unrelated_wings(cue):
+    mission = make_valid_mission()
+    mission.ships[0].arrival_cue = "(false)"
+    mission.wings[0].arrival_cue = cue
+    beta = _beta_wing([_ulysses("Beta 1")])
+    beta.flags.append("reinforcement")
+    beta.arrival_cue = "(false)"
+    mission.wings.append(beta)
+    mission.ships.extend(beta.ships)
+    validator = _make_validator(mission)
+    validator.validate_start_ship()
+    assert not validator.errors and not validator.warnings
+
+
+def test_ignored_player_settings_are_advisory():
+    mission = make_valid_mission()
+    mission.ships[0].destroyed_before_mission_seconds = 42
+    mission.wings[0].arrival_delay = 30
+    validator = _make_validator(mission)
+    validator.validate_start_ship()
+    assert not validator.errors
+    assert any("arrival_delay" in w and "30" in w for w in validator.warnings)
+    assert any("destroyed_before_mission_seconds" in w for w in validator.warnings)
 
 
 class TestPlayerStartWingValidation(unittest.TestCase):
