@@ -4,7 +4,7 @@ This is the index for all available documentation on FSIF, FCIF, FSO, and the co
 
 ## Where to Begin
 
-Try the Ships in Company campaign to see how missions, campaign advancement, and playtest cases fit together. [Project README](../README.md) [Ships in Company](../Ships_in_Company/Ships_in_Company.fcif)
+Follow the [project quickstart](../README.md#quickstart) to validate and play the four standalone missions in [Ships in Company Act I](../Ships_in_Company/fsif/). Each mission has a playtest file beside its FSIF source.
 
 ## Developer Setup and Tests
 
@@ -80,4 +80,4 @@ Try the Ships in Company campaign to see how missions, campaign advancement, and
 
 ## Demo Campaign (FCIF feature showcase)
 
-[FCIF feature showcase](../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates advance conditions. Use [Ships in Company](../Ships_in_Company/Ships_in_Company.fcif) for a playable campaign.
+[FCIF feature showcase](../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates advance conditions. See [Vega Requiem](../Vega_Requiem/Vega_Requiem.fcif) for a complete campaign.

@@ -484,7 +484,11 @@ class DocumentationAndExampleTests(unittest.TestCase):
                     self.assertNotIn("Remove whitespace before '$}'", result.stdout)
                     # The FCIF feature showcase uses deliberately minimal missions and placeholder slots.
                     # Vega Requiem's balance and naming advisories are outside this clean-run check.
-                    if folder in ("Ships_in_Company", "missions") or source.suffix == ".txt":
+                    if source == REPO_ROOT / "Ships_in_Company/fsif/sic_1_4.fsif":
+                        # The README documents the overwhelming force during Alpha's withdrawal.
+                        self.assertEqual(result.stdout.count("[WARNING]"), 1, result.stdout)
+                        self.assertIn("[Validator] Warnings (1):\n  - Mission balance may be lopsided", result.stdout)
+                    elif folder in ("Ships_in_Company", "missions") or source.suffix == ".txt":
                         self.assertNotIn("[WARNING]", result.stdout)
 
 
