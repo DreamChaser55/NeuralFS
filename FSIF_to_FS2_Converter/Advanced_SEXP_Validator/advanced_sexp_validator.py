@@ -54,6 +54,20 @@ SHIP_TYPE_OPFS = {
 AI_GOAL_SUBJECT_OPERATORS = {"add-goal", "add-ship-goal", "add-wing-goal", "remove-goal"}
 MAX_AI_GOALS = 5  # ai/ai.h, per ship or wing
 
+# Variadic operators whose trailing arguments form records. The generated
+# signatures check individual positions but cannot detect a truncated record.
+_MESSAGE_FIELDS = ("sender", "priority", "message", "delay in milliseconds")
+_ARGUMENT_GROUPS = {
+    "send-message-list": (0, _MESSAGE_FIELDS),
+    "send-message-chain": (1, _MESSAGE_FIELDS),  # cancellation event first
+    "set-sound-environment": (1, ("option", "value")),
+    "update-sound-environment": (0, ("option", "value")),
+    "set-explosion-option": (1, ("option", "value")),
+    "tech-add-intel-xstr": (0, ("intel entry", "XSTR ID")),
+    "tech-remove-intel-xstr": (0, ("intel entry", "XSTR ID")),
+    "add-to-map": (1, ("key", "value")),
+}
+
 # FSO 25.0.0 objecttypes.tbl, using the class flags in FreeSpace Port ships.tbl.
 # The same goal modes apply to initial orders and event assignments.
 GUARD_OPERATORS = {"ai-guard", "ai-guard-wing"}
@@ -606,9 +620,17 @@ class SexpValidator:
             
             if num_args < op_def.min_args:
                 errors.append(self._format_error(f"Operator '{node.text}' needs at least {op_def.min_args} arguments, found {num_args}.", context))
-            
-            if num_args > op_def.max_args:
+            elif num_args > op_def.max_args:
                 errors.append(self._format_error(f"Operator '{node.text}' accepts at most {op_def.max_args} arguments, found {num_args}.", context))
+            elif node.text in _ARGUMENT_GROUPS:
+                prefix, fields = _ARGUMENT_GROUPS[node.text]
+                complete, remainder = divmod(num_args - prefix, len(fields))
+                if remainder:
+                    errors.append(self._format_error(
+                        f"Operator '{node.text}' has an incomplete argument group {complete + 1}. "
+                        f"Add the missing {', '.join(fields[remainder:])} or remove the partial group "
+                        f"starting at argument {num_args - remainder + 1}.", context,
+                    ))
 
             if node.text == "goals" and num_args > MAX_AI_GOALS:
                 self.warnings.append(self._format_error(

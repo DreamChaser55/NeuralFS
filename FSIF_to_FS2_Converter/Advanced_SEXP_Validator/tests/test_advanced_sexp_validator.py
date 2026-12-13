@@ -265,6 +265,37 @@ class TestAdvancedSexpValidator(unittest.TestCase):
             self.assertEqual(self.validate_string("(goals " + "(ai-chase-any 80)" * count + ")"), [])
             self.assertEqual(bool(self.validator.warnings), count == 6)
 
+    def test_partial_message_groups_are_not_silently_dropped(self):
+        fields = ['"#Command"', '"High"', '"Message 1"', '(+ 100 200)']
+        for op, prefix in (("send-message-list", ""), ("send-message-chain", '"Event 1"')):
+            first = f"({op} {prefix} {' '.join(fields)}"
+            for count in range(5):
+                with self.subTest(op=op, count=count):
+                    errors = self.validate_string(f"{first} {' '.join(fields[:count])})")
+                    if count in (0, 4):
+                        self.assertEqual(errors, [])
+                    else:
+                        self.assertEqual(len(errors), 1)
+                        self.assertIn("incomplete argument group 2", errors[0])
+                        self.assertIn("delay in milliseconds", errors[0])
+                        self.assertIn("argument 6" if prefix else "argument 5", errors[0])
+
+    def test_variadic_operators_require_complete_pairs_after_fixed_arguments(self):
+        for op, fixed, key, value in (
+            ("set-sound-environment", '"Cave"', '"Volume"', "100"),
+            ("update-sound-environment", "", '"Volume"', "100"),
+            ("set-explosion-option", '"Alpha 1"', '"Damage"', "0"),
+            ("tech-add-intel-xstr", "", '"Entry"', "-1"),
+            ("tech-remove-intel-xstr", "", '"Entry"', "-1"),
+            ("add-to-map", '"Map"', '"Key"', '"Value"'),
+        ):
+            with self.subTest(op=op):
+                partial = f"({op} {fixed} {key} {value} {key}"
+                self.assertIn("incomplete argument group 2", self.validate_string(partial + ")")[0])
+                self.assertEqual(self.validate_string(f"{partial} {value})"), [])
+        self.assertEqual(self.validate_string('(set-sound-environment "Cave")'), [])
+        self.assertEqual(self.validate_string('(send-random-message "#Command" "Normal" "Message 1")'), [])
+
     def test_known_class_without_model_entries_rejects_named_parts(self):
         self.ctx.ships.add("Buoy")
         self.ctx.ship_to_class.update({"Buoy": "Terran NavBuoy", "Alpha 1": "GTF Apollo"})

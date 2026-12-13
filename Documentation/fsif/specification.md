@@ -190,4 +190,5 @@ Optional list and mapping fields in FSIF may be omitted entirely or set explicit
 
 ### Selected SEXP notes
 - See [AI orders](ai-orders.md) for recipient classes, targets and examples. Assign formation orders to individual followers when the leader is in the receiving wing. FRED compatibility warnings allow conversion.
-- **`send-message-list` argument signature:** `( "<sender>", "<priority>", "<msg>", <delay_ms>, ... )` — arguments in groups of four; total count **must** be a multiple of four.
+- Give `send-message-list` one or more complete groups of sender, priority, message and delay in milliseconds. Use `0` for no delay. For `send-message-chain`, put the cancellation event before the first group. FSO drops an incomplete final message.
+- Supply complete option and value pairs for `set-sound-environment`, `update-sound-environment` and `set-explosion-option`. The two `tech-*-intel-xstr` operators expect each entry with its XSTR ID. Use `-1` for an entry without an ID. Each `add-to-map` key needs a value.
