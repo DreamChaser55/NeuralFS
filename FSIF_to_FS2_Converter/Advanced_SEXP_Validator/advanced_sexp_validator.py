@@ -366,16 +366,24 @@ class MissionContext:
         
         return ctx
 
+    def is_declared_name(self, name: str) -> bool:
+        return name in self.ships or name in self.wings or name in self.waypoints
+
+    def known_name(self, node: SexpNode) -> Optional[str]:
+        """A runtime choice is conclusive only if all possible values agree."""
+        names = set(argument_values(node, is_declared_name=self.is_declared_name))
+        return names.pop() if len(names) == 1 else None
+
     def teams_at_order(self, name: str, changes: List[SexpNode]) -> Set[str]:
         """Apply known changes to each member separately. A wing may now have mixed teams."""
         members = self.wing_members.get(name) or {name}
         teams = {member: self.ship_to_team.get(member, self.wing_to_team.get(name)) for member in members}
         for action in changes:
-            new_team = _known_name(action.children[0])
+            new_team = self.known_name(action.children[0])
             if new_team not in fs_data.ALLOWED_TEAMS:
                 continue
             for arg in action.children[1:]:
-                target = _known_name(arg)
+                target = self.known_name(arg)
                 if target is None:
                     continue
                 if target in self.wing_members:
@@ -437,12 +445,6 @@ def player_outcome_checks(nodes, player_ship):
         start = PLAYER_OUTCOME_OPERATORS[node.text]
         if any(not arg.is_list and arg.text.casefold() == player_name for arg in node.children[start:]):
             yield node.text
-
-
-def _known_name(node: SexpNode) -> Optional[str]:
-    """A runtime choice is conclusive only if all possible values agree."""
-    names = set(argument_values(node))
-    return names.pop() if len(names) == 1 else None
 
 
 def _preceding_team_changes(node: SexpNode) -> Iterator[SexpNode]:
@@ -705,7 +707,7 @@ class SexpValidator:
                     )
                     old_subject = self.current_subject
                     if node.text in AI_GOAL_SUBJECT_OPERATORS and i == 1:
-                        self.current_subject = _known_name(node.children[0])
+                        self.current_subject = self.context.known_name(node.children[0])
                     try:
                         errors.extend(slot_errors or self._validate_recursive(
                             child, child_expected_opr, recursive, child_context
@@ -755,7 +757,7 @@ class SexpValidator:
     def _validate_waypoint_order(self, node: SexpNode, context: str) -> List[str]:
         if not node.children:
             return []
-        path = _known_name(node.children[0])
+        path = self.context.known_name(node.children[0])
         if path is None:
             return []
         count = self.context.waypoints.get(path)
@@ -781,7 +783,7 @@ class SexpValidator:
         if recipient.is_list or leader.is_list or "<argument>" not in (recipient.text, leader.text):
             return []
         source = recipient if recipient.text == "<argument>" else leader
-        choices = set(argument_values(source))
+        choices = set(argument_values(source, is_declared_name=self.context.is_declared_name))
         if None in choices or len(choices) < 2:
             return []  # _validate_ai_logic already handles a unique literal.
 
@@ -837,8 +839,8 @@ class SexpValidator:
         if op not in _FIRST_TARGET_GOALS and op != "ai-undock":
             return errors
         index = 1 if op == "ai-undock" else 0
-        target = _known_name(node.children[index]) if len(node.children) > index else None
-        if target is None or self._is_valid_special_token(target):
+        target = self.context.known_name(node.children[index]) if len(node.children) > index else None
+        if target is None or (self._is_valid_special_token(target) and not self.context.is_declared_name(target)):
             return errors
         if subject_name == target:
             # ai_add_goal_sub_sexp resets a direct self-order, regardless of team.

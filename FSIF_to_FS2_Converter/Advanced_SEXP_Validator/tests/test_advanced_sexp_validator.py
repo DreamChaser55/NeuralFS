@@ -173,6 +173,38 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         self.assertIn("non-fighter/non-bomber ship 'Alpha'", self.validate_string(expression)[0])
         self.assertEqual(self.validator.warnings, [])
 
+    def test_authored_names_take_precedence_over_runtime_token_syntax(self):
+        self.ctx.ship_to_team["Alpha 1"] = "Friendly"
+        for name in ("@Escort", "&&Escort", "&Escort&", "<any friendly>", "<none>"):
+            with self.subTest(name=name):
+                self.ctx.ships.add(name)
+                self.ctx.ship_to_class[name] = "GTC Fenris"
+                self.ctx.ship_to_team[name] = "Hostile"
+                for expr in (
+                    f'(add-goal "{name}" (ai-guard "Alpha 1" 80))',
+                    f'(when-argument (any-of "{name}") (true) '
+                    '(add-ship-goal "<argument>" (ai-guard "Alpha 1" 80)))',
+                ):
+                    errors = self.validate_string(expr)
+                    self.assertTrue(any("GTC Fenris" in e for e in errors), errors)
+                guard = f'(add-goal "Alpha 1" (ai-guard "{name}" 80))'
+                self.assertIn("IFF Logic error", self.validate_string(guard)[0])
+                self.assertEqual(self.validate_string(f'(when (true) (change-iff "Friendly" "{name}") {guard})'), [])
+                chase = f'(add-goal "{name}" (ai-chase "{name}" 80))'
+                self.assertIn("Self-targeting", self.validate_string(chase)[0])
+                self.ctx.wing_members["Alpha"] = {name}
+                formation = f'(add-wing-goal "Alpha" (ai-form-on-wing "{name}"))'
+                self.assertIn("itself", self.validate_string(formation)[0])
+
+    def test_special_wing_and_waypoint_names_keep_their_checks(self):
+        self.ctx.wings.add("&Cargo&")
+        self.ctx.wing_to_template_class["&Cargo&"] = "GTT Elysium"
+        guard = '(add-wing-goal "&Cargo&" (ai-guard "Alpha 1" 80))'
+        self.assertIn("GTT Elysium", self.validate_string(guard)[0])
+        self.ctx.waypoints["@Route"] = 0
+        route = '(add-goal "Alpha 1" (ai-waypoints "@Route" 80))'
+        self.assertIn("empty path", self.validate_string(route)[0])
+
     def test_self_targeting_and_guard_exceptions(self):
         self.ctx.ships.add("Beta 1")
         self.ctx.wing_members["Alpha"] = {"Alpha 1"}

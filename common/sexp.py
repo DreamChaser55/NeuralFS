@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from typing import Iterator, List, Optional
+from typing import Callable, Iterator, List, Optional
 
 
 ARGUMENT_CONDITIONALS = frozenset({"when-argument", "every-time-argument"})
@@ -165,10 +165,12 @@ def argument_provider_for(node: SexpNode) -> Optional[SexpNode]:
     return None
 
 
-def argument_values(node: SexpNode) -> Iterator[Optional[str]]:
-    """Yield authored candidate values. None represents an unresolved runtime value."""
+def argument_values(
+    node: SexpNode, *, is_declared_name: Optional[Callable[[str], bool]] = None,
+) -> Iterator[Optional[str]]:
+    """Yield literal candidates or None for unresolved values. Declared names can resemble references."""
     text = node.text
-    if node.is_list or text.startswith(("@", "&&")) or (text.startswith("&") and text.endswith("&")):
+    if node.is_list:
         yield None
     elif text == "<argument>":
         provider = argument_provider_for(node)
@@ -177,7 +179,9 @@ def argument_values(node: SexpNode) -> Iterator[Optional[str]]:
             yield None
         else:
             for candidate in provider.children[start:]:
-                yield from argument_values(candidate)
+                yield from argument_values(candidate, is_declared_name=is_declared_name)
+    elif text.startswith(("@", "&&")) or (text.startswith("&") and text.endswith("&")):
+        yield text if is_declared_name and is_declared_name(text) else None
     else:
         yield text
 
