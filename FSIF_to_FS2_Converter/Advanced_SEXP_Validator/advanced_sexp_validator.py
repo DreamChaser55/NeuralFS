@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import List, Set, Dict, Any, Optional, Union
+from typing import List, Set, Dict, Any, Iterator, Optional, Union
 
 from common import fs_data
 from common.sexp import (
@@ -297,7 +297,6 @@ class MissionContext:
         self.wing_to_template_class: Dict[str, str] = {} # wing name -> template class name
         self.ship_to_team: Dict[str, str] = {} # ship name -> team name
         self.wing_to_team: Dict[str, str] = {} # wing name -> team name
-        self.changing_teams: Set[str] = set()
         self.variables: Dict[str, int] = {}
         self.events: Set[str] = set()
         self.goals: Set[str] = set()
@@ -311,7 +310,7 @@ class MissionContext:
         self.player_start_ship: Optional[str] = None
 
     @classmethod
-    def from_mission(cls, mission: Any, *, sexp_cache: Optional[SexpCache] = None) -> 'MissionContext':
+    def from_mission(cls, mission: Any) -> 'MissionContext':
         """
         Factory method to create a MissionContext from a converter's Mission object.
         :param mission: The hydrated data_models.Mission object.
@@ -335,14 +334,9 @@ class MissionContext:
                 ctx.wing_to_team[w.name] = w.ships[0].team
             
         # 3. Events
-        cache = sexp_cache if sexp_cache is not None else SexpCache()
         for e in mission.events:
             if e.name:
                 ctx.events.add(e.name)
-            for root in cache.parse(e.formula).roots:
-                for node in root.walk():
-                    if node.is_list and node.text == "change-iff":
-                        ctx._record_team_change(node)
                 
         # 4. Goals
         for g in mission.goals:
@@ -372,23 +366,28 @@ class MissionContext:
         
         return ctx
 
-    def _record_team_change(self, node: SexpNode) -> None:
-        """Track recipients whose team may change during the mission."""
-        affected: Set[str] = set()
-        for arg in node.children[1:]:
-            for name in argument_values(arg):
-                if name is None or name in fs_data.ALLOWED_ANCHORS_TOKENS:
-                    affected.update(self.ships, self.wings)
-                    break
-                if name.casefold() in TEAM_NAMES:
-                    affected.update(ship for ship, team in self.ship_to_team.items()
-                                    if team.casefold() == name.casefold())
-                affected.add(name)
-                affected.update(self.wing_members.get(name, ()))
-        for wing, members in self.wing_members.items():
-            if not members.isdisjoint(affected):
-                affected.add(wing)
-        self.changing_teams.update(affected)
+    def teams_at_order(self, name: str, changes: List[SexpNode]) -> Set[str]:
+        """Apply known changes to each member separately. A wing may now have mixed teams."""
+        members = self.wing_members.get(name) or {name}
+        teams = {member: self.ship_to_team.get(member, self.wing_to_team.get(name)) for member in members}
+        for action in changes:
+            new_team = _known_name(action.children[0])
+            if new_team not in fs_data.ALLOWED_TEAMS:
+                continue
+            for arg in action.children[1:]:
+                target = _known_name(arg)
+                if target is None:
+                    continue
+                if target in self.wing_members:
+                    for member in members.intersection(self.wing_members[target]):
+                        teams[member] = new_team
+                elif target in members:
+                    teams[target] = new_team
+                elif target.casefold() in TEAM_NAMES:
+                    for member, team in teams.items():
+                        if team and team.casefold() == target.casefold():
+                            teams[member] = new_team
+        return {team for team in teams.values() if team}
 
 # =============================================================================
 # OPERATOR DATABASE
@@ -444,6 +443,23 @@ def _known_name(node: SexpNode) -> Optional[str]:
     """A runtime choice is conclusive only if all possible values agree."""
     names = set(argument_values(node))
     return names.pop() if len(names) == 1 else None
+
+
+def _preceding_team_changes(node: SexpNode) -> Iterator[SexpNode]:
+    """Only direct earlier actions on the path to this order can override authored IFFs."""
+    parent = node.parent
+    if parent is None:
+        return
+    yield from _preceding_team_changes(parent)
+    if parent.text in {
+        "when", "every-time", "when-argument", "every-time-argument", "do-for-valid-arguments",
+        "perform-actions-bool-first", "perform-actions-bool-last",
+    }:
+        for sibling in parent.children:
+            if sibling is node:
+                break
+            if sibling.is_list and sibling.text == "change-iff" and len(sibling.children) >= 2:
+                yield sibling
 
 # =============================================================================
 # VALIDATOR (Mirrors sexp.cpp logic)
@@ -847,27 +863,25 @@ class SexpValidator:
         return errors
 
     def _validate_ai_teams(self, node: SexpNode, subject: str, target: str, context: str) -> List[str]:
-        ctx = self.context
-        if subject in ctx.changing_teams or target in ctx.changing_teams:
-            return []
-        team = ctx.ship_to_team.get(subject) or ctx.wing_to_team.get(subject)
-        other = ctx.ship_to_team.get(target) or ctx.wing_to_team.get(target)
-        if not team or not other:
-            return []
+        changes = list(_preceding_team_changes(node))
+        teams = self.context.teams_at_order(subject, changes)
+        others = self.context.teams_at_order(target, changes)
         if node.text in GUARD_OPERATORS:
-            if {team, other} == {"Friendly", "Hostile"}:
-                self.warnings.append(self._format_error(
-                    f"'{node.text}' orders {team} '{subject}' to guard {other} '{target}'. "
-                    "Check that protecting an opposing ship or wing is intentional.", context,
-                ))
-        elif team == other:
+            for team, other in (("Friendly", "Hostile"), ("Hostile", "Friendly")):
+                if team in teams and other in others:
+                    return [self._format_error(
+                        f"IFF Logic error: '{node.text}' orders {team} '{subject}' to guard {other} "
+                        f"'{target}'. Choose a guard on the same team.", context,
+                    )]
+        elif teams & others:
             # The optional target-own-team flag precedes the afterburner flag.
             index = 3 if node.text == "ai-destroy-subsystem" else 2
-            if len(node.children) > index and boolean_literal(node.children[index]) is not False:
-                return []  # Explicit permission or a runtime decision.
+            if len(node.children) > index and boolean_literal(node.children[index]) is True:
+                return []
+            shared = ", ".join(sorted(teams & others))
             return [self._format_error(
                 f"IFF Logic error: '{node.text}' orders '{subject}' to attack '{target}' "
-                f"on its own team ({team}). Choose an opponent or set argument {index + 1} "
+                f"on its own team ({shared}). Choose an opponent or set argument {index + 1} "
                 "to (true) to allow attacking the same team.", context,
             )]
         return []
@@ -1521,7 +1535,7 @@ def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None,
     logger.info("[INFO] [Advanced SEXP Validator] Starting strict validation...")
 
     cache = sexp_cache if sexp_cache is not None else SexpCache()
-    ctx = MissionContext.from_mission(mission, sexp_cache=cache)
+    ctx = MissionContext.from_mission(mission)
     validator = SexpValidator(ctx)
     
     total_errors = 0

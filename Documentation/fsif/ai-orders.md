@@ -62,6 +62,10 @@ The table follows the [FSO 25.0.0 goal mapping](https://github.com/scp-fs2open/f
 
 [Direct assignments](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aigoals.cpp#L1296-L1342) to oneself are discarded. [Wing assignments](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aigoals.cpp#L1621-L1643) check ships already present individually. Arriving ships [copy the stored order](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aigoals.cpp#L1721-L1736) without that check. For the unsafe movement, evade and ignore orders, the validator blocks a conflicting initial order and warns about event assignments whose effect depends on arrival timing. Formation conflicts are blocked in both places.
 
-Same-team attacks need the target-own-team flag in argument 3, or argument 4 for `ai-destroy-subsystem`. The following afterburner flag has a different purpose. A runtime flag, unresolved target or relevant team change can prevent a definite diagnosis. An order to guard an opposing team produces a warning.
+## Teams and guard orders
+
+NeuralFS rejects `ai-guard` and `ai-guard-wing` between Friendly and Hostile units in either direction. A same-team attack requires explicit permission. Set the target-own-team flag to `(true)` in argument 3, or argument 4 for `ai-destroy-subsystem`. A runtime expression and the following afterburner flag cannot grant that permission during validation.
+
+Initial orders use the teams authored in FSIF. For an event order, the validator applies explicit `change-iff` actions that precede the order in the same action sequence. It checks each wing member separately. A later action, a separate event or a change inside a conditional branch that the order can skip cannot override the team check.
 
 FSO keeps [five orders per recipient](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/ai.h#L98). Use events to give later orders when the mission reaches the next phase.
