@@ -468,6 +468,15 @@ class DocumentationAndExampleTests(unittest.TestCase):
             ".fcif": ("FCIF_to_FC2_Converter.fcif_to_fc2", "--validate-only"),
             ".txt": ("Fiction_Viewer_Validator.fiction_viewer_validator",),
         }
+        sic = REPO_ROOT / "Ships_in_Company/fsif"
+        expected_warnings = {
+            # Alpha withdraws when the larger enemy force arrives.
+            sic / "sic_1_4.fsif": "Mission balance may be lopsided:",
+            # The rest of Gamma has already descended, leaving Gamma 4 alone.
+            sic / "sic_2_2.fsif": "Standalone ship 'Gamma 4' has a wing-member-style name (prefix 'Gamma').",
+            # Alpha can evade both patrols despite being outnumbered six to three.
+            sic / "sic_2_3.fsif": "Mission balance may be lopsided:",
+        }
         for folder in ("Ships_in_Company", "Vega_Requiem", "missions", "campaigns"):
             for source in sorted((REPO_ROOT / folder).rglob("*")):
                 if source.suffix not in (".fsif", ".fcif") and not source.name.endswith("_story.txt"):
@@ -484,10 +493,12 @@ class DocumentationAndExampleTests(unittest.TestCase):
                     self.assertNotIn("Remove whitespace before '$}'", result.stdout)
                     # The FCIF feature showcase uses deliberately minimal missions and placeholder slots.
                     # Vega Requiem's balance and naming advisories are outside this clean-run check.
-                    if source == REPO_ROOT / "Ships_in_Company/fsif/sic_1_4.fsif":
-                        # The README documents the overwhelming force during Alpha's withdrawal.
+                    if source in expected_warnings:
                         self.assertEqual(result.stdout.count("[WARNING]"), 1, result.stdout)
-                        self.assertIn("[Validator] Warnings (1):\n  - Mission balance may be lopsided", result.stdout)
+                        self.assertIn(
+                            f"[WARNING] [Validator] Warnings (1):\n  - {expected_warnings[source]}",
+                            result.stdout,
+                        )
                     elif folder in ("Ships_in_Company", "missions") or source.suffix == ".txt":
                         self.assertNotIn("[WARNING]", result.stdout)
 
