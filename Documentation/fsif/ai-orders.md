@@ -31,6 +31,8 @@ In *Ships in Company* 1.1 the original wing order stopped FSO 25.0.0 FastDebug a
 
 When a formation order uses `<argument>`, the validator checks the literal choices together. If Alpha is ordered to form on a random choice of Alpha 1 or Alpha 2, both choices give a member an order to form on itself. The check allows a choice that could select a leader outside Alpha.
 
+Using the same `<argument>` for an order's recipient and its ship or wing target always selects the same unit. For example, `(add-ship-goal "<argument>" (ai-guard "<argument>" 80))` tells each ship to guard itself. The validator rejects this even when the selection happens at runtime. Choose a separate target for the guard order.
+
 ## Recipient and target reference
 
 The [NeuralFS restrictions above](#orders-reserved-for-fighters-and-bombers) take precedence over the FRED column. In particular, FRED lists `ai-fly-to-ship` and `ai-chase-wing` for capital ships, while NeuralFS reserves both for fighters and bombers. A FRED compatibility warning alone still allows conversion.

@@ -673,10 +673,7 @@ class SexpValidator:
             if actual_type == SexpReturnType.AI_GOAL and not (node.parent and node.parent.text == "remove-goal"):
                 if node.text in {"ai-waypoints", "ai-waypoints-once"}:
                     errors.extend(self._validate_waypoint_order(node, context))
-                if node.text == "ai-form-on-wing":
-                    errors.extend(self._validate_formation_choices(node, context))
-                if self.current_subject:
-                    errors.extend(self._validate_ai_logic(node, self.current_subject, context))
+                errors.extend(self._validate_ai_logic(node, context))
 
             if recursive:
                 for i, child in enumerate(node.children):
@@ -774,29 +771,42 @@ class SexpValidator:
                 ))
         return []
 
-    def _validate_formation_choices(self, node: SexpNode, context: str) -> List[str]:
-        """Check multiple literal choices only when every assignment is unsafe."""
+    def _validate_ai_choices(self, node: SexpNode, target: SexpNode, context: str) -> List[str]:
+        """Check conflicts that hold for every possible value of a scoped argument."""
         assignment = node.parent
-        if not node.children or not assignment or assignment.text not in AI_GOAL_SUBJECT_OPERATORS:
+        if not assignment or assignment.text not in AI_GOAL_SUBJECT_OPERATORS:
             return []
-        recipient, leader = assignment.children[0], node.children[0]
-        if recipient.is_list or leader.is_list or "<argument>" not in (recipient.text, leader.text):
+        recipient = assignment.children[0]
+        if recipient.is_list or target.is_list or "<argument>" not in (recipient.text, target.text):
             return []
-        source = recipient if recipient.text == "<argument>" else leader
+
+        # A provider need not enumerate names to prove that these slots agree.
+        # Single literal recipients are checked by the ordinary name comparison.
+        if self.current_subject is None and recipient.text == target.text == "<argument>":
+            provider = argument_provider_for(recipient)
+            if provider is not None and provider is argument_provider_for(target):
+                return [self._format_error(
+                    f"Self-targeting error: '{node.text}' uses the same <argument> from {provider} "
+                    "for recipient and target. Each selected unit would target itself. "
+                    "Assign a different target.", context,
+                )]
+
+        if node.text != "ai-form-on-wing":
+            return []
+        source = recipient if recipient.text == "<argument>" else target
         choices = set(argument_values(source, is_declared_name=self.context.is_declared_name))
         if None in choices or len(choices) < 2:
             return []  # _validate_ai_logic already handles a unique literal.
 
-        # Both slots refer to the same binding, even when it changes between orders.
         conflicts = []
         for choice in sorted(choices):
             subject = choice if recipient.text == "<argument>" else recipient.text
-            target = choice if leader.text == "<argument>" else leader.text
-            if target not in self.context.ships:
+            leader = choice if target.text == "<argument>" else target.text
+            if leader not in self.context.ships:
                 return []
-            if subject != target and target not in self.context.wing_members.get(subject, ()):
+            if subject != leader and leader not in self.context.wing_members.get(subject, ()):
                 return []
-            conflicts.append(f"'{subject}' on '{target}'")
+            conflicts.append(f"'{subject}' on '{leader}'")
         return [self._format_error(
             f"Every choice for 'ai-form-on-wing' orders a ship to form on itself "
             f"({', '.join(conflicts)}). Assign the order to the other members individually.", context,
@@ -826,11 +836,13 @@ class SexpValidator:
             ))
         return []
 
-    def _validate_ai_logic(self, node: SexpNode, subject_name: str, context: str) -> List[str]:
+    def _validate_ai_logic(self, node: SexpNode, context: str) -> List[str]:
         """Check the recipient and target of an assigned goal independently."""
-        errors = self._validate_ai_recipient(node, subject_name, context)
+        subject_name = self.current_subject
+        errors = self._validate_ai_recipient(node, subject_name, context) if subject_name else []
         op = node.text
-        if op in {"ai-dock", "ai-rearm-repair"} and len(self.context.wing_members.get(subject_name, ())) > 1:
+        if (subject_name and op in {"ai-dock", "ai-rearm-repair"}
+                and len(self.context.wing_members.get(subject_name, ())) > 1):
             self.warnings.append(self._format_error(
                 f"'{op}' for wing '{subject_name}' can assign multiple ships to the same dock. "
                 "Assign the order to an individual ship.", context,
@@ -839,7 +851,13 @@ class SexpValidator:
         if op not in _FIRST_TARGET_GOALS and op != "ai-undock":
             return errors
         index = 1 if op == "ai-undock" else 0
-        target = self.context.known_name(node.children[index]) if len(node.children) > index else None
+        if len(node.children) <= index:
+            return errors
+        target_node = node.children[index]
+        errors.extend(self._validate_ai_choices(node, target_node, context))
+        if not subject_name:
+            return errors
+        target = self.context.known_name(target_node)
         if target is None or (self._is_valid_special_token(target) and not self.context.is_declared_name(target)):
             return errors
         if subject_name == target:

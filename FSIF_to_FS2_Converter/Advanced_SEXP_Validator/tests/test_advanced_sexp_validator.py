@@ -76,6 +76,37 @@ class TestAdvancedSexpValidator(unittest.TestCase):
             with self.subTest(expression=expression):
                 self.assertTrue(any("requires a surrounding" in error for error in self.validate_string(expression)))
 
+    def test_self_target_when_recipient_and_target_share_a_runtime_argument(self):
+        self.ctx.ships.add("Beta 1")
+        for provider in ('(random-of "Alpha 1" "Beta 1")', '(for-players)', '(any-of "Alpha 1")'):
+            for goal in (
+                'ai-guard "<argument>" 80', 'ai-chase "<argument>" 80 (true)',
+                'ai-form-on-wing "<argument>"', 'ai-ignore "<argument>" 80',
+                'ai-undock 80 "<argument>"',
+            ):
+                with self.subTest(provider=provider, goal=goal):
+                    expr = (f'(when-argument {provider} (true) '
+                            f'(add-ship-goal "<argument>" ({goal})))')
+                    error, = self.validate_string(expr)
+                    self.assertIn("Self-targeting", error)
+                    self.assertIn(goal.split()[0], error)
+                    self.assertEqual(self.validate_string(expr.replace("add-ship-goal", "remove-goal")), [])
+
+    def test_dynamic_wing_self_target_and_unrelated_uses_of_argument(self):
+        for goal in ("ai-guard-wing", "ai-chase-wing"):
+            expr = ('(every-time-argument (random-of "Alpha" "Beta") (true) '
+                    f'(add-wing-goal "<argument>" ({goal} "<argument>" 80)))')
+            self.assertIn("Self-targeting", self.validate_string(expr)[0])
+        for action in (
+            '(add-goal "<argument>" (ai-guard "Alpha 1" 80))',
+            '(add-goal "Alpha 1" (ai-chase "<argument>" 80))',
+            '(add-goal "<argument>" (ai-waypoints "<argument>" 80))',
+            '(add-goal "<argument>" (ai-chase-ship-type "<argument>" 80))',
+            '(add-goal "<argument>" (ai-undock 80))',
+        ):
+            with self.subTest(action=action):
+                self.assertEqual(self.validate_string(f'(when-argument (for-players) (true) {action})'), [])
+
     def test_provider_return_type_has_its_own_slot(self):
         for expression, expected in (
             ('(when (any-of 1) (do-nothing))', "Boolean"),
