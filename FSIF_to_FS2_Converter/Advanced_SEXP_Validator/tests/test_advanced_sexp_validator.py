@@ -170,7 +170,100 @@ class TestAdvancedSexpValidator(unittest.TestCase):
     def test_add_wing_goal_checks_wing_class(self):
         self.ctx.wing_to_template_class["Alpha"] = "GTD Orion"
         expression = '(add-wing-goal "Alpha" (ai-guard "Alpha 1" 89))'
-        self.assertIn("non-fighter/non-bomber ship 'Alpha'", self.validate_string(expression)[0])
+        self.assertEqual(self.validate_string(expression), [])
+        self.assertIn("'ai-guard' for 'Alpha' (class GTD Orion)", self.validator.warnings[0])
+
+    def test_self_targeting_and_guard_exceptions(self):
+        self.ctx.ships.add("Beta 1")
+        self.ctx.wing_members["Alpha"] = {"Alpha 1"}
+        self.validator.current_subject = "Alpha"
+        for op in ("ai-stay-near-ship", "ai-fly-to-ship", "ai-evade-ship", "ai-ignore", "ai-ignore-new"):
+            with self.subTest(op=op):
+                self.assertIn("itself", self.validate_string(f'(goals ({op} "Alpha 1" 80))')[0])
+                self.assertEqual(self.validate_string(f'(goals ({op} "Beta 1" 80))'), [])
+                self.assertEqual(self.validate_string(f'(add-wing-goal "Alpha" ({op} "Alpha 1" 80))'), [])
+                self.assertIn("Alpha 1", self.validator.warnings[0])
+                self.assertIn("itself", self.validate_string(f'(add-goal "Alpha 1" ({op} "Alpha 1" 80))')[0])
+        # FSO deliberately skips the member being guarded.
+        self.assertEqual(self.validate_string('(goals (ai-guard "Alpha 1" 80))'), [])
+        self.assertEqual(self.validator.warnings, [])
+        for op in ("ai-guard", "ai-chase"):
+            self.assertIn("Self-targeting", self.validate_string(f'(add-goal "Alpha 1" ({op} "Alpha 1" 80))')[0])
+            self.assertEqual(self.validate_string(f'(remove-goal "Alpha 1" ({op} "Alpha 1" 80))'), [])
+
+    def test_order_target_position_and_non_targets(self):
+        self.ctx.ships.add("Beta 1")
+        self.ctx.ship_to_class["Alpha 1"] = "GTT Hunter"
+        for goal in ('(ai-undock 89 "Alpha 1")', '(ai-stay-still "Alpha 1" 89)',
+                     '(ai-dock "Alpha 1" "left dock" "right dock" 89)', '(ai-rearm-repair "Alpha 1" 89)'):
+            with self.subTest(goal=goal):
+                self.assertIn("itself", self.validate_string(f'(add-goal "Alpha 1" {goal})')[0])
+                other = goal.replace("Alpha 1", "Beta 1")
+                self.assertEqual(self.validate_string(f'(add-goal "Alpha 1" {other})'), [])
+        self.assertEqual(self.validate_string('(add-goal "Alpha 1" (ai-undock 89))'), [])
+        self.ctx.ships.add("Fighter")
+        self.assertEqual(self.validate_string('(add-goal "Fighter" (ai-chase-ship-type "Fighter" 89))'), [])
+
+    def test_same_team_attack_flag_and_remove_goal(self):
+        self.ctx.ships.add("Beta 1")
+        self.ctx.wings.add("Beta")
+        for team in ("Friendly", "Hostile", "Unknown"):
+            self.ctx.ship_to_team.update({"Alpha 1": team, "Beta 1": team})
+            self.ctx.wing_to_team["Beta"] = team
+            for args in ('ai-chase "Beta 1"', 'ai-chase-wing "Beta"', 'ai-disable-ship "Beta 1"',
+                         'ai-disarm-ship-tactical "Beta 1"', 'ai-destroy-subsystem "Beta 1" "engines"'):
+                with self.subTest(team=team, goal=args):
+                    for flag in ("", " (false) (true)", " 0"):
+                        expr = f'(add-goal "Alpha 1" ({args} 60{flag}))'
+                        self.assertIn("own team", self.validate_string(expr)[0])
+                    for flag in ("(true)", "1", "(has-time-elapsed 10)"):
+                        self.assertEqual(self.validate_string(f'(add-goal "Alpha 1" ({args} 60 {flag}))'), [])
+                    self.assertEqual(self.validate_string(f'(remove-goal "Alpha 1" ({args} 60))'), [])
+
+    def test_opposing_and_friendly_targets(self):
+        self.ctx.wings.add("Beta")
+        self.ctx.wing_to_team.update({"Alpha": "Friendly", "Beta": "Hostile"})
+        self.assertEqual(self.validate_string('(add-goal "Alpha" (ai-chase "Beta" 80))'), [])
+        self.assertEqual(self.validator.warnings, [])
+        self.assertEqual(self.validate_string('(add-goal "Alpha" (ai-guard-wing "Beta" 80))'), [])
+        self.assertIn("Hostile", self.validator.warnings[0])
+        self.ctx.wing_to_team["Beta"] = "Friendly"
+        self.assertEqual(self.validate_string('(add-goal "Alpha" (ai-guard-wing "Beta" 80))'), [])
+        self.assertEqual(self.validator.warnings, [])
+
+    def test_fred_only_class_restrictions_and_valid_orders(self):
+        self.ctx.ships.add("Escort")
+        self.ctx.wings.add("Beta")
+        for goal, discouraged, standard in (
+            ('ai-rearm-repair "Alpha 1" 80', "GTF Apollo", "GTS Centaur"),
+            ('ai-keep-safe-distance 80', "GTD Orion", "GTS Centaur"),
+            ('ai-undock 80', "GTF Apollo", "GTT Elysium"),
+            ('ai-chase-wing "Beta" 80', "GTS Centaur", "GTD Orion"),
+            ('ai-fly-to-ship "Alpha 1" 80', "Terran NavBuoy", "GTC Fenris"),
+        ):
+            with self.subTest(goal=goal):
+                expr = f'(add-goal "Escort" ({goal}))'
+                self.ctx.ship_to_class["Escort"] = discouraged
+                self.assertEqual(self.validate_string(expr), [])
+                self.assertIn(discouraged, self.validator.warnings[0])
+                self.assertEqual(self.validate_string(expr.replace("add-goal", "remove-goal")), [])
+                self.assertEqual(self.validator.warnings, [])
+                self.ctx.ship_to_class["Escort"] = standard
+                self.assertEqual(self.validate_string(expr), [])
+                self.assertEqual(self.validator.warnings, [])
+
+    def test_waypoint_start_index_and_initial_goal_limit(self):
+        self.ctx.waypoints.update({"Patrol": 2, "Empty": 0})
+        for op in ("ai-waypoints", "ai-waypoints-once"):
+            for start in ("0", "3", "1", "2", "(+ 1 1)"):
+                with self.subTest(op=op, start=start):
+                    expr = f'(goals ({op} "Patrol" 80 (false) {start} (true)))'
+                    self.assertEqual(self.validate_string(expr), [])
+                    self.assertEqual(bool(self.validator.warnings), start in ("0", "3"))
+            self.assertIn("empty path", self.validate_string(f'(goals ({op} "Empty" 80))')[0])
+        for count in (5, 6):
+            self.assertEqual(self.validate_string("(goals " + "(ai-chase-any 80)" * count + ")"), [])
+            self.assertEqual(bool(self.validator.warnings), count == 6)
 
     def test_known_class_without_model_entries_rejects_named_parts(self):
         self.ctx.ships.add("Buoy")
@@ -341,11 +434,14 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         errors = self.validate_string('(set-player-orders "Alpha 1" (true) "Do a barrel roll")', SexpReturnType.NULL)
         self.assertTrue(any("Invalid Player AI Order" in e for e in errors), f"Got: {errors}")
 
-    def test_fighter_bomber_only_goals_on_large_ship(self):
+    def test_fred_guard_advice_and_ignored_formation_on_large_ship(self):
         self.ctx.ship_to_class["Orion 1"] = "GTD Orion"
         self.ctx.ships.add("Orion 1")
         self.ctx.ships.add("Beta 1")
         errors = self.validate_string('(add-goal "Orion 1" ( ai-guard "Beta 1" 89 ))', SexpReturnType.NULL)
+        self.assertEqual(errors, [])
+        self.assertIn("ai-guard", self.validator.warnings[0])
+        errors = self.validate_string('(add-goal "Orion 1" (ai-form-on-wing "Beta 1"))')
         self.assertTrue(any("invalid for non-fighter/non-bomber ship" in e for e in errors), f"Got: {errors}")
 
     def test_fighter_bomber_only_goals_on_fighter(self):
@@ -354,6 +450,7 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         self.ctx.ships.add("Beta 1")
         errors = self.validate_string('(add-goal "Ulysses 1" ( ai-guard "Beta 1" 89 ))', SexpReturnType.NULL)
         self.assertEqual(errors, [])
+        self.assertEqual(self.validator.warnings, [])
 
     # --- Tests for OPF_POSITIVE semantics (non-negative, not strictly positive) ---
 
@@ -458,6 +555,80 @@ def _make_minimal_mission(ships=None, wings=None):
     m.jump_nodes = []
     m.debriefing = SimpleNamespace(stages=[])
     return m
+
+
+class TestFormationOrders(unittest.TestCase):
+    def setUp(self):
+        self.alpha = _make_wing("Alpha")
+        self.alpha.ships.extend(_make_ship(f"Alpha {i}") for i in range(2, 5))
+        beta = _make_wing("Beta")
+        self.mission = _make_minimal_mission(self.alpha.ships + beta.ships, [self.alpha, beta])
+        self.mission.player_setup = SimpleNamespace(start_ship="Alpha 1")
+
+    def check_conflict(self, field, recipient, member):
+        with self.assertLogs(validate_mission.__module__, level="ERROR") as logs:
+            self.assertFalse(validate_mission(self.mission))
+        report = "\n".join(logs.output)
+        for detail in (field, "ai-form-on-wing", recipient, member, "itself", "Assign"):
+            self.assertIn(detail, report)
+        self.assertNotIn("[CRASH]", report)
+
+    def test_wing_initial_orders_use_actual_members_including_non_player(self):
+        for member in ("Alpha 1", "Flight lead"):
+            with self.subTest(member=member):
+                self.alpha.ships[1].name = "Flight lead"
+                self.alpha.initial_orders = f'(goals (ai-chase-any 20) (ai-form-on-wing "{member}"))'
+                self.check_conflict("Wing 'Alpha' initial_orders", "Alpha", member)
+
+    def test_ship_initial_order(self):
+        self.alpha.ships[0].initial_orders = '(goals (ai-form-on-wing "Alpha 1"))'
+        self.check_conflict("Ship 'Alpha 1' initial_orders", "Alpha 1", "Alpha 1")
+
+    def test_event_assignments(self):
+        for op, recipient in (("add-goal", "Alpha"), ("add-wing-goal", "Alpha"),
+                              ("add-goal", "Alpha 1"), ("add-ship-goal", "Alpha 1")):
+            with self.subTest(op=op, recipient=recipient):
+                self.mission.events = [SimpleNamespace(
+                    name="Regroup",
+                    formula=f'(when (true) ({op} "{recipient}" (ai-form-on-wing "Alpha 1" 70)))',
+                )]
+                self.check_conflict("Event 'Regroup' formula", recipient, "Alpha 1")
+
+    def test_other_members_other_wing_and_similar_name(self):
+        self.mission.ships.append(_make_ship("Alpha 10"))
+        self.alpha.initial_orders = '(goals (ai-form-on-wing "Alpha 10"))'
+        self.mission.wings[1].initial_orders = '(goals (ai-form-on-wing "Alpha 1"))'
+        orders = " ".join(f'(add-ship-goal "Alpha {i}" (ai-form-on-wing "Alpha 1"))'
+                          for i in range(2, 5))
+        self.mission.events = [SimpleNamespace(name="Form up", formula=f"(when (true) {orders})")]
+        self.assertTrue(validate_mission(self.mission))
+
+    def test_removal_and_unresolved_values_do_not_imply_assignment(self):
+        for formula in (
+            '(when (true) (remove-goal "Alpha" (ai-form-on-wing "Alpha 1")))',
+            '(when (true) (remove-goal "Alpha 1" (ai-form-on-wing "Alpha 1")))',
+            '(when-argument (random-of "Alpha 1" "Beta 1") (true) '
+            '(add-goal "Alpha" (ai-form-on-wing "<argument>")))',
+            '(when-argument (random-of "Alpha" "Beta") (true) '
+            '(add-wing-goal "<argument>" (ai-form-on-wing "Alpha 1")))',
+            '(when-argument (for-players) (true) (add-goal "Alpha" (ai-form-on-wing "<argument>")))',
+        ):
+            with self.subTest(formula=formula):
+                self.mission.events = [SimpleNamespace(name="Orders", formula=formula)]
+                self.assertTrue(validate_mission(self.mission))
+
+    def test_events_can_change_teams_and_classes(self):
+        beta = self.mission.wings[1].ships[0]
+        beta.ship_class = "GTC Fenris"
+        self.mission.events = [SimpleNamespace(name="Switch", formula="""
+            (when (true)
+                (change-iff "Hostile" "Alpha")
+                (change-ship-class "GTF Apollo" "Beta 1")
+                (add-goal "Beta 1" (ai-form-on-wing "Alpha 1"))
+                (add-goal "Beta" (ai-chase "Alpha 2" 80)))""")]
+        self.assertTrue(validate_mission(self.mission))
+        self.mission.events[0].formula = '(when (true) (add-goal "Beta" (ai-chase "Alpha 2" 80)))'
+        self.assertFalse(validate_mission(self.mission))
 
 
 class TestValidateMissionDiagnosticLabels(unittest.TestCase):
@@ -596,8 +767,9 @@ class TestValidateMissionDiagnosticLabels(unittest.TestCase):
         logs = self._capture_logs(mission)
 
         combined = "\n".join(logs)
-        self.assertIn("invalid for non-fighter/non-bomber ship", combined,
-                      "AI-goal applicability check must still fire after subject tracking refactor")
+        self.assertIn("[WARNING] Ship 'GTC Fenris 1' initial_orders", combined)
+        self.assertIn("FRED does not list 'ai-guard'", combined)
+        self.assertIn("Validation PASSED", combined)
 
 
 class TestAtomValidatorWording(unittest.TestCase):

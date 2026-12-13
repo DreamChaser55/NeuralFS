@@ -1,0 +1,48 @@
+# AI orders in FSIF
+
+Use the same goal in `initial_orders` or in an event with `add-goal`, `add-ship-goal` or `add-wing-goal`. The loader supplies the `goals` wrapper for initial orders. A `remove-goal` expression identifies an order to remove. The validator still checks its syntax, names and dockpoints, but skips assignment checks.
+
+## Formation leaders
+
+Give each follower its own order when the leader belongs to the same wing. In a three-ship Alpha wing, this event leaves Alpha 1 free to lead.
+
+```lisp
+(when (true)
+  (add-ship-goal "Alpha 2" (ai-form-on-wing "Alpha 1"))
+  (add-ship-goal "Alpha 3" (ai-form-on-wing "Alpha 1")))
+```
+
+In *Ships in Company* 1.1 the original wing order stopped FSO 25.0.0 FastDebug at [aicode.cpp line 3663](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aicode.cpp#L3649-L3672). The validator checks the loader's wing membership, including the player. A different wing can form on Alpha 1. FSO also ignores formation orders given to ships outside the fighter and bomber types.
+
+## Recipient and target reference
+
+The table follows the [FSO 25.0.0 goal mapping](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/parse/sexp.cpp#L911-L941) and [object type defaults](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/def_files/data/tables/objecttypes.tbl) used by FRED. An unlisted class produces advice unless the engine also discards or mishandles the order. The groups below use FreeSpace Port ship flags.
+
+* **Fighters** includes bombers and fighter-class training drones.
+* **Transports** includes freighters, cruisers, science vessels, escape pods, probes and freighter-class training drones.
+* **Capital** includes FSP installations whose final type flag is capital.
+* **Support** covers repair and rearm ships.
+* **All four** covers these four groups. FRED lists no goals for cargo, navbuoys or sentry guns.
+
+| Operator | FRED recipient groups | Target argument | When a wing order names a member |
+|---|---|---|---|
+| `ai-form-on-wing` | Fighters | 1, ship | Error. Give the order to followers individually. |
+| `ai-fly-to-ship`, `ai-stay-near-ship` | All four | 1, ship | Stored order makes the target follow itself. |
+| `ai-evade-ship`, `ai-ignore`, `ai-ignore-new` | Fighters | 1, ship | Stored order reaches an invalid self-target in the AI routine. |
+| `ai-guard`, `ai-guard-wing` | Fighters | 1, ship or wing for guard, wing for guard-wing | Guard skips the member being guarded. |
+| `ai-chase`, `ai-chase-wing` | Fighters, Transports, Capital | 1, ship or wing for chase, wing for chase-wing | FSO skips a direct self-attack. Check team permission separately. |
+| `ai-disable-ship`, `ai-disarm-ship`, their `-tactical` variants, `ai-destroy-subsystem` | Fighters | 1, ship | Same self-attack check. The subsystem name is argument 2 for `ai-destroy-subsystem`. |
+| `ai-chase-ship-class`, `ai-chase-ship-type`, `ai-chase-any` | Fighters | 1, class or type, none for chase-any | No named member. |
+| `ai-dock`, `ai-undock` | Transports, Support | Dock uses 1, ship. Undock uses optional 2, ship. | Prefer individual dock orders to avoid contention. |
+| `ai-rearm-repair` | Support | 1, ship | Assign one support ship to an arrived target. Stored wing orders can lack a docker. |
+| `ai-stay-still` | All four | 1, ship or point | The movement routine ignores the reference. |
+| `ai-waypoints`, `ai-waypoints-once` | All four | 1, path | No member. Optional argument 4 starts at 1. FSO substitutes a route endpoint for an invalid index. |
+| `ai-warp`, `ai-warp-out` | Fighters, Transports, Capital | 1, path for legacy warp. None for warp-out. | No member. |
+| `ai-keep-safe-distance` | Fighters, Support | None | No member. |
+| `ai-play-dead`, `ai-play-dead-persistent` | All four | None | No member. |
+
+[Direct assignments](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aigoals.cpp#L1296-L1342) to oneself are discarded. [Wing assignments](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aigoals.cpp#L1621-L1643) check ships already present individually. Arriving ships [copy the stored order](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aigoals.cpp#L1721-L1736) without that check. For the unsafe movement, evade and ignore orders, the validator blocks a conflicting initial order and warns about event assignments whose effect depends on arrival timing. Formation conflicts are blocked in both places.
+
+Same-team attacks need the target-own-team flag in argument 3, or argument 4 for `ai-destroy-subsystem`. The following afterburner flag has a different purpose. A runtime flag, unresolved target or relevant team change can prevent a definite diagnosis. An order to guard an opposing team produces a warning.
+
+FSO keeps [five orders per recipient](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/ai.h#L98). Use events to give later orders when the mission reaches the next phase.

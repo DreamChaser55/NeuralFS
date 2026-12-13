@@ -853,7 +853,7 @@ clear-goals           — clear all AI goals from a ship or wing (use before add
 ai-chase              — chase and attack a specific ship
 ai-chase-any          — chase and attack any enemy
 ai-chase-wing         — chase and attack ships in a wing
-ai-guard              — guard a specific ship from enemies (fighter/bomber only)
+ai-guard              — guard a ship or wing from enemies (FRED recommends fighters and bombers)
 ai-waypoints-once     — fly a waypoint path once then stop
 ai-waypoints          — fly a waypoint path repeatedly
 ai-dock               — dock with a target ship
@@ -963,7 +963,7 @@ ships:
       ( ai-guard "GTC Pollux" 60 )
       ( ai-warp-out 50 )
 ```
-The orders will be executed consecutively.
+FSO selects from up to five goals by priority and availability. Use events for orders that must happen in sequence.
 
 ## Using the escort flag (monitoring list)
 The `escort` flag adds the ship to the player's HUD monitoring list. Use it for **any ship the player needs to monitor**, not just friendly escorts:
@@ -997,7 +997,7 @@ Use `destroyed_before_mission_seconds` to create ship debris at mission start. T
 - Use double quotes (`"`) for entity names inside SEXPs.
 - Never place YAML-style `#` comments inside SEXP block scalars.
 - Many SEXPs are ship-only — use wing-compatible alternatives or target specific ships.
-- AI goals for larger ships (cruisers, destroyers, utility): only `ai-chase`, `ai-dock`, `ai-undock`, `ai-warp-out`, `ai-stay-near-ship`, `ai-stay-still`, `ai-play-dead` are valid. Prefer waypoint or warp orders for capital ships, or give them no orders at all — turrets fire automatically.
+- Check the [AI order reference](ai-orders.md) for supported recipients and targets. Capital ships can use waypoint, chase and fly-to orders. Assign `ai-form-on-wing` to individual followers if the leader is a member of their wing.
 - Jump nodes cannot be used as distance-check anchors; use waypoints for hidden references, `Terran NavBuoy` for visible ones.
 - Use exact FSO weapon token strings (e.g., `ML-16 Laser`, not `GTW ML-16 Laser`).
 - Check that goal formulas are not already true at mission start.

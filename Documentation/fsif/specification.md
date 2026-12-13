@@ -189,5 +189,5 @@ Optional list and mapping fields in FSIF may be omitted entirely or set explicit
 - For an exhaustive catalog of FSO SEXPs, consult `../FSO SEXPs/INDEX.md`.
 
 ### Selected SEXP notes
-- **AI Goals applicability:** Larger ships (cruisers, destroyers, utility) can only use: `ai-chase`, `ai-dock`, `ai-undock`, `ai-warp-out`, `ai-stay-near-ship`, `ai-stay-still`, `ai-play-dead`. All other goals (e.g., `ai-guard`) are fighter/bomber-only and cause FRED validation errors on larger ships. Wing-target variants exist for common behaviors (e.g., `ai-guard-wing`, `ai-chase-wing`).
+- See [AI orders](ai-orders.md) for recipient classes, targets and examples. Assign formation orders to individual followers when the leader is in the receiving wing. FRED compatibility warnings allow conversion.
 - **`send-message-list` argument signature:** `( "<sender>", "<priority>", "<msg>", <delay_ms>, ... )` — arguments in groups of four; total count **must** be a multiple of four.

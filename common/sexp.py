@@ -181,6 +181,19 @@ def argument_values(node: SexpNode) -> Iterator[Optional[str]]:
         yield text
 
 
+def boolean_literal(node: SexpNode) -> Optional[bool]:
+    """Return a known Boolean constant, or None for a runtime expression."""
+    if node.is_quoted or node.children:
+        return None
+    if node.text in ("true", "false"):
+        return node.text == "true"
+    if not node.is_list:
+        digits = node.text.lstrip("+-")
+        if digits.isdigit():
+            return any(digit != "0" for digit in digits)
+    return None
+
+
 @dataclass(frozen=True)
 class ParsedSexp:
     roots: tuple[SexpNode, ...] = ()

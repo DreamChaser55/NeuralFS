@@ -4,7 +4,7 @@ from enum import IntEnum
 from typing import List, Set, Dict, Any, Optional, Union
 
 from common import fs_data
-from common.sexp import SexpCache, SexpNode, SexpParser, argument_provider_for
+from common.sexp import SexpCache, SexpNode, SexpParser, argument_provider_for, argument_values, boolean_literal
 from FSIF_to_FS2_Converter import fs_flags_constants
 from .generated_code.sexp_definitions import SEXP_DEFINITIONS, INT_MAX
 from .generated_code.opf_definitions import *
@@ -52,44 +52,55 @@ SHIP_TYPE_OPFS = {
     OPF_SHIP_NOT_PLAYER
 }
 AI_GOAL_SUBJECT_OPERATORS = {"add-goal", "add-ship-goal", "add-wing-goal", "remove-goal"}
+MAX_AI_GOALS = 5  # ai/ai.h, per ship or wing
 
-# AI Operators restricted to Fighters and Bombers
-FIGHTER_BOMBER_ONLY_OPERATORS = {
-    "ai-guard",
-    "ai-guard-wing",
-    "ai-destroy-subsystem",
-    "ai-destroy-subsys",
-    "ai-disable-ship",
-    "ai-disarm-ship",
-    "ai-disable-ship-tactical",
-    "ai-disarm-ship-tactical",
-    "ai-evade-ship",
-    "ai-ignore",
-    "ai-ignore-new",
-    "ai-fly-to-ship",
-    "ai-chase-any",
-    "ai-chase-ship-class",
-    "ai-chase-ship-type",
-    "ai-chase-wing",
-    "ai-form-on-wing"
-}
-
-# Logical AI categories for IFF checks
-GUARD_OPERATORS = {
-    "ai-guard",
-    "ai-guard-wing"
-}
-
+# FSO 25.0.0 objecttypes.tbl, using the class flags in FreeSpace Port ships.tbl.
+# The same goal modes apply to initial orders and event assignments.
+GUARD_OPERATORS = {"ai-guard", "ai-guard-wing"}
 ATTACK_OPERATORS = {
-    "ai-chase",
-    "ai-chase-wing",
-    "ai-disable-ship",
-    "ai-disarm-ship",
-    "ai-destroy-subsystem",
-    "ai-destroy-subsys",
-    "ai-disable-ship-tactical",
-    "ai-disarm-ship-tactical"
+    "ai-chase", "ai-chase-wing", "ai-destroy-subsystem",
+    "ai-disable-ship", "ai-disable-ship-tactical", "ai-disarm-ship", "ai-disarm-ship-tactical",
 }
+FIGHTER_BOMBER_ONLY_OPERATORS = GUARD_OPERATORS | {
+    "ai-destroy-subsystem", "ai-disable-ship", "ai-disable-ship-tactical",
+    "ai-disarm-ship", "ai-disarm-ship-tactical", "ai-evade-ship", "ai-ignore", "ai-ignore-new",
+    "ai-chase-any", "ai-chase-ship-class", "ai-chase-ship-type", "ai-form-on-wing",
+}
+_COMMON_GOALS = {
+    "ai-fly-to-ship", "ai-stay-near-ship", "ai-stay-still", "ai-play-dead",
+    "ai-play-dead-persistent", "ai-waypoints", "ai-waypoints-once",
+}
+_CAPITAL_GOALS = _COMMON_GOALS | {"ai-chase", "ai-chase-wing", "ai-warp-out", "ai-warp"}
+_DOCKING_GOALS = {"ai-dock", "ai-undock"}
+_FIGHTER_GOALS = _CAPITAL_GOALS | FIGHTER_BOMBER_ONLY_OPERATORS | {"ai-keep-safe-distance"}
+_SUPPORT_GOALS = _COMMON_GOALS | _DOCKING_GOALS | {"ai-keep-safe-distance", "ai-rearm-repair"}
+_TRANSPORT_GOALS = _CAPITAL_GOALS | _DOCKING_GOALS
+
+# Wing goals are copied to arriving ships without the direct assignment's
+# name check. These AI routines assert or abort on a self-target. Guard
+# explicitly skips the member, so it must not be added here.
+_UNSAFE_MEMBER_TARGETS = {
+    "ai-form-on-wing", "ai-stay-near-ship", "ai-fly-to-ship",
+    "ai-evade-ship", "ai-ignore", "ai-ignore-new",
+}
+_FIRST_TARGET_GOALS = _UNSAFE_MEMBER_TARGETS | GUARD_OPERATORS | ATTACK_OPERATORS | {
+    "ai-dock", "ai-rearm-repair", "ai-stay-still",
+}
+
+
+def _allowed_goals(ship_class: str) -> Optional[Set[str]]:
+    if is_fighter_bomber(ship_class):
+        return _FIGHTER_GOALS
+    role = fs_data.SHIP_CLASS_METADATA.get(ship_class, {}).get("role")
+    if role == "repair_rearm":
+        return _SUPPORT_GOALS
+    if role in {"capital", "drydock"}:  # FSP drydocks have capital as their final type flag.
+        return _CAPITAL_GOALS
+    if role in {"cruiser", "transport", "freighter", "escapepod", "science vessel", "probe", "training drone"}:
+        return _TRANSPORT_GOALS
+    if role in {"cargo", "navbuoy", "sentrygun"}:
+        return set()
+    return None  # No reliable object type for this class.
 
 # =============================================================================
 # ARGUMENT-PROVIDER GUARD DATA
@@ -259,10 +270,13 @@ class MissionContext:
         """Initialize an empty mission context."""
         self.ships: Set[str] = set()
         self.wings: Set[str] = set()
+        self.wing_members: Dict[str, Set[str]] = {}
         self.ship_to_class: Dict[str, str] = {} # ship name -> class name
         self.wing_to_template_class: Dict[str, str] = {} # wing name -> template class name
         self.ship_to_team: Dict[str, str] = {} # ship name -> team name
         self.wing_to_team: Dict[str, str] = {} # wing name -> team name
+        self.changing_teams: Set[str] = set()
+        self.changing_classes: Set[str] = set()
         self.variables: Dict[str, int] = {}
         self.events: Set[str] = set()
         self.goals: Set[str] = set()
@@ -276,7 +290,7 @@ class MissionContext:
         self.player_start_ship: Optional[str] = None
 
     @classmethod
-    def from_mission(cls, mission: Any) -> 'MissionContext':
+    def from_mission(cls, mission: Any, *, sexp_cache: Optional[SexpCache] = None) -> 'MissionContext':
         """
         Factory method to create a MissionContext from a converter's Mission object.
         :param mission: The hydrated data_models.Mission object.
@@ -293,15 +307,21 @@ class MissionContext:
         # 2. Wings
         for w in mission.wings:
             ctx.wings.add(w.name)
+            ctx.wing_members[w.name] = {member.name for member in w.ships}
             # Find class and team from template or ships
             if w.ships:
                 ctx.wing_to_template_class[w.name] = w.ships[0].ship_class
                 ctx.wing_to_team[w.name] = w.ships[0].team
             
         # 3. Events
+        cache = sexp_cache if sexp_cache is not None else SexpCache()
         for e in mission.events:
             if e.name:
                 ctx.events.add(e.name)
+            for root in cache.parse(e.formula).roots:
+                for node in root.walk():
+                    if node.is_list and node.text in {"change-iff", "change-ship-class"}:
+                        ctx._record_changes(node)
                 
         # 4. Goals
         for g in mission.goals:
@@ -330,6 +350,23 @@ class MissionContext:
                 ctx.player_start_ship = start_ship
         
         return ctx
+
+    def _record_changes(self, node: SexpNode) -> None:
+        """Do not assume the initial team or class at a later assignment."""
+        affected = self.changing_teams if node.text == "change-iff" else self.changing_classes
+        for arg in node.children[1:]:
+            for name in argument_values(arg):
+                if name is None or name in fs_data.ALLOWED_ANCHORS_TOKENS:
+                    affected.update(self.ships, self.wings)
+                    return
+                if name.casefold() in TEAM_NAMES:
+                    affected.update(ship for ship, team in self.ship_to_team.items()
+                                    if team.casefold() == name.casefold())
+                affected.add(name)
+                affected.update(self.wing_members.get(name, ()))
+        for wing, members in self.wing_members.items():
+            if not members.isdisjoint(affected):
+                affected.add(wing)
 
 # =============================================================================
 # OPERATOR DATABASE
@@ -380,6 +417,12 @@ def player_outcome_checks(nodes, player_ship):
         if any(not arg.is_list and arg.text.casefold() == player_name for arg in node.children[start:]):
             yield node.text
 
+
+def _known_name(node: SexpNode) -> Optional[str]:
+    """A runtime choice is conclusive only if all possible values agree."""
+    names = set(argument_values(node))
+    return names.pop() if len(names) == 1 else None
+
 # =============================================================================
 # VALIDATOR (Mirrors sexp.cpp logic)
 # =============================================================================
@@ -397,6 +440,7 @@ class SexpValidator:
         """
         self.context = context
         self.current_subject: Optional[str] = None # Name of ship/wing being validated
+        self.warnings: List[str] = []
         
         # Dispatch table for atom validation
         self._atom_validators = {
@@ -455,6 +499,7 @@ class SexpValidator:
         :param context: Context string for error messages (e.g. "Argument 1 of 'when'")
         :return: A list of error messages found during validation.
         """
+        self.warnings.clear()
         errors = self._validate_recursive(node, expected_type, recursive, context)
         if not post_mission:
             nodes = node.walk() if recursive else (node,)
@@ -491,10 +536,8 @@ class SexpValidator:
         **Phase 3 — Operator argument validation** (list nodes with a known def):
         - Argument count is checked against ``OperatorDef.min_args`` /
           ``max_args``.
-        - **AI-goal applicability**: operators in ``FIGHTER_BOMBER_ONLY_OPERATORS``
-          are validated against ``self.current_subject``'s ship class.
-        - **IFF / self-target logic**: guard and attack operators are checked for
-          same-team or self-targeting mistakes via ``_validate_ai_logic()``.
+        - **AI-goal applicability**: check the recipient's ship class and goal parameters.
+        - **AI targeting**: check assigned orders for self-targets and team conflicts.
         - **Recursive child descent** (when *recursive* is True):
           For each child argument, the expected OPF type is resolved using the
           generated ``_query_operator_argument_type()`` logic, converted to an OPR
@@ -567,20 +610,18 @@ class SexpValidator:
             if num_args > op_def.max_args:
                 errors.append(self._format_error(f"Operator '{node.text}' accepts at most {op_def.max_args} arguments, found {num_args}.", context))
 
-            # 3a. AI Goal Applicability Check
-            if node.text in FIGHTER_BOMBER_ONLY_OPERATORS and self.current_subject:
-                # Check if subject is a fighter/bomber
-                s_class = self._subject_class(self.current_subject)
-                
-                if s_class and not is_fighter_bomber(s_class):
-                    errors.append(self._format_error(
-                        f"Operator '{node.text}' is invalid for non-fighter/non-bomber ship '{self.current_subject}' (class {s_class}). Larger ships only support a restricted set of AI goals.",
-                        context
-                    ))
+            if node.text == "goals" and num_args > MAX_AI_GOALS:
+                self.warnings.append(self._format_error(
+                    f"Found {num_args} initial orders. FSO stores only {MAX_AI_GOALS} at once "
+                    "and can replace earlier orders. Assign later orders in events.", context,
+                ))
 
-            # 3b. Logical AI Checks (IFF, Self-Target)
-            if self.current_subject and node.text in (GUARD_OPERATORS | ATTACK_OPERATORS):
-                errors.extend(self._validate_ai_logic(node, self.current_subject, context))
+            # Removal needs the subject for dockpoint lookup, but issues no order.
+            if actual_type == SexpReturnType.AI_GOAL and not (node.parent and node.parent.text == "remove-goal"):
+                if node.text in {"ai-waypoints", "ai-waypoints-once"}:
+                    errors.extend(self._validate_waypoint_order(node, context))
+                if self.current_subject:
+                    errors.extend(self._validate_ai_logic(node, self.current_subject, context))
 
             if recursive:
                 for i, child in enumerate(node.children):
@@ -611,8 +652,7 @@ class SexpValidator:
                     )
                     old_subject = self.current_subject
                     if node.text in AI_GOAL_SUBJECT_OPERATORS and i == 1:
-                        target = node.children[0]
-                        self.current_subject = None if target.is_list else target.text
+                        self.current_subject = _known_name(node.children[0])
                     try:
                         errors.extend(slot_errors or self._validate_recursive(
                             child, child_expected_opr, recursive, child_context
@@ -632,57 +672,104 @@ class SexpValidator:
             return f"[{context}] {msg}"
         return msg
 
-    def _validate_ai_logic(self, node: SexpNode, subject_name: str, context: str) -> List[str]:
-        """
-        Performs logical checks for AI goals (IFF consistency and self-targeting).
-        """
-        errors = []
+    def _validate_waypoint_order(self, node: SexpNode, context: str) -> List[str]:
         if not node.children:
-            return errors
-        
-        # Target is always the first argument (index 0) for these operators
-        target_node = node.children[0]
-        if target_node.is_list:
-            # Cannot easily validate logical targets that are SEXPs
-            return errors
-            
-        target_name = target_node.text
-        
-        # 1. Self-Targeting Check
-        if subject_name == target_name:
-            errors.append(self._format_error(
-                f"Self-targeting error: '{subject_name}' is ordered to '{node.text}' itself.",
-                context
+            return []
+        path = _known_name(node.children[0])
+        if path is None:
+            return []
+        count = self.context.waypoints.get(path)
+        if count == 0:
+            return [self._format_error(
+                f"'{node.text}' cannot follow empty path '{path}'. Add a waypoint.", context,
+            )]
+        if count and len(node.children) >= 4:
+            index = node.children[3]
+            if (not index.is_list and self._is_number(index.text)
+                    and not 1 <= float(index.text) <= count):
+                self.warnings.append(self._format_error(
+                    f"'{node.text}' starts at {index.text} on '{path}', outside 1..{count}. "
+                    "FSO will fall back to the start of the route in the selected direction.", context,
+                ))
+        return []
+
+    def _validate_ai_logic(self, node: SexpNode, subject_name: str, context: str) -> List[str]:
+        """Distinguish ignored orders and unsafe targets from FRED compatibility advice."""
+        errors = []
+        op = node.text
+        ship_class = self._subject_class(subject_name)
+        allowed = _allowed_goals(ship_class) if ship_class else None
+        if allowed is not None and op not in allowed and subject_name not in self.context.changing_classes:
+            if op == "ai-form-on-wing":
+                # ai_form_on_wing returns without forming up on other ship types.
+                errors.append(self._format_error(
+                    f"Operator '{op}' is invalid for non-fighter/non-bomber ship '{subject_name}' "
+                    f"(class {ship_class}). FSO ignores this order. Use 'ai-stay-near-ship' instead.", context,
+                ))
+            else:
+                self.warnings.append(self._format_error(
+                    f"FRED does not list '{op}' for '{subject_name}' (class {ship_class}). "
+                    "Check that the recipient follows this order in play.", context,
+                ))
+        if op in {"ai-dock", "ai-rearm-repair"} and len(self.context.wing_members.get(subject_name, ())) > 1:
+            self.warnings.append(self._format_error(
+                f"'{op}' for wing '{subject_name}' can assign multiple ships to the same dock. "
+                "Assign the order to an individual ship.", context,
             ))
 
-        # 2. IFF Consistency Check
-        subject_team = self.context.ship_to_team.get(subject_name) or self.context.wing_to_team.get(subject_name)
-        target_team = self.context.ship_to_team.get(target_name) or self.context.wing_to_team.get(target_name)
-        
-        # Only validate if we know teams for both
-        if subject_team and target_team:
-            if node.text in GUARD_OPERATORS:
-                # Friendly cannot guard Hostile (and vice versa)
-                if subject_team == "Friendly" and target_team == "Hostile":
-                    errors.append(self._format_error(
-                        f"IFF Logic error: Friendly ship '{subject_name}' cannot be ordered to guard Hostile ship '{target_name}'.",
-                        context
-                    ))
-                elif subject_team == "Hostile" and target_team == "Friendly":
-                    errors.append(self._format_error(
-                        f"IFF Logic error: Hostile ship '{subject_name}' cannot be ordered to guard Friendly ship '{target_name}'.",
-                        context
-                    ))
-            
-            elif node.text in ATTACK_OPERATORS:
-                # Friendly cannot attack Friendly
-                if subject_team == "Friendly" and target_team == "Friendly":
-                    errors.append(self._format_error(
-                        f"IFF Logic error: Friendly ship '{subject_name}' cannot be ordered to attack Friendly ship '{target_name}'.",
-                        context
-                    ))
-                    
+        if op not in _FIRST_TARGET_GOALS and op != "ai-undock":
+            return errors
+        index = 1 if op == "ai-undock" else 0
+        target = _known_name(node.children[index]) if len(node.children) > index else None
+        if target is None or self._is_valid_special_token(target):
+            return errors
+        if subject_name == target:
+            # ai_add_goal_sub_sexp resets a direct self-order, regardless of team.
+            errors.append(self._format_error(
+                f"Self-targeting error: '{op}' orders '{subject_name}' to target itself. "
+                "Assign a different target.", context,
+            ))
+        elif op in _UNSAFE_MEMBER_TARGETS and target in self.context.wing_members.get(subject_name, ()):
+            action = "form on" if op == "ai-form-on-wing" else "target"
+            message = self._format_error(
+                f"'{op}' for wing '{subject_name}' can order member '{target}' to {action} itself. "
+                "Assign the order to the other members individually.", context,
+            )
+            # Live wing assignments skip an exact self-match. Stored orders
+            # are copied verbatim at arrival. Always protect formation leaders.
+            if op == "ai-form-on-wing" or (node.parent and node.parent.text == "goals"):
+                errors.append(message)
+            else:
+                self.warnings.append(message)
+        elif op in GUARD_OPERATORS or op in ATTACK_OPERATORS:
+            errors.extend(self._validate_ai_teams(node, subject_name, target, context))
         return errors
+
+    def _validate_ai_teams(self, node: SexpNode, subject: str, target: str, context: str) -> List[str]:
+        ctx = self.context
+        if subject in ctx.changing_teams or target in ctx.changing_teams:
+            return []
+        team = ctx.ship_to_team.get(subject) or ctx.wing_to_team.get(subject)
+        other = ctx.ship_to_team.get(target) or ctx.wing_to_team.get(target)
+        if not team or not other:
+            return []
+        if node.text in GUARD_OPERATORS:
+            if {team, other} == {"Friendly", "Hostile"}:
+                self.warnings.append(self._format_error(
+                    f"'{node.text}' orders {team} '{subject}' to guard {other} '{target}'. "
+                    "Check that protecting an opposing ship or wing is intentional.", context,
+                ))
+        elif team == other:
+            # The optional target-own-team flag precedes the afterburner flag.
+            index = 3 if node.text == "ai-destroy-subsystem" else 2
+            if len(node.children) > index and boolean_literal(node.children[index]) is not False:
+                return []  # Explicit permission or a runtime decision.
+            return [self._format_error(
+                f"IFF Logic error: '{node.text}' orders '{subject}' to attack '{target}' "
+                f"on its own team ({team}). Choose an opponent or set argument {index + 1} "
+                "to (true) to allow attacking the same team.", context,
+            )]
+        return []
 
     def _opf_name(self, opf_type: int) -> str:
         """
@@ -1322,18 +1409,18 @@ def iter_mission_sexps(mission):
         )
 
 
-def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None) -> bool:
+def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None,
+                     warnings: Optional[List[str]] = None) -> bool:
     """
     Main entry point for FSIF converter integration.
     :param mission: The hydrated Mission object (data_models.Mission)
+    :param warnings: Optional list to receive non-blocking diagnostics with field labels.
     :return: True if passed, False if errors found
     """
     logger.info("[INFO] [Advanced SEXP Validator] Starting strict validation...")
 
-    # 1. Build Context
-    ctx = MissionContext.from_mission(mission)
-    
     cache = sexp_cache if sexp_cache is not None else SexpCache()
+    ctx = MissionContext.from_mission(mission, sexp_cache=cache)
     validator = SexpValidator(ctx)
     
     total_errors = 0
@@ -1351,6 +1438,11 @@ def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None) -> bool
                 errors = validator.validate(
                     root, expected_type=field.expected_type, post_mission=field.post_mission,
                 )
+                for warning in validator.warnings:
+                    message = f"{field.label}: {warning}"
+                    logger.warning(f"[WARNING] {message}")
+                    if warnings is not None:
+                        warnings.append(message)
                 if errors:
                     logger.error(f"[ERROR] [FAIL] {field.label}:")
                     for e in errors:
