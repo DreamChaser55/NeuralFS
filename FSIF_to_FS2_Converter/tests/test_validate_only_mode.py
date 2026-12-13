@@ -117,20 +117,29 @@ def test_validate_only_rejects_wing_forming_on_its_own_member(tmp_path, caplog):
     assert not path.with_suffix(".fs2").exists()
 
 
-def test_validate_only_allows_fred_compatibility_warnings(tmp_path, caplog):
-    path = tmp_path / "advisory.fsif"
-    path.write_text(_MINIMAL_VALID.replace("mission_flow: {}", """  ships:
+def test_validate_only_rejects_cruiser_guard_but_allows_fred_only_warnings(tmp_path, caplog):
+    path = tmp_path / "escort.fsif"
+    mission = _MINIMAL_VALID.replace("mission_flow: {}", """  ships:
     - name: "Escort"
       class: "GTC Fenris"
       team: "Friendly"
       position: [3000, 1000, 0]
       initial_orders: |-
         ( ai-guard "Alpha 1" 89 )
-mission_flow: {}"""), encoding="utf-8")
+mission_flow: {}""")
+    path.write_text(mission, encoding="utf-8")
+    with caplog.at_level(logging.ERROR):
+        assert not process_mission(str(path), validate_only=True)
+    assert "[FAIL] Ship 'Escort' initial_orders" in caplog.text
+    assert "ai-guard" in caplog.text and "erratic" in caplog.text
+    assert not path.with_suffix(".fs2").exists()
+
+    caplog.clear()
+    path.write_text(mission.replace('ai-guard "Alpha 1"', 'ai-keep-safe-distance'), encoding="utf-8")
     with caplog.at_level(logging.INFO):
         assert process_mission(str(path), validate_only=True)
     assert "[WARNING] Ship 'Escort' initial_orders" in caplog.text
-    assert "FRED does not list 'ai-guard'" in caplog.text
+    assert "FRED does not list 'ai-keep-safe-distance'" in caplog.text
     assert "Validation successful (with warnings)" in caplog.text
     assert not path.with_suffix(".fs2").exists()
 

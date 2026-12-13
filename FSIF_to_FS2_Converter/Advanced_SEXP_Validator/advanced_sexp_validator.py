@@ -71,18 +71,23 @@ _ARGUMENT_GROUPS = {
     "add-to-map": (1, ("key", "value")),
 }
 
-# FSO 25.0.0 objecttypes.tbl, using the class flags in FreeSpace Port ships.tbl.
-# The same goal modes apply to initial orders and event assignments.
 GUARD_OPERATORS = {"ai-guard", "ai-guard-wing"}
 ATTACK_OPERATORS = {
     "ai-chase", "ai-chase-wing", "ai-destroy-subsystem",
     "ai-disable-ship", "ai-disable-ship-tactical", "ai-disarm-ship", "ai-disarm-ship-tactical",
 }
+
+# NeuralFS gameplay restriction. These orders have produced erratic behavior
+# on non-fighters/non-bombers, especially large ships. Keep this independent
+# of FRED's valid goals, which include fly-to-ship and chase-wing for capitals.
 FIGHTER_BOMBER_ONLY_OPERATORS = GUARD_OPERATORS | {
     "ai-destroy-subsystem", "ai-disable-ship", "ai-disable-ship-tactical",
     "ai-disarm-ship", "ai-disarm-ship-tactical", "ai-evade-ship", "ai-ignore", "ai-ignore-new",
-    "ai-chase-any", "ai-chase-ship-class", "ai-chase-ship-type", "ai-form-on-wing",
+    "ai-chase-any", "ai-chase-ship-class", "ai-chase-ship-type", "ai-chase-wing",
+    "ai-fly-to-ship", "ai-form-on-wing",
 }
+
+# FRED compatibility advice based on FSO 25.0.0 objecttypes.tbl and FreeSpace Port ship flags.
 _COMMON_GOALS = {
     "ai-fly-to-ship", "ai-stay-near-ship", "ai-stay-still", "ai-play-dead",
     "ai-play-dead-persistent", "ai-waypoints", "ai-waypoints-once",
@@ -105,7 +110,7 @@ _FIRST_TARGET_GOALS = _UNSAFE_MEMBER_TARGETS | GUARD_OPERATORS | ATTACK_OPERATOR
 }
 
 
-def _allowed_goals(ship_class: str) -> Optional[Set[str]]:
+def _fred_goals(ship_class: str) -> Optional[Set[str]]:
     if is_fighter_bomber(ship_class):
         return _FIGHTER_GOALS
     role = fs_data.SHIP_CLASS_METADATA.get(ship_class, {}).get("role")
@@ -293,7 +298,7 @@ class MissionContext:
         self.ship_to_team: Dict[str, str] = {} # ship name -> team name
         self.wing_to_team: Dict[str, str] = {} # wing name -> team name
         self.changing_teams: Set[str] = set()
-        self.changing_classes: Set[str] = set()
+        self.class_changes: Dict[str, Set[Optional[str]]] = {}
         self.variables: Dict[str, int] = {}
         self.events: Set[str] = set()
         self.goals: Set[str] = set()
@@ -370,12 +375,12 @@ class MissionContext:
 
     def _record_changes(self, node: SexpNode) -> None:
         """Do not assume the initial team or class at a later assignment."""
-        affected = self.changing_teams if node.text == "change-iff" else self.changing_classes
+        affected: Set[str] = set()
         for arg in node.children[1:]:
             for name in argument_values(arg):
                 if name is None or name in fs_data.ALLOWED_ANCHORS_TOKENS:
                     affected.update(self.ships, self.wings)
-                    return
+                    break
                 if name.casefold() in TEAM_NAMES:
                     affected.update(ship for ship, team in self.ship_to_team.items()
                                     if team.casefold() == name.casefold())
@@ -384,6 +389,12 @@ class MissionContext:
         for wing, members in self.wing_members.items():
             if not members.isdisjoint(affected):
                 affected.add(wing)
+        if node.text == "change-iff":
+            self.changing_teams.update(affected)
+        elif node.children:
+            classes = set(argument_values(node.children[0]))
+            for name in affected:
+                self.class_changes.setdefault(name, set()).update(classes)
 
 # =============================================================================
 # OPERATOR DATABASE
@@ -779,24 +790,44 @@ class SexpValidator:
             f"({', '.join(conflicts)}). Assign the order to the other members individually.", context,
         )]
 
-    def _validate_ai_logic(self, node: SexpNode, subject_name: str, context: str) -> List[str]:
-        """Distinguish ignored orders and unsafe targets from FRED compatibility advice."""
-        errors = []
+    def _validate_ai_recipient(self, node: SexpNode, subject: str, context: str) -> List[str]:
+        """Enforce the NeuralFS class rule before considering FRED advice."""
+        ship_class = self._subject_class(subject)
+        if not ship_class:
+            return []
         op = node.text
-        ship_class = self._subject_class(subject_name)
-        allowed = _allowed_goals(ship_class) if ship_class else None
-        if allowed is not None and op not in allowed and subject_name not in self.context.changing_classes:
-            if op == "ai-form-on-wing":
-                # ai_form_on_wing returns without forming up on other ship types.
-                errors.append(self._format_error(
-                    f"Operator '{op}' is invalid for non-fighter/non-bomber ship '{subject_name}' "
-                    f"(class {ship_class}). FSO ignores this order. Use 'ai-stay-near-ship' instead.", context,
-                ))
-            else:
+        # A later class change cannot excuse an invalid initial order. For an
+        # event, only a possible fighter/bomber class makes the restriction uncertain.
+        event_order = node.parent and node.parent.text in AI_GOAL_SUBJECT_OPERATORS
+        changes = self.context.class_changes.get(subject) if event_order else None
+        if op in FIGHTER_BOMBER_ONLY_OPERATORS and not is_fighter_bomber(ship_class):
+            if changes and any(cls is None or is_fighter_bomber(cls) for cls in changes):
                 self.warnings.append(self._format_error(
-                    f"FRED does not list '{op}' for '{subject_name}' (class {ship_class}). "
-                    "Check that the recipient follows this order in play.", context,
+                    f"'{subject}' starts as {ship_class}. Check that it has changed to a fighter "
+                    f"or bomber before assigning '{op}'.", context,
                 ))
+                return []
+            reason = (
+                "FSO ignores this order. Use 'ai-stay-near-ship' instead."
+                if op == "ai-form-on-wing" else
+                "This order can cause erratic behavior in play. Assign it to a fighter or bomber."
+            )
+            return [self._format_error(
+                f"Operator '{op}' is invalid for non-fighter/non-bomber ship '{subject}' "
+                f"(class {ship_class}). {reason}", context,
+            )]
+        listed = _fred_goals(ship_class)
+        if not changes and listed is not None and op not in listed:
+            self.warnings.append(self._format_error(
+                f"FRED does not list '{op}' for '{subject}' (class {ship_class}). "
+                "Check that the recipient follows this order in play.", context,
+            ))
+        return []
+
+    def _validate_ai_logic(self, node: SexpNode, subject_name: str, context: str) -> List[str]:
+        """Check the recipient and target of an assigned goal independently."""
+        errors = self._validate_ai_recipient(node, subject_name, context)
+        op = node.text
         if op in {"ai-dock", "ai-rearm-repair"} and len(self.context.wing_members.get(subject_name, ())) > 1:
             self.warnings.append(self._format_error(
                 f"'{op}' for wing '{subject_name}' can assign multiple ships to the same dock. "

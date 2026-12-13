@@ -2,6 +2,21 @@
 
 Use the same goal in `initial_orders` or in an event with `add-goal`, `add-ship-goal` or `add-wing-goal`. The loader supplies the `goals` wrapper for initial orders. A `remove-goal` expression identifies an order to remove. The validator still checks its syntax, names and dockpoints, but skips assignment checks.
 
+## Orders reserved for fighters and bombers
+
+NeuralFS deliberately restricts some orders more tightly than FSO. In play, ships outside the fighter and bomber classes have behaved erratically when given these orders, especially cruisers and destroyers. FSO can accept an order even when the ship executes it unreliably. For that reason, assigning any of the following orders to a different ship type **blocks conversion**, including assignments to a whole wing.
+
+| Purpose | Fighter and bomber orders |
+|---|---|
+| Guard and formation | `ai-guard`, `ai-guard-wing`, `ai-form-on-wing` |
+| Movement and avoidance | `ai-fly-to-ship`, `ai-evade-ship`, `ai-ignore`, `ai-ignore-new` |
+| Chase | `ai-chase-wing`, `ai-chase-any`, `ai-chase-ship-class`, `ai-chase-ship-type` |
+| Disable, disarm and attack subsystems | `ai-disable-ship`, `ai-disable-ship-tactical`, `ai-disarm-ship`, `ai-disarm-ship-tactical`, `ai-destroy-subsystem` |
+
+The restriction applies to the **recipient**. A fighter can guard a cruiser. To keep a cruiser near a convoy, give the cruiser `ai-stay-near-ship` or a waypoint route and assign `ai-guard` to its fighter escort. For a specific enemy ship, use `ai-chase`.
+
+Initial orders use the authored class. If `change-ship-class` could turn a recipient into a fighter or bomber, the validator warns on an event assignment whose timing it cannot establish. Make sure the class change happens first.
+
 ## Formation leaders
 
 Give each follower its own order when the leader belongs to the same wing. In a three-ship Alpha wing, this event leaves Alpha 1 free to lead.
@@ -18,7 +33,9 @@ When a formation order uses `<argument>`, the validator checks the literal choic
 
 ## Recipient and target reference
 
-The table follows the [FSO 25.0.0 goal mapping](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/parse/sexp.cpp#L911-L941) and [object type defaults](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/def_files/data/tables/objecttypes.tbl) used by FRED. An unlisted class produces advice unless the engine also discards or mishandles the order. The groups below use FreeSpace Port ship flags.
+The [NeuralFS restrictions above](#orders-reserved-for-fighters-and-bombers) take precedence over the FRED column. In particular, FRED lists `ai-fly-to-ship` and `ai-chase-wing` for capital ships, while NeuralFS reserves both for fighters and bombers. A FRED compatibility warning alone still allows conversion.
+
+The table follows the [FSO 25.0.0 goal mapping](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/parse/sexp.cpp#L911-L941) and [object type defaults](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/def_files/data/tables/objecttypes.tbl) used by FRED. The groups below use FreeSpace Port ship flags.
 
 * **Fighters** includes bombers and fighter-class training drones.
 * **Transports** includes freighters, cruisers, science vessels, escape pods, probes and freighter-class training drones.

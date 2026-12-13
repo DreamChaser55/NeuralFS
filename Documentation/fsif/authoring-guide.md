@@ -865,19 +865,19 @@ send-random-message — pick one message at random from a list
 add-goal              — assign an AI goal to a ship or wing at runtime
 clear-goals           — clear all AI goals from a ship or wing (use before add-goal when retasking)
 ai-chase              — chase and attack a specific ship
-ai-chase-any          — chase and attack any enemy
-ai-chase-wing         — chase and attack ships in a wing
-ai-guard              — guard a ship or wing from enemies (FRED recommends fighters and bombers)
+ai-chase-any          — chase and attack any enemy (fighters and bombers only)
+ai-chase-wing         — chase and attack ships in a wing (fighters and bombers only)
+ai-guard              — guard a ship or wing from enemies (fighters and bombers only)
 ai-waypoints-once     — fly a waypoint path once then stop
 ai-waypoints          — fly a waypoint path repeatedly
 ai-dock               — dock with a target ship
 ai-undock             — undock from the currently docked ship
 ai-warp-out           — immediately warp out of the mission
 ai-play-dead          — stop all movement and attack
-ai-destroy-subsystem  — attack and destroy a named subsystem on a target ship
-ai-disable-ship       — destroy all engine subsystems to disable a ship
-ai-disarm-ship        — destroy all turret subsystems to disarm a ship
-ai-ignore             — ignore a specific target
+ai-destroy-subsystem  — attack a named subsystem (fighters and bombers only)
+ai-disable-ship       — destroy all engine subsystems (fighters and bombers only)
+ai-disarm-ship        — destroy all turret subsystems (fighters and bombers only)
+ai-ignore             — ignore a specific target (fighters and bombers only)
 ai-stay-still         — stop and stay in place
 ```
 
@@ -1011,7 +1011,7 @@ Use `destroyed_before_mission_seconds` to create ship debris at mission start. T
 - Use double quotes (`"`) for entity names inside SEXPs.
 - Never place YAML-style `#` comments inside SEXP block scalars.
 - Many SEXPs are ship-only — use wing-compatible alternatives or target specific ships.
-- Check the [AI order reference](ai-orders.md) for supported recipients and targets. Capital ships can use waypoint, chase and fly-to orders. Assign `ai-form-on-wing` to individual followers if the leader is a member of their wing.
+- Larger ships can behave erratically with [orders reserved for fighters and bombers](ai-orders.md#orders-reserved-for-fighters-and-bombers), even when FSO accepts those orders. For cruisers, destroyers and utility ships, prefer waypoint routes, `ai-chase` against a specific ship, `ai-warp-out`, `ai-stay-near-ship`, `ai-stay-still` or `ai-play-dead`. Use `ai-dock` and `ai-undock` on ships equipped for docking. Assign `ai-guard` to fighter or bomber escorts and `ai-form-on-wing` to individual followers if the leader belongs to their wing.
 - Jump nodes cannot be used as distance-check anchors; use waypoints for hidden references, `Terran NavBuoy` for visible ones.
 - Use exact FSO weapon token strings (e.g., `ML-16 Laser`, not `GTW ML-16 Laser`).
 - Check that goal formulas are not already true at mission start.

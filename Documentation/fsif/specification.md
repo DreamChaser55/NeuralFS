@@ -189,6 +189,6 @@ Optional list and mapping fields in FSIF may be omitted entirely or set explicit
 - For an exhaustive catalog of FSO SEXPs, consult `../FSO SEXPs/INDEX.md`.
 
 ### Selected SEXP notes
-- See [AI orders](ai-orders.md) for recipient classes, targets and examples. Assign formation orders to individual followers when the leader is in the receiving wing. FRED compatibility warnings allow conversion.
+- NeuralFS rejects [fighter and bomber orders](ai-orders.md#orders-reserved-for-fighters-and-bombers) on other ship types in both `initial_orders` and event assignments. These orders can produce erratic behavior in play, especially on large ships, even when FSO accepts them. A fighter can guard a cruiser, but a cruiser cannot receive `ai-guard`. Assign formation orders to individual followers when the leader is in the receiving wing.
 - Give `send-message-list` one or more complete groups of sender, priority, message and delay in milliseconds. Use `0` for no delay. For `send-message-chain`, put the cancellation event before the first group. FSO drops an incomplete final message.
 - Supply complete option and value pairs for `set-sound-environment`, `update-sound-environment` and `set-explosion-option`. The two `tech-*-intel-xstr` operators expect each entry with its XSTR ID. Use `-1` for an entry without an ID. Each `add-to-map` key needs a value.
