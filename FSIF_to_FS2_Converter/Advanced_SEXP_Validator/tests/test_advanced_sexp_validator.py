@@ -660,6 +660,19 @@ class TestFormationOrders(unittest.TestCase):
         self.mission.events = [SimpleNamespace(name="Form up", formula=f"(when (true) {orders})")]
         self.assertTrue(validate_mission(self.mission))
 
+    def test_every_possible_formation_choice_conflicts(self):
+        for choices, order, recipient in (
+            ('"Alpha 1" "Alpha 2"', 'add-wing-goal "Alpha" (ai-form-on-wing "<argument>")', "Alpha"),
+            ('"Alpha 1" "Beta 1"', 'add-ship-goal "<argument>" (ai-form-on-wing "<argument>")', "Beta 1"),
+            ('"Alpha 1" "Alpha"', 'add-goal "<argument>" (ai-form-on-wing "Alpha 1")', "Alpha"),
+        ):
+            with self.subTest(order=order):
+                self.mission.events = [SimpleNamespace(
+                    name="Regroup",
+                    formula=f'(when-argument (random-of {choices}) (true) ({order}))',
+                )]
+                self.check_conflict("Event 'Regroup' formula", recipient, "Alpha 1")
+
     def test_removal_and_unresolved_values_do_not_imply_assignment(self):
         for formula in (
             '(when (true) (remove-goal "Alpha" (ai-form-on-wing "Alpha 1")))',
@@ -668,6 +681,10 @@ class TestFormationOrders(unittest.TestCase):
             '(add-goal "Alpha" (ai-form-on-wing "<argument>")))',
             '(when-argument (random-of "Alpha" "Beta") (true) '
             '(add-wing-goal "<argument>" (ai-form-on-wing "Alpha 1")))',
+            '(when-argument (random-of "Alpha 1" "Alpha 2") (true) '
+            '(remove-goal "Alpha" (ai-form-on-wing "<argument>")))',
+            '(when-argument (random-of "Alpha 2" "Alpha 3") (true) '
+            '(add-ship-goal "<argument>" (ai-form-on-wing "Alpha 1")))',
             '(when-argument (for-players) (true) (add-goal "Alpha" (ai-form-on-wing "<argument>")))',
         ):
             with self.subTest(formula=formula):

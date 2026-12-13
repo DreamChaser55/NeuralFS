@@ -650,6 +650,8 @@ class SexpValidator:
             if actual_type == SexpReturnType.AI_GOAL and not (node.parent and node.parent.text == "remove-goal"):
                 if node.text in {"ai-waypoints", "ai-waypoints-once"}:
                     errors.extend(self._validate_waypoint_order(node, context))
+                if node.text == "ai-form-on-wing":
+                    errors.extend(self._validate_formation_choices(node, context))
                 if self.current_subject:
                     errors.extend(self._validate_ai_logic(node, self.current_subject, context))
 
@@ -748,6 +750,34 @@ class SexpValidator:
                     "FSO will fall back to the start of the route in the selected direction.", context,
                 ))
         return []
+
+    def _validate_formation_choices(self, node: SexpNode, context: str) -> List[str]:
+        """Check multiple literal choices only when every assignment is unsafe."""
+        assignment = node.parent
+        if not node.children or not assignment or assignment.text not in AI_GOAL_SUBJECT_OPERATORS:
+            return []
+        recipient, leader = assignment.children[0], node.children[0]
+        if recipient.is_list or leader.is_list or "<argument>" not in (recipient.text, leader.text):
+            return []
+        source = recipient if recipient.text == "<argument>" else leader
+        choices = set(argument_values(source))
+        if None in choices or len(choices) < 2:
+            return []  # _validate_ai_logic already handles a unique literal.
+
+        # Both slots refer to the same binding, even when it changes between orders.
+        conflicts = []
+        for choice in sorted(choices):
+            subject = choice if recipient.text == "<argument>" else recipient.text
+            target = choice if leader.text == "<argument>" else leader.text
+            if target not in self.context.ships:
+                return []
+            if subject != target and target not in self.context.wing_members.get(subject, ()):
+                return []
+            conflicts.append(f"'{subject}' on '{target}'")
+        return [self._format_error(
+            f"Every choice for 'ai-form-on-wing' orders a ship to form on itself "
+            f"({', '.join(conflicts)}). Assign the order to the other members individually.", context,
+        )]
 
     def _validate_ai_logic(self, node: SexpNode, subject_name: str, context: str) -> List[str]:
         """Distinguish ignored orders and unsafe targets from FRED compatibility advice."""
