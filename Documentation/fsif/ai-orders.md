@@ -15,7 +15,7 @@ NeuralFS deliberately restricts some orders more tightly than FSO. In play, ship
 
 The restriction applies to the **recipient**. A fighter can guard a cruiser. To keep a cruiser near a convoy, give the cruiser `ai-stay-near-ship` or a waypoint route and assign `ai-guard` to its fighter escort. For a specific enemy ship, use `ai-chase`.
 
-Initial orders use the authored class. If `change-ship-class` could turn a recipient into a fighter or bomber, the validator warns on an event assignment whose timing it cannot establish. Make sure the class change happens first.
+The validator always uses the ship class or wing template authored in FSIF. This applies to initial orders and event assignments. Even if an event runs `change-ship-class` first, a ship authored as a cruiser still cannot receive `ai-guard`.
 
 ## Formation leaders
 

@@ -726,34 +726,41 @@ class TestFormationOrders(unittest.TestCase):
                 self.mission.events = [SimpleNamespace(name="Orders", formula=formula)]
                 self.assertTrue(validate_mission(self.mission))
 
-    def test_events_can_change_teams_and_classes(self):
-        beta = self.mission.wings[1].ships[0]
-        beta.ship_class = "GTC Fenris"
+    def test_event_changes_team_before_attack(self):
         self.mission.events = [SimpleNamespace(name="Switch", formula="""
             (when (true)
                 (change-iff "Hostile" "Alpha")
-                (change-ship-class "GTF Apollo" "Beta 1")
-                (add-goal "Beta 1" (ai-form-on-wing "Alpha 1"))
                 (add-goal "Beta" (ai-chase "Alpha 2" 80)))""")]
-        warnings = []
-        self.assertTrue(validate_mission(self.mission, warnings=warnings))
-        self.assertTrue(any("changed to a fighter or bomber" in warning for warning in warnings))
+        self.assertTrue(validate_mission(self.mission))
         self.mission.events[0].formula = '(when (true) (add-goal "Beta" (ai-chase "Alpha 2" 80)))'
         self.assertFalse(validate_mission(self.mission))
 
-    def test_class_changes_do_not_exempt_initial_orders_or_other_large_classes(self):
+    def test_restricted_orders_always_use_authored_ship_and_wing_classes(self):
         ship = self.mission.wings[1].ships[0]
         ship.ship_class = "GTC Fenris"
-        ship.initial_orders = '(goals (ai-guard "Alpha 1" 89))'
-        self.mission.events = [SimpleNamespace(
-            name="Switch", formula='(when (true) (change-ship-class "GTF Apollo" "Beta 1"))',
-        )]
+        change = '(change-ship-class "GTF Apollo" "Beta 1")'
+        guard = '(ai-guard "Alpha 1" 89)'
+        self.mission.events = [SimpleNamespace(name="Switch", formula=f'(when (true) {change})')]
+        ship.initial_orders = f'(goals {guard})'
         self.assertFalse(validate_mission(self.mission))
         ship.initial_orders = None
-        self.mission.events[0].formula = """(when (true)
+        for assignment in (
+            f'(add-goal "Beta 1" {guard})',
+            '(add-ship-goal "Beta 1" (ai-form-on-wing "Alpha 1"))',
+            f'(add-wing-goal "Beta" {guard})',
+        ):
+            for actions in (f"{change} {assignment}", f"{assignment} {change}"):
+                with self.subTest(actions=actions):
+                    self.mission.events[0].formula = f"(when (true) {actions})"
+                    with self.assertLogs(validate_mission.__module__, level="ERROR") as logs:
+                        self.assertFalse(validate_mission(self.mission))
+                    self.assertIn("class GTC Fenris", "\n".join(logs.output))
+
+        ship.ship_class = "GTF Apollo"
+        self.mission.events[0].formula = f'''(when (true)
             (change-ship-class "GTD Orion" "Beta 1")
-            (add-goal "Beta 1" (ai-guard "Alpha 1" 89)))"""
-        self.assertFalse(validate_mission(self.mission))
+            (add-goal "Beta 1" {guard}))'''
+        self.assertTrue(validate_mission(self.mission))
 
 
 class TestValidateMissionDiagnosticLabels(unittest.TestCase):

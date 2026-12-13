@@ -298,7 +298,6 @@ class MissionContext:
         self.ship_to_team: Dict[str, str] = {} # ship name -> team name
         self.wing_to_team: Dict[str, str] = {} # wing name -> team name
         self.changing_teams: Set[str] = set()
-        self.class_changes: Dict[str, Set[Optional[str]]] = {}
         self.variables: Dict[str, int] = {}
         self.events: Set[str] = set()
         self.goals: Set[str] = set()
@@ -342,8 +341,8 @@ class MissionContext:
                 ctx.events.add(e.name)
             for root in cache.parse(e.formula).roots:
                 for node in root.walk():
-                    if node.is_list and node.text in {"change-iff", "change-ship-class"}:
-                        ctx._record_changes(node)
+                    if node.is_list and node.text == "change-iff":
+                        ctx._record_team_change(node)
                 
         # 4. Goals
         for g in mission.goals:
@@ -373,8 +372,8 @@ class MissionContext:
         
         return ctx
 
-    def _record_changes(self, node: SexpNode) -> None:
-        """Do not assume the initial team or class at a later assignment."""
+    def _record_team_change(self, node: SexpNode) -> None:
+        """Track recipients whose team may change during the mission."""
         affected: Set[str] = set()
         for arg in node.children[1:]:
             for name in argument_values(arg):
@@ -389,12 +388,7 @@ class MissionContext:
         for wing, members in self.wing_members.items():
             if not members.isdisjoint(affected):
                 affected.add(wing)
-        if node.text == "change-iff":
-            self.changing_teams.update(affected)
-        elif node.children:
-            classes = set(argument_values(node.children[0]))
-            for name in affected:
-                self.class_changes.setdefault(name, set()).update(classes)
+        self.changing_teams.update(affected)
 
 # =============================================================================
 # OPERATOR DATABASE
@@ -791,22 +785,12 @@ class SexpValidator:
         )]
 
     def _validate_ai_recipient(self, node: SexpNode, subject: str, context: str) -> List[str]:
-        """Enforce the NeuralFS class rule before considering FRED advice."""
+        """Use the authored FSIF class for every order, regardless of change-ship-class."""
         ship_class = self._subject_class(subject)
         if not ship_class:
             return []
         op = node.text
-        # A later class change cannot excuse an invalid initial order. For an
-        # event, only a possible fighter/bomber class makes the restriction uncertain.
-        event_order = node.parent and node.parent.text in AI_GOAL_SUBJECT_OPERATORS
-        changes = self.context.class_changes.get(subject) if event_order else None
         if op in FIGHTER_BOMBER_ONLY_OPERATORS and not is_fighter_bomber(ship_class):
-            if changes and any(cls is None or is_fighter_bomber(cls) for cls in changes):
-                self.warnings.append(self._format_error(
-                    f"'{subject}' starts as {ship_class}. Check that it has changed to a fighter "
-                    f"or bomber before assigning '{op}'.", context,
-                ))
-                return []
             reason = (
                 "FSO ignores this order. Use 'ai-stay-near-ship' instead."
                 if op == "ai-form-on-wing" else
@@ -817,7 +801,7 @@ class SexpValidator:
                 f"(class {ship_class}). {reason}", context,
             )]
         listed = _fred_goals(ship_class)
-        if not changes and listed is not None and op not in listed:
+        if listed is not None and op not in listed:
             self.warnings.append(self._format_error(
                 f"FRED does not list '{op}' for '{subject}' (class {ship_class}). "
                 "Check that the recipient follows this order in play.", context,
