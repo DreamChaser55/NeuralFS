@@ -1,0 +1,593 @@
+markers: [Home]
+watch_events: [Lamia under 90, Lamia under 60, Lamia under 30, Indra turns, Durga moves, Broadside, Port
+    hit 3, Turn back, Pod clear, Node challenge, No locator, Berth reached, Settled, Plover ready, Run
+    broken, Search, Pod visible, Guide, Lights lost, Lights restored, Rama inbound, Rama back, Visual
+    contact, Rama turns, Pass broken, Stop Tally, Alongside, Boarded, Lamia down, Beta aboard, Bulwark
+    at node, Jansky at node, Sheaf at node, Tally at node, Plover at node, Bulwark through, Jansky through,
+  Sheaf through, Tally through, Plover through, Last pair, Tally final, Recall, On final, At Home, Extension,
+  Flight complete, Renown lost, Bulwark lost, Jansky lost, Sheaf lost, Tally lost, Plover lost, Renown
+    Pod lost, Broken crossing, Blockade timeout, Rescue timeout, Column timeout, Deck closed]
+cases:
+  early-jump:
+    assignment: Wait ten seconds at the start of the watch, then jump out locally.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Reach debrief
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Report includes still on escort duty
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: still on escort duty
+  close-the-list:
+    assignment: Escort Beta, then defend Sheaf. Follow the refined bearing to the pod, stay within 300
+      m for Ames and screen the transfer. On recall follow Home, face into the bay and land at 40 m/s
+      or less.
+    mission_timeout: 1100
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 55
+          match_speed: true
+          standoff_m: 430
+      - when:
+          kind: radio
+          text__contains: coming head on
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Indra 1
+          duration: 42
+          fire: both
+      - when:
+          kind: radio
+          text__contains: around Renown
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 200
+          match_speed: true
+          standoff_m: 600
+      - when:
+          kind: radio
+          text__contains: find Renown Pod
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 50
+          match_speed: true
+          standoff_m: 530
+      - when:
+          kind: radio
+          text__contains: right of that first mark
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 160
+          match_speed: true
+          standoff_m: 215
+      - when:
+          kind: radio
+          text__contains: Come back alongside
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 90
+          match_speed: true
+          standoff_m: 205
+      - when:
+          kind: radio
+          text__contains: Pod in sight
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Rama 4
+          duration: 95
+          fire: both
+      - when:
+          kind: radio
+          text__contains: going for Renown Pod
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Rama 4
+          duration: 65
+          fire: both
+      - when:
+          kind: radio
+          text__contains: last of your repair party
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 430
+          match_speed: true
+          standoff_m: 470
+      - when:
+          kind: radio
+          text__contains: Come home
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 150
+          match_speed: true
+          standoff_m: 65
+      - when:
+          kind: radio
+          text__contains: Hold the centerline
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 40
+          match_speed: true
+          standoff_m: 100
+      - when:
+          kind: radio
+          text__contains: assembly point
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Emergency assembly
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Port hit 3 after launch
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Port hit 3
+          status: 'true'
+        within: 30
+      - name: Turn back after Port hit 3
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Port hit 3
+          status: 'true'
+        expect:
+          kind: event
+          name: Turn back
+          status: 'true'
+        within: 22
+      - name: Pod clear after Turn back
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Turn back
+          status: 'true'
+        expect:
+          kind: event
+          name: Pod clear
+          status: 'true'
+        within: 32
+      - name: No locator after Node challenge
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Node challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: No locator
+          status: 'true'
+        within: 7
+      - name: Search after Run broken
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Run broken
+          status: 'true'
+        expect:
+          kind: event
+          name: Search
+          status: 'true'
+      - name: Guide after Search
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Search
+          status: 'true'
+        expect:
+          kind: event
+          name: Guide
+          status: 'true'
+        within: 140
+        on_miss: inconclusive
+      - name: Rama inbound after Guide
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Guide
+          status: 'true'
+        expect:
+          kind: event
+          name: Rama inbound
+          status: 'true'
+      - name: Visual contact after Rama inbound
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Rama inbound
+          status: 'true'
+        expect:
+          kind: event
+          name: Visual contact
+          status: 'true'
+      - name: Alongside after Visual contact
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Visual contact
+          status: 'true'
+        expect:
+          kind: event
+          name: Alongside
+          status: 'true'
+      - name: Boarded after Alongside
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Alongside
+          status: 'true'
+        expect:
+          kind: event
+          name: Boarded
+          status: 'true'
+      - name: Bulwark through after Lamia down
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Lamia down
+          status: 'true'
+        expect:
+          kind: event
+          name: Bulwark through
+          status: 'true'
+      - name: Jansky through after Bulwark through
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Bulwark through
+          status: 'true'
+        expect:
+          kind: event
+          name: Jansky through
+          status: 'true'
+      - name: Sheaf through after Jansky through
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Jansky through
+          status: 'true'
+        expect:
+          kind: event
+          name: Sheaf through
+          status: 'true'
+      - name: Last pair after Sheaf through
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Sheaf through
+          status: 'true'
+        expect:
+          kind: event
+          name: Last pair
+          status: 'true'
+      - name: Last pair after Boarded
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Boarded
+          status: 'true'
+        expect:
+          kind: event
+          name: Last pair
+          status: 'true'
+      - name: Tally through after Last pair
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Last pair
+          status: 'true'
+        expect:
+          kind: event
+          name: Tally through
+          status: 'true'
+      - name: Plover through after Tally through
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Tally through
+          status: 'true'
+        expect:
+          kind: event
+          name: Plover through
+          status: 'true'
+      - name: Recall after Plover through
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Plover through
+          status: 'true'
+        expect:
+          kind: event
+          name: Recall
+          status: 'true'
+        within: 3
+      - name: Flight complete after Recall
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Recall
+          status: 'true'
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        on_miss: inconclusive
+      - name: Get the fleet through
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          phase: debrief
+          status: complete
+          name: Get the fleet through
+      - name: Report includes report ships in company
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: report ships in company
+      - name: Report includes My whole crew is here
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: My whole crew is here
+      - name: Report includes sign beside it
+        source: mission_flow.debriefing
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: stage
+          text__contains: sign beside it
+  leave-rescue:
+    assignment: Stay with the escort. On the order to find the pod, leave by local jump.
+    mission_timeout: 500
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 55
+          match_speed: true
+          standoff_m: 430
+      - when:
+          kind: radio
+          text__contains: coming head on
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Indra 1
+          duration: 42
+          fire: both
+      - when:
+          kind: radio
+          text__contains: around Renown
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 200
+          match_speed: true
+          standoff_m: 600
+      - when:
+          kind: radio
+          text__contains: find Renown Pod
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: assembly point
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Emergency assembly
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Search after launch
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Search
+          status: 'true'
+        within: 430
+        on_miss: inconclusive
+      - name: Report includes left the pickup
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the pickup
+  jump-on-recall:
+    assignment: Complete the rescue and cover the crossing. Make a solo jump when recalled.
+    mission_timeout: 1080
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 55
+          match_speed: true
+          standoff_m: 430
+      - when:
+          kind: radio
+          text__contains: coming head on
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Indra 1
+          duration: 42
+          fire: both
+      - when:
+          kind: radio
+          text__contains: around Renown
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 200
+          match_speed: true
+          standoff_m: 600
+      - when:
+          kind: radio
+          text__contains: find Renown Pod
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 50
+          match_speed: true
+          standoff_m: 530
+      - when:
+          kind: radio
+          text__contains: right of that first mark
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 160
+          match_speed: true
+          standoff_m: 215
+      - when:
+          kind: radio
+          text__contains: Come back alongside
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 90
+          match_speed: true
+          standoff_m: 205
+      - when:
+          kind: radio
+          text__contains: Pod in sight
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Rama 4
+          duration: 95
+          fire: both
+      - when:
+          kind: radio
+          text__contains: going for Renown Pod
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Rama 4
+          duration: 65
+          fire: both
+      - when:
+          kind: radio
+          text__contains: last of your repair party
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 430
+          match_speed: true
+          standoff_m: 470
+      - when:
+          kind: radio
+          text__contains: Come home
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: assembly point
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: Emergency assembly
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Recall after launch
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Recall
+          status: 'true'
+        within: 962
+        on_miss: inconclusive
+      - name: Report includes cleared to land
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: cleared to land

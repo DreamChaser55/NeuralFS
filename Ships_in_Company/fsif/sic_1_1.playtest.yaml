@@ -4,6 +4,7 @@ watch_events: [Tally lost, Launch lost, Plover lost, Bulwark lost, Jansky lost, 
 cases:
   early-jump:
     assignment: Stay near your initial position and initiate a normal local jump after ten seconds.
+    next_ship: GTB Medusa
     mission_timeout: 55
     rules:
       - when:
@@ -36,9 +37,20 @@ cases:
           kind: handoff
           mission: sic_1_1
           campaign: true
+      - name: A replay leaves the Medusa locked.
+        source: mission_flow.events.Flight complete
+        after:
+          kind: handoff
+          mission: sic_1_1
+          campaign: true
+        expect:
+          kind: selectable_ship
+          name: GTB Medusa
+          unlocked: false
   on-station:
     assignment: Fly to Screen One. Intercept incoming bombers, cover the handover and the departing ships,
       and jump on the order from Control.
+    next_ship: GTB Medusa
     mission_timeout: 430
     rules:
       - when:
@@ -115,3 +127,13 @@ cases:
           kind: handoff
           mission: sic_1_2
           campaign: true
+      - name: The first clearance unlocks Beta's Medusas for the strike.
+        source: mission_flow.events.Flight complete
+        after:
+          kind: handoff
+          mission: sic_1_2
+          campaign: true
+        expect:
+          kind: selectable_ship
+          name: GTB Medusa
+          unlocked: true

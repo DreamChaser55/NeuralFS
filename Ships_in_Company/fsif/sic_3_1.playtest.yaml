@@ -1,0 +1,276 @@
+markers: [East Mark, Bank End]
+watch_events: [Transport visible, Positive ID, One minute, Scouts in, Follow Sounder, Sightline open,
+  Crew reading, Own reading, Drive charged, Last rocks, Bank right, Jump ordered, Flight complete, Transport
+    lost, Sounder lost, Node limit, Appointment missed, Escape failed]
+cases:
+  early-jump:
+    assignment: Wait ten seconds at the start of the watch, then jump out locally.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Reach debrief
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Report includes left the appointment
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the appointment
+  missed-watch:
+    assignment: Hold by East Mark for the entire appointment. Jump on the recall.
+    mission_timeout: 285
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: hold
+          stop: wait for orders
+          duration: 250
+      - when:
+          kind: radio
+          text__contains: Time's up
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: One minute after launch
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: One minute
+          status: 'true'
+        within: 182
+      - name: Appointment missed after One minute
+        source: mission_flow.events
+        after:
+          kind: event
+          name: One minute
+          status: 'true'
+        expect:
+          kind: event
+          name: Appointment missed
+          status: 'true'
+        within: 62
+      - name: Report includes appointment is over
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: appointment is over
+  by-hand:
+    assignment: Wait at East Mark for the last bearing. Round Bank End, inspect the transport, stay close
+      and target the cruiser on request. Jump on clearance.
+    mission_timeout: 630
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: hold
+          stop: wait for orders
+          duration: 180
+      - when:
+          kind: radio
+          text__contains: marked Bank End
+        do:
+          action: approach
+          stop: reach the charted mark
+          target: Bank End
+          duration: 45
+      - when:
+          kind: radio
+          text__contains: transport there
+        do:
+          action: inspect
+          stop: identify the contact
+          target: Sounder
+          duration: 45
+      - when:
+          kind: radio
+          text__contains: pool on the day
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 260
+          standoff_m: 420
+          match_speed: true
+      - when:
+          kind: radio
+          text__contains: F8 for
+        do:
+          action: acquire
+          stop: contact selected
+          target: Lamia
+          duration: 10
+      - when:
+          kind: radio
+          text__contains: picture
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 210
+          standoff_m: 440
+          match_speed: true
+      - when:
+          kind: radio
+          text__contains: Alpha, jump now
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: jump to meet Gamma
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: return to Renown
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Positive ID after launch
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Positive ID
+          status: 'true'
+        within: 240
+        on_miss: inconclusive
+      - name: Sightline open after Positive ID
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Positive ID
+          status: 'true'
+        expect:
+          kind: event
+          name: Sightline open
+          status: 'true'
+        within: 135
+      - name: Last rocks after Sightline open
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Sightline open
+          status: 'true'
+        expect:
+          kind: event
+          name: Last rocks
+          status: 'true'
+        within: 62
+      - name: Jump ordered after Last rocks
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Last rocks
+          status: 'true'
+        expect:
+          kind: event
+          name: Jump ordered
+          status: 'true'
+        within: 160
+      - name: Flight complete after Jump ordered
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Jump ordered
+          status: 'true'
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        within: 40
+      - name: Escort Sounder
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          phase: debrief
+          status: complete
+          name: Escort Sounder
+      - name: Report includes Eight ships in company
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: Eight ships in company
+  leave-escort:
+    assignment: Wait for the last bearing, round Bank End and identify the transport. Jump during the
+      first conversation.
+    mission_timeout: 295
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: hold
+          stop: wait for orders
+          duration: 180
+      - when:
+          kind: radio
+          text__contains: marked Bank End
+        do:
+          action: approach
+          stop: reach the charted mark
+          target: Bank End
+          duration: 45
+      - when:
+          kind: radio
+          text__contains: transport there
+        do:
+          action: inspect
+          stop: identify the contact
+          target: Sounder
+          duration: 45
+      - when:
+          kind: radio
+          text__contains: pool on the day
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Positive ID after launch
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Positive ID
+          status: 'true'
+        within: 240
+        on_miss: inconclusive
+      - name: Report includes left her behind
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left her behind

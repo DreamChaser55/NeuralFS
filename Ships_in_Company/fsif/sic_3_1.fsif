@@ -1,0 +1,1724 @@
+# Ships in Company / Act III - Passage     Mission 8 of 10 - By Hand
+# East Mark records the watch. The other lights carry temporary HUD states.
+# Bank End is a charted landmark but stays off the scope until the last bearing.
+# Static scenery is noncolliding. The balance warning counts six bombers and their cruiser held out of combat.
+# Sounder has no initial escort listing or known cargo to spoil the search. Both are revealed at 300 m.
+fsif_version: '1.0'
+mission_info:
+  name: By Hand
+  author: NeuralFS
+  description: 22 February 2335, 04:00 fleet time. East Mark, Regulus. Keep the appointment on Sounder's
+    survey card and bring her crew back through the belt.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [8, 9, 13]
+  suns:
+    - texture: SunWhite
+      angles: [-0.64, -2.36]
+      scale: 1.2
+  background_bitmaps:
+    - texture: neb11
+      angles: [0.06, 0.28, 0.42]
+      scale: 2.3
+    - texture: dneb03
+      angles: [0.03, -0.23, 0.39]
+      scale:
+        x: 2.5
+        y: 1.2
+    - texture: dneb03
+      angles: [-0.3, 0.38, 1.98]
+      scale:
+        x: 1.6
+        y: 0.6
+  asteroid_field:
+    object_type: asteroid
+    behavior: passive
+    num_objects: 18
+    average_speed: 1
+    bounds:
+      min: [-1550, -850, -1300]
+      max: [-950, -260, 900]
+audio:
+  tts_provider: google
+  mission_music: 'FS1-4: Worlds Apart'
+  briefing_music: FS1-BRIEF2
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 12
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Scorpion:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+      initial_speed_percent: 100
+      flags: [cargo-known, no-dynamic, primaries-locked, secondaries-locked]
+    Shaitan:
+      class: SB Shaitan
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, no-dynamic, hidden-from-sensors, protect-ship, lock-all-turrets, primaries-locked,
+        secondaries-locked]
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+  ships:
+    - name: East Mark
+      position: [120, 20, 140]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Bank End
+      position: [-1290, 100, 1320]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, cloaked,
+        hide-in-mission-log]
+    - name: Cut
+      position: [-2460, 180, 2850]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors]
+    - name: Jump Mark
+      position: [-1510, 300, 5350]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors]
+    - name: Sounder
+      position: [-2330, 40, 810]
+      class: GTT Elysium
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [no-builtin-messages, hidden-from-sensors, no-dynamic, lock-all-turrets]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+      orientation: East Mark
+      cargo: Survey crew
+    - name: Lamia
+      position: [-3250, 500, 11400]
+      class: SC Lilith
+      team: Hostile
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, hidden-from-sensors, protect-ship, lock-all-turrets, no-dynamic, immobile]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+      orientation: East Mark
+    - name: Bank 1
+      position: [-1200, 0, -1200]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 2
+      position: [-1020, 160, -740]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 3
+      position: [-1270, -90, -260]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 4
+      position: [-1110, -155, 170]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 5
+      position: [-1240, 335, 640]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 6
+      position: [-1120, -45, 1050]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 7
+      position: [-3240, 320, 2200]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 8
+      position: [-3050, -40, 3000]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 9
+      position: [-1450, 45, 2180]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+    - name: Bank 10
+      position: [-1360, -130, 3080]
+      class: Asteroid
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide, hidden-from-sensors, hide-in-mission-log]
+  wings:
+    - name: Alpha
+      template: Apollo
+      count: 3
+      position: [100, 120, -180]
+      member_spacing: 100
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+    - name: Brahma
+      template: Scorpion
+      count: 4
+      position: [1425, 410, 80]
+      member_spacing: 150
+      flags: [no-arrival-message, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+          ( is-event-true-delay "Positive ID" 0 ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Crossing" 80 )
+      orientation: Crossing:1
+    - name: Durga
+      template: Shaitan
+      count: 3
+      position: [-4600, -450, 12000]
+      member_spacing: 150
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+      orientation: Cut
+    - name: Kali
+      template: Shaitan
+      count: 3
+      position: [-500, 950, 11450]
+      member_spacing: 150
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+      orientation: Cut
+  waypoints:
+    Exit:
+      - [-2260, 170, 2850]
+      - [-1730, 240, 5350]
+    High exit:
+      - [-2260, 320, 2850]
+      - [-1730, 390, 5350]
+    High jump:
+      - [-1730, 390, 5350]
+    Retire:
+      - [-3900, -180, 0]
+    Crossing:
+      - [100, 430, 460]
+      - [2190, 480, 3850]
+    Sweep:
+      - [2190, 480, 3850]
+      - [2530, 530, 3500]
+      - [2820, 590, 3950]
+      - [2480, 550, 4180]
+    Hook:
+      - [2240, 490, 4530]
+    Entry:
+      - [1200, 410, 80]
+  jump_nodes:
+    - name: Sirius Node
+      position: [-1800, 200, 13000]
+mission_flow:
+  command_briefing:
+    stages:
+      - text: |-
+          On the tenth we ordered every ship in Regulus to withdraw. The survey transport $f Sounder answered from the far end of the freight route. A Shivan cruiser reached the Sirius passage ahead of her. The escort took the ships it had through under fire. $f Sounder never made it.
+
+          Her people had stores for a long survey. Their orders if they missed the convoy were to return to $y{ East Mark $} for four minutes every morning. We've been able to cover our ships or send a flight to meet them. Until now we couldn't do both.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: Yesterday I ordered $f Tally to keep her locator off. $f Sounder's people may have been
+          coming out to meet us every morning for twelve days. Today we'll be there. Bring them home.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: |-
+          You have four minutes from 04:00. Approach $y{ East Mark $} from the depot side. Look out to port for two short flashes and a long one. Get close enough to read the name before you call her.
+
+          That's straight off the card they carry. The survey buoy flashes at regular intervals. Look to your left beyond it. There's a bank of rock in the way. Follow the lamp round $y{ Bank End$}.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - label: Alpha
+            map_position: [0, -1100]
+            team: Friendly
+            icon_type: Fighter Wing
+            display_class: GTF Apollo
+          - label: East Mark
+            map_position: [400, 320]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+          - label: Survey belt
+            map_position: [-1400, -700]
+            team: Friendly
+            icon_type: Asteroid Field
+          - label: Bank End
+            map_position: [-1290, 1320]
+            team: Friendly
+            icon_type: Waypoint
+      - text: |-
+          04:04 - End of watch
+
+          Close to three hundred metres. When I have a positive identification I'll stop the clock. At four minutes past the hour she'll go back under cover. Keep looking until you hear from her or I call you off.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - label: Alpha
+            map_position: [0, -1100]
+            team: Friendly
+            icon_type: Fighter Wing
+            display_class: GTF Apollo
+          - label: East Mark
+            map_position: [400, 320]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+          - label: Survey belt
+            map_position: [-1400, -700]
+            team: Friendly
+            icon_type: Asteroid Field
+          - label: Bank End
+            map_position: [-1290, 1320]
+            team: Friendly
+            icon_type: Waypoint
+          - label: Search area
+            map_position: [-2750, 220]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+      - text: |-
+          If you find her, stay with her. Let her pilot choose a way out. Cover $f Sounder until she jumps. If you see the ship guarding the Sirius passage, try to identify it from the escort. Target it for two seconds. Stay out of the approach to the node.
+
+          I'll give you a local rendezvous once $f Sounder is clear. $f Gamma will meet you there and check for pursuit before you come back to Aeolus.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - label: Alpha
+            map_position: [0, -1100]
+            team: Friendly
+            icon_type: Fighter Wing
+            display_class: GTF Apollo
+          - label: East Mark
+            map_position: [400, 320]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+          - label: Survey belt
+            map_position: [-1400, -700]
+            team: Friendly
+            icon_type: Asteroid Field
+          - label: Sirius Node
+            map_position: [-1600, 4400]
+            team: Friendly
+            icon_type: Jump Node
+          - label: To Gamma
+            map_position: [2400, -2100]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+  events:
+
+    # The four-minute appointment. The loss and boundary checks precede both clocks.
+    - name: On time
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( true ) )
+          ( send-message "#Command" "Normal" "On time" )
+          ( disable-builtin-messages )
+          ( use-autopilot ( false ) )
+          ( hide-jumpnode "Sirius Node" )
+          ( ship-change-callsign "Transport" "Sounder" )
+          ( deactivate-glow-maps "Sounder" )
+          ( deactivate-glow-points "Sounder" )
+          ( lock-primary-weapon "Alpha 2" "Alpha 3" )
+          ( lock-secondary-weapon "Alpha 2" "Alpha 3" )
+          ( set-player-orders
+            "Alpha 2"
+            ( false )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( set-player-orders
+            "Alpha 3"
+            ( false )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-form-on-wing "Alpha 1" ) ) )
+    - name: Transport lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-destroyed-delay 0 "Sounder" )
+              ( not ( is-event-true-delay "Positive ID" 0 ) ) ) )
+          ( set-cargo "Recalled" "East Mark" )
+          ( send-message "#Command" "High" "Transport lost" ) )
+    - name: Sounder lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and ( is-destroyed-delay 0 "Sounder" ) ( is-event-true-delay "Positive ID" 0 ) ) )
+          ( set-cargo "Recalled" "East Mark" )
+          ( send-message "#Command" "High" "Sounder lost" ) )
+    - name: Node limit
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( >= ( get-object-z "Alpha 1" ) 7600 ) )
+          ( set-cargo "Recalled" "East Mark" )
+          ( send-message "#Command" "High" "Node limit" ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and ( is-event-true-delay "Positive ID" 0 ) ( has-departed-delay 0 "Sounder" ) ) )
+          ( set-cargo "Cleared" "East Mark" )
+          ( reset-event "Meet Gamma" )
+          ( send-message "#Command" "High" "Released" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 1" ) )
+            ( clear-goals "Brahma 1" )
+            ( add-goal "Brahma 1" ( ai-play-dead 5 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 2" ) )
+            ( clear-goals "Brahma 2" )
+            ( add-goal "Brahma 2" ( ai-play-dead 5 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 3" ) )
+            ( clear-goals "Brahma 3" )
+            ( add-goal "Brahma 3" ( ai-play-dead 5 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 4" ) )
+            ( clear-goals "Brahma 4" )
+            ( add-goal "Brahma 4" ( ai-play-dead 5 ) ) ) )
+    - name: Appointment missed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( has-time-elapsed 240 )
+              ( not ( is-event-true-delay "Positive ID" 0 ) )
+              ( not ( <= ( distance-to-center "Alpha 1" "Sounder" ) 300 ) ) ) )
+          ( set-cargo "Recalled" "East Mark" )
+          ( send-message "#Command" "High" "Appointment missed" )
+          ( clear-goals "Sounder" )
+          ( cap-waypoint-speed "Sounder" 25 )
+          ( add-goal "Sounder" ( ai-waypoints-once "Retire" 80 ) ) )
+    - name: Escape failed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Positive ID" 360 )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( set-cargo "Recalled" "East Mark" )
+          ( send-message "#Command" "High" "Escape failed" ) )
+    - name: Gamma warning
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( is-event-true-delay "Positive ID" 300 ) )
+          ( send-message "#Command" "Normal" "Gamma warning" ) )
+    - name: Search boundary
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Positive ID" 0 ) )
+              ( >= ( get-object-z "Alpha 1" ) 6300 ) ) )
+          ( send-message "#Command" "Normal" "Search boundary" )
+          ( add-nav-ship "East Mark" "East Mark" )
+          ( select-nav "East Mark" ) )
+    - name: Escort boundary
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Positive ID" 0 )
+                ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+              ( >= ( get-object-z "Alpha 1" ) 6300 ) ) )
+          ( send-message "#Command" "Normal" "Escort boundary" )
+          ( add-nav-ship "Sounder" "Sounder" )
+          ( select-nav "Sounder" ) )
+    - name: Wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( not ( <= ( distance-to-center "Alpha 1" "East Mark" ) 2500 ) )
+              ( < ( get-object-z "Alpha 1" ) 6300 ) ) )
+          ( send-message "#Command" "Normal" "Wide" )
+          ( add-nav-ship "East Mark" "East Mark" )
+          ( select-nav "East Mark" ) )
+    - name: Beacon 0
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Positive ID" 0 ) )
+              ( = ( mod ( mission-time ) 2 ) 0 ) ) )
+          ( activate-glow-points "East Mark" ) )
+    - name: Beacon 1
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( not ( is-event-true-delay "Positive ID" 0 ) )
+              ( = ( mod ( mission-time ) 2 ) 1 ) ) )
+          ( deactivate-glow-points "East Mark" ) )
+    - name: Light interval
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( and
+                  ( not ( is-event-true-delay "Positive ID" 0 ) )
+                  ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+                ( has-time-elapsed 5 ) )
+              ( or
+                ( < ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 400 )
+                ( and
+                  ( >= ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 900 )
+                  ( < ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 1300 ) )
+                ( and
+                  ( >= ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 1800 )
+                  ( < ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 3400 ) ) ) ) )
+          ( activate-glow-maps "Sounder" )
+          ( activate-glow-points "Sounder" ) )
+    - name: Dark interval
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( and
+                  ( not ( is-event-true-delay "Positive ID" 0 ) )
+                  ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+                ( has-time-elapsed 5 ) )
+              ( not
+                ( or
+                  ( < ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 400 )
+                  ( and
+                    ( >= ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 900 )
+                    ( < ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 1300 ) )
+                  ( and
+                    ( >= ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 1800 )
+                    ( < ( mod ( - ( mission-time-msecs ) 5000 ) 8400 ) 3400 ) ) ) ) ) )
+          ( deactivate-glow-maps "Sounder" )
+          ( deactivate-glow-points "Sounder" ) )
+    - name: Flashes 5
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 5 ) ) )
+          ( send-message "#Command" "Normal" "Flashes 5" ) )
+    - name: Flashes 14
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 14 ) ) )
+          ( send-message "#Command" "Normal" "Flashes 14" ) )
+    - name: Flashes 124
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 124 ) ) )
+          ( send-message "#Command" "Normal" "Flashes 124" ) )
+    - name: Flashes 185
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 185 ) ) )
+          ( send-message "#Command" "Normal" "Flashes 185" ) )
+    - name: Lamp sweep
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 5 )
+              ( < ( mod ( mission-time-msecs ) 16800 ) 8400 ) ) )
+          ( set-object-facing-object "Sounder" "East Mark" 9000 ) )
+    - name: Lamp raised
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 5 )
+              ( >= ( mod ( mission-time-msecs ) 16800 ) 8400 ) ) )
+          ( set-object-facing "Sounder" 120 260 350 9000 ) )
+    - name: Two minutes
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 120 ) ) )
+          ( send-message "#Command" "Normal" "Two minutes" ) )
+    - name: One minute
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( not ( is-event-true-delay "Positive ID" 0 ) )
+                ( not ( is-event-true-delay "Transport visible" 0 ) ) )
+              ( has-time-elapsed 180 ) ) )
+          ( send-message "#Command" "Normal" "One minute" )
+          ( ship-visible "Bank End" )
+          ( add-nav-ship "Bank End" "Bank End" )
+          ( select-nav "Bank End" )
+          ( set-cargo "Hint" "Bank End" )
+          ( reset-event "Last hint" ) )
+    - name: Range 120
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Transport visible" 0 )
+              ( not ( is-event-true-delay "Positive ID" 0 ) )
+              ( has-time-elapsed 120 )
+              ( not ( has-time-elapsed 122 ) )
+              ( is-event-true-delay "Transport visible" 6 )
+              ( not ( <= ( distance-to-center "Alpha 1" "Sounder" ) 300 ) ) ) )
+          ( send-message "#Command" "Normal" "Range 120" ) )
+    - name: Range 180
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Transport visible" 0 )
+              ( not ( is-event-true-delay "Positive ID" 0 ) )
+              ( has-time-elapsed 180 )
+              ( not ( has-time-elapsed 182 ) )
+              ( is-event-true-delay "Transport visible" 6 )
+              ( not ( <= ( distance-to-center "Alpha 1" "Sounder" ) 300 ) )
+              ( not ( is-event-true-delay "Range 120" 0 ) ) ) )
+          ( send-message "#Command" "Normal" "Range 180" ) )
+    - name: Transport visible
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( or
+              ( <= ( distance-to-center "Alpha 1" "Sounder" ) 750 )
+              ( and ( > ( get-object-z "Alpha 1" ) 1100 ) ( < ( get-object-x "Alpha 1" ) -1100 ) )
+              ( and ( < ( get-object-z "Alpha 1" ) -1300 ) ( < ( get-object-x "Alpha 1" ) -1550 ) ) ) )
+          ( ship-visible "Sounder" )
+          ( activate-glow-points "Sounder" )
+          ( activate-glow-maps "Sounder" )
+          ( set-cargo "Exposed" "Bank End" ) )
+    - name: Closing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Transport visible" 0 )
+              ( not ( is-event-true-delay "Positive ID" 0 ) )
+              ( not ( <= ( distance-to-center "Alpha 1" "Sounder" ) 300 ) ) ) )
+          ( send-message "#Command" "Normal" "Closing" ) )
+
+    # First contact cancels the search. No route or targeting requirement.
+    - name: Positive ID
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( <= ( distance-to-center "Alpha 1" "Sounder" ) 300 )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "High" "Positive ID" )
+          ( set-cargo "Escort" "East Mark" )
+          ( set-cargo "Identified" "Bank End" )
+          ( reset-event "Stay close" )
+          ( ship-visible "Sounder" )
+          ( ship-change-callsign "" "Sounder" )
+          ( set-scanned "Sounder" )
+          ( add-remove-escort "Sounder" 10 )
+          ( add-remove-hotkey ( true ) 0 "Sounder" )
+          ( when ( is-event-true-delay "One minute" 0 ) ( del-nav "Bank End" ) )
+          ( when
+            ( <= ( distance-to-center "Alpha 1" "Entry:1" ) 600 )
+            ( set-object-position "Brahma" 2150 410 80 ) ) )
+    - name: Missing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Positive ID" 0 )
+                ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+              ( is-event-true-delay "Positive ID" 5 ) ) )
+          ( send-message "#Command" "Normal" "Missing" ) )
+    - name: All here
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( and
+                  ( is-event-true-delay "Positive ID" 0 )
+                  ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+                ( is-event-true-delay "Positive ID" 8 ) )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "Normal" "All here" ) )
+    - name: Drive check
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Positive ID" 0 )
+                ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+              ( is-event-true-delay "Positive ID" 10 ) ) )
+          ( send-message "#Command" "Normal" "Drive check" ) )
+    - name: Since the tenth
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( and
+                  ( is-event-true-delay "Positive ID" 0 )
+                  ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+                ( is-event-true-delay "Positive ID" 12 ) )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "Normal" "Since the tenth" ) )
+    - name: Scouts in
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( has-arrived-delay 0 "Brahma" ) )
+          ( cap-waypoint-speed "Brahma 1" 70 )
+          ( cap-waypoint-speed "Brahma 2" 70 )
+          ( cap-waypoint-speed "Brahma 3" 70 )
+          ( cap-waypoint-speed "Brahma 4" 70 )
+          ( add-remove-hotkey ( true ) 1 "Brahma 1" "Brahma 2" "Brahma 3" "Brahma 4" )
+          ( unlock-primary-weapon "Alpha 2" "Alpha 3" )
+          ( unlock-secondary-weapon "Alpha 2" "Alpha 3" )
+          ( set-player-orders
+            "Alpha 2"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( set-player-orders
+            "Alpha 3"
+            ( true )
+            "Attack Target"
+            "Disable Target"
+            "Disarm Target"
+            "Destroy Subsystem"
+            "Engage Enemy" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( clear-goals "Alpha 2" )
+            ( add-goal "Alpha 2" ( ai-guard "Sounder" 45 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 3" ) )
+            ( clear-goals "Alpha 3" )
+            ( add-goal "Alpha 3" ( ai-guard "Sounder" 55 ) ) ) )
+    - name: Cross East Mark
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Positive ID" 17 )
+              ( and ( has-arrived-delay 0 "Brahma" ) ( not ( is-destroyed-delay 0 "Brahma" ) ) ) ) )
+          ( if-then-else
+            ( or
+              ( is-destroyed-delay 0 "Brahma 1" )
+              ( is-destroyed-delay 0 "Brahma 2" )
+              ( is-destroyed-delay 0 "Brahma 3" )
+              ( is-destroyed-delay 0 "Brahma 4" ) )
+            ( send-message "#Command" "Normal" "Reduced" )
+            ( send-message "#Command" "Normal" "Four crossing" ) ) )
+    - name: Follow Sounder
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( is-event-true-delay "Positive ID" 20 ) )
+          ( ship-visible "Cut" "Jump Mark" )
+          ( clear-goals "Sounder" )
+          ( cap-waypoint-speed "Sounder" 32 )
+          ( add-goal "Sounder" ( ai-waypoints-once "Exit" 80 ) )
+          ( if-then-else
+            ( is-destroyed-delay 0 "Brahma" )
+            ( send-message "Sounder" "Normal" "Clear cut" )
+            ( send-message "Sounder" "Normal" "Another way" ) ) )
+    - name: In sight
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( is-event-true-delay "Follow Sounder" 6 ) )
+          ( send-message "#Command" "Normal" "In sight" ) )
+    - name: Drive charged
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( is-event-true-delay "Positive ID" 90 ) )
+          ( do-nothing ) )
+
+    # A patrol that has taken fire stays in combat. Only the search flight stages the turn.
+    - name: Early fight
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and ( has-arrived-delay 0 "Brahma" ) ( not ( is-destroyed-delay 0 "Brahma" ) ) )
+              ( not ( is-event-true-delay "Bank right" 0 ) )
+              ( or
+                ( is-destroyed-delay 0 "Brahma 1" )
+                ( < ( shields-left "Brahma 1" ) 100 )
+                ( < ( hits-left "Brahma 1" ) 100 )
+                ( is-destroyed-delay 0 "Brahma 2" )
+                ( < ( shields-left "Brahma 2" ) 100 )
+                ( < ( hits-left "Brahma 2" ) 100 )
+                ( is-destroyed-delay 0 "Brahma 3" )
+                ( < ( shields-left "Brahma 3" ) 100 )
+                ( < ( hits-left "Brahma 3" ) 100 )
+                ( is-destroyed-delay 0 "Brahma 4" )
+                ( < ( shields-left "Brahma 4" ) 100 )
+                ( < ( hits-left "Brahma 4" ) 100 ) ) ) )
+          ( unlock-primary-weapon "Brahma 1" "Brahma 2" "Brahma 3" "Brahma 4" )
+          ( unlock-secondary-weapon "Brahma 1" "Brahma 2" "Brahma 3" "Brahma 4" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 1" ) )
+            ( clear-goals "Brahma 1" )
+            ( add-goal "Brahma 1" ( ai-chase-wing "Alpha" 80 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 2" ) )
+            ( clear-goals "Brahma 2" )
+            ( add-goal "Brahma 2" ( ai-chase-wing "Alpha" 80 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 3" ) )
+            ( clear-goals "Brahma 3" )
+            ( add-goal "Brahma 3" ( ai-chase-wing "Alpha" 80 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 4" ) )
+            ( clear-goals "Brahma 4" )
+            ( add-goal "Brahma 4" ( ai-chase-wing "Alpha" 80 ) ) ) )
+    - name: Patrol loop
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and ( has-arrived-delay 0 "Brahma" ) ( not ( is-destroyed-delay 0 "Brahma" ) ) )
+              ( not ( is-event-true-delay "Early fight" 0 ) )
+              ( not ( is-event-true-delay "Last rocks" 0 ) )
+              ( or
+                ( <= ( distance-to-center "Brahma 1" "Crossing:2" ) 200 )
+                ( is-event-true-delay "Scouts in" 80 ) ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 1" ) )
+            ( clear-goals "Brahma 1" )
+            ( cap-waypoint-speed "Brahma 1" 70 )
+            ( add-goal "Brahma 1" ( ai-waypoints "Sweep" 80 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 2" ) )
+            ( clear-goals "Brahma 2" )
+            ( cap-waypoint-speed "Brahma 2" 70 )
+            ( add-goal "Brahma 2" ( ai-waypoints "Sweep" 80 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 3" ) )
+            ( clear-goals "Brahma 3" )
+            ( cap-waypoint-speed "Brahma 3" 70 )
+            ( add-goal "Brahma 3" ( ai-waypoints "Sweep" 80 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 4" ) )
+            ( clear-goals "Brahma 4" )
+            ( cap-waypoint-speed "Brahma 4" 70 )
+            ( add-goal "Brahma 4" ( ai-waypoints "Sweep" 80 ) ) ) )
+    - name: Sightline open
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( and
+                  ( is-event-true-delay "Positive ID" 0 )
+                  ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+                ( >= ( get-object-z "Sounder" ) 2350 ) )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "Normal" "Sightline open" )
+          ( ship-visible "Lamia" "Durga 1" "Durga 2" "Durga 3" "Kali 1" "Kali 2" "Kali 3" )
+          ( show-jumpnode "Sirius Node" )
+          ( add-remove-hotkey ( true ) 3 "Lamia" )
+          ( set-cargo "Sighted" "Cut" )
+          ( reset-event "F8" ) )
+    - name: Picture
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Sightline open" 0 )
+              ( and
+                ( is-event-true-delay "Positive ID" 0 )
+                ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+              ( <= ( distance-to-center "Alpha 1" "Sounder" ) 1500 )
+              ( targeted "Lamia" ) ) )
+          ( do-nothing ) )
+    - name: Reset Picture
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Picture" 0 )
+              ( not
+                ( and
+                  ( is-event-true-delay "Sightline open" 0 )
+                  ( and
+                    ( is-event-true-delay "Positive ID" 0 )
+                    ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+                  ( <= ( distance-to-center "Alpha 1" "Sounder" ) 1500 )
+                  ( targeted "Lamia" ) ) ) ) )
+          ( reset-event "Picture" ) )
+    - name: Own reading
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Sightline open" 0 )
+                ( and
+                  ( is-event-true-delay "Positive ID" 0 )
+                  ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+                ( <= ( distance-to-center "Alpha 1" "Sounder" ) 1500 )
+                ( targeted "Lamia" ) )
+              ( is-event-true-delay "Picture" 2 ) ) )
+          ( set-cargo "Read" "Cut" )
+          ( if-then-else
+            ( is-event-true-delay "Crew reading" 0 )
+            ( send-message "#Command" "Normal" "Second picture" )
+            ( send-message "#Command" "Normal" "Lilith" ) ) )
+    - name: Use F8
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Sightline open" 4 )
+              ( not ( is-event-true-delay "Own reading" 0 ) )
+              ( not
+                ( and
+                  ( and
+                    ( is-event-true-delay "Sightline open" 0 )
+                    ( and
+                      ( is-event-true-delay "Positive ID" 0 )
+                      ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+                    ( <= ( distance-to-center "Alpha 1" "Sounder" ) 1500 )
+                    ( targeted "Lamia" ) )
+                  ( is-event-true-delay "Picture" 2 ) ) ) ) )
+          ( send-message "#Command" "Normal" "Use F8" ) )
+    - name: Crew reading
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Sightline open" 12 )
+                ( not ( is-event-true-delay "Own reading" 0 ) )
+                ( not
+                  ( and
+                    ( and
+                      ( is-event-true-delay "Sightline open" 0 )
+                      ( and
+                        ( is-event-true-delay "Positive ID" 0 )
+                        ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) )
+                      ( <= ( distance-to-center "Alpha 1" "Sounder" ) 1500 )
+                      ( targeted "Lamia" ) )
+                    ( is-event-true-delay "Picture" 2 ) ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "Normal" "Crew reading" ) )
+    - name: Off your right
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( >= ( get-object-z "Sounder" ) 2820 )
+                ( and ( has-arrived-delay 0 "Brahma" ) ( not ( is-destroyed-delay 0 "Brahma" ) ) )
+                ( not ( is-event-true-delay "Early fight" 0 ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "Normal" "Off your right" ) )
+    - name: Gap
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( >= ( get-object-z "Sounder" ) 2950 )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "Normal" "Gap" ) )
+    - name: Last leg
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( is-event-true-delay "Gap" 5 ) )
+          ( send-message "#Command" "Normal" "Last leg" ) )
+    - name: Last rocks
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( >= ( get-object-z "Sounder" ) 3250 ) )
+          ( set-cargo "Outbound" "East Mark" )
+          ( reset-event "Cover to jump" )
+          ( turret-free-all "Sounder" )
+          ( when
+            ( and
+              ( and ( has-arrived-delay 0 "Brahma" ) ( not ( is-destroyed-delay 0 "Brahma" ) ) )
+              ( not ( is-event-true-delay "Early fight" 0 ) ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 1" ) )
+              ( clear-goals "Brahma 1" )
+              ( cap-waypoint-speed "Brahma 1" 70 )
+              ( add-goal "Brahma 1" ( ai-waypoints-once "Hook" 80 ) ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 2" ) )
+              ( clear-goals "Brahma 2" )
+              ( cap-waypoint-speed "Brahma 2" 70 )
+              ( add-goal "Brahma 2" ( ai-waypoints-once "Hook" 80 ) ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 3" ) )
+              ( clear-goals "Brahma 3" )
+              ( cap-waypoint-speed "Brahma 3" 70 )
+              ( add-goal "Brahma 3" ( ai-waypoints-once "Hook" 80 ) ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 4" ) )
+              ( clear-goals "Brahma 4" )
+              ( cap-waypoint-speed "Brahma 4" 70 )
+              ( add-goal "Brahma 4" ( ai-waypoints-once "Hook" 80 ) ) ) ) )
+    - name: Bank right
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Last rocks" 0 )
+              ( and ( has-arrived-delay 0 "Brahma" ) ( not ( is-destroyed-delay 0 "Brahma" ) ) )
+              ( or
+                ( is-event-true-delay "Early fight" 0 )
+                ( <= ( distance-to-center "Brahma 1" "Hook:1" ) 180 )
+                ( is-event-true-delay "Last rocks" 14 ) ) ) )
+          ( set-cargo "Fight" "East Mark" )
+          ( reset-event "Intercept" )
+          ( if-then-else
+            ( is-event-true-delay "Early fight" 0 )
+            ( send-message "#Command" "Normal" "In contact" )
+            ( send-message "#Command" "Normal" "Right turn" ) )
+          ( unlock-primary-weapon "Brahma 1" "Brahma 2" "Brahma 3" "Brahma 4" )
+          ( unlock-secondary-weapon "Brahma 1" "Brahma 2" "Brahma 3" "Brahma 4" )
+          ( when
+            ( not ( is-event-true-delay "Early fight" 0 ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 1" ) )
+              ( clear-goals "Brahma 1" )
+              ( add-goal "Brahma 1" ( ai-chase "Sounder" 80 ) ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 2" ) )
+              ( clear-goals "Brahma 2" )
+              ( add-goal "Brahma 2" ( ai-chase-wing "Alpha" 75 ) ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 3" ) )
+              ( clear-goals "Brahma 3" )
+              ( add-goal "Brahma 3" ( ai-chase-wing "Alpha" 75 ) ) )
+            ( when
+              ( not ( destroyed-or-departed-delay 0 "Brahma 4" ) )
+              ( clear-goals "Brahma 4" )
+              ( add-goal "Brahma 4" ( ai-chase-wing "Alpha" 75 ) ) ) )
+          ( when
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+              ( not ( destroyed-or-departed-delay 0 "Brahma 1" ) ) )
+            ( add-goal "Alpha 2" ( ai-chase "Brahma 1" 80 ) ) ) )
+    - name: First pass
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Bank right" 0 )
+              ( not ( is-event-true-delay "Early fight" 0 ) )
+              ( <= ( distance-to-center "Brahma 1" "Sounder" ) 550 ) ) )
+          ( do-nothing ) )
+    - name: Second attacker
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Bank right" 0 )
+              ( not ( is-event-true-delay "Early fight" 0 ) )
+              ( or ( is-destroyed-delay 0 "Brahma 1" ) ( is-event-true-delay "First pass" 3 ) ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 1" ) )
+            ( clear-goals "Brahma 1" )
+            ( add-goal "Brahma 1" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Brahma 2" ) )
+            ( clear-goals "Brahma 2" )
+            ( add-goal "Brahma 2" ( ai-chase "Sounder" 80 ) ) ) )
+    - name: Recall Alpha 2
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Positive ID" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+              ( >= ( get-object-z "Alpha 2" ) 6000 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( clear-goals "Alpha 2" )
+            ( add-goal "Alpha 2" ( ai-guard "Sounder" 60 ) ) ) )
+    - name: Recall Alpha 3
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Positive ID" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Alpha 3" ) )
+              ( >= ( get-object-z "Alpha 3" ) 6000 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 3" ) )
+            ( clear-goals "Alpha 3" )
+            ( add-goal "Alpha 3" ( ai-guard "Sounder" 60 ) ) ) )
+
+    # Retry stalled navigation independently of the jump-drive clock.
+    - name: Stopped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Follow Sounder" 0 )
+              ( not
+                ( and
+                  ( is-event-true-delay "Drive charged" 0 )
+                  ( or
+                    ( <= ( distance-to-center "Sounder" "Exit:2" ) 120 )
+                    ( <= ( distance-to-center "Sounder" "High jump:1" ) 120 )
+                    ( and
+                      ( >= ( get-object-z "Sounder" ) 5350 )
+                      ( >= ( get-object-x "Sounder" ) -2000 )
+                      ( <= ( get-object-x "Sounder" ) -1460 ) ) ) ) )
+              ( < ( current-speed "Sounder" ) 3 ) ) )
+          ( do-nothing ) )
+    - name: Reset Stopped
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Stopped" 0 )
+              ( not
+                ( and
+                  ( is-event-true-delay "Follow Sounder" 0 )
+                  ( not
+                    ( and
+                      ( is-event-true-delay "Drive charged" 0 )
+                      ( or
+                        ( <= ( distance-to-center "Sounder" "Exit:2" ) 120 )
+                        ( <= ( distance-to-center "Sounder" "High jump:1" ) 120 )
+                        ( and
+                          ( >= ( get-object-z "Sounder" ) 5350 )
+                          ( >= ( get-object-x "Sounder" ) -2000 )
+                          ( <= ( get-object-x "Sounder" ) -1460 ) ) ) ) )
+                  ( < ( current-speed "Sounder" ) 3 ) ) ) ) )
+          ( reset-event "Stopped" ) )
+    - name: Over the rock
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( is-event-true-delay "Stopped" 45 ) )
+          ( clear-goals "Sounder" )
+          ( if-then-else
+            ( >= ( get-object-z "Sounder" ) 2700 )
+            ( add-goal "Sounder" ( ai-waypoints-once "High jump" 80 ) )
+            ( add-goal "Sounder" ( ai-waypoints-once "High exit" 80 ) ) ) )
+    - name: Jump ordered
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( and
+                ( is-event-true-delay "Drive charged" 0 )
+                ( or
+                  ( <= ( distance-to-center "Sounder" "Exit:2" ) 120 )
+                  ( <= ( distance-to-center "Sounder" "High jump:1" ) 120 )
+                  ( and
+                    ( >= ( get-object-z "Sounder" ) 5350 )
+                    ( >= ( get-object-x "Sounder" ) -2000 )
+                    ( <= ( get-object-x "Sounder" ) -1460 ) ) ) )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "Sounder" "Normal" "Jump ordered" )
+          ( clear-goals "Sounder" )
+          ( add-goal "Sounder" ( ai-warp-out 89 ) ) )
+    - name: Jump retry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Jump ordered" 30 )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( clear-goals "Sounder" )
+          ( add-goal "Sounder" ( ai-warp-out 89 ) ) )
+
+    # Direct HUD tests use the navigation lights, independent of event status.
+    - name: Search
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+              ( not
+                ( or
+                  ( is-cargo "Escort" "East Mark" )
+                  ( is-cargo "Outbound" "East Mark" )
+                  ( is-cargo "Fight" "East Mark" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Find Sounder by 04:04
+    - name: Look left
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+              ( is-cargo "Nothing" "Bank End" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: To port - two short flashes and one long
+    - name: Last hint
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+              ( is-cargo "Hint" "Bank End" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Search past Bank End
+    - name: Stay close
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+              ( is-cargo "Escort" "East Mark" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Stay with Sounder
+    - name: F8
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+              ( is-cargo "Sighted" "Cut" )
+              ( not ( is-cargo "Fight" "East Mark" ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Identify Lamia from the escort - F8
+    - name: Intercept
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+              ( is-cargo "Fight" "East Mark" )
+              ( not ( is-destroyed-delay 0 "Brahma" ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Intercept Brahma on the right
+    - name: Cover to jump
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not ( or ( is-cargo "Cleared" "East Mark" ) ( is-cargo "Recalled" "East Mark" ) ) )
+              ( or ( is-cargo "Outbound" "East Mark" ) ( is-cargo "Fight" "East Mark" ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Cover Sounder to Jump Mark
+    - name: Meet Gamma
+      formula: |-
+        ( when ( not ( is-cargo "Cleared" "East Mark" ) ) ( do-nothing ) )
+      hud_directive_text: Jump to meet Gamma
+  goals:
+    - name: Find Sounder
+      type: Primary
+      objective_text: Close to 300 m of the survey transport by 04:04.
+      formula: |-
+        ( is-event-true-delay "Positive ID" 0 )
+    - name: Escort Sounder
+      type: Primary
+      objective_text: Protect Sounder through Cut until her local jump is confirmed.
+      formula: |-
+        ( is-event-true-delay "Flight complete" 0 )
+    - name: Identify the guard
+      type: Secondary
+      objective_text: Target Lamia for two seconds within 1500 m of Sounder before she jumps.
+      formula: |-
+        ( is-event-true-delay "Own reading" 0 )
+  messages:
+    - name: On time
+      text: Four o'clock. East Mark on time. Look left, Alpha. Watch the gaps between the rocks.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Transport lost
+      text: We've lost a transport at East Mark. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Sounder lost
+      text: Sounder's gone. Alpha, break off. Return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Node limit
+      text: You're drawing the guard into the belt. Abort the rescue. Alpha, jump to meet Gamma.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Released
+      text: Sounder is clear. Alpha, jump now. Gamma will meet you.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Appointment missed
+      text: Time's up. They'll be back under cover. Alpha, jump to meet Gamma.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Escape failed
+      text: Sounder can't clear the line. Gamma will take over. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Gamma warning
+      text: Alpha, one minute until Gamma has to move. Keep close to Sounder.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Search boundary
+      text: Leave the node alone. Get back to East Mark.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Escort boundary
+      text: Alpha, turn back to Sounder. Stay out of the approach to Sirius Node.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Wide
+      text: You're wide of the appointment. Come back to East Mark and take the light on your left.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Flashes 5
+      text: Light to port of East Mark - short, short, long
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Flashes 14
+      text: Light to port of East Mark - short, short, long
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Flashes 124
+      text: Light to port of East Mark - short, short, long
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Flashes 185
+      text: Light to port of East Mark - short, short, long
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Two minutes
+      text: Two minutes left. From East Mark look ahead and left. The light's coming through the bank
+        about halfway up. Try the end ahead of you.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: One minute
+      text: One minute. I've marked Bank End. Go round it, then turn left along the back of the rock.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Range 120
+      text: Close on the transport now, Alpha. We need a positive identification.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Range 180
+      text: Close on the transport now, Alpha. We need a positive identification.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Closing
+      text: There's a transport there. Get within three hundred metres to read the name.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Positive ID
+      text: Alpha, Sounder. We had a pool on the day you'd turn up. Last date on the board was yesterday.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Missing
+      text: Sounder, Renown Control. How many are you missing?
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: All here
+      text: None. I have everybody.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Drive check
+      text: Can you jump?
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Since the tenth
+      text: Give me a minute and a half. We've had the drive shut down since the tenth. We come up here
+        on the engines every morning.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Reduced
+      text: Scouts at East Mark. Sounder, take another route.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Four crossing
+      text: Four scouts crossing East Mark. Sounder, hold clear of that route.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Clear cut
+      text: Alpha, I can show you the way I get a look at the node. Stay above me through Cut.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Another way
+      text: I know another way. See the light marked Cut? Stay just above me. I use this way to get a
+        look at the node.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: In sight
+      text: Alpha, go with Sounder. Keep her in sight.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Sightline open
+      text: Look past the end of the cut. One cruiser and two groups of bombers. They've been there all
+        night.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Second picture
+      text: I have your picture too, Alpha.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Lilith
+      text: Got your picture. Lilith class. Mark her Lamia.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Use F8
+      text: F8 for the cruiser. Give me two seconds on her from where you are.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Crew reading
+      text: We have a good picture of her, Control. That's Lamia. Lilith class.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Off your right
+      text: They come back across the exit just there, off your right wing.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Gap
+      text: There's the gap, Alpha. By the time we clear the rocks I'll have enough charge to jump.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Last leg
+      text: Stay with Sounder to the jump point. Cover her until she's away.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: In contact
+      text: Alpha, keep Brahma away from Sounder. She's coming out of the cut.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Right turn
+      text: Brahma's coming back on your right. Alpha, intercept.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Jump ordered
+      text: I have the position. See you there, Alpha.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-event-true-delay "Own reading" 0 ) )
+        text: Your sighting confirms the survey crew's identification of $h Lamia. You got it from the
+          cut and stayed close enough to bring the transport out. $f Gamma picked you both up at the rendezvous.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( is-event-true-delay "Flight complete" 0 )
+            ( not ( is-event-true-delay "Own reading" 0 ) ) )
+        text: $f Gamma met you and $f Sounder at the rendezvous. Her crew gave us the identification we
+          needed. We have a Lilith-class cruiser to deal with at the Sirius passage.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: $f Gamma saw no pursuit. $f Sounder is with the fleet at Aeolus. I've taken her off our
+          overdue list. Eight ships in company again.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: What have you got on Polaris?
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: The service beacon at our end is still sending its daily record. Here's the twentieth. Destroyer
+          in the middle and a cruiser either side. Here's yesterday. Same three ships.
+        voice_name: Callirrhoe
+        voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close
+          headset.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: Strike Polaris from the chart. Show me Sirius.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: We watched $h Lamia for two days. The scouts change over. She stays put. My people have
+          the times for you and the frequencies of both rescue repeaters. We serviced them on our last
+          run.
+        voice_name: Callirrhoe
+        voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close
+          headset.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: May I have that chart back, Admiral? I can put her over $y{ Outer Mark $} and $y{ Far Mark
+          $} again.
+        voice_name: Vindemiatrix
+        voice_style_instructions: Survey technician. Quiet, precise, and just a little hopeful.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: You just got your people out of there.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: Yes, ma'am. This time we'd stay here.
+        voice_name: Vindemiatrix
+        voice_style_instructions: Survey technician. Quiet, precise, and just a little hopeful.
+      - display_condition: |-
+          ( is-event-true-delay "Transport lost" 0 )
+        text: We lost the occupied transport in the search area. Keep your guns off until you know what
+          you're looking at. Follow the flashes in close enough to read the name.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Sounder lost" 0 )
+        text: We found the missing crew and lost them on the way home. Stay over $f Sounder and turn right
+          to meet the scouts as she clears the rocks.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Node limit" 0 )
+        text: You went all the way out toward the guard. Your assignment was to bring the survey crew
+          back. Any sighting we need can be made from the escort.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Appointment missed" 0 )
+        text: Four minutes past the hour. The appointment is over. From $y{ East Mark $} go left and forward
+          round the end of the bank. Turn back along the far side and close to three hundred metres.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Escape failed" 0 )
+        text: $f Sounder failed to clear the belt while $f Gamma could cover the rendezvous. Protect the
+          transport through the last part of the run. Stay with her until you see her jump.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Transport lost" 0 )
+                ( is-event-true-delay "Sounder lost" 0 )
+                ( is-event-true-delay "Node limit" 0 )
+                ( is-event-true-delay "Appointment missed" 0 )
+                ( is-event-true-delay "Escape failed" 0 )
+                ( is-event-true-delay "Flight complete" 0 ) ) )
+            ( not ( is-event-true-delay "Positive ID" 0 ) ) )
+        text: You left the appointment without clearance. Search the bank to port of $y{ East Mark$}.
+          Give the crew their full four minutes.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Transport lost" 0 )
+                ( is-event-true-delay "Sounder lost" 0 )
+                ( is-event-true-delay "Node limit" 0 )
+                ( is-event-true-delay "Appointment missed" 0 )
+                ( is-event-true-delay "Escape failed" 0 )
+                ( is-event-true-delay "Flight complete" 0 ) ) )
+            ( is-event-true-delay "Positive ID" 0 ) )
+        text: You found $f Sounder and left her behind. The escort ends when the transport jumps and Control
+          releases you.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.

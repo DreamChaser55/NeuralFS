@@ -1,0 +1,1738 @@
+# Ships in Company / Act III - Passage     Mission 9 of 10 - False Bearing
+# The pilot speaks from the survey watch aboard Renown. The Elysium is empty and has no built-in calls.
+# The 4 vs 8 warning is intended. Krishna does not enter until Vishnu closes or is destroyed.
+# Rama, Indra and Far Mark are off the chart. The survey channel runs from the actual jump, not the order.
+# Outer Mark closes the watch. Bend holds the escort and deadline display state. The grade freezes at recall.
+fsif_version: '1.0'
+mission_info:
+  name: False Bearing
+  author: NeuralFS
+  description: 23 February 2335, 23:46 fleet time. Outer Mark, Regulus. Escort an empty survey ship carrying
+    Tally's last locator. Draw the guard away from the passage to Sirius.
+  game_type: single
+  disallow_support_ships: true
+environment:
+  ambient_light_level: [8, 9, 13]
+  suns:
+    - texture: SunWhite
+      angles: [-0.64, -2.36]
+      scale: 1.2
+  background_bitmaps:
+    - texture: neb11
+      angles: [0.06, 0.28, 0.42]
+      scale: 2.3
+    - texture: dneb03
+      angles: [0.03, -0.23, 0.39]
+      scale:
+        x: 2.5
+        y: 1.2
+    - texture: dneb03
+      angles: [-0.3, 0.38, 1.98]
+      scale:
+        x: 1.6
+        y: 0.6
+  asteroid_field:
+    object_type: asteroid
+    behavior: passive
+    num_objects: 12
+    average_speed: 1
+    bounds:
+      min: [-3800, -2950, -1650]
+      max: [-1920, -1820, 4200]
+audio:
+  tts_provider: google
+  mission_music: 'FS1-3: Chaser'
+  briefing_music: FS1-BRIEF4
+player_setup:
+  start_ship: Alpha 1
+  additional_weapons: [Fury]
+entities:
+  ship_templates:
+    Apollo:
+      class: GTF Apollo
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 55
+      flags: [cargo-known]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [Interceptor, Interceptor]
+    Scorpion:
+      class: SF Scorpion
+      team: Hostile
+      ai_class: Lieutenant
+      weapons:
+        primary: [Shivan Light Laser, Shivan Heavy Laser]
+        secondary: [MX-50#Shivan]
+      initial_speed_percent: 100
+      flags: [cargo-known, no-dynamic]
+  ships:
+    - name: Outer Mark
+      position: [0, 0, 0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Bend
+      position: [1500, 190, 3560]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, immobile, protect-ship, invulnerable, no_collide]
+    - name: Sounder
+      position: [-170, 20, -640]
+      class: GTT Elysium
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 80
+      flags: [cargo-known, no-builtin-messages, no-dynamic, escort]
+      cargo: Rescue locator
+      escort_list_priority: 10
+      initial_orders: |-
+        ( ai-waypoints-once "Run" 80 )
+      orientation: Run:1
+  wings:
+    - name: Alpha
+      template: Apollo
+      count: 4
+      position: [-480, 220, -930]
+      member_spacing: 100
+      flags: [no-arrival-message]
+      initial_orders: |-
+        ( ai-play-dead 5 )
+      orientation: Outer Mark
+    - name: Vishnu
+      template: Scorpion
+      count: 4
+      position: [-730, 470, -4500]
+      member_spacing: 140
+      flags: [no-arrival-message, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+          ( is-event-true-delay "First entry" 0 ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Vishnu course" 80 )
+      orientation: Outer Mark
+    - name: Krishna
+      template: Scorpion
+      count: 4
+      position: [2860, -510, -3020]
+      member_spacing: 140
+      flags: [no-arrival-message, no-arrival-warp, no-arrival-music]
+      arrival_cue: |-
+        ( and
+          ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+          ( is-event-true-delay "Second entry" 0 ) )
+      initial_orders: |-
+        ( ai-waypoints-once "Krishna course" 80 )
+      orientation: Outer Mark
+  waypoints:
+    Run:
+      - [-170, 20, 1650]
+      - [820, 140, 2980]
+    High run:
+      - [-170, 200, 1650]
+      - [820, 320, 2980]
+    High turn:
+      - [820, 320, 2980]
+    Sweep:
+      - [0, 0, -160]
+      - [1050, 240, 2900]
+    Vishnu origin:
+      - [-940, 470, -4500]
+    Vishnu course:
+      - [-230, 150, 110]
+      - [1060, 240, 2900]
+    Krishna origin:
+      - [2650, -510, -3020]
+    Krishna course:
+      - [430, -180, 110]
+      - [900, 240, 2900]
+  jump_nodes: []
+mission_flow:
+  command_briefing:
+    stages:
+      - text: Sixth Fleet, Sirius picket. Command has your message. We'll hold the watch. Call us as you
+          come through.
+        voice_name: Rasalgethi
+        voice_style_instructions: Sirius receiving watch. Read the log in an even, attentive voice.
+      - text: That's the first word we've had from home since Harrow. During the change of patrol I sent
+          $f Jansky's survey probe through the passage. It carried this request.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: Sirius picket, this is Admiral Morrow, Sixth Fleet. We're in Regulus. We may attempt a crossing
+          on your watch. Request cover on arrival and a berth for wounded.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: The probe is back. Its last sweep shows a clear approach on the Sirius side. The picket
+          has no way to call us again. $f Bulwark will have to make contact when she goes through.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: |-
+          $f Plover has checked both approaches. This time there's one cruiser, twenty fighters and six bombers between us and Sirius. I want sixteen of those fighters away from the node before I send $f Beta in.
+
+          Only a few scouts followed our probe. This time they'll see a transport with a fighter escort. $f Sounder's crew is here on $f Renown. Their ship will run the survey line one last time.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+      - text: |-
+          $f Sounder's technicians have set her to fly past $y{ Outer Mark $} and jump to $y{ Far Mark$}. I've authorized one reply at each end. Lieutenant Ames has put $f Tally's locator aboard her. We have no other set.
+
+          The convoy has formed up behind the belt. Every drive is charged. I'll hold the ships here until I know what stayed behind with $h Lamia.
+        voice_name: Gacrux
+        voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+  briefing:
+    stages:
+      - text: $f Alpha, cover $f Sounder past $y{ Outer Mark $} until she jumps. $f Plover has two wings
+          of Scorpions on the plot. Draw them down the line toward the $y Bend. $f Sounder has to be away
+          and both wings destroyed by 23:56. We need you back on deck for the crossing.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - label: Alpha
+            map_position: [-1400, -1200]
+            team: Friendly
+            icon_type: Fighter Wing
+            display_class: GTF Apollo
+          - label: Sounder
+            map_position: [-900, 100]
+            team: Friendly
+            icon_type: Transport
+            display_class: GTT Elysium
+            highlighted: true
+          - label: Outer Mark
+            map_position: [400, 250]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+          - label: Bend
+            map_position: [1500, 3600]
+            team: Friendly
+            icon_type: Waypoint
+          - label: Vishnu
+            map_position: [-950, -3600]
+            team: Hostile
+            icon_type: Fighter Wing
+            display_class: SF Scorpion
+          - label: Krishna
+            map_position: [2300, -2600]
+            team: Hostile
+            icon_type: Fighter Wing
+            display_class: SF Scorpion
+          - label: To Sirius Node
+            map_position: [900, -4900]
+            team: Friendly
+            icon_type: Jump Node
+      - text: $h Vishnu and $h Krishna have four fighters each. Take them head on, then turn back along
+          $f Sounder's course. She'll jump on her own just before the $y Bend. Stay on this side. Finish
+          any scouts still here. If you get them all early, stay with $f Sounder until she's away.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - label: Outer Mark
+            map_position: [400, 250]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+          - label: Sounder
+            map_position: [700, 2450]
+            team: Friendly
+            icon_type: Transport
+            display_class: GTT Elysium
+          - label: Alpha
+            map_position: [-800, 1350]
+            team: Friendly
+            icon_type: Fighter Wing
+            display_class: GTF Apollo
+            highlighted: true
+          - label: Vishnu
+            map_position: [-800, -900]
+            team: Hostile
+            icon_type: Fighter Wing
+            display_class: SF Scorpion
+          - label: Krishna
+            map_position: [1600, -1080]
+            team: Hostile
+            icon_type: Fighter Wing
+            display_class: SF Scorpion
+          - label: Bend
+            map_position: [1500, 3600]
+            team: Friendly
+            icon_type: Waypoint
+          - label: Far Mark (local jump)
+            map_position: [4200, 5300]
+            team: Friendly
+            icon_type: Waypoint
+      - text: $f Plover will tell us what follows her to $y{ Far Mark$}. Hold here until I order you back
+          to $f Renown. Try to keep all four aircraft with you. We've got fresh machines on deck, but
+          I need the pilots.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+        camera_time: 650
+        icons:
+          - label: Outer Mark
+            map_position: [400, 250]
+            team: Friendly
+            icon_type: Waypoint
+            highlighted: true
+          - label: Bend
+            map_position: [1500, 3600]
+            team: Friendly
+            icon_type: Waypoint
+          - label: Alpha
+            map_position: [0, 2100]
+            team: Friendly
+            icon_type: Fighter Wing
+            display_class: GTF Apollo
+          - label: Survey belt
+            map_position: [-1400, -1900]
+            team: Friendly
+            icon_type: Asteroid Field
+          - label: Renown
+            map_position: [-4300, -1900]
+            team: Friendly
+            icon_type: Capital Ship
+            display_class: GTD Orion
+            highlighted: true
+          - label: Bulwark
+            map_position: [-5900, -750]
+            team: Friendly
+            icon_type: Cruiser
+            display_class: GTC Leviathan
+  events:
+
+    # First terminal outcome. Both completions are sampled before the ten-minute limit.
+    - name: Transport lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-destroyed-delay 0 "Sounder" ) )
+          ( set-cargo "Recalled" "Outer Mark" )
+          ( send-message "#Command" "High" "Transport lost" ) )
+    - name: Scout escaped
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( or
+              ( has-departed-delay 0 "Vishnu 1" )
+              ( has-departed-delay 0 "Vishnu 2" )
+              ( has-departed-delay 0 "Vishnu 3" )
+              ( has-departed-delay 0 "Vishnu 4" )
+              ( has-departed-delay 0 "Krishna 1" )
+              ( has-departed-delay 0 "Krishna 2" )
+              ( has-departed-delay 0 "Krishna 3" )
+              ( has-departed-delay 0 "Krishna 4" ) ) )
+          ( set-cargo "Recalled" "Outer Mark" )
+          ( send-message "#Command" "High" "Scout escaped" ) )
+    - name: Escape recall
+      formula: |-
+        ( when
+          ( is-event-true-delay "Scout escaped" 2 )
+          ( send-message "#Command" "High" "Escape recall" ) )
+    - name: Transport late
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and ( has-time-elapsed 600 ) ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( set-cargo "Recalled" "Outer Mark" )
+          ( send-message "#Command" "High" "Transport late" ) )
+    - name: Scouts late
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-time-elapsed 600 )
+              ( has-departed-delay 0 "Sounder" )
+              ( not
+                ( and
+                  ( has-arrived-delay 0 "Vishnu" )
+                  ( has-arrived-delay 0 "Krishna" )
+                  ( is-destroyed-delay 0 "Vishnu" "Krishna" ) ) ) ) )
+          ( set-cargo "Recalled" "Outer Mark" )
+          ( send-message "#Command" "High" "Scouts late" ) )
+    - name: Two minutes
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-time-elapsed 480 )
+              ( not
+                ( and
+                  ( has-departed-delay 0 "Sounder" )
+                  ( and
+                    ( has-arrived-delay 0 "Vishnu" )
+                    ( has-arrived-delay 0 "Krishna" )
+                    ( is-destroyed-delay 0 "Vishnu" "Krishna" ) ) ) ) ) )
+          ( send-message "#Command" "High" "Two minutes" ) )
+
+    # The first transmission. The ship never speaks on its own circuit.
+    - name: On program
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( true ) )
+          ( send-message "#Command" "Normal" "On program" )
+          ( disable-builtin-messages )
+          ( use-autopilot ( false ) )
+          ( cap-waypoint-speed "Sounder" 32 )
+          ( add-remove-hotkey ( true ) 0 "Sounder" )
+          ( add-goal "Alpha 2" ( ai-form-on-wing "Alpha 1" ) )
+          ( add-goal "Alpha 3" ( ai-guard "Sounder" 55 ) )
+          ( add-goal "Alpha 4" ( ai-guard "Sounder" 55 ) ) )
+    - name: Watch astern
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( has-time-elapsed 6 ) )
+          ( send-message "#Command" "Normal" "Watch astern" ) )
+    - name: Outer challenge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( <= ( distance-to-center "Sounder" "Outer Mark" ) 300 ) )
+          ( send-message "#Command" "Normal" "Outer challenge" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Outer reply
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Outer challenge" 2 ) )
+          ( send-message "#Command" "Normal" "Outer reply" )
+          ( play-sound-from-table 0 0 0 10 ) )
+    - name: First turn
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Outer reply" 2 ) )
+          ( send-message "#Command" "Normal" "First turn" ) )
+    - name: First entry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Outer reply" 5 ) )
+          ( when
+            ( or
+              ( <= ( distance-to-center "Alpha 1" "Vishnu origin:1" ) 1050 )
+              ( <= ( distance-to-center "Alpha 2" "Vishnu origin:1" ) 1050 )
+              ( <= ( distance-to-center "Alpha 3" "Vishnu origin:1" ) 1050 )
+              ( <= ( distance-to-center "Alpha 4" "Vishnu origin:1" ) 1050 )
+              ( <= ( distance-to-center "Sounder" "Vishnu origin:1" ) 1050 ) )
+            ( set-object-position "Vishnu" -730 1970 -4500 ) ) )
+    - name: Intercept Vishnu
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( has-arrived-delay 0 "Vishnu" ) )
+          ( send-message "#Command" "Normal" "Intercept Vishnu" )
+          ( add-remove-hotkey ( true ) 1 "Vishnu 1" "Vishnu 2" "Vishnu 3" "Vishnu 4" )
+          ( set-cargo "First" "Outer Mark" )
+          ( reset-event "Vishnu order" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( clear-goals "Alpha 2" )
+            ( add-goal "Alpha 2" ( ai-chase-wing "Vishnu" 75 ) ) ) )
+    - name: Krishna committed
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu" )
+              ( or
+                ( is-destroyed-delay 0 "Vishnu" )
+                ( and
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+                  ( or
+                    ( <= ( distance-to-center "Vishnu 1" "Sounder" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 1" "Alpha 1" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 1" "Alpha 2" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 1" "Alpha 3" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 1" "Alpha 4" ) 1800 ) ) )
+                ( and
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+                  ( or
+                    ( <= ( distance-to-center "Vishnu 2" "Sounder" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 2" "Alpha 1" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 2" "Alpha 2" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 2" "Alpha 3" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 2" "Alpha 4" ) 1800 ) ) )
+                ( and
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+                  ( or
+                    ( <= ( distance-to-center "Vishnu 3" "Sounder" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 3" "Alpha 1" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 3" "Alpha 2" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 3" "Alpha 3" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 3" "Alpha 4" ) 1800 ) ) )
+                ( and
+                  ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) )
+                  ( or
+                    ( <= ( distance-to-center "Vishnu 4" "Sounder" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 4" "Alpha 1" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 4" "Alpha 2" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 4" "Alpha 3" ) 1800 )
+                    ( <= ( distance-to-center "Vishnu 4" "Alpha 4" ) 1800 ) ) ) ) ) )
+          ( if-then-else
+            ( is-event-true-delay "Rama away" 0 )
+            ( send-message "#Command" "Normal" "Twelve" )
+            ( send-message "#Command" "Normal" "Eight" ) ) )
+    - name: Second entry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Krishna committed" 12 ) )
+          ( when
+            ( or
+              ( <= ( distance-to-center "Alpha 1" "Krishna origin:1" ) 1050 )
+              ( <= ( distance-to-center "Alpha 2" "Krishna origin:1" ) 1050 )
+              ( <= ( distance-to-center "Alpha 3" "Krishna origin:1" ) 1050 )
+              ( <= ( distance-to-center "Alpha 4" "Krishna origin:1" ) 1050 )
+              ( <= ( distance-to-center "Sounder" "Krishna origin:1" ) 1050 ) )
+            ( set-object-position "Krishna" 2860 1450 -3020 ) ) )
+    - name: Intercept Krishna
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( has-arrived-delay 0 "Krishna" ) )
+          ( if-then-else
+            ( has-departed-delay 0 "Sounder" )
+            ( send-message "#Command" "Normal" "Right flank" )
+            ( send-message "#Command" "Normal" "Second flight" ) )
+          ( add-remove-hotkey ( true ) 2 "Krishna 1" "Krishna 2" "Krishna 3" "Krishna 4" )
+          ( set-cargo "Both" "Outer Mark" )
+          ( reset-event "Krishna order" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 3" ) )
+            ( add-goal "Alpha 3" ( ai-chase-wing "Krishna" 78 ) ) ) )
+
+    # Only one runner per wing. A replacement can take over, even on a kill before the merge.
+    - name: Vishnu 1 lead
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 1" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( when
+            ( not ( has-departed-delay 0 "Sounder" ) )
+            ( add-goal "Vishnu 1" ( ai-chase "Sounder" 85 ) ) )
+          ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 65 ) ) )
+    - name: Vishnu 1 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( is-disabled-delay 0 "Vishnu 1" ) ) )
+          ( add-remove-escort "Vishnu 1" 5 )
+          ( add-remove-hotkey ( true ) 3 "Vishnu 1" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Vishnu 1" 86 ) ) ) )
+    - name: Vishnu 1 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 1" )
+              ( is-event-true-delay "Intercept Vishnu" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Vishnu 1" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 1" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 1" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Vishnu 1" )
+          ( add-goal "Vishnu 1" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Vishnu 1 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 1 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+              ( <= ( distance-to-center "Vishnu 1" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+            ( clear-goals "Vishnu 1" )
+            ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 70 ) ) ) )
+    - name: Vishnu 2 screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 2" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-guard "Vishnu 1" 76 ) )
+          ( add-goal "Vishnu 2" ( ai-chase-wing "Alpha" 55 ) ) )
+    - name: Vishnu 2 take over
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 2" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( is-destroyed-delay 0 "Vishnu 1" )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( add-goal "Vishnu 2" ( ai-chase "Sounder" 85 ) ) )
+    - name: Vishnu 2 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( is-disabled-delay 0 "Vishnu 2" ) ) )
+          ( add-remove-escort "Vishnu 2" 5 )
+          ( add-remove-hotkey ( true ) 3 "Vishnu 2" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Vishnu 2" 86 ) ) ) )
+    - name: Vishnu 2 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 2" )
+              ( is-event-true-delay "Intercept Vishnu" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Vishnu 2" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 2" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 2" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Vishnu 2" )
+          ( add-goal "Vishnu 2" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Vishnu 2" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Vishnu 2 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 2 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+              ( <= ( distance-to-center "Vishnu 2" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+            ( clear-goals "Vishnu 2" )
+            ( add-goal "Vishnu 2" ( ai-chase-wing "Alpha" 70 ) ) ) )
+    - name: Vishnu 3 screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 3" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 70 ) )
+          ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 55 ) ) )
+    - name: Vishnu 3 take over
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 3" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( is-destroyed-delay 0 "Vishnu 1" "Vishnu 2" )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( add-goal "Vishnu 3" ( ai-chase "Sounder" 85 ) ) )
+    - name: Vishnu 3 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( is-disabled-delay 0 "Vishnu 3" ) ) )
+          ( add-remove-escort "Vishnu 3" 5 )
+          ( add-remove-hotkey ( true ) 3 "Vishnu 3" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Vishnu 3" 86 ) ) ) )
+    - name: Vishnu 3 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 3" )
+              ( is-event-true-delay "Intercept Vishnu" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Vishnu 3" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 3" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 3" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Vishnu 3" )
+          ( add-goal "Vishnu 3" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Vishnu 3 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 3 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+              ( <= ( distance-to-center "Vishnu 3" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+            ( clear-goals "Vishnu 3" )
+            ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 70 ) ) ) )
+    - name: Vishnu 4 screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 4" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) ) ) )
+          ( clear-goals "Vishnu 4" )
+          ( add-goal "Vishnu 4" ( ai-chase-wing "Alpha" 70 ) )
+          ( add-goal "Vishnu 4" ( ai-chase-wing "Alpha" 55 ) ) )
+    - name: Vishnu 4 take over
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 4" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) )
+              ( is-destroyed-delay 0 "Vishnu 1" "Vishnu 2" "Vishnu 3" )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( add-goal "Vishnu 4" ( ai-chase "Sounder" 85 ) ) )
+    - name: Vishnu 4 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) )
+              ( is-disabled-delay 0 "Vishnu 4" ) ) )
+          ( add-remove-escort "Vishnu 4" 5 )
+          ( add-remove-hotkey ( true ) 3 "Vishnu 4" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Vishnu 4" 86 ) ) ) )
+    - name: Vishnu 4 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu 4" )
+              ( is-event-true-delay "Intercept Vishnu" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Vishnu 4" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 4" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Vishnu 4" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Vishnu 4" )
+          ( add-goal "Vishnu 4" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Vishnu 4" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Vishnu 4 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Vishnu 4 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) )
+              ( <= ( distance-to-center "Vishnu 4" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) )
+            ( clear-goals "Vishnu 4" )
+            ( add-goal "Vishnu 4" ( ai-chase-wing "Alpha" 70 ) ) ) )
+    - name: Krishna 1 lead
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 1" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 1" ) ) ) )
+          ( clear-goals "Krishna 1" )
+          ( when
+            ( not ( has-departed-delay 0 "Sounder" ) )
+            ( add-goal "Krishna 1" ( ai-chase "Sounder" 85 ) ) )
+          ( add-goal "Krishna 1" ( ai-chase-wing "Alpha" 65 ) ) )
+    - name: Krishna 1 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Krishna 1" ) )
+              ( is-disabled-delay 0 "Krishna 1" ) ) )
+          ( add-remove-escort "Krishna 1" 5 )
+          ( add-remove-hotkey ( true ) 3 "Krishna 1" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Krishna 1" 86 ) ) ) )
+    - name: Krishna 1 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 1" )
+              ( is-event-true-delay "Intercept Krishna" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 1" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Krishna 1" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 1" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 1" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Krishna 1" )
+          ( add-goal "Krishna 1" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Krishna 1" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Krishna 1 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Krishna 1 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 1" ) )
+              ( <= ( distance-to-center "Krishna 1" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Krishna 1" ) )
+            ( clear-goals "Krishna 1" )
+            ( add-goal "Krishna 1" ( ai-chase-wing "Alpha" 70 ) ) ) )
+    - name: Krishna 2 screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 2" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 2" ) ) ) )
+          ( clear-goals "Krishna 2" )
+          ( add-goal "Krishna 2" ( ai-chase-wing "Alpha" 70 ) )
+          ( add-goal "Krishna 2" ( ai-chase-wing "Alpha" 55 ) ) )
+    - name: Krishna 2 take over
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 2" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 2" ) )
+              ( is-destroyed-delay 0 "Krishna 1" )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( add-goal "Krishna 2" ( ai-chase "Sounder" 85 ) ) )
+    - name: Krishna 2 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Krishna 2" ) )
+              ( is-disabled-delay 0 "Krishna 2" ) ) )
+          ( add-remove-escort "Krishna 2" 5 )
+          ( add-remove-hotkey ( true ) 3 "Krishna 2" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Krishna 2" 86 ) ) ) )
+    - name: Krishna 2 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 2" )
+              ( is-event-true-delay "Intercept Krishna" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 2" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Krishna 2" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 2" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 2" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Krishna 2" )
+          ( add-goal "Krishna 2" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Krishna 2" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Krishna 2 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Krishna 2 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 2" ) )
+              ( <= ( distance-to-center "Krishna 2" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Krishna 2" ) )
+            ( clear-goals "Krishna 2" )
+            ( add-goal "Krishna 2" ( ai-chase-wing "Alpha" 70 ) ) ) )
+    - name: Krishna 3 screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 3" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 3" ) ) ) )
+          ( clear-goals "Krishna 3" )
+          ( add-goal "Krishna 3" ( ai-chase-wing "Alpha" 70 ) )
+          ( add-goal "Krishna 3" ( ai-chase-wing "Alpha" 55 ) ) )
+    - name: Krishna 3 take over
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 3" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 3" ) )
+              ( is-destroyed-delay 0 "Krishna 1" "Krishna 2" )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( add-goal "Krishna 3" ( ai-chase "Sounder" 85 ) ) )
+    - name: Krishna 3 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Krishna 3" ) )
+              ( is-disabled-delay 0 "Krishna 3" ) ) )
+          ( add-remove-escort "Krishna 3" 5 )
+          ( add-remove-hotkey ( true ) 3 "Krishna 3" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Krishna 3" 86 ) ) ) )
+    - name: Krishna 3 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 3" )
+              ( is-event-true-delay "Intercept Krishna" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 3" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Krishna 3" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 3" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 3" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Krishna 3" )
+          ( add-goal "Krishna 3" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Krishna 3" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Krishna 3 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Krishna 3 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 3" ) )
+              ( <= ( distance-to-center "Krishna 3" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Krishna 3" ) )
+            ( clear-goals "Krishna 3" )
+            ( add-goal "Krishna 3" ( ai-chase-wing "Alpha" 70 ) ) ) )
+    - name: Krishna 4 screen
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 4" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 4" ) ) ) )
+          ( clear-goals "Krishna 4" )
+          ( add-goal "Krishna 4" ( ai-chase-wing "Alpha" 70 ) )
+          ( add-goal "Krishna 4" ( ai-chase-wing "Alpha" 55 ) ) )
+    - name: Krishna 4 take over
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 4" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 4" ) )
+              ( is-destroyed-delay 0 "Krishna 1" "Krishna 2" "Krishna 3" )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( add-goal "Krishna 4" ( ai-chase "Sounder" 85 ) ) )
+    - name: Krishna 4 disabled
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Krishna 4" ) )
+              ( is-disabled-delay 0 "Krishna 4" ) ) )
+          ( add-remove-escort "Krishna 4" 5 )
+          ( add-remove-hotkey ( true ) 3 "Krishna 4" )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase "Krishna 4" 86 ) ) ) )
+    - name: Krishna 4 wide
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Krishna 4" )
+              ( is-event-true-delay "Intercept Krishna" 18 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 4" ) )
+              ( and
+                ( not ( <= ( distance-to-center "Krishna 4" "Sweep:1" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 4" "Bend" ) 4000 ) )
+                ( not ( <= ( distance-to-center "Krishna 4" "Run:1" ) 4000 ) ) ) ) )
+          ( clear-goals "Krishna 4" )
+          ( add-goal "Krishna 4" ( ai-waypoints-once "Sweep" 85 ) )
+          ( add-goal "Krishna 4" ( ai-chase-wing "Alpha" 70 ) ) )
+    - name: Krishna 4 back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Krishna 4 wide" 0 )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 4" ) )
+              ( <= ( distance-to-center "Krishna 4" "Outer Mark" ) 1600 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Krishna 4" ) )
+            ( clear-goals "Krishna 4" )
+            ( add-goal "Krishna 4" ( ai-chase-wing "Alpha" 70 ) ) ) )
+
+    # Programmed jump. Do not equate arrival at the Bend with actual departure.
+    - name: The turn
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) )
+              ( >= ( get-object-z "Sounder" ) 1550 ) ) )
+          ( send-message "#Command" "Normal" "The turn" ) )
+    - name: No progress
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) )
+              ( not
+                ( or
+                  ( <= ( distance-to-center "Sounder" "Run:2" ) 120 )
+                  ( <= ( distance-to-center "Sounder" "High turn:1" ) 120 )
+                  ( and
+                    ( >= ( get-object-z "Sounder" ) 2980 )
+                    ( >= ( get-object-x "Sounder" ) 570 )
+                    ( <= ( get-object-x "Sounder" ) 1070 ) ) ) )
+              ( < ( current-speed "Sounder" ) 3 ) ) )
+          ( do-nothing ) )
+    - name: Reset No progress
+      formula: |-
+        ( every-time
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "No progress" 0 )
+              ( not
+                ( and
+                  ( not ( destroyed-or-departed-delay 0 "Sounder" ) )
+                  ( not
+                    ( or
+                      ( <= ( distance-to-center "Sounder" "Run:2" ) 120 )
+                      ( <= ( distance-to-center "Sounder" "High turn:1" ) 120 )
+                      ( and
+                        ( >= ( get-object-z "Sounder" ) 2980 )
+                        ( >= ( get-object-x "Sounder" ) 570 )
+                        ( <= ( get-object-x "Sounder" ) 1070 ) ) ) )
+                  ( < ( current-speed "Sounder" ) 3 ) ) ) ) )
+          ( reset-event "No progress" ) )
+    - name: Parallel leg
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "No progress" 45 ) )
+          ( clear-goals "Sounder" )
+          ( if-then-else
+            ( >= ( get-object-z "Sounder" ) 1500 )
+            ( add-goal "Sounder" ( ai-waypoints-once "High turn" 80 ) )
+            ( add-goal "Sounder" ( ai-waypoints-once "High run" 80 ) ) ) )
+    - name: Jump ordered
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( or
+              ( <= ( distance-to-center "Sounder" "Run:2" ) 120 )
+              ( <= ( distance-to-center "Sounder" "High turn:1" ) 120 )
+              ( and
+                ( >= ( get-object-z "Sounder" ) 2980 )
+                ( >= ( get-object-x "Sounder" ) 570 )
+                ( <= ( get-object-x "Sounder" ) 1070 ) ) ) )
+          ( clear-goals "Sounder" )
+          ( add-goal "Sounder" ( ai-warp-out 89 ) ) )
+    - name: Program retry
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Jump ordered" 40 )
+              ( not ( destroyed-or-departed-delay 0 "Sounder" ) ) ) )
+          ( clear-goals "Sounder" )
+          ( add-goal "Sounder" ( ai-warp-out 89 ) ) )
+    - name: All eight first
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( and
+                ( has-arrived-delay 0 "Vishnu" )
+                ( has-arrived-delay 0 "Krishna" )
+                ( is-destroyed-delay 0 "Vishnu" "Krishna" ) )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( send-message "#Command" "Normal" "All eight first" ) )
+    - name: Sounder away
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( has-departed-delay 0 "Sounder" ) )
+          ( set-cargo "Away" "Bend" )
+          ( if-then-else
+            ( and
+              ( has-arrived-delay 0 "Vishnu" )
+              ( has-arrived-delay 0 "Krishna" )
+              ( is-destroyed-delay 0 "Vishnu" "Krishna" ) )
+            ( send-message "#Command" "Normal" "Hold" )
+            ( if-then-else
+              ( or
+                ( and ( has-arrived-delay 0 "Vishnu" ) ( not ( is-destroyed-delay 0 "Vishnu" ) ) )
+                ( and
+                  ( has-arrived-delay 0 "Krishna" )
+                  ( not ( is-destroyed-delay 0 "Krishna" ) ) ) )
+              ( send-message "#Command" "Normal" "Stay here" )
+              ( send-message "#Command" "Normal" "Between flights" ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Vishnu 1" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) ) )
+            ( clear-goals "Vishnu 1" )
+            ( add-goal "Vishnu 1" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Vishnu 2" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) ) )
+            ( clear-goals "Vishnu 2" )
+            ( add-goal "Vishnu 2" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Vishnu 3" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) ) )
+            ( clear-goals "Vishnu 3" )
+            ( add-goal "Vishnu 3" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Vishnu 4" )
+              ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) ) )
+            ( clear-goals "Vishnu 4" )
+            ( add-goal "Vishnu 4" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Krishna 1" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 1" ) ) )
+            ( clear-goals "Krishna 1" )
+            ( add-goal "Krishna 1" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Krishna 2" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 2" ) ) )
+            ( clear-goals "Krishna 2" )
+            ( add-goal "Krishna 2" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Krishna 3" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 3" ) ) )
+            ( clear-goals "Krishna 3" )
+            ( add-goal "Krishna 3" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( and
+              ( has-arrived-delay 0 "Krishna 4" )
+              ( not ( destroyed-or-departed-delay 0 "Krishna 4" ) ) )
+            ( clear-goals "Krishna 4" )
+            ( add-goal "Krishna 4" ( ai-chase-wing "Alpha" 75 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+            ( add-goal "Alpha 2" ( ai-chase-any 45 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 3" ) )
+            ( add-goal "Alpha 3" ( ai-chase-any 45 ) ) )
+          ( when
+            ( not ( destroyed-or-departed-delay 0 "Alpha 4" ) )
+            ( add-goal "Alpha 4" ( ai-chase-any 45 ) ) ) )
+    - name: Eight down
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-arrived-delay 0 "Vishnu" )
+              ( has-arrived-delay 0 "Krishna" )
+              ( is-destroyed-delay 0 "Vishnu" "Krishna" ) ) )
+          ( do-nothing ) )
+    - name: Both duties
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( has-departed-delay 0 "Sounder" )
+              ( and
+                ( has-arrived-delay 0 "Vishnu" )
+                ( has-arrived-delay 0 "Krishna" )
+                ( is-destroyed-delay 0 "Vishnu" "Krishna" ) ) ) )
+          ( set-cargo "Hold" "Bend" )
+          ( reset-event "Count order" ) )
+
+    # Survey traffic follows the warp even if the second flight has yet to commit.
+    - name: Far challenge
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 12 ) )
+          ( send-message "#Command" "Normal" "Far challenge" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Far reply
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 14 ) )
+          ( send-message "#Command" "Normal" "Far reply" )
+          ( play-sound-from-table 0 0 0 10 ) )
+    - name: Rama away
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 19 ) )
+          ( if-then-else
+            ( or
+              ( is-event-true-delay "Krishna committed" 0 )
+              ( and
+                ( has-arrived-delay 0 "Vishnu" )
+                ( or
+                  ( is-destroyed-delay 0 "Vishnu" )
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Vishnu 1" ) )
+                    ( or
+                      ( <= ( distance-to-center "Vishnu 1" "Sounder" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 1" "Alpha 1" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 1" "Alpha 2" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 1" "Alpha 3" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 1" "Alpha 4" ) 1800 ) ) )
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Vishnu 2" ) )
+                    ( or
+                      ( <= ( distance-to-center "Vishnu 2" "Sounder" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 2" "Alpha 1" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 2" "Alpha 2" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 2" "Alpha 3" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 2" "Alpha 4" ) 1800 ) ) )
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Vishnu 3" ) )
+                    ( or
+                      ( <= ( distance-to-center "Vishnu 3" "Sounder" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 3" "Alpha 1" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 3" "Alpha 2" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 3" "Alpha 3" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 3" "Alpha 4" ) 1800 ) ) )
+                  ( and
+                    ( not ( destroyed-or-departed-delay 0 "Vishnu 4" ) )
+                    ( or
+                      ( <= ( distance-to-center "Vishnu 4" "Sounder" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 4" "Alpha 1" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 4" "Alpha 2" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 4" "Alpha 3" ) 1800 )
+                      ( <= ( distance-to-center "Vishnu 4" "Alpha 4" ) 1800 ) ) ) ) ) )
+            ( send-message "#Command" "Normal" "Rama count" )
+            ( send-message "#Command" "Normal" "Rama first" ) ) )
+    - name: Last scouts
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and
+              ( is-event-true-delay "Sounder away" 25 )
+              ( not ( is-event-true-delay "Sounder away" 28 ) )
+              ( or
+                ( and ( has-arrived-delay 0 "Vishnu" ) ( not ( is-destroyed-delay 0 "Vishnu" ) ) )
+                ( and
+                  ( has-arrived-delay 0 "Krishna" )
+                  ( not ( is-destroyed-delay 0 "Krishna" ) ) ) ) ) )
+          ( send-message "#Command" "Normal" "Last scouts" ) )
+    - name: Far contact
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 32 ) )
+          ( send-message "#Command" "Normal" "Far contact" ) )
+    - name: Last numbers
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 40 ) )
+          ( send-message "#Command" "Normal" "Last numbers" ) )
+    - name: Unanswered
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 46 ) )
+          ( send-message "#Command" "Normal" "Unanswered" )
+          ( play-sound-from-table 0 0 0 8 ) )
+    - name: Signal lost
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 51 ) )
+          ( send-message "#Command" "Normal" "Signal lost" ) )
+    - name: Fourth wing
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 58 ) )
+          ( if-then-else
+            ( is-event-true-delay "Krishna committed" 0 )
+            ( send-message "#Command" "Normal" "Fourth turns" )
+            ( send-message "#Command" "Normal" "Another wing" ) ) )
+    - name: Turn back
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Sounder away" 70 ) )
+          ( send-message "#Command" "Normal" "Turn back" ) )
+
+    # Only the later of the two duties and Orlov's final observation starts the decision.
+    - name: Final count
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( and ( is-event-true-delay "Both duties" 0 ) ( is-event-true-delay "Turn back" 4 ) ) )
+          ( send-message "#Command" "Normal" "Final count" ) )
+    - name: Four short
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Final count" 7 ) )
+          ( send-message "#Command" "Normal" "Four short" ) )
+    - name: Sail
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Final count" 11 ) )
+          ( send-message "#Command" "Normal" "Sail" ) )
+    - name: Flight short
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( or
+              ( destroyed-or-departed-delay 0 "Alpha 2" )
+              ( destroyed-or-departed-delay 0 "Alpha 3" )
+              ( destroyed-or-departed-delay 0 "Alpha 4" ) ) )
+          ( do-nothing ) )
+    - name: Flight complete
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+            ( is-event-true-delay "Final count" 22 ) )
+          ( send-message "#Command" "High" "Flight complete" )
+          ( when
+            ( and
+              ( not ( is-event-true-delay "Flight short" 0 ) )
+              ( not ( destroyed-or-departed-delay 0 "Alpha 2" ) )
+              ( not ( destroyed-or-departed-delay 0 "Alpha 3" ) )
+              ( not ( destroyed-or-departed-delay 0 "Alpha 4" ) ) )
+            ( set-cargo "Together" "Bend" ) )
+          ( set-cargo "Cleared" "Outer Mark" )
+          ( reset-event "Return order" ) )
+    - name: Four on station
+      formula: |-
+        ( when
+          ( and ( is-event-true-delay "Flight complete" 0 ) ( is-cargo "Together" "Bend" ) )
+          ( do-nothing ) )
+    - name: Escort order
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not
+                ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+              ( not ( has-departed-delay 0 "Sounder" ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Escort Sounder until she jumps
+    - name: Deadline
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not
+                ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+              ( not ( is-cargo "Hold" "Bend" ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Both tasks due by 23:56
+    - name: Vishnu order
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not
+                ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+              ( and ( has-arrived-delay 0 "Vishnu" ) ( not ( is-destroyed-delay 0 "Vishnu" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Destroy Vishnu
+    - name: Krishna order
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not
+                ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+              ( and ( has-arrived-delay 0 "Krishna" ) ( not ( is-destroyed-delay 0 "Krishna" ) ) ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Destroy Krishna
+    - name: Count order
+      formula: |-
+        ( when
+          ( not
+            ( and
+              ( not
+                ( or ( is-cargo "Cleared" "Outer Mark" ) ( is-cargo "Recalled" "Outer Mark" ) ) )
+              ( is-cargo "Hold" "Bend" ) ) )
+          ( do-nothing ) )
+      hud_directive_text: Hold for Plover's count
+    - name: Return order
+      formula: |-
+        ( when ( not ( is-cargo "Cleared" "Outer Mark" ) ) ( do-nothing ) )
+      hud_directive_text: Jump to Renown
+  goals:
+    - name: Send Sounder through
+      type: Primary
+      objective_text: Guard Sounder through her programmed jump by 23:56.
+      formula: |-
+        ( is-event-true-delay "Sounder away" 0 )
+    - name: Destroy both wings
+      type: Primary
+      objective_text: Destroy all eight Scorpions of Vishnu and Krishna by 23:56.
+      formula: |-
+        ( is-event-true-delay "Eight down" 0 )
+    - name: Keep the flight together
+      type: Secondary
+      objective_text: Have Alpha 2, 3 and 4 alive and on station when Control releases you.
+      formula: |-
+        ( is-event-true-delay "Four on station" 0 )
+  messages:
+    - name: Transport lost
+      text: Sounder went down before the jump. The diversion's off. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Scout escaped
+      text: Plover - A scout's got away from us.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Escape recall
+      text: We can't clear the crossing. Alpha, break off and return.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Transport late
+      text: Time's up. Sounder hasn't jumped. Alpha, come back to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Scouts late
+      text: Time's up. The scouts can still get back to the node. Alpha, return to Renown.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Two minutes
+      text: Alpha, it's 23:54. Two minutes left.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: On program
+      text: Survey watch - Helm's over to the program. I have all the same readings here I had in my seat.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Watch astern
+      text: Alpha, stay with her. Watch behind you.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Outer challenge
+      text: Outer Mark requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Outer reply
+      text: Sounder sends rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: First turn
+      text: Plover - Vishnu's coming off the node. Four Scorpions down the line toward Outer Mark.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Intercept Vishnu
+      text: Alpha, turn back toward Outer Mark. Intercept Vishnu.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Twelve
+      text: Plover - Krishna leaving now. Four Scorpions on the right. Twelve off the node.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Eight
+      text: Plover - Krishna leaving now. Four more, coming in to the right of Outer Mark. Eight away.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Right flank
+      text: Four more scouts on the right. Intercept Krishna.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Second flight
+      text: Alpha, second flight on the right. Stay between them and Sounder.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: The turn
+      text: Survey watch - There she goes. Same course we flew to check those lights.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: All eight first
+      text: That's all eight. Cover Sounder until she jumps.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Hold
+      text: Sounder's away. Hold for Plover's count.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Stay here
+      text: Sounder's away. Stay here, Alpha. Keep the fight this side of the Bend.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Between flights
+      text: Sounder's away. Stay here for Krishna.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Far challenge
+      text: Far Mark requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Far reply
+      text: Sounder sends rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Rama count
+      text: Plover - Four Basilisks away. That's twelve off the node.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Rama first
+      text: Plover - Four Basilisks away to Far Mark.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Last scouts
+      text: Alpha, finish off the Scorpions. We can't have them coming back during the crossing.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Far contact
+      text: Survey watch - Four at Far Mark. They're right on top of her.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Last numbers
+      text: Survey watch - I'm losing the numbers. Forward compartment's open. There goes the drive.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Unanswered
+      text: Far Mark requests rescue signal
+      voice_name: Achernar
+      voice_style_instructions: Read as a short radio log caption.
+    - name: Signal lost
+      text: Survey watch - Renown, we've lost Sounder.
+      voice_name: Callirrhoe
+      voice_style_instructions: Sounder's pilot. Dry humor, clear and unhurried. Speak into a close headset.
+    - name: Fourth turns
+      text: Plover - Stand by, Admiral. Fourth wing turning our way.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Another wing
+      text: Plover - Stand by, Admiral. Another wing turning our way.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Turn back
+      text: Plover - They've turned back. Those four are staying with the cruiser.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Final count
+      text: Plover - Eight Scorpions destroyed. Four Basilisks still at Far Mark. Lamia has eight fighters
+        and all six bombers.
+      voice_name: Schedar
+      voice_style_instructions: Lev Orlov, restrained bridge officer. Keep the readback steady.
+    - name: Four short
+      text: Admiral, we're four short.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+    - name: Sail
+      text: Morrow - We've drawn off as many as we're going to get. Captain, bring us out before those
+        four get back. Serrano, recall Alpha. Send Beta in with them on the next launch.
+      voice_name: Gacrux
+      voice_style_instructions: Mature flag officer. Quiet, deliberate and direct.
+    - name: Flight complete
+      text: Alpha, jump to Renown and come straight in. Your next flight is ready.
+      voice_name: Charon
+      voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave a
+        beat between orders.
+  debriefing:
+    stages:
+      - display_condition: |-
+          ( and
+            ( is-event-true-delay "Flight complete" 0 )
+            ( is-event-true-delay "Four on station" 0 ) )
+        text: All four of you answered the recall. Go straight across the deck to the four Apollos Captain
+          Ahn held for the crossing. Leave your ships to the ordnance crew.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( is-event-true-delay "Flight complete" 0 )
+            ( not ( is-event-true-delay "Four on station" 0 ) ) )
+        text: $f Alpha came back short. I've drawn relief pilots from the watch below. Your next flight
+          has four serviced Apollos. The deck officer has your new assignments.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Flight complete" 0 )
+        text: |-
+          $h Vishnu and $h Krishna are gone. $h Rama followed $f Sounder to $y{ Far Mark$}. Her last transmission gave us the position of all four Basilisks. We lost the transport and $f Tally's locator. $f Sounder's crew watched it happen from the bridge. They're all still aboard.
+
+          $f Plover saw the fourth wing turn back. Eight fighters, six bombers and the cruiser are holding the approach. Admiral Morrow has given the order to sail. We've taken $f Alpha aboard and the three Medusas are coming up to the flight deck. The column will be on its final approach by midnight.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Transport lost" 0 )
+        text: $f Sounder was empty. Her second reply was our best chance to draw more fighters away. We
+          lost her before she could make that run. Keep a pair of fighters close to her until she jumps.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Scout escaped" 0 )
+        text: A scout broke away. Any of them could come back on $f Beta's tail. Take the ships turning
+          out of the fight first and finish both flights here.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Transport late" 0 )
+        text: $f Sounder was still on this side at 23:56. We couldn't send the convoy out. Stay close
+          to the transport and protect her engines all the way to the turn.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( is-event-true-delay "Scouts late" 0 )
+        text: $f Sounder made her jump. We still had scouts on the survey line when we needed $f Alpha
+          back aboard. Send your wingmen after the second flight as soon as the transport is clear.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Transport lost" 0 )
+                ( is-event-true-delay "Scout escaped" 0 )
+                ( is-event-true-delay "Transport late" 0 )
+                ( is-event-true-delay "Scouts late" 0 )
+                ( is-event-true-delay "Flight complete" 0 ) ) )
+            ( not ( is-event-true-delay "Sounder away" 0 ) ) )
+        text: You left the survey ship before she jumped. Cover the run past $y{ Outer Mark$}. Even if
+          you finish the scouts early, stay with her.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Transport lost" 0 )
+                ( is-event-true-delay "Scout escaped" 0 )
+                ( is-event-true-delay "Transport late" 0 )
+                ( is-event-true-delay "Scouts late" 0 )
+                ( is-event-true-delay "Flight complete" 0 ) ) )
+            ( is-event-true-delay "Sounder away" 0 )
+            ( not ( is-event-true-delay "Eight down" 0 ) ) )
+        text: You left before we could account for both wings. $f Alpha has to stay on this side and destroy
+          all eight Scorpions.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.
+      - display_condition: |-
+          ( and
+            ( not
+              ( or
+                ( is-event-true-delay "Transport lost" 0 )
+                ( is-event-true-delay "Scout escaped" 0 )
+                ( is-event-true-delay "Transport late" 0 )
+                ( is-event-true-delay "Scouts late" 0 )
+                ( is-event-true-delay "Flight complete" 0 ) ) )
+            ( is-event-true-delay "Both duties" 0 ) )
+        text: You completed the attack and left the watch before Control released you. Stay for the count
+          and the order to return.
+        voice_name: Charon
+        voice_style_instructions: Level, economical fighter controller. Give clear bearings and leave
+          a beat between orders.

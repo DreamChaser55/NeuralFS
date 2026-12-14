@@ -12,36 +12,43 @@ NeuralFS is an agentic AI framework that can create fully playable original camp
 
 ## Quickstart
 
-[Ships in Company](Ships_in_Company/) is a ten-mission campaign in three acts. The four missions of **Act I — Withdrawal** are available as standalone missions. The campaign file is still in development.
+[Ships in Company](Ships_in_Company/Ships_in_Company.fcif) follows the 6th Fleet through ten missions in three acts. Fly as Alpha 1 from GTD Renown, starting with the withdrawal from Harrow.
 
-From the checkout root, [set up Python](developer_setup.md), install NeuralFS, and validate the first mission.
+From the checkout root, [set up Python](developer_setup.md), install NeuralFS, and validate the campaign's mission references, advance conditions, and loadouts.
 
 ```sh
 python -m pip install -e .
-fsif-convert Ships_in_Company/fsif/sic_1_1.fsif --validate-only
+fcif-convert Ships_in_Company/Ships_in_Company.fcif --validate-only
 ```
 
-To convert all four missions, run the following commands. Each writes an `.fs2` file beside its [FSIF source](Ships_in_Company/fsif/).
+Convert the [missions](Ships_in_Company/fsif/) and the campaign. Each converter writes its output beside the source file.
 
 ```sh
 fsif-convert Ships_in_Company/fsif/sic_1_1.fsif
 fsif-convert Ships_in_Company/fsif/sic_1_2.fsif
 fsif-convert Ships_in_Company/fsif/sic_1_3.fsif
 fsif-convert Ships_in_Company/fsif/sic_1_4.fsif
+fsif-convert Ships_in_Company/fsif/sic_2_1.fsif
+fsif-convert Ships_in_Company/fsif/sic_2_2.fsif
+fsif-convert Ships_in_Company/fsif/sic_2_3.fsif
+fsif-convert Ships_in_Company/fsif/sic_3_1.fsif
+fsif-convert Ships_in_Company/fsif/sic_3_2.fsif
+fsif-convert Ships_in_Company/fsif/sic_3_3.fsif
+fcif-convert Ships_in_Company/Ships_in_Company.fcif
 ```
 
-The fourth mission's balance warning is expected. When the larger enemy force arrives, Alpha's orders are to return to the carrier.
+Several missions have intentional balance, callsign, or identification warnings. For example, the larger enemy force in the fourth mission arrives as Alpha receives orders to return to the carrier.
 
-To play the missions individually, copy the four `.fs2` files into `data/missions/` in a [local mod](<Documentation/User manuals/Using NeuralFS with Agent Skills.md#play-the-finished-campaign>) with FreeSpace Port MediaVPs as a dependency.
+Copy the ten `.fs2` files and `Ships_in_Company.fc2` into `data/missions/` in a [local mod](<Documentation/User manuals/Using NeuralFS with Agent Skills.md#play-the-finished-campaign>) with FreeSpace Port MediaVPs as a dependency. Launch the mod and select **Ships in Company** in the campaign room.
 
 For an automated check, [configure FreeSpace Open and FreeSpace Port MediaVPs](Documentation/runtime-playtesting.md#configure-the-game), then run the first mission's `early-jump` case.
 
 ```sh
 neuralfs-playtest doctor
-neuralfs-playtest run Ships_in_Company/fsif/sic_1_1.fsif --case early-jump
+neuralfs-playtest run Ships_in_Company/fsif/sic_1_1.fsif --case early-jump --campaign Ships_in_Company/Ships_in_Company.fcif
 ```
 
-The pilot jumps after ten seconds to check the early-departure debrief. Use `--case on-station` to fly the escort instead. The runner saves reports under `.neuralfs-playtests/`.
+The pilot jumps after ten seconds to check the early-departure debrief and replay. Use `--case on-station` to fly the escort and check the next briefing. For a [full campaign playthrough](Documentation/runtime-playtesting.md), give the pilot the FCIF path. The runner saves reports under `.neuralfs-playtests/`.
 
 ## Main Components
 
@@ -142,4 +149,4 @@ Read the manual for your chosen agentic AI engine.
 
 ## Example campaigns
 - The [FCIF feature showcase](campaigns/Demo_campaigns/campaign_demo.fcif) is an authoring reference with two placeholder mission entries.
-- [Ships in Company Act I](Ships_in_Company/) and [Vega Requiem](Vega_Requiem/) include FSIF sources for every campaign mission.
+- [Ships in Company](Ships_in_Company/Ships_in_Company.fcif) and [Vega Requiem](Vega_Requiem/) include FSIF sources for every campaign mission.

@@ -81,10 +81,22 @@ cases:
           kind: radio
           text__contains: fighter bay now
         do:
-          action: approach
-          target: Home
+          action: escort
+          target: Escort 1
           duration: 150
-          stop: approach mark
+          match_speed: true
+          standoff_m: 65
+          stop: reach Home
+      - when:
+          kind: radio
+          text__contains: Hold the centerline
+        do:
+          action: escort
+          target: Escort 1
+          duration: 40
+          match_speed: true
+          standoff_m: 100
+          stop: enter the bay
       - when:
           kind: radio
           text__contains: emergency rendezvous
@@ -112,6 +124,17 @@ cases:
         expect:
           kind: stage
           text__contains: Seven ships in company
+      - name: Touchdown earns the recovery objective before debrief.
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          name: Return to the fleet
+          status: complete
+          phase: debrief
   jump-on-recall:
     assignment: Cover the column through the crossing. Test a solo jump when ordered to land.
     mission_timeout: 900

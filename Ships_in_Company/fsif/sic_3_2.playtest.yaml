@@ -1,0 +1,365 @@
+markers: [Outer Mark, Bend]
+watch_events: [Outer challenge, Outer reply, Intercept Vishnu, Krishna committed, Intercept Krishna, The
+    turn, Jump ordered, Sounder away, Eight down, Both duties, Far challenge, Far reply, Rama away, Last
+    numbers, Unanswered, Signal lost, Turn back, Final count, Sail, Flight complete, Four on station,
+  Transport lost, Scout escaped, Transport late, Scouts late]
+cases:
+  early-jump:
+    assignment: Wait ten seconds at the start of the watch, then jump out locally.
+    mission_timeout: 55
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 10
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Reach debrief
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: debrief
+      - name: Report includes left the survey ship
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the survey ship
+  false-bearing:
+    assignment: Escort the transport and intercept both scout flights. Stay for the count, then jump on
+      recall.
+    mission_timeout: 735
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 140
+          standoff_m: 420
+          match_speed: true
+      - when:
+          kind: radio
+          text__contains: Intercept Vishnu
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Vishnu 1
+          duration: 55
+          fire: both
+      - when:
+          kind: radio
+          text__contains: second flight on
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 100
+          match_speed: true
+          standoff_m: 600
+      - when:
+          kind: radio
+          text__contains: Same course
+        do:
+          action: engage
+          stop: intercept the threat
+          duration: 68
+          fire: both
+      - when:
+          kind: radio
+          text__contains: Sounder's away
+        do:
+          action: engage
+          stop: intercept the threat
+          duration: 400
+          fire: both
+      - when:
+          kind: radio
+          text__contains: finish off
+        do:
+          action: engage
+          stop: intercept the threat
+          duration: 350
+          fire: both
+      - when:
+          kind: radio
+          text__contains: Eight Scorpions destroyed
+        do:
+          action: hold
+          stop: wait for orders
+          duration: 30
+      - when:
+          kind: radio
+          text__contains: jump to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: diversion's off
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: come back to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: break off and return
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: return to Renown
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Outer reply after Outer challenge
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Outer challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: Outer reply
+          status: 'true'
+        within: 4
+      - name: Intercept Krishna after Krishna committed
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Krishna committed
+          status: 'true'
+        expect:
+          kind: event
+          name: Intercept Krishna
+          status: 'true'
+        within: 17
+      - name: Far challenge after Sounder away
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Sounder away
+          status: 'true'
+        expect:
+          kind: event
+          name: Far challenge
+          status: 'true'
+        within: 14
+      - name: Far reply after Far challenge
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Far challenge
+          status: 'true'
+        expect:
+          kind: event
+          name: Far reply
+          status: 'true'
+        within: 4
+      - name: Rama away after Far reply
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Far reply
+          status: 'true'
+        expect:
+          kind: event
+          name: Rama away
+          status: 'true'
+        within: 7
+      - name: Signal lost after Unanswered
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Unanswered
+          status: 'true'
+        expect:
+          kind: event
+          name: Signal lost
+          status: 'true'
+        within: 7
+      - name: Final count after Both duties
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Both duties
+          status: 'true'
+        expect:
+          kind: event
+          name: Final count
+          status: 'true'
+      - name: Final count after Turn back
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Turn back
+          status: 'true'
+        expect:
+          kind: event
+          name: Final count
+          status: 'true'
+      - name: Flight complete after Final count
+        source: mission_flow.events
+        after:
+          kind: event
+          name: Final count
+          status: 'true'
+        expect:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        within: 25
+      - name: Send Sounder through
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          phase: debrief
+          status: complete
+          name: Send Sounder through
+      - name: Destroy both wings
+        source: mission_flow.goals
+        after:
+          kind: event
+          name: Flight complete
+          status: 'true'
+        expect:
+          kind: goal
+          phase: debrief
+          status: complete
+          name: Destroy both wings
+      - name: Report includes watched it happen
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: watched it happen
+  leave-watch:
+    assignment: Escort Sounder and fight the scouts. Jump as soon as the admiral gives the order to sail.
+    mission_timeout: 740
+    rules:
+      - when:
+          kind: cockpit
+          time__gte: 1
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 140
+          standoff_m: 420
+          match_speed: true
+      - when:
+          kind: radio
+          text__contains: Intercept Vishnu
+        do:
+          action: engage
+          stop: intercept the threat
+          target: Vishnu 1
+          duration: 55
+          fire: both
+      - when:
+          kind: radio
+          text__contains: second flight on
+        do:
+          action: escort
+          stop: stay on station
+          target: Escort 1
+          duration: 100
+          match_speed: true
+          standoff_m: 600
+      - when:
+          kind: radio
+          text__contains: Same course
+        do:
+          action: engage
+          stop: intercept the threat
+          duration: 68
+          fire: both
+      - when:
+          kind: radio
+          text__contains: Sounder's away
+        do:
+          action: engage
+          stop: intercept the threat
+          duration: 400
+          fire: both
+      - when:
+          kind: radio
+          text__contains: finish off
+        do:
+          action: engage
+          stop: intercept the threat
+          duration: 350
+          fire: both
+      - when:
+          kind: radio
+          text__contains: Eight Scorpions destroyed
+        do:
+          action: hold
+          stop: wait for orders
+          duration: 30
+      - when:
+          kind: radio
+          text__contains: as many as
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: diversion's off
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: come back to Renown
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: break off and return
+        do:
+          action: jump
+          stop: warp initiated
+      - when:
+          kind: radio
+          text__contains: return to Renown
+        do:
+          action: jump
+          stop: warp initiated
+    checks:
+      - name: Sail after launch
+        source: mission_flow.events
+        after:
+          kind: cockpit
+          time__gte: 1
+        expect:
+          kind: event
+          name: Sail
+          status: 'true'
+        within: 710
+        on_miss: inconclusive
+      - name: Report includes left the watch
+        source: mission_flow.debriefing
+        after:
+          kind: warp_request
+        expect:
+          kind: stage
+          text__contains: left the watch

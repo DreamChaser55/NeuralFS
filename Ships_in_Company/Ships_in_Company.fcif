@@ -1,0 +1,40 @@
+fcif_version: "1.0"
+
+campaign:
+  name: Ships in Company
+  description: |-
+    Harrow, 16 February 2335. The 6th Fleet is pulling out. Six fitters are still on their way back from the depot, and the cruiser covering the withdrawal has gone to meet them.
+
+    Take Alpha Wing out from GTD Renown and fill the gap in the screen. The fleet has a long way to go, and the only passage out leads through Shivan-occupied Regulus.
+
+# The first successful flight releases the Medusa and Tsunami for Beta Wing.
+starting_loadout:
+  ships: [GTF Apollo]
+  weapons: [Avenger, Interceptor, Fury]
+
+missions:
+  # Act I - Withdrawal
+  - filename: sic_1_1.fs2
+    success_event: Flight complete
+  - filename: sic_1_2.fs2
+    success_event: Flight complete
+  - filename: sic_1_3.fs2
+    success_event: Flight complete
+  - filename: sic_1_4.fs2
+    success_event: Flight complete
+
+  # Act II - Evasion
+  - filename: sic_2_1.fs2
+    success_event: Flight complete
+  - filename: sic_2_2.fs2
+    success_event: Flight complete
+  - filename: sic_2_3.fs2
+    success_event: Flight complete
+
+  # Act III - Passage
+  - filename: sic_3_1.fs2
+    success_event: Flight complete
+  - filename: sic_3_2.fs2
+    success_event: Flight complete
+  - filename: sic_3_3.fs2
+    success_event: Flight complete

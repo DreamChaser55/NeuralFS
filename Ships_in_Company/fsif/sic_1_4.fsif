@@ -2,7 +2,7 @@
 # Home records the first terminal outcome in its cargo. Cleared and Recalled close the flight.
 # A node clearance requires a center fix within 100 m and the preceding transit. Confirm the warp separately. FSO 25 did not tag Bulwark with depart-node-delay.
 # Balance advisory: the eleven aircraft arriving astern screen the blockade. Their arrival signals recovery. Alpha does not need to fight them.
-# The first tactical map is the probe record. Home is a cloaked, noncolliding HUD reference, placed from the stopped carrier on clearance.
+# The first tactical map is the probe record. Home and Bay light mark the approach and centerline from the stopped carrier on clearance.
 # The local Orion bay paths converge at x 168 to 250, y -78, z 240. The approach and threshold move with Renown.
 # The HUD clock resets on landing clearance. The player has three minutes. The remaining landings are accounted for in the report.
 fsif_version: '1.0'
@@ -88,6 +88,15 @@ entities:
     - name: Home
       position: [-4080, -760, 1300]
       orientation: [1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0]
+      class: Terran NavBuoy
+      team: Friendly
+      ai_class: Lieutenant
+      initial_speed_percent: 0
+      flags: [cargo-known, invulnerable, immobile, protect-ship, cloaked, no_collide, hidden-from-sensors,
+        hide-in-mission-log]
+    - name: Bay light
+      position: [-4650, 1600, -3900]
+      orientation: Renown
       class: Terran NavBuoy
       team: Friendly
       ai_class: Lieutenant
@@ -1165,6 +1174,10 @@ mission_flow:
             ( get-object-x "Renown" "<none>" 204 -78 840 )
             ( get-object-y "Renown" "<none>" 204 -78 840 )
             ( get-object-z "Renown" "<none>" 204 -78 840 ) )
+          ( set-object-position "Bay light"
+            ( get-object-x "Renown" "<none>" 204 -78 148 )
+            ( get-object-y "Renown" "<none>" 204 -78 148 )
+            ( get-object-z "Renown" "<none>" 204 -78 148 ) )
           ( set-object-position "Bay axis:1"
             ( get-object-x "Renown" "<none>" 204 -78 -180 )
             ( get-object-y "Renown" "<none>" 204 -78 -180 )
@@ -1180,6 +1193,7 @@ mission_flow:
           ( add-remove-hotkey ( true ) 3 "Renown" )
           ( set-cargo "Approach" "Home" )
           ( ship-visible "Home" )
+          ( add-remove-escort "Home" 12 )
           ( add-nav-ship "Home" "Home" )
           ( select-nav "Home" )
           ( set-hud-timer-padding ( - 0 ( mission-time ) ) )
@@ -1218,6 +1232,17 @@ mission_flow:
               ( is-in-box "Alpha 1" 107 299 -144 -14 155 935 "Renown" )
               ( not ( is-event-true-delay "Deck open" 0 ) ) ) )
           ( send-message "#Command" "Normal" "Wait for recall" ) )
+    - name: At Home
+      formula: |-
+        ( when
+          ( and
+            ( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )
+            ( is-event-true-delay "Deck open" 0 )
+            ( <= ( distance-to-center "Alpha 1" "Home" ) 150 ) )
+          ( ship-visible "Bay light" )
+          ( add-remove-escort "Home" 0 )
+          ( add-remove-escort "Bay light" 12 )
+          ( send-message "#Command" "Normal" "Centerline" ) )
     - name: On final
       formula: |-
         ( when
@@ -1520,6 +1545,14 @@ mission_flow:
                 ( < ( current-speed "Alpha 1" ) 41 ) )
               ( not ( destroyed-or-departed-delay 0 "Renown" ) ) ) )
           ( set-cargo "Cleared" "Home" )
+          ( set-immobile "Alpha 1" ) )
+    # Give FSO a goal evaluation after touchdown before it closes the mission.
+    - name: On deck
+      formula: |-
+        ( when
+          ( and
+            ( is-event-true-delay "Flight complete" 1 )
+            ( is-goal-true-delay "Return to the fleet" 0 ) )
           ( end-mission ( false ) ) )
     - name: Deck shut
       formula: |-
@@ -1761,6 +1794,10 @@ mission_flow:
         beat between orders.
     - name: Final approach
       text: Alpha One, steer for Home. Turn in toward the bay. Forty metres a second or less.
+      voice_name: Alnilam
+      voice_style_instructions: Brisk flight deck officer.
+    - name: Centerline
+      text: Alpha One, turn in on the bay light. Hold the centerline at forty or less.
       voice_name: Alnilam
       voice_style_instructions: Brisk flight deck officer.
     - name: Wait for recall
