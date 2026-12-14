@@ -6,7 +6,7 @@
 
 The first deliverable is a repeatable, unattended flight of [Ships in Company](Ships_in_Company/Ships_in_Company.fcif) from the opening briefing through the native ending. A developer should be able to change a mission, rerun the campaign, and see which observation, action, goal or transition first diverged. The second deliverable is earlier detection of mission defects, including the case where a successful landing leaves a primary goal failed.
 
-This plan extends the [Act II static analysis plan](act_ii_static_analysis_plan.md) and [earlier validator plan](validator_enhancement_plan.md). Those documents retain their fixtures and rule details. The interfaces, identifiers, limits and performance targets proposed below are design decisions to test. Commands marked **proposed** require implementation.
+This plan extends the [Act II static analysis plan](act_ii_static_analysis_plan.md). The interfaces, identifiers, limits and performance targets proposed below are design decisions to test. Commands marked **proposed** require implementation.
 
 ## 1. Baseline and evidence
 
