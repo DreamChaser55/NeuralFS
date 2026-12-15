@@ -543,6 +543,8 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                         if campaign:
                             campaign.feed(row)
                             if row["kind"] == "briefing_ready":
+                                if getattr(opts, "verify_restore", False):
+                                    raise RestoreComplete
                                 awaiting_launch = True
                                 if route:
                                     remaining = list(route.active["rules"])
@@ -631,6 +633,10 @@ def remove_engine_copies(engine):
     return warnings
 
 
+class RestoreComplete(Exception):
+    """Stop the disposable engine after checking the restored briefing."""
+
+
 def run_case(opts):
     playthrough = getattr(opts, "command", None) == "playthrough"
     run_id = uuid.uuid4().hex
@@ -682,6 +688,9 @@ def run_case(opts):
         )
         if campaign and not campaign.terminal:
             report["status"] = "inconclusive"
+    except RestoreComplete:
+        report.update(status="passed" if "inventory_restore" in report else "inconclusive",
+                      mode="verify-restore", checks=[])
     except AttemptLimit as exc:
         report.update(status="inconclusive", reason=str(exc))
     except CampaignMismatch as exc:
@@ -694,7 +703,7 @@ def run_case(opts):
         (run / "queue.json").unlink(missing_ok=True)
         if campaign:
             report.update(campaign.summary())
-            if campaign.route:
+            if campaign.route and report.get("mode") != "verify-restore":
                 campaign.route.reconcile(report, campaign.terminal)
             if report["status"] == "inconclusive" and not report["first_unmet"]:
                 mission = (campaign.current or {}).get("mission")

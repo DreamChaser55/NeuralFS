@@ -107,3 +107,7 @@ stay unknown. `equipment` contains the FCIF requirements, conditional grants and
 choices. `inventories`, `launches` and `inventory_checks` contain native evidence. Resume
 compares the checkpoint inventory with the restored briefing before authorizing launch.
 These records are private until the run ends.
+
+For an isolated persistence check, add `--verify-restore` to a `playthrough --resume-run`
+command. The runner compares the saved briefing with the reopened pilot, records the
+inventory differences and stops before launch.

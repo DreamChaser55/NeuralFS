@@ -49,6 +49,7 @@ def main(argv=None):
     policy.add_argument("--replay", help="Replay decisions from a prior run directory at matching cockpit cues")
     playthrough = sub.add_parser("playthrough", help="Fly a complete live FCIF campaign")
     playthrough.add_argument("campaign", type=Path)
+    playthrough.add_argument("--verify-restore", action="store_true", help="Compare saved inventory and stop before launch")
     playthrough.add_argument("--resume-run", type=Path, help="Copy the most recent verified checkpoint from this run")
     selection = playthrough.add_mutually_exclusive_group()
     selection.add_argument("--case", help="Run the named campaign scenario locally")
@@ -101,6 +102,8 @@ def main(argv=None):
             if (opts.resume_run or opts.campaign_variant) and not opts.campaign:
                 parser.error("--resume-run and --campaign-variant require --campaign")
             if opts.command == "playthrough":
+                if opts.verify_restore and not opts.resume_run:
+                    parser.error("--verify-restore requires --resume-run")
                 if opts.scenario and not opts.case:
                     parser.error("--scenario requires --case")
                 if opts.case:
