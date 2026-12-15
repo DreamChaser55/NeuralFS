@@ -2,6 +2,7 @@
 from itertools import combinations
 
 from common.sexp import integer_literal
+from .diagnostics import Diagnostic
 from .event_index import literal, terms
 from .outcomes import terminal_group
 
@@ -36,8 +37,12 @@ def competing(index):
             and edge.operator.startswith("is-event-true") for edge in second.edges)]
         if not missing or b.name in terminal_group(index, {a.name}):
             continue
-        yield (f"{a.path} and {b.path} can send competing reports as {overlap[0]} crosses {overlap[1]}. "
-               f"Possible order: {', '.join(missing)}. Guard each report against the other firing.")
+        message = (f"{a.path} and {b.path} can send competing reports as {overlap[0]} crosses {overlap[1]}. "
+                   f"Possible order: {', '.join(missing)}. Guard each report against the other firing.")
+        yield Diagnostic("COMPETING_REPORTS", "warning", b.path,
+                         (a.name, b.name), message,
+                         dict(other=a.path, value=overlap[0], threshold=overlap[1], orders=missing),
+                         "Guard each report against the other firing.")
 
 
 def exact_counts(event):
@@ -70,8 +75,12 @@ def survivors(mission, index):
                                   and literal(c.children[0].children[0]) in members for c in checks):
                     live = True
             if name not in counts[e.name] or not live:
-                yield (f"{e.path} '{e.name}' may use a stale count of one survivor in wing '{name}'. "
-                       "Recount and check positive hull at the action after casualties or departure.")
+                message = (f"{e.path} '{e.name}' may use a stale count of one survivor in wing '{name}'. "
+                           "Recount and check positive hull at the action after casualties or departure.")
+                yield Diagnostic("STALE_SURVIVOR_COUNT", "warning", e.path,
+                                 (e.name, name), message,
+                                 dict(wing=name, prerequisites=sorted(x.name for x in dependencies(e))),
+                                 "Recount at the action and check positive hull.")
 
 
 def holds(index):
@@ -91,8 +100,12 @@ def holds(index):
                    or any(op in {">", ">="} and any(f"{value} {limit}" in s for s in shared)
                           for op, value, limit in comparisons(r.guard)) for r in resets):
                 continue
-            yield (f"{finish.path} '{finish.name}' can reuse '{start.name}' after leaving {min(shared)}. "
-                   f"Reset the start on exit to require {edge.seconds:g} continuous seconds.")
+            message = (f"{finish.path} '{finish.name}' can reuse '{start.name}' after leaving {min(shared)}. "
+                       f"Reset the start on exit to require {edge.seconds:g} continuous seconds.")
+            yield Diagnostic("INTERRUPTED_HOLD", "warning", finish.path,
+                             (start.name, finish.name), message,
+                             dict(start=start.path, condition=min(shared), seconds=edge.seconds),
+                             "Reset the start event on exit.")
 
 
 def radio(index):
@@ -116,9 +129,13 @@ def radio(index):
                 continue
             one, two = first.calls("send-message")[0], second.calls("send-message")[0]
             if len(one.children) >= 3 and len(two.children) >= 3:
-                yield (f"{second.path} '{second.name}' can send '{two.children[2].text}' immediately after "
-                       f"'{one.children[2].text}' in '{first.name}' (0 {edge.unit}). "
-                       "Allow a gap for delivery and check the radio queue in flight.")
+                message = (f"{second.path} '{second.name}' can send '{two.children[2].text}' immediately after "
+                           f"'{one.children[2].text}' in '{first.name}' (0 {edge.unit}). "
+                           "Allow a gap for delivery and check the radio queue in flight.")
+                yield Diagnostic("IMMEDIATE_RADIO_FOLLOWUP", "warning", second.path,
+                                 (first.name, second.name), message,
+                                 dict(first=first.path, delay=edge.delay, unit=edge.unit),
+                                 "Allow a gap for delivery and check the radio queue in flight.")
 
 
 def circles(event, player, inside):
@@ -156,9 +173,13 @@ def navigation(mission, index):
                         continue
                     distance = dist(fixed[source], fixed[dest])-r1-r2
                     if distance > edge.seconds*speed:
-                        yield (f"{reminder.path} '{reminder.name}' starts at '{start.name}' with {edge.seconds:g} s. "
-                               f"From '{source}' to '{dest}' even {distance:g} m takes {distance/speed:.1f} s "
-                               f"at {speed:g} m/s cruise. Check boosts and alternative loadouts or start later.")
+                        message = (f"{reminder.path} '{reminder.name}' starts at '{start.name}' with {edge.seconds:g} s. "
+                                   f"From '{source}' to '{dest}' even {distance:g} m takes {distance/speed:.1f} s "
+                                   f"at {speed:g} m/s cruise. Check boosts and alternative loadouts or start later.")
+                        yield Diagnostic("SHORT_TRANSIT_WINDOW", "warning", reminder.path,
+                                         (reminder.name, source, dest), message,
+                                         dict(distance_m=distance, speed_mps=speed, seconds=edge.seconds),
+                                         "Check boosts and alternative loadouts or start later.")
     nebula = mission.environment.nebula
     if not nebula or not nebula.enabled:
         return
@@ -177,8 +198,12 @@ def navigation(mission, index):
                       for call in e.calls("ship-vanish") for x in call.children)
         charted = any(icon.label == name for stage in mission.briefing.stages for icon in stage.icons)
         if reveals or (charted and not removed):
-            yield (f"entities.ships '{name}' arrival_cue risks early visibility through shared sensors at {distance:.0f} m "
-                   f"with a {nebula.sensor_range:g} m nebula range. Check early reveal and guard arrival by range.")
+            message = (f"entities.ships '{name}' arrival_cue risks early visibility through shared sensors at {distance:.0f} m "
+                       f"with a {nebula.sensor_range:g} m nebula range. Check early reveal and guard arrival by range.")
+            yield Diagnostic("EARLY_SENSOR_REVEAL", "warning", "entities.ships",
+                             (name,), message,
+                             dict(distance_m=distance, sensor_range_m=nebula.sensor_range),
+                             "Check early reveal and guard arrival by range.")
 
 
 def termination_guards(actions, guards):

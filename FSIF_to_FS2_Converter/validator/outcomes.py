@@ -77,11 +77,15 @@ def coverage(index, budget=4096):
                   partial=bool(unknown), findings=[], counts={})
     if not index.stages:
         return result
+    supported = {"and", "or", "not", "true", "false", "is-event-true",
+                 "is-event-true-delay", "is-event-true-msecs-delay"}
+    if (any(stage is None or any(n.is_list and n.text not in supported for n in stage.walk())
+            for stage in index.stages)
+            or any(e.delay != 0 or e.name is None for stage in refs for e in stage)):
+        result.update(partial=True, reason="Unsupported or unresolved display condition")
     if len(flags) > budget.bit_length() or (len(group)+1) * (1 << len(flags)) > budget:
-        result.update(partial=True, reason="4096 assignment budget exceeded")
+        result.update(partial=True, reason=f"{budget} assignment budget exceeded")
         return result
-    success = {e.name for goal in index.goals.values() if goal.primary for e in goal.edges
-               if not e.negative and e.operator.startswith("is-event-true")}
     for outcome in (*group, None):
         for bits in product((False, True), repeat=len(flags)):
             env = dict(zip(flags, bits))
@@ -98,9 +102,9 @@ def coverage(index, budget=4096):
                 # A stage admitting several mutually exclusive results can overlap
                 # another result's report. Shared success-only appendices are valid.
                 positive = [{e.name for e in refs[i-1] if e.name in group and not e.negative} for i in active]
-                if (any(len(s) > 1 for s in positive)
-                        or (outcome not in success and all(positive))
-                        or (outcome is None and len({repr(index.stages[i-1]) for i in active}) < len(active))):
+                # Merely sharing a result is insufficient evidence of competition.
+                if outcome and {outcome} in positive and any(
+                        len(s) > 1 and outcome in s for s in positive):
                     problem = "overlap"
             if problem and not any(f["problem"] == problem for f in result["findings"]):
                 result["findings"].append(dict(problem=problem, witness=env, stages=active))

@@ -292,7 +292,10 @@ class BriefingChecksMixin:
             self.log_warning(
                 f"mission_flow.debriefing.stages display_condition {finding['problem']}. "
                 f"Applicable stages {finding['stages']} for {finding['witness']}. "
-                "Check the outcome and premature departure guards."
+                "Check the outcome and premature departure guards.",
+                code="DEBRIEF_" + finding["problem"].upper(), field="mission_flow.debriefing.stages",
+                subjects=tuple(str(n) for n in finding["stages"]), evidence=finding,
+                correction="Check the outcome and premature departure guards."
             )
 
     def validate_command_briefing(self):

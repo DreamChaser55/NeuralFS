@@ -12,7 +12,7 @@ from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code.opf_definition
     OPF_WHO_FROM,
 )
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.generated_code.sexp_argument_logic import get_argument_type
-from .mission_logic import mission_logic_warnings
+from .mission_logic import cross_event_advisories, mission_logic_warnings
 
 MAX_SEXP_TOKEN_LENGTH = 31
 
@@ -35,7 +35,10 @@ class SexpChecksMixin:
         from .event_index import EventIndex
         from .event_checks import pending_goals
         index = getattr(self, "event_index", None) or EventIndex(self.mission, self.sexp_cache)
-        messages = list(mission_logic_warnings(self.mission, self.sexp_cache, index))
+        for finding in cross_event_advisories(self.mission, index):
+            self.log_warning(finding.message, code=finding.code, field=finding.field, subjects=finding.subjects,
+                             evidence=finding.evidence, correction=finding.correction)
+        messages = list(mission_logic_warnings(self.mission, self.sexp_cache, index, include_advisories=False))
         for message in messages:
             self.log_warning(message)
         for event, goal, site in pending_goals(index):

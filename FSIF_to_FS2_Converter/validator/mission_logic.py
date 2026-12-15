@@ -241,16 +241,22 @@ def _explain(start: str, reasons: Dict[str, Tuple[str, ...]], reported: Set[str]
     return f"{start} appears unreachable. {chain}. Check the required conditions."
 
 
-def mission_logic_warnings(mission: Mission, cache: SexpCache, index=None) -> Iterator[str]:
+def cross_event_advisories(mission, index):
+    from .event_checks import competing, survivors, holds, radio, navigation
+    yield from competing(index)
+    yield from survivors(mission, index)
+    yield from holds(index)
+    yield from radio(index)
+    yield from navigation(mission, index)
+
+
+def mission_logic_warnings(mission: Mission, cache: SexpCache, index=None, *, include_advisories=True) -> Iterator[str]:
     """Find events, goals and cues with no apparent start path."""
     from .event_index import EventIndex
-    from .event_checks import competing, survivors, holds, radio, navigation
     index_data = index or EventIndex(mission, cache)
-    yield from competing(index_data)
-    yield from survivors(mission, index_data)
-    yield from holds(index_data)
-    yield from radio(index_data)
-    yield from navigation(mission, index_data)
+    if include_advisories:
+        for advisory in cross_event_advisories(mission, index_data):
+            yield advisory.message
     conditions: Dict[str, SexpNode] = {}
     # These states cannot report success. Only warn when something depends on them.
     unavailable: Dict[str, Tuple[str, ...]] = {}

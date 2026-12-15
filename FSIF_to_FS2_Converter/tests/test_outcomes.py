@@ -124,3 +124,30 @@ def test_same_frame_termination(stem, ending, goal):
         assert not any("GOAL_PENDING" in m for m in warnings(mission))
     target.formula, target.type = original, "Bonus"
     assert not any("GOAL_PENDING" in m for m in warnings(mission))
+
+
+def test_appendices_can_share_a_failure_and_masked_unknown_stays_partial():
+    mission = example("sic_2_1")
+    stages = mission.debriefing.stages
+    stages.append(stages[6].model_copy(deep=True))
+    assert not coverage(EventIndex(mission, SexpCache()))["findings"]
+    stages[-1].display_condition = '(and (false) (has-time-elapsed 3))'
+    report = coverage(EventIndex(mission, SexpCache()))
+    assert report["partial"] and not report["findings"]
+
+
+def test_cross_event_diagnostics_have_stable_subjects_evidence_and_repairs():
+    mission = example("sic_2_3")
+    mission.events = [e for e in mission.events if e.name != "Reset Rally check"]
+    events = {e.name: e for e in mission.events}
+    challenge = events["Left challenge"]
+    challenge.formula = challenge.formula.replace('"No turn" 3', '"No turn" 0')
+    reminder = events["Missing 2"]
+    reminder.formula = reminder.formula.replace('"Position 2" 35', '"First turn" 35')
+    validator = make_validator(mission)
+    validator.validate_mission_logic()
+    by_code = {d.code: d for d in validator.diagnostics}
+    assert by_code["INTERRUPTED_HOLD"].evidence["seconds"] == 10
+    assert by_code["IMMEDIATE_RADIO_FOLLOWUP"].subjects == ("No turn", "Left challenge")
+    assert by_code["SHORT_TRANSIT_WINDOW"].evidence["distance_m"] == 2550
+    assert all(d.field.startswith("mission_flow.events[") and d.correction for d in by_code.values())
