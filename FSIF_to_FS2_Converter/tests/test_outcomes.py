@@ -1,0 +1,39 @@
+import pytest
+from common.sexp import SexpCache
+from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
+from FSIF_to_FS2_Converter.validator.event_index import EventIndex
+from FSIF_to_FS2_Converter.validator.outcomes import coverage
+from _fsif_test_helpers import REPO_ROOT, make_validator
+
+
+def example(stem):
+    return load_mission_from_fsif(str(REPO_ROOT / "Ships_in_Company/fsif" / (stem + ".fsif")))
+
+
+@pytest.mark.parametrize("stem, combinations, stages, success", [
+    ("sic_2_1", 28, 12, 4), ("sic_2_2", 28, 11, 3), ("sic_2_3", 24, 14, 6),
+])
+def test_act_ii_outcomes(stem, combinations, stages, success):
+    mission = example(stem)
+    report = coverage(EventIndex(mission, SexpCache()))
+    assert not report["findings"] and not report["partial"]
+    assert report["assignments"] == combinations and report["stages"] == stages
+    for name, counts in report["counts"].items():
+        assert set(counts) == {success if name == "Flight complete" else 1}
+    mission.debriefing.stages.pop()
+    validator = make_validator(mission)
+    validator.validate_debriefing()
+    assert any("gap" in message and "False" in message for message in validator.warnings)
+
+
+def test_overlapping_results_partial_analysis_and_budget():
+    mission = example("sic_2_1")
+    stage = mission.debriefing.stages[5]
+    stage.display_condition = f'(or {stage.display_condition} (is-event-true-delay "Ammunition lost" 0))'
+    report = coverage(EventIndex(mission, SexpCache()))
+    assert report["findings"][0]["stages"] == [6, 7]
+    stage.display_condition = "(has-time-elapsed 10)"
+    index = EventIndex(mission, SexpCache())
+    assert coverage(index)["partial"]
+    assert coverage(index, 4)["partial"]
+    assert not coverage(index, 4)["assignments"]

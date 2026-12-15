@@ -19,22 +19,6 @@ The observations below come from earlier revisions flown in FSO 25.0.0 with the 
 
 ## Implementation order
 
-### 2. Check debriefing coverage by outcome
-
-[validate_debriefing](FSIF_to_FS2_Converter/validator/briefing.py) already checks unconditional stages and single-stage debriefings. Add a bounded evaluation of the display conditions. Start with Boolean connectives and zero-delay event success tests. Reuse the parsed trees and keep unknown values distinct from false.
-
-Infer a mutually exclusive group only when every terminal event tests the same unset state, writes a terminal value and no other action can reopen it. The Act II missions use cargo values on a buoy for this purpose. Include the case where no terminal event fired, as happens on an unauthorized jump. Treat the names below as fixture data.
-
-| Fixture | Terminal events plus no result | Two other flags | Combinations | Stages | Stages on success |
-|---|---:|---|---:|---:|---:|
-| Inside Passage · Far Exit | 6 + 1 | Column moving, Detected | 28 | 12 | 4 |
-| Cloud Base · Deck Light | 6 + 1 | Handover, Hull breach | 28 | 11 | 3 |
-| Automatic Reply · Rally | 5 + 1 | Both turns, Detected | 24 | 14 | 6 |
-
-Reproduce the authoring audit of 80 combinations and 37 stages in tests. These are logical inputs. Some combinations may never occur in flight. Require one applicable failure or departure report in these fixtures and allow the shared success appendices. Remove one departure stage and broaden one competing result to exercise gap and overlap diagnostics. Print a witness assignment and stage numbers. Avoid diagnosing arbitrary pairs of simultaneous stages as contradictory.
-
-Bound enumeration per mission, initially at 4,096 assignments. On unsupported expressions, resets or budget exhaustion, retain only conclusions independent of the unknowns and expose partial coverage in diagnostic output. Never certify exhaustive coverage after skipping a condition.
-
 ### 3. Check changing state across events
 
 Build a small index of event prerequisites, delays, actions and resets from [the shared SEXP cache](common/sexp.py) and [iter_mission_sexps](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py). Use [the existing validation entry points](FSIF_to_FS2_Converter/validator/sexp_checks.py). Keep type checking in the advanced validator. Avoid parsing formulas with regular expressions.

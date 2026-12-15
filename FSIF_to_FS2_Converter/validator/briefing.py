@@ -284,6 +284,17 @@ class BriefingChecksMixin:
                 "exclusive, collectively exhaustive display_condition SEXPs."
             )
 
+        from .event_index import EventIndex
+        from .outcomes import coverage
+        index = getattr(self, "event_index", None) or EventIndex(self.mission, self.sexp_cache)
+        self.debrief_coverage = coverage(index)
+        for finding in self.debrief_coverage["findings"]:
+            self.log_warning(
+                f"mission_flow.debriefing.stages display_condition {finding['problem']}. "
+                f"Applicable stages {finding['stages']} for {finding['witness']}. "
+                "Check the outcome and premature departure guards."
+            )
+
     def validate_command_briefing(self):
         """
         Validate command briefing stage definitions.

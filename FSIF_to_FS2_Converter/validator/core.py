@@ -9,6 +9,7 @@ from FSIF_to_FS2_Converter import briefing_icon_types
 from FSIF_to_FS2_Converter.tts_provider_base import TTS_PROVIDERS
 from FSIF_to_FS2_Converter.validate_sexp_scalar_styles import validate_sexp_styles
 
+from .event_index import EventIndex
 from .ascii_checks import AsciiChecksMixin
 from .sexp_checks import SexpChecksMixin
 from .spatial import SpatialChecksMixin
@@ -183,6 +184,7 @@ class Validator(
         self.errors.clear()
         self.warnings.clear()
         self.sexp_cache = SexpCache()
+        self.event_index = EventIndex(self.mission, self.sexp_cache)
         logger.info("[INFO] [Validator] Starting validation...")
         
         self.validate_global_names()
