@@ -114,7 +114,7 @@ def evidence(run):
         if authored.is_file() and digest(authored) == file["sha256"]:
             try:
                 data = load_yaml(authored)
-            except (OSError, UnicodeError, yaml.YAMLError) as exc:
+            except (OSError, ValueError, yaml.YAMLError) as exc:
                 result["source_excerpt_error"] = str(exc)
                 return result
             flow = data.get("mission_flow") if isinstance(data, dict) else None
@@ -175,7 +175,7 @@ class FlightTools:
             if report.get("files"):
                 tools.append(TRIAL)
             if self.trial:
-                if not self.trial.playthrough:
+                if not self.trial.playthrough or report.get("route"):
                     tools.append(ADJACENT)
                 tools.append(APPLY)
             return tools
@@ -283,6 +283,18 @@ class FlightTools:
             raise ValueError("The FSO build changed since the baseline")
         if trial.playthrough:
             flags = [campaign["path"]]
+            if result.get("route") and (case != result["case"] or result.get("resumed_from")):
+                # A changed candidate cannot resume the baseline pilot. Re-run the
+                # named route from its first briefing against the verified sidecars.
+                scenario = Path(result["scenario"])
+                if digest(scenario) != result["scenario_sha256"]:
+                    raise ValueError("The campaign scenario changed since the baseline")
+                for name, file in files.items():
+                    key = Path(name).stem.casefold()
+                    sidecar = Path(file["path"]).with_suffix(".playtest.yaml")
+                    if digest(sidecar) != result["route"]["sidecars"][key]["sha256"]:
+                        raise ValueError(f"The case expectations changed for {name}")
+                flags.extend(["--case", case, "--scenario", scenario])
         else:
             scenario = trial.baseline / "scenario.yaml"
             if not scenario.is_file():

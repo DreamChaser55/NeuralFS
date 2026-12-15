@@ -1088,3 +1088,39 @@ def test_live_queue_and_recorded_replay_in_real_game(tmp_path, monkeypatch):
     assert main(["run", str(source), "--case", "early-jump", "--replay", str(original),
                  "--output", str(out), "--speed", "2"]) == 0
     assert evidence(out)["replay"]["matched"] == 1
+
+
+def test_repair_after_scripted_resume_restarts_route_with_verified_case(tmp_path, monkeypatch):
+    baseline = tmp_path / "baseline"
+    baseline.mkdir()
+    mission = tmp_path / "one.fsif"
+    mission.write_text("name: Original\n", encoding="utf-8")
+    campaign = tmp_path / "story.fcif"
+    campaign.write_text("missions: []\n", encoding="utf-8")
+    scenario = campaign.with_suffix(".playtest.yaml")
+    sidecar = mission.with_suffix(".playtest.yaml")
+    for path in (scenario, sidecar):
+        path.write_text("cases: {}\n", encoding="utf-8")
+    binary = tmp_path / "engine"
+    binary.touch()
+    save_json(baseline / "result.json", {
+        "mode": "playthrough", "case": "complete", "profile": "fsport25", "mission": str(mission),
+        "route": {"sidecars": {"one": {"sha256": digest(sidecar)}}}, "resumed_from": "prior",
+        "scenario": str(scenario), "scenario_sha256": digest(scenario),
+        "binary": str(binary), "binary_sha256": digest(binary), "fs2_root": str(tmp_path), "speed": 1,
+        "campaign": {"path": str(campaign), "source": str(campaign), "sha256": digest(campaign)},
+        "files": {mission.name: {"path": str(mission), "source": str(mission), "sha256": digest(mission)}},
+    })
+    api = FlightTools(tmp_path, baseline)
+    launched = Mock(return_value={"run": "candidate"})
+    monkeypatch.setattr(api, "launch", launched)
+    api.call("test_repair", {"old": "Original", "new": "Updated"})
+    flags, command = launched.call_args.args
+    assert command == "playthrough" and "--replay" not in flags and "--resume-run" not in flags
+    assert flags[flags.index("--case")+1] == "complete"
+    api.call("verify_adjacent_case", {"case": "force-replay"})
+    flags = launched.call_args.args[0]
+    assert flags[flags.index("--case")+1] == "force-replay"
+    sidecar.write_text("cases: {other: {}}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="expectations changed"):
+        api.call("verify_adjacent_case", {"case": "other"})
