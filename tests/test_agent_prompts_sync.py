@@ -292,7 +292,12 @@ class AgentPromptSyncTests(unittest.TestCase):
 
     def test_runtime_prompts_use_the_same_preflight_inflight_and_repair_workflow(self):
         slug = "runtime-playtesting-agent"
-        for prompt in self.workflow_versions(slug, "runtime-playtesting.md"):
+        short_prompt = (REPO_ROOT / "VS Code prompts/runtime playtesting agent.txt").read_text(encoding="utf-8")
+        prompts = self.workflow_versions(slug, "runtime-playtesting.md")
+        for prompt in (*prompts, short_prompt):
+            self.assertIn("pass the requested case and optional scenario to start_campaign", prompt.replace("`", ""))
+            self.assertIn("Observe only. The runner launches each sortie", prompt)
+        for prompt in prompts:
             for marker in ("fresh pilot chat", "sole preflight reading", "launch_ready", "briefing_id",
                            "stop field", "Mission time advances while the agent thinks or waits for approval",
                            "verify_adjacent_case", "apply_verified_repair"):

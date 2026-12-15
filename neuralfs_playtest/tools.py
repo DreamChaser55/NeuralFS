@@ -35,7 +35,7 @@ def tool(name, description, properties=None, required=()):
 
 START = tool("start_run", "Start a live FSO flight using the user's mission and case. Receive only the pilot assignment.",
              {"mission": STRING, "case": STRING, "campaign": STRING, **ENGINE_OPTIONS}, ["mission", "case"])
-CAMPAIGN = tool("start_campaign", "Start a live campaign at its first briefing or at a verified saved briefing.",
+CAMPAIGN = tool("start_campaign", "Start a campaign at the first or a verified saved briefing. Supply case for a scripted flight.",
                 {"campaign": STRING, "case": STRING, "scenario": STRING, "resume_run": STRING, **ENGINE_OPTIONS}, ["campaign"])
 ATTACH = tool("attach_run", "Reconnect to a workspace playtest by its run directory name.", {"run": STRING}, ["run"])
 CHECK = tool("check_setup", "Check the configured FSO binary, retail data and mods before flying.", ENGINE_OPTIONS)

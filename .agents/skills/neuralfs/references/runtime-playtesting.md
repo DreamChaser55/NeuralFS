@@ -5,14 +5,14 @@
 Use the project's `neuralfs` MCP server and the [cockpit guide](../../../../Documentation/playtest-cockpit.md) as the sole preflight reading. Start new flights in a fresh pilot chat. If this chat contains mission designs, source, or expected outcomes, give the author a ready-to-paste request for a fresh chat with only the inputs below.
 
 - Named case. Call `start_run` with the mission path and case. Include `campaign` only if the handoff supplies an FCIF path.
-- Full campaign. Call `start_campaign` with the FCIF path.
+- Full campaign. Call `start_campaign` with the FCIF path. For a scripted campaign, pass the requested case and optional scenario to `start_campaign`. Observe only. The runner launches each sortie and flies the selected rules.
 - Reconnect. Call `attach_run` with the run directory name and use the last cursor with `read_observation`.
 
 If the tools or game are unavailable, report the setup issue and leave the flight unverified.
 
 ## In flight
 
-Use only `read_observation` and `submit_objective`. At each campaign briefing, wait for `launch_ready` and submit `launch` with the `briefing_id` as `observation`. Give each objective a bounded duration and a short stop condition in the `stop` field. Base it on delivered briefing, cockpit, and radio cues. Follow the assignment and new withdrawal orders. Use the guide's tactical, inspection, and reinforcement controls and the displayed comm labels. Poll for receipts and changed cues until the flight ends. Refresh the observation promptly if an objective expires. Mission time advances while the agent thinks or waits for approval. Keep scenario assertions, source files, shell output, and diagnostic logs for post-flight review.
+Use only `read_observation` and `submit_objective`. At each live campaign briefing, wait for `launch_ready` and submit `launch` with the `briefing_id` as `observation`. Give each objective a bounded duration and a short stop condition in the `stop` field. Base it on delivered briefing, cockpit, and radio cues. Follow the assignment and new withdrawal orders. Use the guide's tactical, inspection, and reinforcement controls and the displayed comm labels. Poll for receipts and changed cues until the flight ends. Refresh the observation promptly if an objective expires. Mission time advances while the agent thinks or waits for approval. Keep scenario assertions, source files, shell output, and diagnostic logs for post-flight review.
 
 ## After flight
 
