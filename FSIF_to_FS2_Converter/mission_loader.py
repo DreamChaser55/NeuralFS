@@ -64,9 +64,10 @@ class MissionLoader:
         """Main execution method."""
         self._read_yaml()
         self._validate_version()
+        condition_sources = {}
         if self.fsif_version == "1.1":
             from FSIF_to_FS2_Converter.conditions import normalize
-            self.data = normalize(self.data, self.root_node)
+            self.data = normalize(self.data, self.root_node, sources=condition_sources)
         self._validate_fsif_schema()
         self._check_required_sections()
         
@@ -97,8 +98,8 @@ class MissionLoader:
         now = datetime.now().strftime('%m/%d/%y at %H:%M:%S')
 
         # Construct Mission
-        return Mission(
-            acknowledgements=self.data.get("validation", {}).get("acknowledgements", []),
+        mission = Mission(
+            acknowledgements=(self.data.get("validation") or {}).get("acknowledgements", []),
             mission_info=mission_info,
             environment=environment,
             player_setup=player_setup,
@@ -120,6 +121,10 @@ class MissionLoader:
             created=now,
             modified=now,
         )
+        if condition_sources:
+            from FSIF_to_FS2_Converter.conditions import validate_definitions
+            validate_definitions(mission, self.data["conditions"], condition_sources)
+        return mission
 
     def _read_yaml(self):
         try:

@@ -114,3 +114,39 @@ def test_dag_budget_before_render(tmp_path):
     path.write_text(factored()+"  n0: |-\n    (true)\n"+chain, encoding="utf-8")
     with pytest.raises(ValueError, match="10000"):
         load_mission_from_fsif(str(path))
+
+
+def test_definitions_keep_internal_comments_and_do_not_swallow_caller(tmp_path):
+    from FSIF_to_FS2_Converter.conditions import read_normalized
+    path = tmp_path / "mission.fsif"
+    condition = '( not ; internal\n      ( false ) )'
+    text = factored().replace(GUARD, '; header\n    ' + condition + ' ; explanation')
+    path.write_text(text, encoding="utf-8")
+    normalized = read_normalized(path)
+    assert "; internal" in normalized["conditions"]["inner"]
+    assert "; explanation" not in normalized["conditions"]["flight_active"]
+    assert load_mission_from_fsif(str(path)).events
+
+
+@pytest.mark.parametrize("extra, reason", [
+    ('conditions:\n  second: |-\n    (true)\n', "duplicate conditions"),
+    ('  unused: |-\n    (is-destroyed-delay 0 "Missing ship")\n', "conditions.unused"),
+    ('  deeply_nested: |-\n    ' + "(not "*1200 + "(true)" + ")"*1200 + "\n", "nesting"),
+])
+def test_unreferenced_condition_errors_are_local(tmp_path, extra, reason):
+    path = tmp_path / "mission.fsif"
+    path.write_text(factored()+extra, encoding="utf-8")
+    with pytest.raises(ValueError, match=reason):
+        load_mission_from_fsif(str(path))
+
+
+def test_multibyte_expansion_budget_and_null_validation(tmp_path, monkeypatch):
+    from FSIF_to_FS2_Converter import conditions
+    path = tmp_path / "mission.fsif"
+    path.write_text(factored()+"validation: null\n", encoding="utf-8")
+    assert load_mission_from_fsif(str(path)).events
+    literal = '( is-cargo "' + "á"*100 + '" "Home" )'
+    path.write_text(factored().replace(GUARD, literal), encoding="utf-8")
+    monkeypatch.setattr(conditions, "MAX_BYTES", 200)
+    with pytest.raises(ValueError, match="mission expansion budget"):
+        load_mission_from_fsif(str(path))

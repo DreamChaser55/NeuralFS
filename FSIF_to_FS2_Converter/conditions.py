@@ -33,13 +33,17 @@ class Expansion:
         return "".join(parts)
 
 
-def normalize(data, root):
+def normalize(data, root, *, sources=None):
     if data.get("fsif_version") != "1.1":
         if "conditions" in data or "validation" in data:
             raise ValueError("conditions and validation require FSIF 1.1")
         return data
     from .data_models import FSIFDocument11
     FSIFDocument11.model_validate(data)
+    for section in ("conditions", "validation"):
+        occurrences = [k.start_mark.line+1 for k, _ in root.value if k.value == section]
+        if len(occurrences) > 1:
+            raise ValueError(f"duplicate {section} sections on lines {occurrences}")
     errors = validate_sexp_styles(root_node=root)
     if errors:
         raise ValueError("\n".join(errors))
@@ -59,6 +63,9 @@ def normalize(data, root):
     total = length = 0
 
     def resolve(name, use):
+        if sources is not None and name in locations:
+            origin = sources.get(stack[-1], use) if stack else use
+            sources.setdefault(name, f"{origin} uses {locations[name]}" if use != locations[name] else use)
         if name not in definitions:
             raise ValueError(f"{use} references undefined condition '{name}'")
         if name in stack:
@@ -80,9 +87,15 @@ def normalize(data, root):
         parsed = cache.parse(text, multiple=multiple)
         if parsed.error:
             raise ValueError(f"{where} {parsed.error}")
+        if definition:
+            # Drop comments *outside* the expression, especially trailing comments
+            # that would swallow a closing parenthesis in a caller's expression.
+            expression = parsed.roots[0]
+            text = text[expression.start:expression.end]
+            parsed = cache.parse(text)
         if sum(1 for expression in parsed.roots for part in expression.walk()) > MAX_FIELD:
             raise ValueError(f"{where} exceeds 10000 source nodes")
-        size, depth, chars, edits = 0, 0, len(text), []
+        size, depth, byte_count, edits = 0, 0, len(text.encode("utf-8")), []
         for expression in parsed.roots:
             for part in expression.walk():
                 size += 1
@@ -104,7 +117,7 @@ def normalize(data, root):
                     child = resolve(name, where)
                     depth = max(depth, child.depth+1)
                     size += child.size-2  # Replace the operator and its single quoted atom.
-                    chars += child.length-(part.end-part.start)
+                    byte_count += child.length-len(text[part.start:part.end].encode("utf-8"))
                     edits.append((part.start, part.end, name))
                 elif definition:
                     operator = OPERATORS.get(op)
@@ -119,10 +132,10 @@ def normalize(data, root):
         if size > MAX_FIELD:
             raise ValueError(f"{where} exceeds 10000 expanded nodes")
         total += size
-        length += chars
+        length += byte_count
         if total > MAX_MISSION or length > MAX_BYTES:
             raise ValueError(f"{where} exceeds the mission expansion budget")
-        return Expansion(text, edits, size, chars, depth)
+        return Expansion(text, edits, size, byte_count, depth)
 
     fields = []
     for path, keys in SEXP_LISTS.items():
@@ -155,6 +168,22 @@ def normalize(data, root):
         item[key] = rendered
     data["conditions"] = expanded
     return data
+
+
+def validate_definitions(mission, definitions, sources):
+    """Check even unused Boolean definitions against the hydrated mission."""
+    from .Advanced_SEXP_Validator.advanced_sexp_validator import MissionContext, SexpValidator
+    validator = SexpValidator(MissionContext.from_mission(mission))
+    cache = SexpCache()
+    for name, text in definitions.items():
+        parsed = cache.parse(text)
+        if parsed.error:
+            raise ValueError(f"{sources[name]} {parsed.error}")
+        # A definition can be used in a debrief. Each actual call site applies
+        # its own more restrictive in-mission rules in the normal validator.
+        errors = validator.validate(parsed.roots[0], SexpReturnType.BOOL, context=sources[name], post_mission=True)
+        if errors:
+            raise ValueError(f"{sources[name]} " + "\n".join(errors))
 
 
 def read_normalized(path):

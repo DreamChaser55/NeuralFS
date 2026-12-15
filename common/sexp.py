@@ -234,6 +234,8 @@ class SexpCache:
             parser = SexpParser()
             try:
                 roots = parser.parse_field(text, multiple=multiple)
+            except RecursionError:
+                result = ParsedSexp(error="Expression nesting exceeds the parser limit")
             except SyntaxError as exc:
                 result = ParsedSexp(error=str(exc))
             else:
