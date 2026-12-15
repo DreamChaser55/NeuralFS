@@ -45,7 +45,6 @@ Use one event index for both plans. Build it from [SexpCache](common/sexp.py) an
 
 | Order | Existing work to retain | New use in this plan |
 | --- | --- | --- |
-| F4 | [improvements plan 1 step 4](improvements_plan_1.md#4-add-conservative-timing-and-visibility-advisories) on timing and visibility | Retain radio spacing, travel time and early reveal. Add the separate termination rule below. Share geometry with the viewer. |
 Ship these as separate reviews. The termination fixture can be written immediately. Its analysis can follow F3 as soon as the dependency index exists. Do not duplicate the Act II truth-table evaluator or infer success from the spelling of an event name.
 
 ### New rule — ending before a goal is credited

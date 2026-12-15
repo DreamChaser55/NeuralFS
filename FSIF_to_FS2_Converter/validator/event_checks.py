@@ -93,3 +93,89 @@ def holds(index):
                 continue
             yield (f"{finish.path} '{finish.name}' can reuse '{start.name}' after leaving {min(shared)}. "
                    f"Reset the start on exit to require {edge.seconds:g} continuous seconds.")
+
+
+def radio(index):
+    for second in index.events.values():
+        if not index.once(second) or not second.calls("send-message"):
+            continue
+        for edge in dependencies(second):
+            first = index.events.get(edge.name)
+            if (not first or not index.once(first) or edge.seconds != 0 or not first.calls("send-message")
+                    or any(e.name == first.name and e.seconds for e in dependencies(second))):
+                continue
+            # New independent conditions often describe a later rendezvous.
+            # A repeated non-time boundary can already be satisfied in the same frame.
+            previous = {repr(c) for c in terms(first.guard)}
+            other = [c for c in terms(second.guard) if c.text != "true" and not (
+                c.text.startswith("is-event-true") and c.children and literal(c.children[0]) == first.name)]
+            shared_boundary = any(c.text in {"<", ">", "<=", ">="} and c.children and c.children[0].text in
+                                  {"get-object-x", "get-object-y", "get-object-z"}
+                                  and repr(c) in previous for c in other)
+            if any(repr(c) not in previous for c in other) and not shared_boundary:
+                continue
+            one, two = first.calls("send-message")[0], second.calls("send-message")[0]
+            if len(one.children) >= 3 and len(two.children) >= 3:
+                yield (f"{second.path} '{second.name}' can send '{two.children[2].text}' immediately after "
+                       f"'{one.children[2].text}' in '{first.name}' (0 {edge.unit}). "
+                       "Allow a gap for delivery and check the radio queue in flight.")
+
+
+def circles(event, player, inside):
+    for node in terms(event.guard):
+        if node.text not in (("<", "<=") if inside else (">", ">=")) or len(node.children) != 2:
+            continue
+        value, limit = node.children
+        if value.text == "distance-to-center" and len(value.children) == 2 and integer_literal(limit):
+            a, b = map(literal, value.children)
+            if player in (a, b):
+                yield (b if a == player else a), integer_literal(limit)
+
+
+def navigation(mission, index):
+    from math import dist
+    from common.fs_data import SHIP_CLASS_METADATA
+
+    ships = {s.name: s for s in mission.ships}
+    player = ships.get(mission.player_setup.start_ship)
+    if not player:
+        return
+    speed = SHIP_CLASS_METADATA.get(player.ship_class, {}).get("forward_speed")
+    moves = {literal(n.children[0]) for e in index.events.values() for n in e.calls("set-object-position") if n.children}
+    fixed = {name: s.position for name, s in ships.items() if "immobile" in s.flags and name not in moves}
+    for reminder in index.events.values():
+        if not speed or not reminder.calls("send-message") or not reminder.calls("add-nav-ship"):
+            continue
+        for edge in dependencies(reminder):
+            start = index.events.get(edge.name)
+            if not start or not edge.seconds:
+                continue
+            for source, r1 in circles(start, player.name, True):
+                for dest, r2 in circles(reminder, player.name, False):
+                    if source not in fixed or dest not in fixed:
+                        continue
+                    distance = dist(fixed[source], fixed[dest])-r1-r2
+                    if distance > edge.seconds*speed:
+                        yield (f"{reminder.path} '{reminder.name}' starts at '{start.name}' with {edge.seconds:g} s. "
+                               f"From '{source}' to '{dest}' even {distance:g} m takes {distance/speed:.1f} s "
+                               f"at {speed:g} m/s cruise. Check boosts and alternative loadouts or start later.")
+    nebula = mission.environment.nebula
+    if not nebula or not nebula.enabled:
+        return
+    for name, position in fixed.items():
+        ship = ships[name]
+        arrival = index.arrivals.get(name)
+        if (not arrival or not arrival.initial or "navbuoy" not in ship.ship_class.lower()
+                or "no-targeting-limits" in ship.flags or "hidden-from-sensors" in ship.flags):
+            continue
+        distance = dist(player.position, position)
+        if distance <= nebula.sensor_range:
+            continue
+        reveals = [e.name for e in index.events.values() for op in ("ship-visible", "add-remove-hotkey", "add-nav-ship")
+                   for n in e.calls(op) if any(literal(x) == name for x in n.children)]
+        removed = any(literal(x) == name for e in index.events.values()
+                      for call in e.calls("ship-vanish") for x in call.children)
+        charted = any(icon.label == name for stage in mission.briefing.stages for icon in stage.icons)
+        if reveals or (charted and not removed):
+            yield (f"entities.ships '{name}' arrival_cue risks early visibility through shared sensors at {distance:.0f} m "
+                   f"with a {nebula.sensor_range:g} m nebula range. Check early reveal and guard arrival by range.")

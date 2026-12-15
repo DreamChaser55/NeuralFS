@@ -348,6 +348,8 @@ def write_ship_metadata(output, specs, docks, subs, bounds):
         output.write(f"'fighter_bomber': {bool(FIGHTER_BOMBER_FLAGS & flags)},\n")
         output.write(f"        'hardpoints': {spec['hardpoints']!r}, ")
         output.write(f"'secondary_capacities': {spec['secondary_capacities']!r},\n")
+        if spec.get("forward_speed"):
+            output.write(f"        'forward_speed': {spec['forward_speed']!r},\n")
         if name in bounds:
             output.write(f"        'bounding_box': {bounds[name]!r},\n")
         if docks.get(name):

@@ -66,3 +66,26 @@ def test_a_hold_needs_an_exit_reset():
     assert not warnings(mission)
     mission.events = [e for e in mission.events if e.name != "Reset Rally check"]
     assert any("10 continuous seconds" in w and "Rally check" in w for w in warnings(mission))
+
+
+def test_radio_and_travel_times():
+    mission = example("sic_2_3")
+    events = {e.name: e for e in mission.events}
+    challenge = events["Left challenge"]
+    challenge.formula = challenge.formula.replace('"No turn" 3', '"No turn" 0')
+    reminder = events["Missing 2"]
+    reminder.formula = reminder.formula.replace('"Position 2" 35', '"First turn" 35')
+    messages = warnings(mission)
+    assert any("Left challenge" in m and "No turn" in m and "0 s" in m for m in messages)
+    assert any("2550 m" in m and "42.5 s" in m for m in messages)
+    assert messages == warnings(mission)
+
+
+def test_sensor_reveal():
+    mission = example("sic_2_2")
+    for ship in mission.ships:
+        if ship.name in {"Upper Light", "Lower Light"}:
+            ship.arrival_cue = "(true)"
+    messages = warnings(mission)
+    assert len([m for m in messages if "early visibility" in m]) == 2
+    assert not any("Tally Bearing" in m for m in messages)

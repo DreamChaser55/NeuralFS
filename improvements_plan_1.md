@@ -19,16 +19,6 @@ The observations below come from earlier revisions flown in FSO 25.0.0 with the 
 
 ## Implementation order
 
-### 4. Add conservative timing and visibility advisories
-
-| Check | Static evidence | Control and runtime follow-up |
-|---|---|---|
-| Radio spacing | Follow direct dependencies between message sends, including explicit delays and units. Report a possible immediate follow-up when no other condition enforces separation. | Preserve intentional caption and sound pairs. Check actual delivery, priority, queueing and speech duration in flight. |
-| Navigation reminders | For static lookouts, subtract both acceptance radii from the centre distance. At 60 m/s, 3,350 m between centres takes about 56 s. Even the shortest 2,550 m crossing between the two 400 m circles takes 42.5 s at cruise. | Read forward speed from the ship table through the generator if needed. Skip unknown routes and account for alternative loadouts or boosts. The corrected reminder starts when the probe reaches its second stop. |
-| Early visibility | Compare full-nebula range, starting geometry, effective arrival cues, hotkeys and reveal actions for charted markers. Look for an intended reveal with no range guard. | Cloud Base delays the two lights until 2 km. Its deliberate long-range `Tally Bearing` must remain available. Verify the first visible return through [the cockpit](neuralfs_playtest/pilot.lua), including shared friendly sensors. |
-
-Keep all three advisory. A nominal speed, sensor radius or message timestamp cannot establish exactly what a pilot experiences.
-
 ## Verification and release
 
 * Add a failing example and a valid counterexample per rule, then exercise [validation-only mode](FSIF_to_FS2_Converter/tests/test_validate_only_mode.py). Include the authored field, relevant object or event, reason and correction in each diagnostic. Validate twice to check stable ordering and deduplication.

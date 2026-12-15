@@ -244,11 +244,13 @@ def _explain(start: str, reasons: Dict[str, Tuple[str, ...]], reported: Set[str]
 def mission_logic_warnings(mission: Mission, cache: SexpCache, index=None) -> Iterator[str]:
     """Find events, goals and cues with no apparent start path."""
     from .event_index import EventIndex
-    from .event_checks import competing, survivors, holds
+    from .event_checks import competing, survivors, holds, radio, navigation
     index_data = index or EventIndex(mission, cache)
     yield from competing(index_data)
     yield from survivors(mission, index_data)
     yield from holds(index_data)
+    yield from radio(index_data)
+    yield from navigation(mission, index_data)
     conditions: Dict[str, SexpNode] = {}
     # These states cannot report success. Only warn when something depends on them.
     unavailable: Dict[str, Tuple[str, ...]] = {}
