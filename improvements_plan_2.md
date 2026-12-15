@@ -6,7 +6,7 @@
 
 The first deliverable is a repeatable, unattended flight of [Ships in Company](Ships_in_Company/Ships_in_Company.fcif) from the opening briefing through the native ending. A developer should be able to change a mission, rerun the campaign, and see which observation, action, goal or transition first diverged. The second deliverable is earlier detection of mission defects, including the case where a successful landing leaves a primary goal failed.
 
-This plan extends the [Act II static analysis plan](act_ii_static_analysis_plan.md). The interfaces, identifiers, limits and performance targets proposed below are design decisions to test. Commands marked **proposed** require implementation.
+This plan extends the [improvements plan 1](improvements_plan_1.md). The interfaces, identifiers, limits and performance targets proposed below are design decisions to test. Commands marked **proposed** require implementation.
 
 ## 1. Baseline and evidence
 
@@ -202,11 +202,11 @@ Use one event index for both plans. Build it from [SexpCache](common/sexp.py) an
 
 | Order | Existing work to retain | New use in this plan |
 | --- | --- | --- |
-| F1 | [Act II step 1](act_ii_static_analysis_plan.md#1-distinguish-initial-presence-from-logged-arrival) on initial presence and logged arrivals | Keep the Vishnu launch regression first. Record cue ownership in the shared index. Retain the delayed-entry and multi-wave counterexamples. |
-| F2 | [Act II step 2](act_ii_static_analysis_plan.md#2-check-debriefing-coverage-by-outcome) on debrief truth tables | Preserve 80 fixture combinations, 37 stages, the no-result path, shared appendices and the 4,096-assignment bound. Reuse its outcome facts when available. |
-| F3 | [Act II step 3](act_ii_static_analysis_plan.md#3-check-changing-state-across-events) on changing state | Preserve competing-report, survivor and continuous-hold checks. Record prerequisites for goal settlement at mission end. |
-| F4 | [Act II step 4](act_ii_static_analysis_plan.md#4-add-conservative-timing-and-visibility-advisories) on timing and visibility | Retain radio spacing, travel time and early reveal. Add the separate termination rule below. Share geometry with the viewer. |
-| Independent | [Class diagnostics](act_ii_static_analysis_plan.md#independent-improvement-for-class-diagnostics) | Keep curated classes authoritative. Distinguish an excluded variant from a typo in both ship and SEXP diagnostics. |
+| F1 | [improvements plan 1 step 1](improvements_plan_1.md#1-distinguish-initial-presence-from-logged-arrival) on initial presence and logged arrivals | Keep the Vishnu launch regression first. Record cue ownership in the shared index. Retain the delayed-entry and multi-wave counterexamples. |
+| F2 | [improvements plan 1 step 2](improvements_plan_1.md#2-check-debriefing-coverage-by-outcome) on debrief truth tables | Preserve 80 fixture combinations, 37 stages, the no-result path, shared appendices and the 4,096-assignment bound. Reuse its outcome facts when available. |
+| F3 | [improvements plan 1 step 3](improvements_plan_1.md#3-check-changing-state-across-events) on changing state | Preserve competing-report, survivor and continuous-hold checks. Record prerequisites for goal settlement at mission end. |
+| F4 | [improvements plan 1 step 4](improvements_plan_1.md#4-add-conservative-timing-and-visibility-advisories) on timing and visibility | Retain radio spacing, travel time and early reveal. Add the separate termination rule below. Share geometry with the viewer. |
+| Independent | [Class diagnostics](improvements_plan_1.md#independent-improvement-for-class-diagnostics) | Keep curated classes authoritative. Distinguish an excluded variant from a typo in both ship and SEXP diagnostics. |
 
 Ship these as separate reviews. The termination fixture can be written immediately. Its analysis can follow F3 as soon as the dependency index exists. Do not duplicate the Act II truth-table evaluator or infer success from the spelling of an event name.
 
