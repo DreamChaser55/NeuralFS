@@ -9,6 +9,7 @@ from FSIF_to_FS2_Converter import briefing_icon_types
 from FSIF_to_FS2_Converter.tts_provider_base import TTS_PROVIDERS
 from FSIF_to_FS2_Converter.validate_sexp_scalar_styles import validate_sexp_styles
 
+from .diagnostics import Diagnostic, locate, report
 from .event_index import EventIndex
 from .ascii_checks import AsciiChecksMixin
 from .sexp_checks import SexpChecksMixin
@@ -65,6 +66,7 @@ class Validator(
         self.tts_provider = tts_provider.lower() if tts_provider else None
         self.documentation_dir = root_dir / 'Documentation'
         
+        self.diagnostics = []
         self.errors: List[str] = []
         self.warnings: List[str] = []
         self.sexp_cache = SexpCache()
@@ -166,11 +168,22 @@ class Validator(
         return self.tts_provider in TTS_PROVIDERS
 
 
-    def log_error(self, msg: str):
-        self.errors.append(msg)
-        
-    def log_warning(self, msg: str):
-        self.warnings.append(msg)
+    def _record(self, severity, msg, code, field, subjects, evidence=None, correction=None):
+        record = Diagnostic(code, severity, field, tuple(subjects), msg, evidence, correction,
+                            **locate(self.fsif_root_node, field, subjects))
+        if record not in self.diagnostics:
+            self.diagnostics.append(record)
+            (self.errors if severity == "error" else self.warnings).append(msg)
+
+    def log_error(self, msg, *, code="VALIDATION_ERROR", field="mission", subjects=()):
+        self._record("error", msg, code, field, subjects)
+
+    def log_warning(self, msg, *, code="VALIDATION_WARNING", field="mission", subjects=(),
+                    evidence=None, correction=None):
+        self._record("warning", msg, code, field, subjects, evidence, correction)
+
+    def diagnostic_report(self):
+        return report(self.diagnostics, getattr(self, "debrief_coverage", None))
 
     def validate(self, *, check_player_outcomes: bool = True) -> bool:
         """Run all FSIF invariant checks and return whether the mission is valid.
@@ -181,6 +194,7 @@ class Validator(
         logged after all checks run so the author receives a consolidated
         report.
         """
+        self.diagnostics.clear()
         self.errors.clear()
         self.warnings.clear()
         self.sexp_cache = SexpCache()

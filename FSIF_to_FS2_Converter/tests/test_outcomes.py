@@ -89,3 +89,17 @@ def test_sensor_reveal():
     messages = warnings(mission)
     assert len([m for m in messages if "early visibility" in m]) == 2
     assert not any("Tally Bearing" in m for m in messages)
+
+
+def test_structured_diagnostics_are_deterministic(tmp_path):
+    import json
+    from FSIF_to_FS2_Converter.fsif_to_fs2 import process_mission
+    source = REPO_ROOT / "Ships_in_Company/fsif/sic_3_3.fsif"
+    path = tmp_path / "report.json"
+    assert process_mission(source, validate_only=True, diagnostics_json=path)
+    before = path.read_bytes()
+    assert process_mission(source, validate_only=True, diagnostics_json=path)
+    assert path.read_bytes() == before
+    report = json.loads(before)
+    assert report["totals"]["warnings"] == 7
+    assert len({d["line"] for d in report["diagnostics"]}) == 7

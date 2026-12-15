@@ -221,5 +221,7 @@ class BalanceChecksMixin:
             f"AI class relative to Captain (x{_AI_STEP} per tier above/below), "
             f"and wing wave counts. "
             f"Consider adjusting ship counts, AI classes, shield settings, "
-            f"or primary weapon loadouts for a more balanced encounter."
+            f"or primary weapon loadouts for a more balanced encounter.",
+            code="MISSION_BALANCE", field="mission", subjects=("mission",),
+            evidence=dict(allied=allied, enemy=enemy), correction="Check force balance in flight.",
         )

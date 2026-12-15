@@ -60,8 +60,6 @@ Ship these as separate reviews. The termination fixture can be written immediate
 
 Start with stable identifiers and source locations. Introduce new FSIF authoring fields only after the diagnostic representation is dependable.
 
-1. Extend [validator/core.py](FSIF_to_FS2_Converter/validator/core.py) with a diagnostic record carrying code, severity, authored field, canonical subjects, message, optional evidence and suggested correction. Preserve the existing text output and warning/error lists during migration. Assign identifiers first to balance, detached wing-style names, cargo visibility, escort-list warnings and the new timing rule.
-2. Emit a machine-readable report on explicit request. Sort deterministically by source location, code and subject. Deduplicate identical findings without merging different ships. Check that two successive validations agree. Update the example test to compare identifiers and exact subjects once available.
 3. Gate new `validation` and `conditions` fields behind a proposed opt-in FSIF 1.1 revision. [The current loader](FSIF_to_FS2_Converter/mission_loader.py) accepts only 1.0 and [FSIFDocument](FSIF_to_FS2_Converter/data_models.py) forbids unknown fields. Preserve strict 1.0 behavior and keep FCIF 1.0 unchanged. Introduce separate versioned input models and tests before using either extension in a shipping mission.
 4. Allow an acknowledgement only for an explicitly eligible advisory with an exact code, authored scope, subject and nonblank rationale. In the proposed syntax, expand a subject list to individual matches. For a mission-level warning use an explicit mission scope. Never allow a wildcard, an error acknowledgement or a global warning switch.
 

@@ -16,6 +16,7 @@ from FSIF_to_FS2_Converter.mission_loader import load_mission_with_yaml_root
 from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
 from FSIF_to_FS2_Converter.tts_provider_base import TTS_PROVIDERS as _REAL_TTS_PROVIDERS
 from FSIF_to_FS2_Converter.validator import Validator
+from FSIF_to_FS2_Converter.validator.diagnostics import Diagnostic, report, write_report
 from FSIF_to_FS2_Converter.voice_manager import VoiceManager
 from common.utils import conversion_output, sanitize_path
 
@@ -91,7 +92,7 @@ def resolve_tts_provider(
     generation_enabled = (final_provider in _REAL_TTS_PROVIDERS)
     return (final_provider, generation_enabled, validation_provider)
 
-def process_mission(input_file, output_file=None, tts_settings=None, validate_only=False):
+def process_mission(input_file, output_file=None, tts_settings=None, validate_only=False, diagnostics_json=None):
     """
     Core conversion logic.
     
@@ -154,6 +155,8 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
         # Covers FSIF schema errors, YAML parse errors re-raised by the loader,
         # version mismatches, and all other load-time validation failures.
         logger.error(f"[ERROR] Validation failed during loading: {e}")
+        if diagnostics_json:
+            write_report(diagnostics_json, report([Diagnostic("FSIF_SCHEMA", "error", "mission", (), str(e))]))
         return False
     except yaml.YAMLError as e:
         # Defensive: yaml.YAMLError should normally be caught and re-raised
@@ -207,13 +210,15 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     logger.info("[INFO] Running Advanced SEXP Validation...")
     try:
         if not advanced_sexp_validator.validate_mission(
-            mission, sexp_cache=validator.sexp_cache, warnings=validator.warnings,
+            mission, sexp_cache=validator.sexp_cache, warnings=validator.warnings, diagnostics=validator,
         ):
             is_valid = False
     except Exception as e:
         logger.exception(f"[ERROR] Advanced SEXP validation crashed: {e}")
         is_valid = False
 
+    if diagnostics_json:
+        write_report(diagnostics_json, validator.diagnostic_report())
     if not is_valid:
         logger.error("[ERROR] Validation failed. See logs above for details.")
         return False
@@ -343,7 +348,10 @@ def main():
     parser.add_argument("--validate-only", dest="validate_only", action="store_true", default=False,
                         help="Run all validation checks and exit without writing an FS2 file or generating TTS output.")
 
+    parser.add_argument("--diagnostics-json", type=Path, help="Write structured validation results to JSON")
     args = parser.parse_args()
+    if args.diagnostics_json and args.diagnostics_json.suffix.lower() != ".json":
+        parser.error("--diagnostics-json requires a .json file")
 
     # Determine mode priority: explicit mode > overwrite flag > skip flag > default
     mode = args.tts_mode
@@ -367,7 +375,8 @@ def main():
     }
 
     logger.info(f"Input file: {args.input_file}")
-    success = process_mission(args.input_file, args.output, tts_settings, validate_only=args.validate_only)
+    success = process_mission(args.input_file, args.output, tts_settings, validate_only=args.validate_only,
+                              diagnostics_json=args.diagnostics_json)
     if not success:
         sys.exit(1)
 

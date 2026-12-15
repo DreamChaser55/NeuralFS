@@ -241,7 +241,9 @@ class ShipWingChecksMixin:
                     f"but is missing the 'cargo-known' flag. "
                     f"Friendly ships generally have their cargo visible immediately. "
                     f"If the intent is to require the player to scan this ship to reveal its cargo, "
-                    f"ignore this warning. Otherwise, add 'cargo-known' to the ship's flags."
+                    f"ignore this warning. Otherwise, add 'cargo-known' to the ship's flags.",
+                    code="FRIENDLY_CARGO_HIDDEN", field="entities.ships", subjects=(ship.name,),
+                    correction="Add cargo-known for immediately visible cargo.",
                 )
 
             # 4. scannable flag + cargo defined → error
@@ -311,7 +313,9 @@ class ShipWingChecksMixin:
                     f"Standalone ship '{ship.name}' has a wing-member-style name "
                     f"(prefix '{prefix}'). If this is meant to be part of a wing, "
                     f"define it using entities.wings instead. "
-                    f"If intentional, ignore this warning."
+                    f"If intentional, ignore this warning.",
+                    code="STANDALONE_WING_MEMBER_NAME", field="entities.ships", subjects=(ship.name,),
+                    correction="Use entities.wings for a wing member.",
                 )
 
     def validate_docking(self):
@@ -912,5 +916,7 @@ class ShipWingChecksMixin:
             f"HUD escort list so the player can monitor their hull integrity. "
             f"Consider adding the 'escort' flag to the most important ship(s). "
             f"If all larger ships in this mission are minor or irrelevant to the "
-            f"player, you may ignore this warning."
+            f"player, you may ignore this warning.",
+            code="MISSING_ESCORT_LISTING", field="entities.ships", subjects=tuple(s.name for s in large_ships),
+            correction="Mark important ships with the escort flag.",
         )

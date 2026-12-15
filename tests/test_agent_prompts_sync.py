@@ -487,12 +487,27 @@ class DocumentationAndExampleTests(unittest.TestCase):
             sic / "sic_3_3.fsif": [detached(f"{wing} {i}") for wing, count in
                                     (("Beta", 3), ("Gamma", 4)) for i in range(1, count + 1)],
         }
+        report_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(report_dir.cleanup)
+        report = Path(report_dir.name) / "diagnostics.json"
+        expected_records = {
+            "sic_1_4": [("MISSION_BALANCE", ("mission",))],
+            "sic_2_2": [("STANDALONE_WING_MEMBER_NAME", ("Gamma 4",))],
+            "sic_2_3": [("MISSION_BALANCE", ("mission",))],
+            "sic_3_1": [("MISSION_BALANCE", ("mission",)), ("FRIENDLY_CARGO_HIDDEN", ("Sounder",)),
+                        ("MISSING_ESCORT_LISTING", ("Sounder", "Lamia"))],
+            "sic_3_2": [("MISSION_BALANCE", ("mission",))],
+            "sic_3_3": [("STANDALONE_WING_MEMBER_NAME", (f"{wing} {i}",))
+                        for wing, count in (("Beta", 3), ("Gamma", 4)) for i in range(1, count + 1)],
+        }
         for folder in ("Ships_in_Company", "Vega_Requiem", "missions", "campaigns"):
             for source in sorted((REPO_ROOT / folder).rglob("*")):
                 if source.suffix not in (".fsif", ".fcif") and not source.name.endswith("_story.txt"):
                     continue
                 with self.subTest(example=source.relative_to(REPO_ROOT)):
                     module, *flags = validators[source.suffix]
+                    if source.parent == sic:
+                        flags.extend(["--diagnostics-json", str(report)])
                     result = subprocess.run(
                         [sys.executable, "-m", module, str(source), *flags],
                         cwd=REPO_ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
@@ -500,6 +515,10 @@ class DocumentationAndExampleTests(unittest.TestCase):
                         encoding="utf-8", timeout=60,
                     )
                     self.assertEqual(result.returncode, 0, result.stdout)
+                    if source.parent == sic:
+                        data = json.loads(report.read_text(encoding="utf-8"))
+                        self.assertCountEqual([(d["code"], tuple(d["subjects"])) for d in data["diagnostics"]],
+                                              expected_records.get(source.stem, []))
                     self.assertNotIn("Remove whitespace before '$}'", result.stdout)
                     # The FCIF feature showcase uses deliberately minimal missions and placeholder slots.
                     # Vega Requiem's balance and naming advisories are outside this clean-run check.

@@ -1546,7 +1546,7 @@ def iter_mission_sexps(mission):
 
 
 def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None,
-                     warnings: Optional[List[str]] = None) -> bool:
+                     warnings: Optional[List[str]] = None, diagnostics=None) -> bool:
     """
     Main entry point for FSIF converter integration.
     :param mission: The hydrated Mission object (data_models.Mission)
@@ -1565,6 +1565,8 @@ def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None,
         validator.current_subject = field.order_subject
         parsed = field.parse(cache)
         if parsed.error:
+            if diagnostics:
+                diagnostics.log_error(f"{field.label}: {parsed.error}", code="SEXP_PARSE", field=field.label)
             logger.error(f"[ERROR] {field.label}: {parsed.error}")
             total_errors += 1
             continue
@@ -1577,11 +1579,15 @@ def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None,
                 for warning in validator.warnings:
                     message = f"{field.label}: {warning}"
                     logger.warning(f"[WARNING] {message}")
-                    if warnings is not None:
+                    if diagnostics:
+                        diagnostics.log_warning(message, code="SEXP_WARNING", field=field.label)
+                    elif warnings is not None:
                         warnings.append(message)
                 if errors:
                     logger.error(f"[ERROR] [FAIL] {field.label}:")
                     for e in errors:
+                        if diagnostics:
+                            diagnostics.log_error(f"{field.label}: {e}", code="SEXP_ARGUMENT", field=field.label)
                         logger.error(f"  - {e}")
                     total_errors += len(errors)
         except Exception as e:

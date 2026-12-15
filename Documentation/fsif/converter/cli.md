@@ -131,3 +131,10 @@ for /R %%F in (*.fsif) do (
   python FSIF_to_FS2_Converter/fsif_to_fs2.py "%%F"
 )
 ```
+
+## Diagnostic output
+
+Add `--diagnostics-json findings.json` to conversion or validation. The versioned report
+lists severity, code, authored field, subjects, evidence, corrections and available line
+and column numbers. `debrief_coverage.partial` indicates unresolved conditions or an
+exhausted enumeration budget. The maximum is 4,096 assignments per mission.
