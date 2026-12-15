@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from .protocol import ACTIONS, MENUS, OPTION_FIELDS, observe, submit
+from .protocol import ACTIONS, MENUS, OPTION_FIELDS, observe, queue_rules, submit
 from .runner import check_setup, run_case
 
 
@@ -71,6 +71,13 @@ def main(argv=None):
     act.add_argument("--duration", type=float, default=60)
     act.add_argument("--stop", default="objective reached")
     act.add_argument("--until-radio", default="", help="Interrupt immediately on this delivered radio text")
+    act.add_argument("--speed", type=int, choices=(1, 2, 4))
+    queue = sub.add_parser("queue", help="Replace live cue rules with a JSON array, or cancel an ID")
+    queue.add_argument("run", type=Path)
+    queue.add_argument("observation", type=int)
+    mode = queue.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--rules", type=json.loads)
+    mode.add_argument("--cancel")
     act.add_argument("--menu", choices=MENUS)
     act.add_argument("--selector", choices=("named", "reticle", "bomb"))
     act.add_argument("--bank", choices=("primary", "secondary"))
@@ -105,7 +112,9 @@ def main(argv=None):
         if opts.command == "tools":
             from .tools import serve_stdio
             return serve_stdio(opts.run, root=opts.root, static_catalog=opts.static_catalog)
-        if opts.command == "observe":
+        if opts.command == "queue":
+            result = queue_rules(opts.run, opts.observation, opts.rules, opts.cancel)
+        elif opts.command == "observe":
             result = observe(opts.run, opts.after)
         else:
             options = {key: getattr(opts, key) for key in OPTION_FIELDS if getattr(opts, key) is not None}

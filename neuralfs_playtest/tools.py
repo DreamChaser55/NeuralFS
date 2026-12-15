@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 import yaml
 
+from .protocol import queue_rules
 from .protocol import ACTIONS, MENUS, atomic_write, cache, observe, records, save_json, submit
 from .runner import check_setup, digest, load_yaml
 
@@ -42,12 +43,14 @@ OBS = tool("read_observation", "Read briefing, radio, cockpit information and ob
            {"after": {"type": "integer", "minimum": 0}, "wait": {"type": "integer", "minimum": 0, "maximum": 25},
             "events_only": {"type": "boolean", "description": "Wait for a cue or receipt between cockpit samples."}})
 ACT = tool("submit_objective", "Issue a bounded objective from the active briefing or cockpit observation.",
-           {"observation": {"type": "integer"}, "action": {"type": "string", "enum": sorted(ACTIONS)},
+           {"observation": {"type": "integer"}, "action": {"type": "string", "enum": sorted(ACTIONS | {"queue", "cancel"})},
             "target": STRING, "recipient": STRING, "order": STRING, "duration": {"type": "number"},
             "menu": {"type": "string", "enum": list(MENUS)},
             "selector": {"type": "string", "enum": ["named", "reticle", "bomb"]},
             "bank": {"type": "string", "enum": ["primary", "secondary"]}, "weapon": STRING,
             "fire": {"type": "string", "enum": ["primary", "secondary", "both"]},
+            "rules": {"type": "array", "maxItems": 8, "items": {"type": "object"}},
+            "cancel": STRING, "speed": {"type": "integer", "enum": [1, 2, 4]},
             "standoff_m": {"type": "number"}, "match_speed": {"type": "boolean"},
             "threat": {"type": "string", "enum": ["bomb", "asteroid"]},
             "stop": STRING, "until_radio": STRING}, ["observation", "action", "stop"])
@@ -223,6 +226,8 @@ class FlightTools:
 
     def close(self):
         """Stop the runner process tree owned by this connection and reap the runner."""
+        if self.run:
+            (self.run / "queue.json").unlink(missing_ok=True)
         process, self.process = self.process, None
         if process is None:
             return
@@ -372,6 +377,8 @@ class FlightTools:
                     return payload
                 time.sleep(0.15)
         if name == "submit_objective":
+            if args["action"] in ("queue", "cancel"):
+                return queue_rules(self.run, args["observation"], args.get("rules"), args.get("cancel"))
             return submit(self.run, **args)
         if name == "review_run":
             return evidence(self.run)

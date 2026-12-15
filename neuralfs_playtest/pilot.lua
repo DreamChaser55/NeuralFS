@@ -6,6 +6,7 @@ local lastEvents = {}
 local started, booted, atDebrief, tip, ended, quit = false, false, false, false, false, false
 local nextTarget, nextShot, menuDue, selected, issued, lastView = 0, 0, 0, nil, nil, nil
 local attempt, briefingGate, warp, supportRequested = 0, nil, nil, false
+local compression, speedChange = cfg.speed, nil
 local reinforcing = {}
 local fired = {}
 local goalNames = {[0]="failed", [1]="complete", [2]="incomplete"}
@@ -122,7 +123,7 @@ local function respond(status, reason)
         send("SQUADMSG_MENU")
         menuDue = clock + 0.18
     end
-    record("objective", {action=action.verb, decision=decision, status=status, reason=reason or ""}, true)
+    record("objective", {action=action.verb, decision=action.decision, status=status, reason=reason or ""}, true)
     action = nil
 end
 
@@ -353,8 +354,22 @@ end
 local function startObjective(ship)
     local nextAction, id = readDecision()
     if not nextAction then return end
+    if nextAction.verb == "compression" then
+        decision = id
+        local requested = tonumber(nextAction.options.speed)
+        record("objective", {action="compression", decision=id, status="received"}, true)
+        if clock >= nextAction.expires or (requested ~= 1 and requested ~= 2 and requested ~= 4) then
+            record("objective", {action="compression", decision=id, status="blocked", reason="expired or invalid"}, true)
+            return
+        end
+        mn.runSEXP("( set-time-compression " .. requested * 100 .. " )")
+        speedChange = {decision=id, speed=requested, wall=time.getCurrentTime():getSeconds(), sim=clock}
+        record("speed_requested", {decision=id, speed=requested}, true)
+        return
+    end
     if action then respond("interrupted", "new objective") end
     decision, action = id, nextAction
+    action.decision = id
     record("objective", {action=action.verb, decision=id, status="received", stop=action.stop}, true)
     if clock >= action.expires then respond("timeout", "expired before receipt"); return end
     if action.verb == "approach" or action.verb == "withdraw" then
@@ -764,7 +779,8 @@ local function gameplay()
         started = true
         ba.setControlMode(LUA_FULL_CONTROLS)
         ba.setButtonControlMode(LUA_ADDITIVE_BUTTON_CONTROL)
-        if cfg.speed ~= 1 then mn.runSEXP("( set-time-compression " .. cfg.speed * 100 .. " )") end
+        compression, speedChange = cfg.speed, nil
+        mn.runSEXP("( set-time-compression " .. cfg.speed * 100 .. " )")
         loadout(ship)
         record("sortie_started", {campaign=mn.isInCampaign()}, true)
     end
@@ -777,7 +793,19 @@ local function gameplay()
         record("support_docked", {}, true)
     end
     if clock >= sample then
+        if speedChange then
+            local wall = time.getCurrentTime():getSeconds() - speedChange.wall
+            if wall >= 1 then
+                local measured = (clock-speedChange.sim) / wall
+                local ok = math.abs(measured-speedChange.speed) < speedChange.speed * 0.3
+                if ok then compression = speedChange.speed end
+                record("objective", {action="compression", decision=speedChange.decision, observed=measured,
+                       requested=speedChange.speed, wall_seconds=wall, status=ok and "complete" or "blocked"}, true)
+                speedChange = nil
+            end
+        end
         lastView = glance(ship)
+        lastView.compression = compression
         record("cockpit", lastView, true)
         goals("flight", false)
         watchEvents()

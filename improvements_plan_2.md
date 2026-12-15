@@ -25,7 +25,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 
 | Slice | Work | Prerequisite | Independently demonstrable result |
 | --- | --- | --- | --- |
-| B | [Incremental cockpit reads and bounded cue handling](#4-b--cockpit-latency-and-reliable-command-delivery) | Existing protocol tests | Old and new readers agree across 11,059 public records. |
 | C | [Failure explanations and warp confirmation](#5-c--failure-diagnosis-and-warp-confirmation) | Existing trace schema | A missing warp start is reported promptly with its original decision. |
 | D | [Campaign inventory and save verification](#6-d--campaign-equipment-and-persistence) | A for whole campaigns | The Medusa grant survives reopening the 1.2 briefing. |
 | E | [Precise flight controls and recovery](#7-e--precise-navigation-and-carrier-recovery) | B and C for timing and diagnostics | Both carrier recoveries can be flown through ordinary controls. |
@@ -40,14 +39,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 - The pilot consumes only public observations from `cockpit.jsonl`. Private scenario checks, internal events, source, full traces and diagnostic conclusions stay with the verifier. Test this boundary in both local and MCP modes.
 - Use isolated pilots and disposable candidate missions. Preserve the expected assertions during a repair trial. Keep existing scenario deadlines and success criteria unless a separate mission-design change explicitly revises them.
 - Use simulation time for flight deadlines and monotonic wall time for process stalls and transport measurements. Record the time domain on every new metric.
-
-## 4. B — cockpit latency and reliable command delivery
-
-### Bounded cue handling and speed
-
-- Start with the local rule scheduler in A. For live pilots, add an opt-in queue of at most eight validated `when`/`do` pairs, scoped to one attempt. Reuse public condition matching and objective validation. Give each rule an expiry and cancellation ID. An explicit manual objective cancels pending automatic actions. Clear the queue at debrief, death, disconnect or attempt change. Record the triggering public cue and ordinary receipt so replay remains possible.
-- Add an optional speed request using the existing 1×, 2× and 4× choices. Validate the FSO control in a disposable flight before exposing it through the CLI and MCP. Record requested and observed changes. Restore the configured default at the next launch. Treat an unsupported change as blocked. Never rescale mission timers or extend assertion windows.
-- Compare By Hand at 1× and 4× with fixed cue streams. Test the original last-minute cue and the earlier bearing separately. Keep the original deadline and require actual identification. Measure the effect of scheduling independently from choosing a better cue.
 
 ## 5. C — failure diagnosis and warp confirmation
 

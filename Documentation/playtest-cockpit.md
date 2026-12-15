@@ -23,3 +23,18 @@ Read the receipts. A received objective can subsequently complete, become blocke
 A jump request has a `sent` receipt. Watch for `warp_started` and then `warp_departed` or `warp_debrief` to confirm what FSO did.
 
 When the flight ends, review the run. Identify the first unmet expectation and the evidence relating it to the authored mission. Use `read_source` for an exact excerpt, `test_repair` to test a change on a disposable copy and `verify_adjacent_case` for related outcomes. Apply a verified change to the author's source only within the approval given for that change.
+
+## Local cue handling
+
+During live flight use `submit_objective` with action `queue`, an observation, a stop description
+and up to eight `rules`. Each has a unique `id`, a simulation-time `expires`, public `when`
+fields and an ordinary `do` objective. A later cue can supersede earlier unmatched rules.
+Use action `cancel` and the ID in `cancel` to remove one. A manual objective clears the queue.
+
+```sh
+neuralfs-playtest queue RUN 42 --rules '[{"id":"recall","expires":400,"when":{"kind":"radio","text__contains":"jump back"},"do":{"action":"jump"}}]'
+neuralfs-playtest objective RUN 43 compression --speed 2
+```
+
+Compression accepts 1, 2 or 4. Check the measured simulation seconds per wall second
+on the receipt. Each launch restores the configured speed. Deadlines stay in mission time.

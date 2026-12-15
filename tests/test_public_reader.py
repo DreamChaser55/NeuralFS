@@ -39,3 +39,27 @@ def test_utf8_split_and_malformed_public_rows(tmp_path):
         with path.open("ab") as stream:
             stream.write(data[i:])
         assert reader.refresh().after(0) == records(path)[0]
+
+
+def test_live_queue_bounds_cancellation_preemption_and_speed(tmp_path):
+    import pytest
+    from neuralfs_playtest.protocol import queue_rules, queued, save_json, cache, submit
+
+    folder = cache(tmp_path)
+    folder.mkdir(parents=True)
+    (tmp_path / "decisions").mkdir()
+    save_json(tmp_path / "assignment.json", dict(policy="live", wire_version=2, capabilities=["compression"]))
+    row = dict(kind="cockpit", action="idle", attempt=1, id=1, time=10, run="run")
+    (folder / "cockpit.jsonl").write_text(json.dumps(row)+"\n", encoding="utf-8")
+    rule = dict(id="bearing", expires=240, when={"kind": "radio"}, do=dict(action="hold"))
+    with pytest.raises(ValueError):
+        queue_rules(tmp_path, 1, [rule]*9)
+    queue_rules(tmp_path, 1, [rule])
+    assert not queued(tmp_path, dict(row, attempt=2))
+    assert not queued(tmp_path, dict(row, time=241))
+    assert queue_rules(tmp_path, 1, cancel="bearing") == {"queued": []}
+    queue_rules(tmp_path, 1, [rule])
+    with pytest.raises(ValueError):
+        submit(tmp_path, 1, "compression", speed=3)
+    submit(tmp_path, 1, "compression", speed=4)
+    assert not queued(tmp_path, row)

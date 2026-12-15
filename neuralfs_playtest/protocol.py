@@ -12,9 +12,9 @@ from sys import float_info
 from common.utils import atomic_write
 
 LEGACY_ACTIONS = {"approach", "escort", "engage", "order", "withdraw", "jump", "hold"}
-ACTIONS = LEGACY_ACTIONS | {"launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
+ACTIONS = LEGACY_ACTIONS | {"compression", "launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
 MENUS = ("ships", "wings", "reinforcements", "support")
-OPTION_FIELDS = ("menu", "selector", "bank", "weapon", "fire", "standoff_m", "match_speed", "threat")
+OPTION_FIELDS = ("speed", "menu", "selector", "bank", "weapon", "fire", "standoff_m", "match_speed", "threat")
 DECISION_FIELDS = ("action", "target", "recipient", "order", "duration", "stop", "until_radio", *OPTION_FIELDS)
 PHASES = {"briefing_ready": "briefing", "sortie_started": "flight", "mission_debrief": "debrief", "ended": "finished"}
 EXIT_CODES = {"passed": 0, "mission assertion failed": 1, "runner error": 2, "inconclusive": 3}
@@ -227,7 +227,9 @@ def briefing_authorized(run, phase):
 def validate_options(action, target, recipient, order, options):
     choices = {"menu": MENUS, "selector": ("named", "reticle", "bomb"), "bank": ("primary", "secondary"),
                "fire": ("primary", "secondary", "both"), "threat": ("bomb", "asteroid")}
-    fields = {"order": {"menu"}, "acquire": {"selector"}, "select_bank": {"bank", "weapon"},
+    if action == "compression" and (type(options.get("speed")) is not int or options["speed"] not in (1, 2, 4)):
+        raise ValueError("Choose speed 1, 2 or 4")
+    fields = {"compression": {"speed"}, "order": {"menu"}, "acquire": {"selector"}, "select_bank": {"bank", "weapon"},
               "engage": {"fire"}, "escort": {"standoff_m", "match_speed"}, "intercept": {"threat", "fire"}}
     for key, value in options.items():
         if key not in fields.get(action, ()) or (key in choices and value not in choices[key]):
@@ -265,8 +267,48 @@ def validate_objective(action, target="", recipient="", order="", duration=60,
     validate_options(action, target, recipient, order, options)
 
 
+def queue_rules(run, observation, rules=None, cancel=None):
+    """Replace the live queue atomically or cancel a rule by ID."""
+    with publish_lock(run / "decisions"):
+        view = observe(run, observation)
+        if (view["assignment"].get("policy") != "live" or view["phase"] != "flight"
+                or (run / "result.json").exists()):
+            raise ValueError("Queueing requires an active live sortie")
+        rows = public_reader(run).after(observation - 1)
+        if not rows or rows[0]["id"] != observation or rows[0].get("attempt") != view["attempt"]:
+            raise ValueError("Choose an observation in the current sortie")
+        path = run / "queue.json"
+        if cancel is not None:
+            rules = [r for r in queued(run, rows[0]) if r["id"] != cancel]
+        if not isinstance(rules, list) or len(rules) > 8:
+            raise ValueError("Supply at most eight live rules")
+        ids = set()
+        for rule in rules:
+            if (not isinstance(rule, dict) or set(rule) != {"id", "expires", "when", "do"}
+                    or not isinstance(rule["id"], str) or not rule["id"].strip() or rule["id"] in ids
+                    or not finite_number(rule["expires"]) or rule["expires"] <= rows[-1]["time"]
+                    or not isinstance(rule["do"], dict) or rule["do"].get("action") in (None, "launch")
+                    or set(rule["do"]) - set(DECISION_FIELDS)):
+                raise ValueError("Each rule needs a unique ID, future mission expiry, condition and flight objective")
+            ids.add(rule["id"])
+            validate_condition(rule["when"])
+            validate_objective(**rule["do"])
+        save_json(path, dict(attempt=view["attempt"], after=observation, rules=rules))
+        return {"queued": [r["id"] for r in rules]}
+
+
+def queued(run, row):
+    path = run / "queue.json"
+    if not path.exists():
+        return []
+    state = json.loads(path.read_text(encoding="utf-8"))
+    if state["attempt"] != row.get("attempt"):
+        return []
+    return [r for r in state["rules"] if r["expires"] > row["time"] and row["id"] >= state["after"]]
+
+
 def submit(run, observation, action, target="", recipient="", order="", duration=60,
-           stop="objective reached", until_radio="", trigger=None, match_ms=None, **options):
+           stop="objective reached", until_radio="", trigger=None, match_ms=None, automatic=None, **options):
     if type(observation) is not int or observation <= 0:
         raise ValueError("observation must be a positive integer")
     assignment = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
@@ -274,6 +316,8 @@ def submit(run, observation, action, target="", recipient="", order="", duration
         raise ValueError("This flight is running a recorded or scripted policy")
     validate_objective(action, target, recipient, order, duration, stop, until_radio, **options)
     modern = assignment.get("wire_version") == 2
+    if action == "compression" and "compression" not in assignment.get("capabilities", []):
+        raise ValueError("Time compression unsupported on this run")
     if not modern and (action not in LEGACY_ACTIONS or options):
         raise ValueError("This run predates the new cockpit controls")
     # Use one exclusive file per triggering observation. Lua supplies the final
@@ -291,6 +335,8 @@ def submit(run, observation, action, target="", recipient="", order="", duration
         phase = reader.phase
         if cue.get("attempt") != phase.get("attempt"):
             raise ValueError("The observation is from a previous sortie")
+        if automatic is not None and automatic not in queued(run, cue):
+            return None
         decision = {"run": cue["run"], "id": observation, "action": action, "target": target,
                     "recipient": recipient, "order": order, "duration": duration,
                     "stop": stop, "until_radio": until_radio, "expires": round(cue["time"] + duration, 3),
@@ -332,6 +378,12 @@ def submit(run, observation, action, target="", recipient="", order="", duration
             if created_slot:
                 slot.unlink(missing_ok=True)
             raise
+        if automatic is not None:
+            rules = queued(run, cue)
+            save_json(run / "queue.json", dict(attempt=cue["attempt"], after=observation + 1,
+                                               rules=rules[rules.index(automatic)+1:]))
+        elif trigger is None:
+            (run / "queue.json").unlink(missing_ok=True)
         metrics = run / "metrics"
         metrics.mkdir(exist_ok=True)
         save_json(metrics / slot.name, dict(read=read_ms, match=match_ms, publish=(time.monotonic()-started)*1000))

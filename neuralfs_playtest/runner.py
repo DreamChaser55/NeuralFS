@@ -24,7 +24,7 @@ from .route import AttemptLimit, Route
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
 from .protocol import (
     DECISION_FIELDS, EXIT_CODES, assertion_window, cache, evaluate, finite_number,
-    matches, records, replay_rules, save_json, submit, validate_condition, validate_objective,
+    matches, queued, records, replay_rules, save_json, submit, validate_condition, validate_objective,
 )
 
 ASSETS = Path(__file__).parent
@@ -458,7 +458,7 @@ def setup_run(opts, run, info):
             raise ValueError("The previous run has no saved campaign pilot")
         shutil.copytree(saves, run / "data" / "players")
         info["resumed_from"] = str(prior)
-    save_json(run / "assignment.json", {"run": info["run"], "assignment": case["assignment"], "wire_version": 2,
+    save_json(run / "assignment.json", {"run": info["run"], "assignment": case["assignment"], "wire_version": 2, "capabilities": ["compression"],
                                        "policy": "replay" if opts.replay else opts.policy})
     info.update(mission=str(src), binary=str(binary), binary_sha256=digest(binary), mods=mods, fs2_root=str(root),
                 speed=opts.speed)
@@ -561,15 +561,22 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                 while pending and not (route and awaiting_launch):
                     row = pending[0]
                     candidates = remaining[:1] if opts.replay else remaining
+                    live = opts.policy == "live" and not opts.replay
+                    if live:
+                        if row["kind"] in {"briefing_ready", "mission_debrief", "ended"}:
+                            (run / "queue.json").unlink(missing_ok=True)
+                        candidates = queued(run, row)
                     started_match = time.monotonic()
                     rule = next((r for r in candidates if matches(row, r["when"])), None)
                     if rule:
                         try:
                             submit(run, row["id"], trigger=rule["when"],
-                                   match_ms=(time.monotonic()-started_match)*1000, **rule["do"])
+                                   match_ms=(time.monotonic()-started_match)*1000,
+                                   automatic=rule if live else None, **rule["do"])
                         except (PermissionError, BlockingIOError):
                             break
-                        del remaining[:remaining.index(rule) + 1]
+                        if not live:
+                            del remaining[:remaining.index(rule) + 1]
                     pending.pop(0)
                 time.sleep(0.06)
             check_native_log(native, log_offset, final=True)
@@ -671,6 +678,7 @@ def run_case(opts):
     except (OSError, KeyError, TypeError, ValueError, RuntimeError, subprocess.SubprocessError, yaml.YAMLError) as exc:
         report["reason"] = str(exc)
     finally:
+        (run / "queue.json").unlink(missing_ok=True)
         if campaign:
             report.update(campaign.summary())
             if campaign.route:
