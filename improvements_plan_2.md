@@ -56,10 +56,6 @@ Ship these as separate reviews. The termination fixture can be written immediate
 
 **Regression pair.** In copies of 1.4 and 3.3 move `end-mission` into `Flight complete` and remove the separate termination event. Expect a warning naming `Return to the fleet` or `Get the fleet through`. Restore the originals and expect the warning to disappear. Include independent alternatives, separate failure exits, optional goals, explicit goal confirmation and unknown dynamic references. Recheck the native debrief, credited primary and next briefing or ending. A successful debrief stage alone is insufficient.
 
-### Evidence for the earlier rules
-
-Retain the 12 Act II scenarios and their original 78 mission assertions. Add distinct checks for a single contact report, no late survivor call, first visible buoy ranges and an uninterrupted Rally hold. Use the same timestamp and observation conventions as B and C. Keep combat balance, pilot survival, delivery order and actual sensor exposure subject to flight tests. A partial static analysis must report its limits.
-
 ## 9. G — structured diagnostics and intentional warnings
 
 Start with stable identifiers and source locations. Introduce new FSIF authoring fields only after the diagnostic representation is dependable.

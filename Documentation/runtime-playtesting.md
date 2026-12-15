@@ -111,3 +111,11 @@ These records are private until the run ends.
 For an isolated persistence check, add `--verify-restore` to a `playthrough --resume-run`
 command. The runner compares the saved briefing with the reopened pilot, records the
 inventory differences and stops before launch.
+
+## Ships in Company regressions
+
+Run `python scripts/ships_regression.py .neuralfs-playtests/suite` for all 32 standalone
+cases. Use a new directory for new inputs. Reusing the directory resumes an interrupted
+batch. The local summary records the 162 original checks separately from the contact,
+survivor, range and Rally observations. The hold check uses sampled cockpit positions.
+Use `python scripts/ships_regression.py RUN --audit` for a completed campaign or case.

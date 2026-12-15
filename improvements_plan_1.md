@@ -1,37 +1,3 @@
-# NeuralFS static analysis after Ships in Company Act II
+# NeuralFS improvements after Act II
 
-Start with the bug that stopped the convoy in [Inside Passage](Ships_in_Company/fsif/sic_2_1.fsif). An event waited for an arrival that FreeSpace Open (FSO) never logged. Both validators accepted it. The next priorities are debriefing coverage, conflicting orders and reports, then timing and visibility.
-
-This extends [the earlier validator plan](validator_enhancement_plan.md). The converter already checks SEXP types, references, contradictory conditions and closed dependency cycles. Keep those checks and add the following rules to normal conversion and `--validate-only`.
-
-## Evidence and regression cases
-
-The observations below come from earlier revisions flown in FSO 25.0.0 with the `fsport25` profile. The checked-in missions contain the corrections. Reproduce each defect in a small test fixture and keep the playable mission as a positive control.
-
-| Mission and case | Observed failure | Regression target |
-|---|---|---|
-| [Inside Passage](Ships_in_Company/fsif/sic_2_1.fsif), `quiet-passage` | `Node recorded` fired at 24.46 s. The sweep never started and the watch expired at 540.37 s. | Restore `(has-arrived-delay 0 "Vishnu 1")` as a required condition of `Vishnu 1 on sweep`. Identify why the order is blocked. |
-| [Cloud Base](Ships_in_Company/fsif/sic_2_2.fsif), `rear-guard` | Bulwark reported contact at 233.95 s and Control reported it again at 257.61 s. | Remove the cross-checks between `High contact`, `Drive charging` and `Drive available`. Show how two reports can fire at different times. |
-| Cloud Base, `rear-guard` | The last scout died at 260.47 s. The one-scout warning played at 261.43 s. | Flag an immediate report based on a count of one without a fresh check for a surviving ship. Check delivery time separately in FSO. |
-| Cloud Base, `rear-guard` | Lower Light and Upper Light appeared at launch at 2,693 m and 4,927 m with a 2,000 m sensor setting. | Restore unconditional buoy arrivals. Flag the early reveal risk and measure the first visible ranges in flight. |
-| [Automatic Reply](Ships_in_Company/fsif/sic_2_3.fsif), `observe` | `No turn` played at 118.57 s and the next challenge at 118.62 s. | Reduce the dependency delay from three seconds to zero. Identify both messages and the missing gap. |
-| Automatic Reply, `observe` | The pilot received a missed-lookout reminder while still making a normal crossing. | Start the 35 s timer at `First turn` instead of `Position 2`. Compare the time available with the travel distance. |
-
-## Implementation order
-
-## Verification and release
-
-* Add a failing example and a valid counterexample per rule, then exercise [validation-only mode](FSIF_to_FS2_Converter/tests/test_validate_only_mode.py). Include the authored field, relevant object or event, reason and correction in each diagnostic. Validate twice to check stable ordering and deduplication.
-* Run `python -m pytest` and compare every example with the baseline at `608d53a`. [The example test](tests/test_agent_prompts_sync.py) already fails on the detached Gamma 4 naming warning and the six-against-three balance warning. Address those expectations separately with exact mission and warning checks. Preserve detection of unexpected warnings.
-* Rerun the four cases in [Inside Passage](Ships_in_Company/fsif/sic_2_1.playtest.yaml), three in [Cloud Base](Ships_in_Company/fsif/sic_2_2.playtest.yaml) and five in [Automatic Reply](Ships_in_Company/fsif/sic_2_3.playtest.yaml). Keep the original 78 assertions. Add trace checks for one contact report, no late survivor call, first buoy ranges and the uninterrupted Rally hold. The original cases could pass while these details were wrong.
-* Follow [the runtime workflow](Documentation/runtime-playtesting.md) for disputed engine behavior. Record the FSO version, input hashes, difficulty and first unmet expectation. Keep pilot death, missing warp, pursuit survival, formation damage and combat balance in flight testing. A validator change should leave generated missions unchanged.
-
-Run the first regression from the repository root. The first two commands need only the development environment. The last requires the configured FSO installation.
-
-```sh
-python -m pytest -q FSIF_to_FS2_Converter/tests/test_mission_logic.py FSIF_to_FS2_Converter/tests/test_validate_only_mode.py
-python -m FSIF_to_FS2_Converter.fsif_to_fs2 Ships_in_Company/fsif/sic_2_1.fsif --validate-only
-python -m neuralfs_playtest run Ships_in_Company/fsif/sic_2_1.fsif --case quiet-passage --speed 4
-```
-
-Ship each phase independently once its fixtures discriminate between the two cases, the corrected missions gain no unexplained warnings and the example comparison shows no new failures.
+The static analysis changes and regression fixtures have shipped. See the [runtime verification guide](Documentation/runtime-playtesting.md#ships-in-company-regressions).
