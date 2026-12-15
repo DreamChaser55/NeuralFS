@@ -442,6 +442,9 @@ def setup_run(opts, run, info):
               "limit": case.get("mission_timeout", 420), "campaign": bool(opts.campaign),
               "resume": bool(opts.resume_run) and not playthrough, "playthrough": playthrough,
               "nextShip": case.get("next_ship", ""), "advance": advance}
+    if opts.campaign:
+        from .inventory import requirements
+        info["equipment"], config["inventory"] = requirements(load_yaml(authored_campaign), sources)
     config.update(warpStart=case.get("warp_start_timeout", 15),
                   warpDeparture=case.get("warp_departure_timeout", 30))
     if route:
@@ -705,6 +708,9 @@ def run_case(opts):
             report["cleanup_warnings"] = warnings
         try:
             trace, _ = records(cache(run) / "trace.jsonl")
+            if report.get("equipment") and playthrough:
+                from .inventory import audit_inventory
+                audit_inventory(report, trace)
             report["warps"] = warp_history(trace)
             report["diagnosis"] = diagnose(report, trace)
         except (OSError, ValueError, KeyError) as exc:

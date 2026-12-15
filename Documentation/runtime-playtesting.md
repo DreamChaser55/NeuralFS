@@ -97,3 +97,13 @@ Always consult `first_unmet` for the actual verdict. A jump receipt of `sent` re
 input. Check `warps` for start, departure and debrief. A scenario can set
 `warp_start_timeout` (15 simulation seconds), `warp_departure_timeout` (30 seconds)
 and `warp_retries` (0 or 1). A retry requires a fresh in-flight cockpit sample.
+
+## Campaign inventory
+
+The fsport25 verifier reads campaign permissions, pools, assigned banks and wing slot
+locks at each briefing. The permission and spare count are independent. An unlocked
+ship with no spare and no assignment to the pilot is unavailable. Unsupported permissions
+stay unknown. `equipment` contains the FCIF requirements, conditional grants and mission
+choices. `inventories`, `launches` and `inventory_checks` contain native evidence. Resume
+compares the checkpoint inventory with the restored briefing before authorizing launch.
+These records are private until the run ends.

@@ -860,24 +860,68 @@ local function launchFromBriefing(now)
     if not quit then record("objective", {action="launch", decision=id, status="complete"}, true) end
 end
 
+local function inventory()
+    local uiLoadout = ui.ShipWepSelect
+    local ships, weapons, slots = setmetatable({}, objectTag), setmetatable({}, objectTag), {}
+    local wanted = cfg.inventory or {ships={}, weapons={}}
+    local player = uiLoadout.Loadout_Ships[1]
+    local first = uiLoadout.Loadout_Wings[1][1]
+    local function collect(classes, pool, names, items, isShip)
+        local filter = {}
+        for _, name in ipairs(names) do filter[name] = true end
+        if isShip and cfg.nextShip ~= "" then filter[cfg.nextShip] = true end
+        for i = 1, #classes do
+            local item = classes[i]
+            if filter[item.Name] then
+                local spare = pool[i]
+                local equipped = isShip and player.ShipClassIndex == i or false
+                if not isShip then
+                    for j = 1, #player.Weapons do
+                        if player.Weapons[j] == i then equipped = true end
+                    end
+                end
+                local ok, unlocked = pcall(function() return item.AllowedInCampaign end)
+                local value = {spares=spare, equipped=equipped}
+                if ok and type(unlocked) == "boolean" then
+                    value.unlocked = unlocked
+                    local locked = (isShip and first.isShipLocked) or (not isShip and first.isWeaponLocked)
+                    if spare then value.available = unlocked and (equipped or (not locked and spare > 0)) end
+                end
+                items[item.Name] = value
+            end
+        end
+    end
+    collect(tb.ShipClasses, uiLoadout.Ship_Pool, wanted.ships, ships, true)
+    collect(tb.WeaponClasses, uiLoadout.Weapon_Pool, wanted.weapons, weapons, false)
+    for i = 1, #uiLoadout.Loadout_Ships do
+        local slot = uiLoadout.Loadout_Ships[i]
+        if slot.ShipClassIndex > 0 then
+            local entry = uiLoadout.Loadout_Wings[math.floor((i-1)/4)+1][(i-1)%4+1]
+            local banks = {}
+            for j=1,#slot.Weapons do banks[j]=slot.Weapons[j] end
+            slots[#slots+1] = {slot=i, ship=tb.ShipClasses[slot.ShipClassIndex].Name,
+                               ship_locked=entry.isShipLocked, weapons_locked=entry.isWeaponLocked, banks=banks}
+        end
+    end
+    record("inventory", {ships=ships, weapons=weapons, slots=slots})
+    return ships, weapons
+end
+
+local function selections(ships, weapons)
+    for kind, pool in pairs({selectable_ship=ships, selectable_weapon=weapons}) do
+        for name, item in pairs(pool) do
+            record(kind, {name=name, spares=item.spares, equipped=item.equipped,
+                          unlocked=item.unlocked, available=item.available})
+        end
+    end
+end
+
 local function atBriefing()
     mission = mn.getMissionFilename():lower():gsub("%.fs2$", "")
     if not cfg.playthrough and (atDebrief or cfg.resume) then
-        local pool = setmetatable({}, objectTag)
-        local slot = ui.ShipWepSelect.Loadout_Ships[1]
-        local playerSlot = slot and slot.ShipClassIndex
-        for i = 1, #tb.ShipClasses do
-            local sc = tb.ShipClasses[i]
-            if cfg.nextShip ~= "" and sc.Name == cfg.nextShip then
-                pool[sc.Name] = {spares=ui.ShipWepSelect.Ship_Pool[i], equipped=playerSlot == i,
-                                 unlocked=sc.AllowedInCampaign}
-            end
-        end
-        record("handoff", {mission=mission, campaign=mn.isInCampaign(), pool=pool})
-        for name, ship in pairs(pool) do
-            record("selectable_ship", {name=name, spares=ship.spares, equipped=ship.equipped,
-                   unlocked=ship.unlocked, available=ship.unlocked and (ship.equipped or ship.spares > 0)})
-        end
+        local ships, weapons = inventory()
+        record("handoff", {mission=mission, campaign=mn.isInCampaign(), pool=ships})
+        selections(ships, weapons)
         finish()
         return
     end
@@ -888,22 +932,14 @@ local function atBriefing()
     started, atDebrief, pulseFrame = false, false, false
     nextTarget, nextShot, menuDue = 0, 0, 0
     warp, supportRequested, fired, reinforcing = nil, false, {}, {}
+    if cfg.campaign then
+        local ships, weapons = inventory()
+        if cfg.playthrough then selections(ships, weapons) end
+    end
     if cfg.routes and cfg.routes[mission] then
         local count = (cfg.counts[mission] or 0) + 1
         cfg.counts[mission] = count
         local policy = cfg.routes[mission][math.min(count, 2)]
-        if cfg.nextShip ~= "" then
-            for i = 1, #tb.ShipClasses do
-                local sc = tb.ShipClasses[i]
-                if sc.Name == cfg.nextShip then
-                    local spare = ui.ShipWepSelect.Ship_Pool[i]
-                    local slot = ui.ShipWepSelect.Loadout_Ships[1]
-                    local equipped = slot and slot.ShipClassIndex == i
-                    record("selectable_ship", {name=sc.Name, spares=spare, equipped=equipped,
-                           unlocked=sc.AllowedInCampaign, available=sc.AllowedInCampaign and (equipped or spare > 0)})
-                end
-            end
-        end
         cfg.warpStart, cfg.warpDeparture = policy.warpStart, policy.warpDeparture
         cfg.limit, cfg.watch, cfg.sampleSeconds, cfg.nextShip =
             policy.limit, policy.watch, policy.sampleSeconds, policy.nextShip

@@ -25,7 +25,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 
 | Slice | Work | Prerequisite | Independently demonstrable result |
 | --- | --- | --- | --- |
-| D | [Campaign inventory and save verification](#6-d--campaign-equipment-and-persistence) | A for whole campaigns | The Medusa grant survives reopening the 1.2 briefing. |
 | E | [Precise flight controls and recovery](#7-e--precise-navigation-and-carrier-recovery) | B and C for timing and diagnostics | Both carrier recoveries can be flown through ordinary controls. |
 | F | [Act II analysis and mission termination timing](#8-f--integrate-static-analysis-with-the-act-ii-plan) | Baseline, then Act II rule dependencies | Immediate termination raises a targeted warning. Corrected missions stay clean of that warning. |
 | G | [Structured diagnostics and acknowledgements](#9-g--structured-diagnostics-and-intentional-warnings) | Baseline | Intentional warnings stay visible and unexpected ones fail the example audit. |
@@ -38,17 +37,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 - The pilot consumes only public observations from `cockpit.jsonl`. Private scenario checks, internal events, source, full traces and diagnostic conclusions stay with the verifier. Test this boundary in both local and MCP modes.
 - Use isolated pilots and disposable candidate missions. Preserve the expected assertions during a repair trial. Keep existing scenario deadlines and success criteria unless a separate mission-design change explicitly revises them.
 - Use simulation time for flight deadlines and monotonic wall time for process stalls and transport measurements. Record the time domain on every new metric.
-
-## 6. D — campaign equipment and persistence
-
-The [FCIF unlock analysis](FCIF_to_FC2_Converter/campaign_unlocks.py) proves which grants are guaranteed on an advance path. The current native `next_ship` probe inspects one class at the following briefing of a single-mission test. Extend this into a per-briefing inventory check for a full campaign.
-
-1. Probe the installed FSO build for readable ship and weapon permissions, pools, assigned slots and locked wings. Document which values are available for the supported profile. Report unsupported values as unknown. Do not equate an equipped weapon with permission to select it.
-2. Extract the existing single-handoff probe in `atBriefing` into a reusable reader. Emit a private inventory record before each `briefing_ready` and retain the actual launch loadout for every sortie. Keep the legacy `selectable_ship` record for existing scenarios. Add a weapon equivalent where supported.
-3. Compare the initial inventory with the FCIF starting set, the next briefing with guaranteed grants and the launch with the mission's allowed equipment. Account for optional grants, locked slots, exhausted pools and authored carryover. Use [campaign_missions.py](FCIF_to_FC2_Converter/campaign_missions.py) to resolve mission context. Report permission, spare count, equipped slots and selectability separately.
-4. Save the verified snapshot and its provenance with the checkpoint. Reopen an isolated copy of the pilot and compare the same briefing before launch. Show added, missing and changed items. Fail a proven mismatch. Mark a requested but unobservable property inconclusive. Keep static guarantees and native evidence in separate report fields.
-
-**Acceptance.** For 1.1 verify the Apollo, Avenger, Interceptor and Fury starting inventory. An early departure repeats 1.1 with the Medusa locked. Successful clearance grants the Medusa and Tsunami for 1.2. Verify a Medusa with zero spares can be unlocked while unavailable to Alpha. Check persistence after reopening. Test an optional grant, an exhausted pool, an intentionally altered save and unsupported weapon evidence. Retain the existing [conditional campaign grant tests](tests/test_runtime_playtest.py).
 
 ## 7. E — precise navigation and carrier recovery
 

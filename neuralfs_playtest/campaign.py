@@ -103,6 +103,8 @@ class CampaignProgress:
     def __init__(self, run, report, order, checkpoint=None, route=None):
         self.route = route
         self.inventory = []
+        self.saved_inventory = (checkpoint or {}).get("inventory")
+        self.latest_inventory = None
         if checkpoint and route:
             route.restore(checkpoint)
         self.run = run
@@ -127,6 +129,8 @@ class CampaignProgress:
 
     def feed(self, row):
         kind = row["kind"]
+        if kind == "inventory":
+            self.latest_inventory = row
         if self.route:
             if row.get("run") != self.report["run"]:
                 raise ValueError("Trace belongs to a different run")
@@ -205,6 +209,14 @@ class CampaignProgress:
                 checkpoint_needed = True
         if mission != expected:
             self.mismatch(f"Expected the {expected} briefing, reached {mission}", row)
+        if self.resuming and self.saved_inventory:
+            from .inventory import compare_snapshot
+            if not self.latest_inventory:
+                raise ValueError("No inventory at restored briefing")
+            diff = compare_snapshot(self.saved_inventory, self.latest_inventory)
+            self.report["inventory_restore"] = diff
+            if any(any(fields.values()) for fields in diff.values()):
+                self.mismatch("Saved briefing inventory changed", self.latest_inventory)
         if self.route and self.current:
             if row["attempt"] <= self.current["attempt"]:
                 self.mismatch("Stale campaign attempt", row)
@@ -229,6 +241,7 @@ class CampaignProgress:
                            "sorties": self.sorties, "handoffs": self.handoffs}
         if self.route:
             self.checkpoint["script"] = self.route.state()
+        self.checkpoint["inventory"] = self.latest_inventory
         self.checkpoint["save_hashes"] = save_hashes(players)
         self.checkpoint["checksum"] = checkpoint_digest(self.checkpoint)
         save_json(self.run / "checkpoint.json", self.checkpoint)
