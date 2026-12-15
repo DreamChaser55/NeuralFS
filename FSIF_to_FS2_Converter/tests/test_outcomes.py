@@ -37,3 +37,32 @@ def test_overlapping_results_partial_analysis_and_budget():
     assert coverage(index)["partial"]
     assert coverage(index, 4)["partial"]
     assert not coverage(index, 4)["assignments"]
+
+
+def warnings(mission):
+    validator = make_validator(mission)
+    validator.validate_mission_logic()
+    return validator.warnings
+
+
+def test_reciprocal_guards_and_live_survivor():
+    mission = example("sic_2_2")
+    assert not warnings(mission)
+    events = {e.name: e for e in mission.events}
+    for name in ("High contact", "Drive charging"):
+        other = "Drive charging" if name == "High contact" else "High contact"
+        event = events[name]
+        event.formula = event.formula.replace(f'( not ( is-event-true-delay "{other}" 0 ) )', "( true )")
+    assert any("High contact then Drive charging" in w and "Drive charging then High contact" in w
+               for w in warnings(mission))
+    events["Last scout"].formula = '(when (is-event-true-delay "Count scouts" 1) (send-message "#Command" "High" "Breakaway"))'
+    assert any("stale count" in w for w in warnings(mission))
+    events["Last scout"].formula = '(when (= (num-ships-in-wing "Vishnu") 1) (send-message "#Command" "High" "Breakaway"))'
+    assert any("stale count" in w for w in warnings(mission))
+
+
+def test_a_hold_needs_an_exit_reset():
+    mission = example("sic_2_3")
+    assert not warnings(mission)
+    mission.events = [e for e in mission.events if e.name != "Reset Rally check"]
+    assert any("10 continuous seconds" in w and "Rally check" in w for w in warnings(mission))

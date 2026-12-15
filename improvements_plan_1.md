@@ -19,14 +19,6 @@ The observations below come from earlier revisions flown in FSO 25.0.0 with the 
 
 ## Implementation order
 
-### 3. Check changing state across events
-
-Build a small index of event prerequisites, delays, actions and resets from [the shared SEXP cache](common/sexp.py) and [iter_mission_sexps](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py). Use [the existing validation entry points](FSIF_to_FS2_Converter/validator/sexp_checks.py). Keep type checking in the advanced validator. Avoid parsing formulas with regular expressions.
-
-* **Competing reports.** Find one-shot message events sharing a prerequisite and complementary comparisons of the same changing value. For Cloud Base, crossing 1,900 m can satisfy both branches over time. Check both firing orders for a missing exclusion. Recognize reciprocal guards and shared terminal state. Keep intentional sequential reports and repeatable events as negative tests.
-* **Survivor reports.** Inspect actions that depend on an exact wing count, especially after casualties. Warn when the report or assignment can use an old count. Accept the corrected `Count scouts` and `Last scout` sequence, which waits one second, recounts and checks positive hull. A delay alone cannot establish survival. Test simultaneous losses, a survivor leaving and later waves.
-* **Continuous holds.** Compare a timer's start conditions with its completion and reset conditions. Remove `Reset Rally check` in a fixture. A pilot leaving the 500 m circle and returning must earn ten continuous seconds again. Limit the advisory to recognizable hold patterns. Ordinary elapsed-time orders can legitimately survive a change of position.
-
 ### 4. Add conservative timing and visibility advisories
 
 | Check | Static evidence | Control and runtime follow-up |

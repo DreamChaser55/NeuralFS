@@ -32,7 +32,7 @@ _DEPARTURE_CHECK_OPERATORS: Dict[str, Tuple[int, bool, bool]] = {
 
 class SexpChecksMixin:
     def validate_mission_logic(self):
-        for message in mission_logic_warnings(self.mission, self.sexp_cache):
+        for message in mission_logic_warnings(self.mission, self.sexp_cache, getattr(self, "event_index", None)):
             self.log_warning(message)
 
     def validate_sexps(self):

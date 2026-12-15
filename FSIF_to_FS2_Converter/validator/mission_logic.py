@@ -241,8 +241,14 @@ def _explain(start: str, reasons: Dict[str, Tuple[str, ...]], reported: Set[str]
     return f"{start} appears unreachable. {chain}. Check the required conditions."
 
 
-def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
+def mission_logic_warnings(mission: Mission, cache: SexpCache, index=None) -> Iterator[str]:
     """Find events, goals and cues with no apparent start path."""
+    from .event_index import EventIndex
+    from .event_checks import competing, survivors, holds
+    index_data = index or EventIndex(mission, cache)
+    yield from competing(index_data)
+    yield from survivors(mission, index_data)
+    yield from holds(index_data)
     conditions: Dict[str, SexpNode] = {}
     # These states cannot report success. Only warn when something depends on them.
     unavailable: Dict[str, Tuple[str, ...]] = {}
@@ -271,7 +277,7 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
     for goal in mission.goals:
         for root in cache.parse(goal.formula).roots:
             conditions[f"Goal '{goal.name}'"] = root
-    arrivals = _arrival_sources(mission, cache)
+    arrivals = index_data.arrivals
     for kind, entities in (("Ship", mission.ships), ("Wing", mission.wings)):
         for entity in entities:
             for cue in ("arrival_cue", "departure_cue"):
