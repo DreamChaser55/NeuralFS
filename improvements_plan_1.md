@@ -53,12 +53,6 @@ Build a small index of event prerequisites, delays, actions and resets from [the
 
 Keep all three advisory. A nominal speed, sensor radius or message timestamp cannot establish exactly what a pilot experiences.
 
-### Independent improvement for class diagnostics
-
-The original request for four fixed rocks in Inside Passage exposed a difference between the engine table and the [authoring catalog](Documentation/FSO%20and%20fs2%20format/spacecraft-classes.md). Commit `608d53a` admitted `Asteroid` and 18 other classes. Keep the curated list authoritative. In [ship validation](FSIF_to_FS2_Converter/validator/ship_wing_checks.py), distinguish an excluded class present in `SHIP_CLASS_METADATA` from an unknown spelling. Reuse that distinction for [SEXP class arguments](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py).
-
-Test `Asteroid` as a valid object, `GTD Orion#Galatea` as a known variant outside the catalog and `Asteriod` as a typo. Both invalid inputs remain errors. Only suggest a base class when the catalog contains that exact base name. Never substitute it silently.
-
 ## Verification and release
 
 * Add a failing example and a valid counterexample per rule, then exercise [validation-only mode](FSIF_to_FS2_Converter/tests/test_validate_only_mode.py). Include the authored field, relevant object or event, reason and correction in each diagnostic. Validate twice to check stable ordering and deduplication.

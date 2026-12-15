@@ -289,3 +289,22 @@ def test_initial_presence_is_not_a_logged_arrival():
     assert not warnings(mission)
     mission.ships[-1].arrival_delay = 0
     assert any("Ship 'Bulwark'" in w for w in warnings(mission))
+
+
+@pytest.mark.parametrize("name,reason", [
+    ("Asteroid", None), ("Asteriod", "Unknown spelling"),
+    ("GTD Orion#Galatea", "catalog base class 'GTD Orion'"),
+])
+def test_class_diagnostics_agree_with_sexp(name, reason):
+    from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import MissionContext, SexpValidator
+    mission = make_valid_mission()
+    mission.ships.append(mission.ships[0].model_copy(update={"name": "Rock", "ship_class": name}))
+    validator = make_validator(mission)
+    validator.validate()
+    errors = [m for m in validator.errors if "invalid class" in m]
+    sexp = SexpValidator(MissionContext.from_mission(mission))
+    diagnostics = sexp._validate_ship_class_name(name, "Class argument", None)
+    if reason:
+        assert reason in errors[0] and reason in diagnostics[0]
+    else:
+        assert errors == diagnostics == []

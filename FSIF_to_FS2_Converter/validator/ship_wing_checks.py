@@ -2,6 +2,7 @@ import re
 from typing import Set
 from FSIF_to_FS2_Converter import fs_flags_constants
 from common import fs_data
+from common.ship_catalog import class_hint
 from .mission_logic import player_arrival_at_launch
 
 try:
@@ -115,7 +116,7 @@ class ShipWingChecksMixin:
         for i, ship in enumerate(self.mission.ships):
             # 1. Class
             if ship.ship_class not in self.ship_classes:
-                self.log_error(f"Ship '{ship.name}' has invalid class '{ship.ship_class}'")
+                self.log_error(f"Ship '{ship.name}' has invalid class '{ship.ship_class}'. {class_hint(ship.ship_class)}")
             
             # 2. Team
             if ship.team not in self.allowed_teams:
@@ -499,7 +500,7 @@ class ShipWingChecksMixin:
                 
         for choice in setup.additional_ship_choices:
             if choice.ship_class not in self.ship_classes:
-                self.log_error(f"Player setup 'additional_ship_choices' references unknown ship class '{choice.ship_class}'")
+                self.log_error(f"Player setup 'additional_ship_choices' references invalid ship class '{choice.ship_class}'. {class_hint(choice.ship_class)}")
 
     def validate_start_ship(self):
         """

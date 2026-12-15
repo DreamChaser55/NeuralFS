@@ -48,8 +48,6 @@ Use one event index for both plans. Build it from [SexpCache](common/sexp.py) an
 | F2 | [improvements plan 1 step 2](improvements_plan_1.md#2-check-debriefing-coverage-by-outcome) on debrief truth tables | Preserve 80 fixture combinations, 37 stages, the no-result path, shared appendices and the 4,096-assignment bound. Reuse its outcome facts when available. |
 | F3 | [improvements plan 1 step 3](improvements_plan_1.md#3-check-changing-state-across-events) on changing state | Preserve competing-report, survivor and continuous-hold checks. Record prerequisites for goal settlement at mission end. |
 | F4 | [improvements plan 1 step 4](improvements_plan_1.md#4-add-conservative-timing-and-visibility-advisories) on timing and visibility | Retain radio spacing, travel time and early reveal. Add the separate termination rule below. Share geometry with the viewer. |
-| Independent | [Class diagnostics](improvements_plan_1.md#independent-improvement-for-class-diagnostics) | Keep curated classes authoritative. Distinguish an excluded variant from a typo in both ship and SEXP diagnostics. |
-
 Ship these as separate reviews. The termination fixture can be written immediately. Its analysis can follow F3 as soon as the dependency index exists. Do not duplicate the Act II truth-table evaluator or infer success from the spelling of an event name.
 
 ### New rule — ending before a goal is credited

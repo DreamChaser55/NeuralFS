@@ -4,6 +4,7 @@ from enum import IntEnum
 from typing import List, Set, Dict, Any, Iterator, Optional, Union
 
 from common import fs_data
+from common.ship_catalog import class_hint
 from common.sexp import (
     SexpCache, SexpNode, SexpParser, argument_provider_for, argument_values,
     boolean_literal, integer_literal,
@@ -1288,7 +1289,7 @@ class SexpValidator:
 
     def _validate_ship_class_name(self, text: str, context: str, node: SexpNode) -> List[str]:
         if text not in fs_data.ALLOWED_SHIP_CLASSES:
-            return [self._format_error(f"Invalid Ship Class: '{text}'", context)]
+            return [self._format_error(f"Invalid Ship Class: '{text}'. {class_hint(text)}", context)]
         return []
 
     def _validate_ship_type_name(self, text: str, context: str, node: SexpNode) -> List[str]:
