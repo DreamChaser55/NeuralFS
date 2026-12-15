@@ -71,3 +71,25 @@ def diagnose(report, trace):
                                       if c["status"] != "passed" and c != first]},
             "source": {"field": first.get("source"), "sha256": source.get("sha256"),
                        "generated": source.get("generated")}}
+
+
+def warp_history(trace, threshold=15):
+    """Reconstruct warp phases even in older traces that lacked progress receipts."""
+    requests = {}
+    for row in trace:
+        key = (row.get("run"), row.get("attempt"), row.get("mission"))
+        kind = row["kind"]
+        if kind == "warp_request":
+            requests[key, row["decision"]] = dict(zip(("run", "attempt", "mission"), key),
+                                                  decision=row["decision"], requested=row["time"])
+        for (sortie, decision), history in requests.items():
+            if key != sortie or "closed" in history:
+                continue
+            if row.get("decision") == decision and kind in ("warp_started", "warp_departed"):
+                history[kind[5:]] = row["time"]
+            if kind in {"mission_debrief", "debrief", "pilot_lost", "warp_debrief"}:
+                history["closed"] = row["time"]
+            elif kind == "cockpit" and not {"started", "departed"}.intersection(history):
+                if row["time"] - history["requested"] >= threshold:
+                    history.setdefault("unconfirmed", row["time"])
+    return list(requests.values())

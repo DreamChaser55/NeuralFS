@@ -354,6 +354,12 @@ end
 local function startObjective(ship)
     local nextAction, id = readDecision()
     if not nextAction then return end
+    if warp and (warp.started or warp.departed or (nextAction.verb == "jump" and not warp.warned)) then
+        decision = id
+        record("objective", {action=nextAction.verb, decision=id, status="received"}, true)
+        record("objective", {action=nextAction.verb, decision=id, status="blocked", reason="warp pending"}, true)
+        return
+    end
     if nextAction.verb == "compression" then
         decision = id
         local requested = tonumber(nextAction.options.speed)
@@ -397,7 +403,7 @@ local function startObjective(ship)
             if not action.handle then respond("blocked", "select a ship first") end
         end
     elseif action.verb == "jump" then
-        warp = {decision=id}
+        warp = {decision=id, requested=clock, attempt=attempt}
         record("warp_request", {decision=id, markers=glance(ship).markers})
         goals("warp request", true)
         send("END_MISSION")
@@ -667,6 +673,7 @@ for hook, kind in pairs({["On Ship Arrive"]="arrival", ["On Ship Depart"]="depar
                 end
             end
         elseif event == "departure" and warp and name == cfg.player[mission] then
+            warp.departed = clock
             record("warp_departed", {decision=warp.decision}, true)
         end
     end)
@@ -773,6 +780,7 @@ end
 local function gameplay()
     clock = mn.getMissionTime()
     if pulseFrame then ba.getControlInfo().clearLuaButtonInfo(); pulseFrame = false end
+    if warp and warp.departed then return end
     local ship = selfShip()
     if not ship:isValid() then return end
     if not started then
@@ -784,9 +792,24 @@ local function gameplay()
         loadout(ship)
         record("sortie_started", {campaign=mn.isInCampaign()}, true)
     end
-    if warp and not warp.started and ship:isDepartingWarp() then
-        warp.started = true
-        record("warp_started", {decision=warp.decision}, true)
+    if warp then
+        local departing = ship:isDepartingWarp()
+        if not warp.started and departing then
+            warp.started = clock
+            record("warp_started", {decision=warp.decision, late=warp.warned or false}, true)
+        elseif not warp.started and not warp.warned and clock-warp.requested >= cfg.warpStart then
+            warp.warned = true
+            record("objective", {action="jump", decision=warp.decision, status="unconfirmed",
+                   reason="No warp start observed. Reassess the cockpit before retrying."}, true)
+        elseif warp.started and not departing and clock-warp.started > 1 then
+            record("objective", {action="jump", decision=warp.decision, status="interrupted",
+                   reason="Warp stopped before a confirmed departure"}, true)
+            warp = nil
+        elseif warp.started and not warp.slow and clock-warp.started >= cfg.warpDeparture then
+            warp.slow = true
+            record("objective", {action="jump", decision=warp.decision, status="unconfirmed",
+                   reason="Warp started without a confirmed departure"}, true)
+        end
     end
     if supportRequested and ship:isDocked() then
         supportRequested = false
@@ -806,6 +829,7 @@ local function gameplay()
         end
         lastView = glance(ship)
         lastView.compression = compression
+        if warp and warp.warned and not warp.started then lastView.warp_retry_ready = true end
         record("cockpit", lastView, true)
         goals("flight", false)
         watchEvents()
@@ -813,7 +837,7 @@ local function gameplay()
     end
     if clock >= poll then startObjective(ship); poll = clock + 0.1 end
     verifyOrder()
-    fly(ship)
+    if not warp or not warp.started then fly(ship) end
     if clock >= cfg.limit then
         record("case_timeout", {reason="mission-time deadline"})
         finish()
@@ -880,6 +904,7 @@ local function atBriefing()
                 end
             end
         end
+        cfg.warpStart, cfg.warpDeparture = policy.warpStart, policy.warpDeparture
         cfg.limit, cfg.watch, cfg.sampleSeconds, cfg.nextShip =
             policy.limit, policy.watch, policy.sampleSeconds, policy.nextShip
     end
@@ -928,7 +953,7 @@ local function debrief()
         end
     end
     local mustReplay = ui.Debriefing.mustReplay()
-    if warp then record("warp_debrief", {decision=warp.decision}, true) end
+    if warp then record("warp_debrief", {decision=warp.decision}, true); warp = nil end
     if cfg.playthrough then
         local gate = cfg.advance[mission]
         if gate then record("campaign_advance", {condition=gate, satisfied=evaluateCondition(gate)}) end
@@ -961,6 +986,7 @@ engine.addHook("On Frame", function()
         state = s
         record("state", {name=s})
         if s == "GS_STATE_DEATH_DIED" or s == "GS_STATE_DEATH_BLEW_UP" then
+            warp = nil
             record("pilot_lost", {view=lastView or emptyObject})
             finish()
         elseif s == "GS_STATE_INITIAL_PLAYER_SELECT" then

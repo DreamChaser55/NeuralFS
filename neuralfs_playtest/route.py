@@ -87,7 +87,9 @@ class Route:
                     raise ValueError("The campaign supervisor owns launch")
                 self.policies[key].append(dict(name=name, checks=checks, rules=rules, markers=markers))
                 self.settings[key].append(dict(limit=policy.get("mission_timeout", 420), sampleSeconds=sample,
-                                               watch=watch, nextShip=policy.get("next_ship", "")))
+                                               watch=watch, nextShip=policy.get("next_ship", ""),
+                                               warpStart=policy.get("warp_start_timeout", 15),
+                                               warpDeparture=policy.get("warp_departure_timeout", 30)))
         info.update(route=self.revision, scenario=str(source), scenario_sha256=manifest["sha256"])
         self.counts, self.results, self.rows = {}, [], []
         self.active = None

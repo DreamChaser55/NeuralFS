@@ -19,3 +19,19 @@ def test_failure_chain_retains_verdict(trace, category):
     assert result["effect"]["first"] == check["name"]
     assert report["first_unmet"] == check
     assert result["evidence"]["mission"] == "one"
+
+
+@pytest.mark.parametrize("times, expected", [
+    ([], {"unconfirmed": 248.18}), ([("warp_started", 237.94), ("warp_departed", 242.65)],
+                                  {"started": 237.94, "departed": 242.65}),
+    ([("warp_departed", 242.65)], {"departed": 242.65}),
+    ([("warp_started", 250)], {"started": 250, "unconfirmed": 248.18}),
+    ([("debrief", 240)], {"closed": 240}),
+])
+def test_warp_evidence_is_separate_from_request(times, expected):
+    from neuralfs_playtest.diagnosis import warp_history
+    trace = [dict(kind=k, time=t, decision=1) for k, t in
+             [("warp_request", 233.18), *times, ("cockpit", 248.18), ("cockpit", 735.01)]]
+    result, = warp_history(sorted(trace, key=lambda row: row["time"]))
+    for key in ("started", "departed", "unconfirmed", "closed"):
+        assert result.get(key) == expected.get(key)

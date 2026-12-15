@@ -89,3 +89,11 @@ deltas are simulation seconds. Missing timings remain unknown.
 On Windows 11 build 26300 with Python 3.14.3, a 10,097,453 byte public log with 11,059
 records took a median 129.68 ms to scan and 0.13 ms to poll warm over 30 iterations.
 Use the counters in `tests/test_public_reader.py` for repeatable CI comparisons.
+
+## Post-flight review
+
+`diagnosis` records a possible cause, confidence, trace references and affected checks.
+Always consult `first_unmet` for the actual verdict. A jump receipt of `sent` records only
+input. Check `warps` for start, departure and debrief. A scenario can set
+`warp_start_timeout` (15 simulation seconds), `warp_departure_timeout` (30 seconds)
+and `warp_retries` (0 or 1). A retry requires a fresh in-flight cockpit sample.

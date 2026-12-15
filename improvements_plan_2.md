@@ -25,7 +25,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 
 | Slice | Work | Prerequisite | Independently demonstrable result |
 | --- | --- | --- | --- |
-| C | [Failure explanations and warp confirmation](#5-c--failure-diagnosis-and-warp-confirmation) | Existing trace schema | A missing warp start is reported promptly with its original decision. |
 | D | [Campaign inventory and save verification](#6-d--campaign-equipment-and-persistence) | A for whole campaigns | The Medusa grant survives reopening the 1.2 briefing. |
 | E | [Precise flight controls and recovery](#7-e--precise-navigation-and-carrier-recovery) | B and C for timing and diagnostics | Both carrier recoveries can be flown through ordinary controls. |
 | F | [Act II analysis and mission termination timing](#8-f--integrate-static-analysis-with-the-act-ii-plan) | Baseline, then Act II rule dependencies | Immediate termination raises a targeted warning. Corrected missions stay clean of that warning. |
@@ -39,24 +38,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 - The pilot consumes only public observations from `cockpit.jsonl`. Private scenario checks, internal events, source, full traces and diagnostic conclusions stay with the verifier. Test this boundary in both local and MCP modes.
 - Use isolated pilots and disposable candidate missions. Preserve the expected assertions during a repair trial. Keep existing scenario deadlines and success criteria unless a separate mission-design change explicitly revises them.
 - Use simulation time for flight deadlines and monotonic wall time for process stalls and transport measurements. Record the time domain on every new metric.
-
-## 5. C — failure diagnosis and warp confirmation
-
-### Confirm warp progress
-
-In [pilot.lua](neuralfs_playtest/pilot.lua), an objective currently receives `sent` after the warp input. Preserve that receipt. Track the outstanding request beyond the lifetime of the input action, using its original decision and attempt.
-
-| State | Evidence and next step |
-| --- | --- |
-| Requested | Record the input once. Wait for `warp_started` or a directly observed later phase. |
-| Started | Wait for `warp_departed`, a native debrief or a confirmed cancellation. |
-| Departed | Stop issuing flight controls. Wait for the debrief under the existing transition and process timeouts. |
-| Unconfirmed or interrupted | Publish one actionable receipt, retain evidence and let the policy reassess. Suppress duplicate input while departure is active. |
-| Closed | Clear state on debrief, death or new attempt. A bay recovery can reach debrief without a warp. |
-
-Start with a configurable 15 simulation-second warning for a missing start. Calibrate against successful flights at each supported speed. Track a separate start-to-departure limit and use wall time when the simulation clock is stopped during transitions. A late start closes an outstanding warning. Never infer the engine's reason from missing evidence alone. Automatic retries default to zero. A scenario may allow one fresh request after a new observation confirms the pilot is still in flight and warp has not started.
-
-**Acceptance.** Replay the 233.18 s request followed by silence. With the proposed threshold the diagnostic should appear near 248.18 s, well before the 735 s case deadline. Test a normal 237.94 s start and 242.65 s departure from the passing flight, a skipped intermediate sample, a late start, an interrupted jump, a duplicate request and a direct landing. Keep “requested” distinct from “departed” in all reports.
 
 ## 6. D — campaign equipment and persistence
 

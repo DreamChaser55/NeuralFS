@@ -18,7 +18,7 @@ import yaml
 from common.sexp import SexpParser
 from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
 
-from .diagnosis import diagnose
+from .diagnosis import diagnose, warp_history
 from .latency import latency_report
 from .route import AttemptLimit, Route
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
@@ -295,6 +295,11 @@ def load_policy(spec, name, spec_file, campaign=True, resume=False, scripted=Tru
     limit = case.get("mission_timeout", 420)
     if not finite_number(limit) or limit <= 0:
         raise ValueError("mission_timeout must be a positive, finite number of mission seconds")
+    for key in ("warp_start_timeout", "warp_departure_timeout"):
+        if not finite_number(case.get(key, 15)) or case.get(key, 15) <= 0:
+            raise ValueError(f"{key} must be positive simulation seconds")
+    if type(case.get("warp_retries", 0)) is not int or case.get("warp_retries", 0) not in (0, 1):
+        raise ValueError("warp_retries must be zero or one")
     markers = spec.get("markers", [])
     if not isinstance(markers, list) or not all(isinstance(n, str) and n.strip()
             and n.isprintable() for n in markers):
@@ -325,6 +330,9 @@ def load_policy(spec, name, spec_file, campaign=True, resume=False, scripted=Tru
         assertion_window(check)
     if resume:
         checks = [dict(c, after={"kind": "state", "name": "GS_STATE_BRIEFING"}) for c in checks]
+    if case.get("warp_retries") and scripted and not replay:
+        rules = [*rules, {"when": {"kind": "cockpit", "warp_retry_ready": True},
+                          "do": {"action": "jump", "stop": "one fresh warp attempt"}}]
     return case, markers, sample_seconds, watched, rules, checks
 
 
@@ -434,6 +442,8 @@ def setup_run(opts, run, info):
               "limit": case.get("mission_timeout", 420), "campaign": bool(opts.campaign),
               "resume": bool(opts.resume_run) and not playthrough, "playthrough": playthrough,
               "nextShip": case.get("next_ship", ""), "advance": advance}
+    config.update(warpStart=case.get("warp_start_timeout", 15),
+                  warpDeparture=case.get("warp_departure_timeout", 30))
     if route:
         config.update(routes=route.settings, counts=prior_counts)
     script = (ASSETS / "pilot.lua").read_text(encoding="utf-8")
@@ -695,6 +705,7 @@ def run_case(opts):
             report["cleanup_warnings"] = warnings
         try:
             trace, _ = records(cache(run) / "trace.jsonl")
+            report["warps"] = warp_history(trace)
             report["diagnosis"] = diagnose(report, trace)
         except (OSError, ValueError, KeyError) as exc:
             report["diagnosis"] = {"version": 1, "category": "unknown", "confidence": "unknown", "reason": str(exc)}
