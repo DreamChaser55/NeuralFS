@@ -51,10 +51,10 @@ def read_ship_specs(input_file):
         model = re.search(r"^\$POF file:[ \t]*([^;\n]+)", header, flags=re.M)
         missile_banks = re.search(r"^\+Missile Banks:[ \t]*(\d+)", header, flags=re.M)
         capacities = fields.get("SBank Capacity")
-        velocity = re.search(r"^\$Max Velocity:[ \t]*[^,]+,[ \t]*[^,]+,[ \t]*([0-9.]+)", header, flags=re.M)
+        velocity = re.search(r"^\$Max Velocity:[ \t]*[^,\n]+,[ \t]*[^,\n]+,[ \t]*([0-9]+(?:\.[0-9]+)?)", header, flags=re.M)
         ships[name.strip()] = {
             "flags": flags,
-            "forward_speed": float(velocity[1]) if velocity else None,
+            **({"forward_speed": float(velocity[1])} if velocity else {}),
             "model": model[1].strip().casefold() if model else "",
             "hardpoints": {
                 "primary": len(re.findall(r'"[^"]*"', fields.get("Default PBanks", ""))),
