@@ -43,17 +43,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 
 ## 4. B — cockpit latency and reliable command delivery
 
-### Incremental reads
-
-[protocol.py](neuralfs_playtest/protocol.py) already implements `records(path, offset)`. The supervisor uses it incrementally, while `observe` and `submit` reread the entire public file. A late observation on the 10 MB campaign log took about 135 ms locally. This explains part of the overhead. The measured 10.1 seconds includes policy decisions, tool transport and game scheduling.
-
-1. Add a public-record reader owned by the active run. Track file identity, byte offset, last complete record ID, phase, current attempt, latest cockpit sample, receipts by decision and a bounded index of recent events. Keep the public `after` argument an observation ID. Keep byte offsets internal.
-2. Consume complete newline-terminated records only. Handle partial UTF-8 lines, malformed complete rows, rotation, truncation, run changes and reattachment. Rebuild on inconsistent identity or ID regression. For an older cursor, seek from a sparse index or rescan on demand. Never silently omit radio messages or objective receipts.
-3. Refresh inside `publish_lock` immediately before validating a submission. Retain stale-attempt rejection, briefing authorization, immutable decision slots, expiration, previous-receipt checks and idempotent retry. Separate processes must agree without sharing memory. Keep the existing disk format readable.
-4. Record observation ID, action, receipt, mission-time delta and local monotonic timings for reading, matching and publishing. Report p50, p95, maximum and expired actions by mission and speed. Mark missing timestamps unknown. Exclude launches from flight-latency comparisons.
-
-**Tests and targets.** Generate a deterministic public stream of at least 11,059 rows with multiple attempts. Compare the incremental result with a reference full scan at every phase boundary, selected historic cursors, and every split point of a short stream. A warm read with no appended data must parse zero old rows. Use bytes read and records parsed as stable CI checks. On the reference machine target at least a 5× median improvement for warm late-run polls over 30 iterations. Publish the machine, file size and timings. Keep wall-time benchmarks out of pass/fail unit tests.
-
 ### Bounded cue handling and speed
 
 - Start with the local rule scheduler in A. For live pilots, add an opt-in queue of at most eight validated `when`/`do` pairs, scoped to one attempt. Reuse public condition matching and objective validation. Give each rule an expiry and cancellation ID. An explicit manual objective cancels pending automatic actions. Clear the queue at debrief, death, disconnect or attempt change. Record the triggering public cue and ordinary receipt so replay remains possible.

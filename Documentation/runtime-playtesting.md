@@ -78,3 +78,14 @@ neuralfs-playtest run PATH/NAME.fsif --case CASE --variant PATH/candidate.fsif -
 ```
 
 Rerun adjacent cases with the same candidate and setup. Use `test_repair` with `mission` to select a staged mission, including later missions in a campaign. The terminal equivalent is `--mission-variant MISSION FSIF`. Both retain the in-game mission filename. To change campaign progression, use `--campaign-variant` with the original FCIF. A full campaign trial starts at the first briefing and can replay decisions from a recording that began there. A campaign handoff records the equipped ship, unlocked items, and spare pool. Add `--resume-run COMPLETED_RUN` to reopen an independent copy of the saved pilot and check that loadout again.
+
+## Cockpit latency
+
+`observe --after` uses public observation IDs. Attached clients cache the most recent 512
+observations and rescan older requests. The result's `latency` groups exclude launches.
+Read, match and publication durations are monotonic milliseconds. Observation-to-receipt
+deltas are simulation seconds. Missing timings remain unknown.
+
+On Windows 11 build 26300 with Python 3.14.3, a 10,097,453 byte public log with 11,059
+records took a median 129.68 ms to scan and 0.13 ms to poll warm over 30 iterations.
+Use the counters in `tests/test_public_reader.py` for repeatable CI comparisons.

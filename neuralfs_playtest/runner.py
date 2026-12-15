@@ -18,6 +18,7 @@ import yaml
 from common.sexp import SexpParser
 from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
 
+from .latency import latency_report
 from .route import AttemptLimit, Route
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
 from .protocol import (
@@ -559,10 +560,12 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                 while pending and not (route and awaiting_launch):
                     row = pending[0]
                     candidates = remaining[:1] if opts.replay else remaining
+                    started_match = time.monotonic()
                     rule = next((r for r in candidates if matches(row, r["when"])), None)
                     if rule:
                         try:
-                            submit(run, row["id"], trigger=rule["when"], **rule["do"])
+                            submit(run, row["id"], trigger=rule["when"],
+                                   match_ms=(time.monotonic()-started_match)*1000, **rule["do"])
                         except (PermissionError, BlockingIOError):
                             break
                         del remaining[:remaining.index(rule) + 1]
@@ -646,6 +649,7 @@ def run_case(opts):
             if remaining:
                 checks.append({"name": "Replay reached every recorded cockpit cue", "source": "recorded decisions",
                                "status": "inconclusive", "expect": remaining[0]["when"], "observed": None})
+        report["latency"] = latency_report(run, trace, opts.speed)
         report["checks"] = checks
         report["loadout"] = next((r for r in trace if r["kind"] == "loadout"), None)
         report["decisions"] = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((run / "decisions").glob("*.json"))]

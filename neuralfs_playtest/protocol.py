@@ -1,6 +1,8 @@
 """The cockpit interface and the independent post-flight assertion evaluator."""
 from __future__ import annotations
 
+from collections import deque
+from functools import lru_cache
 import json
 import os
 import time
@@ -115,20 +117,88 @@ def publish_lock(directory):
         yield
 
 
+class PublicReader:
+    """An append cursor for one public log. Historical reads always retain every event."""
+
+    def __init__(self, path):
+        self.path = path
+        self.fallbacks = 0
+        self.reset()
+
+    def reset(self):
+        self.identity = self.stamp = self.run = None
+        self.offset = self.last_id = self.bytes_read = self.parsed = 0
+        self.recent = deque(maxlen=512)
+        self.received = set()
+        self.latest = {}
+        self.last_receipt = None
+        self.phase = {"phase": "starting"}
+
+    def refresh(self):
+        try:
+            stat = self.path.stat()
+        except FileNotFoundError:
+            self.reset()
+            return self
+        identity = stat.st_dev, stat.st_ino
+        stamp = stat.st_size, stat.st_mtime_ns
+        if self.identity == identity and self.stamp == stamp:
+            self.bytes_read = self.parsed = 0
+            return self
+        if self.identity is not None and (identity != self.identity or stat.st_size <= self.offset):
+            self.reset()
+            self.fallbacks += 1
+        rows, offset = records(self.path, self.offset)
+        if rows and self.last_id and (rows[0]["id"] <= self.last_id or rows[0].get("run") != self.run):
+            self.reset()
+            self.fallbacks += 1
+            rows, offset = records(self.path)
+        self.bytes_read, self.parsed = offset - self.offset, len(rows)
+        for row in rows:
+            if self.last_id and (row["id"] <= self.last_id or row.get("run") != self.run):
+                self.reset()
+                self.fallbacks += 1
+            self.run, self.last_id = row.get("run"), row["id"]
+            self.recent.append(row)
+            kind = row["kind"]
+            if kind in PHASES or kind == "cockpit":
+                phase = flight_phase([row])
+                if phase.get("attempt") != self.phase.get("attempt") or phase["phase"] != "flight":
+                    self.latest = {}
+                self.phase = phase
+            if kind == "cockpit":
+                self.latest = row
+            elif kind == "objective":
+                self.last_receipt = row
+                if row.get("status") == "received":
+                    self.received.add((row.get("attempt"), row.get("decision")))
+        self.identity, self.stamp, self.offset = identity, stamp, offset
+        return self
+
+    def after(self, cursor):
+        rows = self.recent
+        if len(rows) == rows.maxlen and cursor < rows[0]["id"] - 1:
+            rows, _ = records(self.path)
+            # A re-created stream may reuse small observation IDs.
+            start = next((i for i in range(len(rows)-1, 0, -1) if rows[i]["id"] <= rows[i-1]["id"]
+                          or rows[i].get("run") != rows[i-1].get("run")), 0)
+            rows = rows[start:]
+        return [r for r in rows if r["id"] > cursor]
+
+
+@lru_cache(maxsize=8)
+def public_reader(run):
+    return PublicReader(cache(run) / "cockpit.jsonl")
+
+
 def observe(run, after=0):
     """Public data only. This interface never opens the verifier's trace."""
-    public, _ = records(cache(run) / "cockpit.jsonl")
+    reader = public_reader(run).refresh()
     setup = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
-    events = [entry for entry in public if entry["id"] > after]
-    phase = flight_phase(public)
-    latest = next((p for p in reversed(public) if p["kind"] == "cockpit"
-                   and p.get("attempt") == phase.get("attempt")), {}) if phase["phase"] == "flight" else {}
-    # Keep radio messages and objective responses even between many samples.
-    return {"assignment": setup, "cockpit": latest,
-            "events": [p for p in events if p["kind"] != "cockpit"],
-            "cursor": public[-1]["id"] if public else 0,
-            "last_receipt": next((p for p in reversed(public) if p["kind"] == "objective"), None),
-            **phase, "launch_ready": briefing_authorized(run, phase)}
+    return {"assignment": setup, "cockpit": reader.latest,
+            "events": [p for p in reader.after(after) if p["kind"] != "cockpit"],
+            "cursor": reader.last_id, "last_receipt": reader.last_receipt,
+            **reader.phase, "launch_ready": briefing_authorized(run, reader.phase)}
 
 
 def flight_phase(public):
@@ -196,7 +266,7 @@ def validate_objective(action, target="", recipient="", order="", duration=60,
 
 
 def submit(run, observation, action, target="", recipient="", order="", duration=60,
-           stop="objective reached", until_radio="", trigger=None, **options):
+           stop="objective reached", until_radio="", trigger=None, match_ms=None, **options):
     if type(observation) is not int or observation <= 0:
         raise ValueError("observation must be a positive integer")
     assignment = json.loads((run / "assignment.json").read_text(encoding="utf-8"))
@@ -211,11 +281,14 @@ def submit(run, observation, action, target="", recipient="", order="", duration
     directory = run / "decisions"
     slot = directory / f"{observation:08d}.json"
     with publish_lock(directory):
-        public, _ = records(cache(run) / "cockpit.jsonl")
+        then = time.monotonic()
+        reader = public_reader(run).refresh()
+        public = reader.after(min(observation - 1, reader.last_id - 1))
+        read_ms = (time.monotonic() - then) * 1000
         cue = next((row for row in reversed(public) if row["id"] == observation), None)
         if not cue or (run / "result.json").exists() or any(p["kind"] == "ended" for p in public):
             raise ValueError("The observation does not belong to an active flight")
-        phase = flight_phase(public)
+        phase = reader.phase
         if cue.get("attempt") != phase.get("attempt"):
             raise ValueError("The observation is from a previous sortie")
         decision = {"run": cue["run"], "id": observation, "action": action, "target": target,
@@ -242,15 +315,15 @@ def submit(run, observation, action, target="", recipient="", order="", duration
         previous = max((int(p.stem) for p in directory.glob("*.json") if p.stem.isdigit()), default=0)
         if previous > observation:
             raise ValueError("A later observation already has a decision")
-        if action != "launch" and previous and previous < observation and not any(
-                row["kind"] == "objective" and row.get("decision") == previous and row.get("status") == "received"
-                for row in public):
+        if action != "launch" and previous and previous < observation and (
+                phase.get("attempt"), previous) not in reader.received:
             raise BlockingIOError("The previous objective is awaiting its receipt. Retry after the next cockpit update")
         wire = [cue["run"], observation, action, target, recipient, order, decision["expires"], stop, until_radio]
         if modern:
             wire.extend([2, decision["attempt"]])
             wire.extend(f"{key}={str(options[key]).lower() if isinstance(options[key], bool) else options[key]}"
                         for key in OPTION_FIELDS if key in options)
+        started = time.monotonic()
         if created_slot:
             save_json(slot, decision)
         try:
@@ -259,6 +332,9 @@ def submit(run, observation, action, target="", recipient="", order="", duration
             if created_slot:
                 slot.unlink(missing_ok=True)
             raise
+        metrics = run / "metrics"
+        metrics.mkdir(exist_ok=True)
+        save_json(metrics / slot.name, dict(read=read_ms, match=match_ms, publish=(time.monotonic()-started)*1000))
     return decision
 
 
