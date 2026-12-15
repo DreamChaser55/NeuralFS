@@ -24,3 +24,22 @@ def test_grants_and_exhausted_equipment_are_distinct():
     assert result["status"] == "inconclusive"
     audit_inventory(result, [altered])
     assert result["status"] == "mission assertion failed"
+
+
+def test_optional_permissions_and_missing_readings_are_not_guaranteed_unlocks():
+    spec = dict(required=dict(ships=["Apollo"], weapons=[]), optional=dict(ships=["Medusa"], weapons=[]),
+                allowed=dict(ships=["Apollo"], weapons=[]), carryover=False)
+    slot = dict(run="run", mission="one", attempt=1)
+    report = dict(equipment={"one": spec}, expected_missions=["one"], status="passed")
+    briefing = dict(slot, kind="briefing_ready")
+    snapshot = dict(slot, kind="inventory", ships={"Apollo": dict(unlocked=True), "Medusa": dict(unlocked=True)})
+    audit_inventory(report, [snapshot, briefing])
+    assert report["status"] == "passed"
+    audit_inventory(report, [briefing, dict(slot, kind="sortie_started")])
+    assert [r["status"] for r in report["inventory_checks"]] == ["inconclusive", "inconclusive"]
+    spec["optional"]["ships"] = []
+    audit_inventory(report, [snapshot, briefing])
+    assert report["status"] == "mission assertion failed"
+    restored = dict(report, status="passed", resumed_from="prior")
+    audit_inventory(restored, [snapshot, briefing])
+    assert restored["status"] == "passed"

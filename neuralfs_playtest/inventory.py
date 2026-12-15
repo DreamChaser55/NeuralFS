@@ -48,6 +48,19 @@ def compare_snapshot(previous, current):
 
 def audit_inventory(report, trace):
     checks = []
+    # Missing samples must be explicit, including a briefing with no inventory
+    # row at all. The restore-only probe deliberately stops before launch.
+    def key(row):
+        return tuple(row.get(k) for k in ("run", "mission", "attempt"))
+
+    snapshots = {key(r) for r in trace if r["kind"] == "inventory"}
+    launches = {key(r) for r in trace if r["kind"] == "loadout"}
+    for row in trace:
+        expected = {"briefing_ready": ("Briefing inventory observed", snapshots),
+                    "sortie_started": ("Launch loadout observed", launches)}.get(row["kind"])
+        if expected and key(row) not in expected[1]:
+            checks.append(dict(name=expected[0], observed=None, source="player_setup",
+                               mission=row["mission"], run=row["run"], attempt=row["attempt"], status="inconclusive"))
     for row in trace:
         spec = report.get("equipment", {}).get(row.get("mission"))
         if not spec or row["kind"] not in {"loadout", "inventory"}:
@@ -63,6 +76,14 @@ def audit_inventory(report, trace):
                 for name in names:
                     item = row.get(kind, {}).get(name, {})
                     check("Permission for " + name, item, item.get("unlocked"))
+                # Only a fresh initial inventory is an exact starting-set check.
+                # A saved pilot or a replay can carry optional grants.
+                if (names and row.get("attempt") == 1 and not report.get("resumed_from")
+                        and not report.get("pilot_template") and not spec["carryover"]
+                        and report.get("expected_missions", [None])[0] == row["mission"]):
+                    for name, item in sorted(row.get(kind, {}).items()):
+                        if name not in names and name not in spec["optional"][kind] and item.get("unlocked") is True:
+                            check("Unexpected starting permission for " + name, item, False)
         elif not spec["carryover"]:
             for kind, names in (("ships", [row["ship"]]), ("weapons", row["primary"]+row["secondary"])):
                 for name in sorted(set(filter(None, names))):
