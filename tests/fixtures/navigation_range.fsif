@@ -1,0 +1,68 @@
+fsif_version: "1.0"
+mission_info:
+  name: Navigation range
+  author: NeuralFS
+  description: Match the courier, then cross the practice gate.
+  flags: [no_builtin_msgs, no_traitor]
+environment:
+  ambient_light_level: [30, 30, 30]
+  suns:
+    - {texture: SunVega, angles: [0.1, 2.45], scale: 1.15}
+player_setup:
+  start_ship: Alpha 1
+entities:
+  ship_templates:
+    player:
+      class: GTF Apollo
+      team: Friendly
+      flags: [force-shields-on]
+      weapons:
+        primary: [Avenger, Avenger]
+        secondary: [MX-50, Interceptor]
+        secondary_ammo_counts: [25, 50]
+  wings:
+    - name: Alpha
+      template: player
+      count: 1
+      position: [0, 0, -250]
+  ships:
+    - name: Range Courier
+      class: GTSC Faustus
+      team: Friendly
+      position: [650, 100, 550]
+      orientation: "Courier Course:1"
+      flags: [invulnerable, no-dynamic]
+      initial_orders: |
+        ( ai-waypoints-once "Courier Course" 89 )
+    - name: Gate
+      class: Terran NavBuoy
+      team: Friendly
+      position: [0, 0, 1800]
+      flags: [cargo-known, invulnerable, immobile, protect-ship]
+    - name: Turn
+      class: Terran NavBuoy
+      team: Friendly
+      position: [0, 0, 1690]
+      flags: [cargo-known, invulnerable, immobile, protect-ship]
+  waypoints:
+    Courier Course: [[650, 100, 5500]]
+mission_flow:
+  briefing:
+    stages:
+      - text: "Match Range Courier. Approach Gate from the south and wave off if Turn is behind you. Jump when finished."
+        icons:
+          - {label: Gate, map_position: [0, 1800], team: Friendly, icon_type: Waypoint}
+          - {label: Turn, map_position: [0, 1690], team: Friendly, icon_type: Waypoint}
+  events:
+    - name: Courier cruise
+      formula: |
+        ( when ( true ) ( cap-waypoint-speed "Range Courier" 12 ) )
+  goals:
+    - name: Enter the range
+      type: Primary
+      objective_text: Maintain control for five seconds.
+      formula: |
+        ( has-time-elapsed 5 )
+  debriefing:
+    stages:
+      - text: Navigation practice complete.

@@ -798,6 +798,17 @@ def test_native_cockpit_controls(tmp_path):
 
 
 @REQUIRES_FSO
+def test_native_precision_controls_and_wave_off(tmp_path):
+    out = tmp_path / "flight"
+    assert_native_case(ROOT / "tests/fixtures/navigation_range.fsif", "precision", out)
+    trace, _ = records(cache(out) / "trace.jsonl")
+    approach = [r for r in trace if r["kind"] == "navigation" and r["action"] == "approach"]
+    assert any(r["braking_distance"] > 0 for r in approach)
+    assert abs(approach[-1]["range"] - 300) < 10 and approach[-1]["speed"] < 4
+    assert any(r["kind"] == "navigation" and r.get("lateral", 100) <= 60 for r in trace)
+
+
+@REQUIRES_FSO
 def test_native_order_preemption_and_escort_tracking(tmp_path, monkeypatch):
     source = tmp_path / "wing_controls.fsif"
     template = (ROOT / "tests/fixtures/native_cockpit.fsif").read_text(encoding="utf-8")

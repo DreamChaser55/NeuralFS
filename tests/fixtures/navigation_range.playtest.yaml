@@ -1,0 +1,57 @@
+markers: [Gate, Turn]
+cases:
+  precision:
+    assignment: Check the speed limit, form up on the moving courier and wave off a reversed approach before crossing Gate.
+    mission_timeout: 125
+    rules:
+      - when: {kind: cockpit}
+        do: {action: set_speed, speed_mps: 999}
+      - when: {kind: objective, action: set_speed, status: blocked}
+        do: {action: set_speed, speed_mps: 20}
+      - when: {kind: objective, action: set_speed, status: complete}
+        do: {action: face, target: Range Courier, tolerance_deg: 6}
+      - when: {kind: objective, action: face, status: complete}
+        do: {action: match_speed, target: Range Courier, duration: 15}
+      - when: {kind: objective, action: match_speed, status: complete}
+        do: {action: approach, target: Gate, standoff_m: 300, duration: 50}
+      - when: {kind: objective, action: approach, status: complete}
+        do: {action: land, target: Gate, centerline: Turn, duration: 20}
+      - when: {kind: objective, action: land, status: blocked}
+        do: {action: fly_through, target: Gate, radius_m: 60, duration: 15}
+      - when: {kind: objective, action: fly_through, status: complete}
+        do: {action: jump}
+      - when: {kind: cockpit, time__gte: 100}
+        do: {action: jump}
+    checks:
+      - name: Aircraft limit
+        source: player_setup
+        after: {kind: cockpit}
+        expect: {kind: objective, action: set_speed, status: blocked, reason__contains: exceeds}
+      - name: Sustained speed
+        source: player_setup
+        after: {kind: cockpit}
+        expect: {kind: objective, action: set_speed, status: complete}
+      - name: Aligned with moving courier
+        source: entities.ships
+        after: {kind: cockpit}
+        expect: {kind: objective, action: face, status: complete}
+      - name: Matched without escort slot
+        source: entities.ships
+        after: {kind: cockpit}
+        expect: {kind: objective, action: match_speed, status: complete}
+      - name: Stopped at selected range
+        source: entities.ships
+        after: {kind: cockpit}
+        expect: {kind: objective, action: approach, status: complete}
+      - name: Reversed approach rejected
+        source: entities.ships
+        after: {kind: approach_mark}
+        expect: {kind: objective, action: land, status: blocked, reason__contains: wave off}
+      - name: New crossing after wave-off
+        source: entities.ships
+        after: {kind: objective, action: land, status: blocked}
+        expect: {kind: objective, action: fly_through, status: complete}
+      - name: Native recovery
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: debrief}

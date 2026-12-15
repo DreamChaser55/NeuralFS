@@ -123,3 +123,7 @@ Use `python scripts/ships_regression.py RUN --audit` for a completed campaign or
 ### Replaying a scripted route
 
 Use `playthrough CAMPAIGN.fcif --replay RUN_DIRECTORY` on a recorded scripted flight. The verifier checks the saved campaign scenario and each mission sidecar against the original hashes and retains the original named assertions. Decisions follow the recorded public cues within their original mission and attempt. A different briefing cannot trigger a recorded launch. Older hand-authored recordings without IDs keep their explicit cue conditions. The report lists mission and campaign assertions under `checks`, advancing goal verdicts under `primary_checks`, and the engine's ending separately under `native_completion`.
+
+### Navigation range
+
+With the native profile configured, run `python -m neuralfs_playtest run tests/fixtures/navigation_range.fsif --case precision --speed 4`. The test requests an excessive speed, checks a reachable speed, matches a moving courier without an escort slot and brakes at 300 m. A reversed approach must produce a wave-off before the pilot crosses the mark on a new command. Inspect the navigation samples in the private trace after debrief.

@@ -562,10 +562,14 @@ local function precision(ship)
             local radius = tonumber(action.options.standoff_m)
             local distance = range-radius
             steer(ship, other, 0)
-            local brake = math.max(0, math.min(maximum, distance*0.4))
-            ci.ForwardCruise = offset.z > 0.7 and brake/maximum or 0
+            -- Allow the engines to coast down before the requested radius.
+            local closing = math.max(0, dot(relative, direction))
+            local braking = closing * 1.6
+            evidence.closing, evidence.braking_distance = closing, braking
+            local desired = math.max(0, math.min(maximum, (distance-braking)*0.4))
+            ci.ForwardCruise = offset.z > 0.7 and desired/maximum or 0
             within = math.abs(distance) < 10 and speed < 4
-            if distance < -15 and speed < 4 then respond("blocked", "inside requested radius"); return end
+            if distance <= -10 and speed < 4 then respond("blocked", "inside requested radius"); return end
         end
     end
     if clock >= (action.measure or 0) then
