@@ -220,36 +220,74 @@ def termination_guards(actions, guards):
             yield from termination_guards(action.children, guards)
 
 
-def pending_at_end(event_name, root, goal_name, goal):
-    """A same-frame success is not a settled primary goal."""
+def pending_at_end(event_name, root, goal_name, goal, events=None):
+    """Prove the ending event is still needed through positive one-shot prerequisites."""
     if root.text != "when" or not root.children:
         return
+    events = events or {event_name: root}
     direct = {"is-event-true-delay", "is-event-true-msecs-delay", "is-event-true"}
+    resets = set()
+    for expression in events.values():
+        for call in expression.walk():
+            if call.text == "reset-event":
+                resets.update(literal(c) for c in call.children)
+            elif call.text == "reset-goal" and any(literal(c) in (None, goal_name) for c in call.children):
+                return
+    if None in resets or event_name in resets:
+        return
+
+    def referenced(test):
+        if test.text in direct and test.children and (
+                len(test.children) == 1 or integer_literal(test.children[1]) == 0):
+            return literal(test.children[0])
+        return None
+
     for site, guards in enumerate(termination_guards(root.children[1:], [root.children[0]]), 1):
-        conditions = list(c for guard in guards for c in terms(guard))
-        if any(c.text == "is-goal-true-delay" and c.children and literal(c.children[0]) == goal_name
-               for c in conditions):
-            continue
-        required = False
-        for test in terms(goal):
-            if test.text in direct and test.children and literal(test.children[0]) == event_name:
-                if len(test.children) == 1 or integer_literal(test.children[1]) == 0:
-                    required = True
-                    continue
-            if test.text != "true" and all(repr(test) != repr(c) for c in conditions):
+        conditions = [c for guard in guards for c in terms(guard)]
+        settled, visited = False, set()
+        # A required earlier one-shot event can itself have verified goal credit.
+        for test in conditions:
+            if test.text in {"is-goal-true", "is-goal-true-delay", "is-goal-true-msecs-delay"} and (
+                    test.children and literal(test.children[0]) == goal_name):
+                settled = True
                 break
+            name = referenced(test)
+            if name in events and name not in resets and name not in visited:
+                visited.add(name)
+                earlier = events[name]
+                if earlier.text == "when" and earlier.children:
+                    conditions.extend(terms(earlier.children[0]))
+        if settled or event_name in visited:
+            continue
+        known = {repr(c) for c in conditions}
+        required = False
+        tests = list(terms(goal))
+        seen = set()
+        for test in tests:
+            if test.text == "true" or repr(test) in known:
+                continue
+            name = referenced(test)
+            if name == event_name:
+                required = True
+                continue
+            if name not in events or name in resets or name in seen:
+                break
+            step = events[name]
+            if step.text != "when" or not step.children:
+                break
+            seen.add(name)
+            tests.extend(terms(step.children[0]))
         else:
             if required:
                 yield site
 
 
 def pending_goals(index):
-    reset_goals = {literal(c) for event in index.events.values()
-                   for node in event.calls("reset-goal") for c in node.children}
+    roots = {item.name: item.root for item in index.events.values()}
     for event in index.events.values():
         if not index.once(event) or not event.calls("end-mission"):
             continue
         for goal in index.goals.values():
-            if goal.primary and goal.name not in reset_goals and None not in reset_goals:
-                for site in pending_at_end(event.name, event.root, goal.name, goal.root):
+            if goal.primary:
+                for site in pending_at_end(event.name, event.root, goal.name, goal.root, roots):
                     yield event, goal, site

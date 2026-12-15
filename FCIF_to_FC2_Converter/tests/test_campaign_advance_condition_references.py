@@ -547,3 +547,27 @@ class TestProcessCampaignAdvanceConditionIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_goal_credit_via_intermediate_event_and_reset_guard():
+    mission = """
+mission_flow:
+  goals:
+    - name: Escort
+      type: Primary
+      formula: '(is-event-true-delay "Confirm" 0)'
+  events:
+    - name: Clear
+      formula: '(when (true) (end-mission (false)))'
+    - name: Confirm
+      formula: '(when (is-event-true-delay "Clear" 0) (do-nothing))'
+"""
+    slots = [{"filename": "mission_01.fs2", "success_event": "Clear"}]
+    ok, messages = _run_check({"mission_01.fsif": mission}, slots)
+    assert ok and sum("GOAL_PENDING_AT_END" in m for m in messages) == 1
+    for extra in ('(reset-event "Clear")', '(reset-event "Confirm")', '(reset-goal "Escort")'):
+        reset = mission + f"""    - name: Reopen
+      formula: '(when (true) {extra})'
+"""
+        ok, messages = _run_check({"mission_01.fsif": reset}, slots)
+        assert ok and not any("GOAL_PENDING_AT_END" in m for m in messages)

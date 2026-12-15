@@ -615,11 +615,13 @@ def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path, 
             roots = source.sexp_cache.parse(reference.formula).roots
             if roots and field_name == "success_event":
                 from FSIF_to_FS2_Converter.validator.event_checks import pending_at_end
+                event_roots = {item.name: tree for item in flow.events or [] if item.formula
+                               for tree in source.sexp_cache.parse(item.formula).roots}
                 for goal in flow.goals or []:
                     if not goal.formula or not goal.name or (goal.type or "").lower() != "primary":
                         continue
                     tests = source.sexp_cache.parse(goal.formula).roots
-                    if tests and any(pending_at_end(referenced_name, roots[0], goal.name, tests[0])):
+                    if tests and any(pending_at_end(referenced_name, roots[0], goal.name, tests[0], event_roots)):
                         logger.warning("[WARNING] GOAL_PENDING_AT_END %s advances on '%s' before '%s' may be credited. "
                                        "Guard a separate ending event with goal success.",
                                        mission.filename, referenced_name, goal.name)

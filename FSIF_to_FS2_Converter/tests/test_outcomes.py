@@ -151,3 +151,24 @@ def test_cross_event_diagnostics_have_stable_subjects_evidence_and_repairs():
     assert by_code["IMMEDIATE_RADIO_FOLLOWUP"].subjects == ("No turn", "Left challenge")
     assert by_code["SHORT_TRANSIT_WINDOW"].evidence["distance_m"] == 2550
     assert all(d.field.startswith("mission_flow.events[") and d.correction for d in by_code.values())
+
+
+def test_required_dependencies_and_earlier_credit_guards():
+    from FSIF_to_FS2_Converter.validator.event_checks import pending_at_end
+    cache = SexpCache()
+
+    def parse(text):
+        return cache.parse(text).roots[0]
+
+    done = parse('(when (true) (when (true) (end-mission (false))))')
+    goal = parse('(is-event-true-delay "Credit" 0)')
+    credit = parse('(when (is-event-true-delay "Done" 0) (do-nothing))')
+    events = {"Done": done, "Credit": credit}
+    assert list(pending_at_end("Done", done, "Escort", goal, events)) == [1]
+    for formula in ('(or (is-event-true-delay "Done" 0) (true))', '(is-event-true-delay "Done" 1)',
+                    '(is-event-true-delay "Credit" 0)', '(is-event-true-delay "Done" @time)'):
+        events["Credit"] = parse(f"(when {formula} (do-nothing))")
+        assert not list(pending_at_end("Done", done, "Escort", goal, events))
+    guarded = parse('(when (is-event-true-delay "Credit" 0) (end-mission (false)))')
+    events["Credit"] = parse('(when (is-goal-true-delay "Escort" 0) (do-nothing))')
+    assert not list(pending_at_end("Done", guarded, "Escort", parse('(is-event-true-delay "Done" 0)'), events))
