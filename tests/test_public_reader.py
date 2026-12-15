@@ -48,7 +48,7 @@ def test_live_queue_bounds_cancellation_preemption_and_speed(tmp_path):
     folder = cache(tmp_path)
     folder.mkdir(parents=True)
     (tmp_path / "decisions").mkdir()
-    save_json(tmp_path / "assignment.json", dict(policy="live", wire_version=2, capabilities=["compression"]))
+    save_json(tmp_path / "assignment.json", dict(policy="live", wire_version=2, capabilities=["compression", "queue"]))
     row = dict(kind="cockpit", action="idle", attempt=1, id=1, time=10, run="run")
     (folder / "cockpit.jsonl").write_text(json.dumps(row)+"\n", encoding="utf-8")
     rule = dict(id="bearing", expires=240, when={"kind": "radio"}, do=dict(action="hold"))
@@ -99,3 +99,32 @@ def test_latency_uses_observed_speed_and_leaves_missing_receipts_unknown(tmp_pat
     assert report["groups"][1]["expired"] == report["groups"][1]["missing_receipts"] == 1
     assert report["groups"][1]["simulation_seconds"] == dict(p50=1, p95=1, maximum=1)
     assert report["groups"][0]["monotonic_ms"]["read"] is None
+
+
+def test_automatic_rule_rechecks_capability_and_expiry_at_publication(tmp_path):
+    import pytest
+    from neuralfs_playtest.protocol import queue_rules, queued, save_json, cache, submit
+
+    folder = cache(tmp_path)
+    folder.mkdir(parents=True)
+    (tmp_path / "decisions").mkdir()
+    assignment = dict(policy="live", wire_version=2)
+    save_json(tmp_path / "assignment.json", assignment)
+    log = folder / "cockpit.jsonl"
+    row = dict(kind="cockpit", attempt=1, id=1, time=10, run="run")
+    log.write_text(json.dumps(row)+"\n", encoding="utf-8")
+    rule = dict(id="bearing", expires=20, when={"kind": "radio"}, do=dict(action="hold"))
+    with pytest.raises(ValueError, match="unsupported"):
+        queue_rules(tmp_path, 1, [rule])
+    save_json(tmp_path / "assignment.json", dict(assignment, capabilities=["queue"]))
+    with pytest.raises(ValueError, match="unsupported"):
+        queue_rules(tmp_path, 1, [dict(rule, do=dict(action="compression", speed=4))])
+    queue_rules(tmp_path, 1, [rule, dict(rule, id="other")])
+    assert not queued(tmp_path, row)
+    assert queue_rules(tmp_path, 1, cancel="other") == {"queued": ["bearing"]}
+    cue = dict(row, id=2, kind="radio", time=11)
+    assert queued(tmp_path, cue) == [rule]
+    with log.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(cue)+"\n"+json.dumps(dict(row, id=3, time=21))+"\n")
+    assert submit(tmp_path, 2, automatic=rule, trigger=rule["when"], **rule["do"]) is None
+    assert not (folder / "objective.txt").exists()

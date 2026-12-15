@@ -1044,3 +1044,44 @@ missions:
     result = json.loads((out / "result.json").read_text(encoding="utf-8"))
     assert code == 0, result.get("reason") or result.get("first_unmet")
     assert "has only conditional grants" in (out / "converter.log").read_text(encoding="utf-8")
+
+
+@REQUIRES_FSO
+def test_live_queue_and_recorded_replay_in_real_game(tmp_path, monkeypatch):
+    import time
+    import shutil
+
+    monkeypatch.setenv("PYTHONPATH", str(ROOT))
+    source = SHIPS_IN_COMPANY / "fsif/sic_1_1.fsif"
+    for path in (source, source.with_suffix(".playtest.yaml")):
+        shutil.copyfile(path, tmp_path / path.name)
+    tools = FlightTools(tmp_path)
+    try:
+        tools.call("start_run", {"mission": source.name, "case": "early-jump", "speed": 1})
+        original = tools.run
+        cursor, queued = 0, False
+        deadline = time.monotonic() + 240
+        while time.monotonic() < deadline:
+            view = tools.call("read_observation", {"after": cursor, "wait": 5})
+            cursor = view["cursor"]
+            if view.get("state") == "finished":
+                break
+            if view.get("cockpit") and not queued:
+                assert {t["name"] for t in tools.available()} == {"read_observation", "submit_objective"}
+                response = tools.call("submit_objective", {
+                    "observation": view["cockpit"]["id"], "action": "queue", "stop": "depart on cue",
+                    "rules": [dict(id="depart", expires=30, when=dict(kind="cockpit", time__gte=10),
+                                   do=dict(action="jump", stop="warp initiated"))]})
+                assert response == {"queued": ["depart"]}
+                queued = True
+        assert queued
+        result = tools.call("review_run", {})
+        assert result["status"] == "passed", result.get("first_unmet")
+        assert len(result["decisions"]) == 1
+        assert result["decisions"][0]["when"]["time__gte"] == 10
+    finally:
+        tools.close()
+    out = tmp_path / "replay"
+    assert main(["run", str(source), "--case", "early-jump", "--replay", str(original),
+                 "--output", str(out), "--speed", "2"]) == 0
+    assert evidence(out)["replay"]["matched"] == 1

@@ -24,7 +24,7 @@ def test_by_hand_bearing_and_scheduler_delay(tmp_path, speed, early, poll_second
 
     cache(tmp_path).mkdir(parents=True)
     (tmp_path / "decisions").mkdir()
-    save_json(tmp_path / "assignment.json", dict(policy="live", wire_version=2))
+    save_json(tmp_path / "assignment.json", dict(policy="live", wire_version=2, capabilities=["queue"]))
     stream = cache(tmp_path) / "cockpit.jsonl"
     trace = []
 

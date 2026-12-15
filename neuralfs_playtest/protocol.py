@@ -255,6 +255,8 @@ def validate_options(action, target, recipient, order, options):
             raise ValueError("Landing speed must be from 1 to 40 m/s")
     if action == "set_speed" and ("speed_mps" not in options or target):
         raise ValueError("set_speed needs speed_mps and no target")
+    if action == "compression" and (target or recipient or order):
+        raise ValueError("Compression accepts only a speed request")
     if action in NAVIGATION and (recipient or order):
         raise ValueError("Navigation actions do not use comm fields")
     fields = {"land": {"centerline", "speed_mps"}, "face": {"tolerance_deg"}, "set_speed": {"speed_mps"}, "fly_through": {"radius_m"},
@@ -276,7 +278,7 @@ def validate_options(action, target, recipient, order, options):
                 or (menu == "support" and not order)):
             raise ValueError("Supply the recipient or command shown in the selected comm menu")
     if (action in ("face", "match_speed", "fly_through", "approach", "withdraw", "escort", "inspect", "select_subsystem")
-            or action == "acquire" and options.get("selector", "named") == "named") and not target:
+            or action == "acquire" and options.get("selector", "named") == "named") and not target.strip():
         raise ValueError("Supply an observed destination, contact, or subsystem")
     if action == "select_bank" and not (options.get("bank") and options.get("weapon")):
         raise ValueError("Select a primary or secondary bank and a displayed weapon")
@@ -296,19 +298,37 @@ def validate_objective(action, target="", recipient="", order="", duration=60,
     validate_options(action, target, recipient, order, options)
 
 
+def validate_support(assignment, action, options):
+    modern = assignment.get("wire_version") == 2
+    if (action in NAVIGATION or action == "approach" and options) and "navigation" not in assignment.get("capabilities", []):
+        raise ValueError("Precision navigation unsupported on this run")
+    if action == "compression" and "compression" not in assignment.get("capabilities", []):
+        raise ValueError("Time compression unsupported on this run")
+    if not modern and (action not in LEGACY_ACTIONS or options):
+        raise ValueError("This run predates the new cockpit controls")
+    return modern
+
+
 def queue_rules(run, observation, rules=None, cancel=None):
     """Replace the live queue atomically or cancel a rule by ID."""
+    if type(observation) is not int or observation <= 0:
+        raise ValueError("observation must be a positive integer")
+    if cancel is not None and (rules is not None or not isinstance(cancel, str) or not cancel.strip()):
+        raise ValueError("Supply a rule ID to cancel or a replacement queue")
     with publish_lock(run / "decisions"):
         view = observe(run, observation)
         if (view["assignment"].get("policy") != "live" or view["phase"] != "flight"
                 or (run / "result.json").exists()):
             raise ValueError("Queueing requires an active live sortie")
+        assignment = view["assignment"]
+        if "queue" not in assignment.get("capabilities", []):
+            raise ValueError("Queueing unsupported on this run")
         rows = public_reader(run).after(observation - 1)
         if not rows or rows[0]["id"] != observation or rows[0].get("attempt") != view["attempt"]:
             raise ValueError("Choose an observation in the current sortie")
         path = run / "queue.json"
         if cancel is not None:
-            rules = [r for r in queued(run, rows[0]) if r["id"] != cancel]
+            rules = [r for r in queued(run, dict(rows[-1], id=view["cursor"] + 1)) if r["id"] != cancel]
         if not isinstance(rules, list) or len(rules) > 8:
             raise ValueError("Supply at most eight live rules")
         ids = set()
@@ -322,7 +342,9 @@ def queue_rules(run, observation, rules=None, cancel=None):
             ids.add(rule["id"])
             validate_condition(rule["when"])
             validate_objective(**rule["do"])
-        save_json(path, dict(attempt=view["attempt"], after=observation, rules=rules))
+            validate_support(assignment, rule["do"]["action"], {k: v for k, v in rule["do"].items()
+                                                               if k in OPTION_FIELDS})
+        save_json(path, dict(attempt=view["attempt"], after=view["cursor"] + 1, rules=rules))
         return {"queued": [r["id"] for r in rules]}
 
 
@@ -345,13 +367,7 @@ def submit(run, observation, action, target="", recipient="", order="", duration
     if trigger is None and assignment.get("policy", "live") != "live":
         raise ValueError("This flight is running a recorded or scripted policy")
     validate_objective(action, target, recipient, order, duration, stop, until_radio, **options)
-    modern = assignment.get("wire_version") == 2
-    if (action in NAVIGATION or action == "approach" and options) and "navigation" not in assignment.get("capabilities", []):
-        raise ValueError("Precision navigation unsupported on this run")
-    if action == "compression" and "compression" not in assignment.get("capabilities", []):
-        raise ValueError("Time compression unsupported on this run")
-    if not modern and (action not in LEGACY_ACTIONS or options):
-        raise ValueError("This run predates the new cockpit controls")
+    modern = validate_support(assignment, action, options)
     # Use one exclusive file per triggering observation. Lua supplies the final
     # freshness check when multiple replies arrive between gameplay frames.
     directory = run / "decisions"
@@ -362,13 +378,16 @@ def submit(run, observation, action, target="", recipient="", order="", duration
         public = reader.after(min(observation - 1, reader.last_id - 1))
         read_ms = (time.monotonic() - then) * 1000
         cue = next((row for row in reversed(public) if row["id"] == observation), None)
+        if automatic is not None and (
+                not cue or reader.phase["phase"] != "flight" or cue.get("attempt") != reader.phase.get("attempt")
+                or public[-1]["time"] >= min(automatic["expires"], cue["time"] + duration)
+                or automatic not in queued(run, cue)):
+            return None
         if not cue or (run / "result.json").exists() or any(p["kind"] == "ended" for p in public):
             raise ValueError("The observation does not belong to an active flight")
         phase = reader.phase
         if cue.get("attempt") != phase.get("attempt"):
             raise ValueError("The observation is from a previous sortie")
-        if automatic is not None and automatic not in queued(run, cue):
-            return None
         decision = {"run": cue["run"], "id": observation, "action": action, "target": target,
                     "recipient": recipient, "order": order, "duration": duration,
                     "stop": stop, "until_radio": until_radio, "expires": round(cue["time"] + duration, 3),

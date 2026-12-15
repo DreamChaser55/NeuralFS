@@ -481,7 +481,7 @@ def setup_run(opts, run, info):
             raise ValueError("The previous run has no saved campaign pilot")
         shutil.copytree(saves, run / "data" / "players")
         info["resumed_from"] = str(prior)
-    save_json(run / "assignment.json", {"run": info["run"], "assignment": case["assignment"], "wire_version": 2, "capabilities": ["compression", "navigation"],
+    save_json(run / "assignment.json", {"run": info["run"], "assignment": case["assignment"], "wire_version": 2, "capabilities": ["compression", "navigation", "queue"],
                                        "policy": "replay" if opts.replay else opts.policy})
     info.update(mission=str(src), binary=str(binary), binary_sha256=digest(binary), mods=mods, fs2_root=str(root),
                 speed=opts.speed)

@@ -31,6 +31,7 @@ When the flight ends, review the run. Identify the first unmet expectation and t
 During live flight use `submit_objective` with action `queue`, an observation, a stop description
 and up to eight `rules`. Each has a unique `id`, a simulation-time `expires`, public `when`
 fields and an ordinary `do` objective. A later cue can supersede earlier unmatched rules.
+Queueing starts at the next observation after registration. Check for `queue` in the assignment's capabilities.
 Use action `cancel` and the ID in `cancel` to remove one. A manual objective clears the queue.
 
 ```sh
