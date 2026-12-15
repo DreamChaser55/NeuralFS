@@ -48,3 +48,69 @@ def test_reject_invalid_entries(tmp_path, old, new):
     path.write_text((version11("sic_3_3")+ACK).replace(old, new), encoding="utf-8")
     with pytest.raises(ValueError):
         load_mission_from_fsif(str(path))
+
+
+GUARD = '( not ( or ( is-cargo "Cleared" "Home" ) ( is-cargo "Recalled" "Home" ) ) )'
+
+
+def factored():
+    original = version11("sic_1_4")
+    assert original.count(GUARD) > 2
+    return (original.replace(GUARD, '( fsif-condition "flight_active" )')
+            + "\nconditions:\n  flight_active: |-\n    ( fsif-condition \"inner\" )\n  inner: |-\n    " + GUARD + "\n")
+
+
+def test_condition_equivalence_in_every_reader(tmp_path):
+    from FCIF_to_FC2_Converter.campaign_missions import MissionFile
+    from neuralfs_playtest.runner import load_yaml, safe_stages
+
+    path = tmp_path / "sic_1_4.fsif"
+    source = SOURCES / path.name
+    path.write_text(factored(), encoding="utf-8")
+    assert process_mission(source, tmp_path / "plain.fs2")
+    assert process_mission(path)
+    assert mission_content(path.with_suffix(".fs2").read_bytes()) == mission_content((tmp_path/"plain.fs2").read_bytes())
+    original, changed = [MissionFile.read(p, ("success_event", "Flight complete", "events")) for p in (source, path)]
+    assert not changed.error
+    assert changed.data == original.data
+    assert changed.guaranteed_unlocks == original.guaranteed_unlocks
+    assert safe_stages(load_yaml(path)) == safe_stages(load_yaml(source))
+
+
+@pytest.mark.parametrize("expr, expected", [
+    ('(fsif-condition "undefined")', "undefined"), ('(fsif-condition "flight_active")', "recursive"),
+    ("(do-nothing)", "side-effect"), ("(mission-time)", "Boolean"),
+    ('(not (fsif-condition "inner"))', "recursive"),
+])
+def test_bad_definition_reports_source(tmp_path, expr, expected):
+    path = tmp_path/"mission.fsif"
+    path.write_text(factored().replace(GUARD, expr), encoding="utf-8")
+    with pytest.raises(ValueError, match=expected) as exc:
+        load_mission_from_fsif(str(path))
+    assert "conditions.inner" in str(exc.value) and "departure_cue line" in str(exc.value)
+
+
+def test_collisions_style_limits_and_literals(tmp_path):
+    path = tmp_path/"mission.fsif"
+    for text, reason in [
+        (factored() + "  INNER: |-\n    (true)\n", "duplicate"),
+        (factored() + "  inner: |-\n    (true)\n", "duplicate"),
+        (factored().replace("inner: |-", "inner: >-"), "literal block"),
+        (factored().replace(GUARD, "(and " + "(true) "*10001 + ")"), "10000"),
+    ]:
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(ValueError, match=reason):
+            load_mission_from_fsif(str(path))
+    text = factored().replace(GUARD, '( is-cargo "fsif-condition" "Home" )')
+    path.write_text(text, encoding="utf-8")
+    mission = load_mission_from_fsif(str(path))
+    assert any('is-cargo "fsif-condition"' in e.formula for e in mission.events)
+
+
+def test_dag_budget_before_render(tmp_path):
+    path = tmp_path/"mission.fsif"
+    chain = "".join(f'  n{i}: |-\n    (and (fsif-condition "n{i-1}") (fsif-condition "n{i-1}"))\n'
+                    for i in range(1, 21))
+    path.write_text(factored()+"  n0: |-\n    (true)\n"+chain, encoding="utf-8")
+    with pytest.raises(ValueError, match="10000"):
+        load_mission_from_fsif(str(path))

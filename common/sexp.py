@@ -30,6 +30,7 @@ class SexpNode:
         self.text = text          # The raw string (e.g., "when", "Alpha 1", "100")
         self.is_list = is_list    # True if this node wraps a list of children
         self.is_quoted = is_quoted
+        self.start = self.end = None  # Half-open source offsets for lossless authoring expansion.
         self.children: List['SexpNode'] = [] # List of child nodes
         self.parent: Optional['SexpNode'] = None # Reference to parent for traversal
 
@@ -103,6 +104,7 @@ class SexpParser:
     def _tokenize(self, text):
         # Keep quotes until the tree is built, so even a quoted "(" is a literal.
         tokens = []
+        self.spans = []
         i = 0
         while i < len(text):
             char = text[i]
@@ -112,22 +114,31 @@ class SexpParser:
                 newline = text.find("\n", i)
                 i = len(text) if newline == -1 else newline + 1
             elif char in "()":
+                self.spans.append((i, i+1))
                 tokens.append(char)
                 i += 1
             elif char == '"':
                 end = text.find('"', i + 1)
                 if end == -1:
                     raise SyntaxError("Unterminated quoted string")
+                self.spans.append((i, end+1))
                 tokens.append(text[i:end + 1])
                 i = end + 1
             else:
                 start = i
                 while i < len(text) and not text[i].isspace() and text[i] not in '();"':
                     i += 1
+                self.spans.append((start, i))
                 tokens.append(text[start:i])
         return tokens
 
     def _parse_node(self):
+        start = self.spans[self.cursor][0]
+        node = self._read_node()
+        node.start, node.end = start, self.spans[self.cursor-1][1]
+        return node
+
+    def _read_node(self):
         token = self.tokens[self.cursor]
         self.cursor += 1
         if token == ")":

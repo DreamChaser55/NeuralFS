@@ -212,3 +212,21 @@ A grouped advisory requires every listed subject. For `MISSION_BALANCE` use
 unknown scopes are rejected. Stale entries warn. Acknowledged items remain visible
 in the console and JSON, with separate totals. Remove this metadata before downgrading
 to 1.0. Campaign files stay at FCIF 1.0.
+
+## Reusable Boolean conditions in FSIF 1.1
+
+```yaml
+conditions:
+  flight_active: |-
+    ( not ( or ( is-cargo "Cleared" "Home" )
+               ( is-cargo "Recalled" "Home" ) ) )
+```
+
+Use `( fsif-condition "flight_active" )` in a Boolean position in another literal
+SEXP block. Names must be unique even after case folding. Only one side-effect-free
+Boolean expression is allowed per definition. References can nest up to 32 levels.
+Expansion allows 10,000 nodes per field, 100,000 per mission and 16 million characters.
+External includes, parameters and action macros are unsupported.
+
+For a 1.0 downgrade, replace each reference with its inline expression, remove
+`conditions` and `validation`, set `fsif_version` to `"1.0"` and validate again.

@@ -1050,3 +1050,11 @@ After completing a mission file, confirm:
 - direction vectors were sanity-checked so X/Z components were not swapped
 - the opening scene was reviewed for visually plausible battle lines, bomber approach vectors, and station/convoy facing
 - debriefing `display_condition`s cover every conceivable outcome with no gaps or contradictions
+
+## Optional FSIF 1.1 features
+
+Use [named conditions](specification.md#reusable-boolean-conditions-in-fsif-11)
+for repeated Boolean guards. Keep actions in their events. Compare inline and factored
+conversions before adopting the change. Review each advisory and explain any intentional
+exception with [an exact acknowledgement](specification.md#fsif-11-advisory-acknowledgements).
+A stale entry should be removed or corrected. The bundled missions still use 1.0.

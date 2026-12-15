@@ -110,10 +110,11 @@ class MissionFile:
     @classmethod
     def read(cls, path, advance=(None, None, None)):
         try:
-            raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+            from FSIF_to_FS2_Converter.conditions import read_normalized
+            raw = read_normalized(path)
         except FileNotFoundError:
             return cls(path, error=f"file not found at '{path}'", unavailable=True)
-        except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        except (OSError, ValueError, yaml.YAMLError) as exc:
             return cls(path, error=f"could not load '{path}': {exc}")
         if not isinstance(raw, dict):
             return cls(path, error=f"'{path}' did not parse as a YAML mapping")

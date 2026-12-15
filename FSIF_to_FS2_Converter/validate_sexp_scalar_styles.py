@@ -35,6 +35,11 @@ def _mapping_child(node, key):
 
 def _validate_sexp_styles_from_root(root_node: Optional[yaml.Node]) -> List[str]:
     errors = []
+    definitions = _mapping_child(root_node, "conditions")
+    if isinstance(definitions, yaml.MappingNode):
+        for name, value in definitions.value:
+            if not isinstance(value, yaml.ScalarNode) or value.style != "|":
+                errors.append(f"conditions.{name.value} at line {value.start_mark.line+1} must use literal block scalar style ('|').")
     for path, fields in SEXP_LISTS.items():
         items = root_node
         for key in path:

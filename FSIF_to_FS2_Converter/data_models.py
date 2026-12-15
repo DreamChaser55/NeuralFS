@@ -734,6 +734,7 @@ class ValidationInput(BaseModel):
 class FSIFDocument11(FSIFDocument):
     fsif_version: Literal["1.1"]
     validation: Optional[ValidationInput] = None
+    conditions: Optional[Dict[str, str]] = None
 
 
 # --- Runtime Sub-Component Models ---

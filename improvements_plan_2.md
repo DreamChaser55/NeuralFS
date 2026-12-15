@@ -25,7 +25,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 
 | Slice | Work | Prerequisite | Independently demonstrable result |
 | --- | --- | --- | --- |
-| H | [Reusable conditions](#10-h--reusable-fsif-conditions) | Shared parsed expressions and source locations from F and G | Inline and expanded missions generate equivalent FSO content. |
 | I | [Spatial and event visualization](#11-i--offline-mission-visualization) | Existing geometry for the first view, F for dependency overlays | An offline report explains positions, uncertain timing and dependencies. |
 
 Start A and the first Act II rule immediately after the baseline. B, C and diagnostic identifiers in G can proceed independently. Ship each change with its own tests. The full campaign run is the integration check for A–E. Keep the two authoring features H and I optional.
@@ -34,28 +33,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 - The pilot consumes only public observations from `cockpit.jsonl`. Private scenario checks, internal events, source, full traces and diagnostic conclusions stay with the verifier. Test this boundary in both local and MCP modes.
 - Use isolated pilots and disposable candidate missions. Preserve the expected assertions during a repair trial. Keep existing scenario deadlines and success criteria unless a separate mission-design change explicitly revises them.
 - Use simulation time for flight deadlines and monotonic wall time for process stalls and transport measurements. Record the time domain on every new metric.
-
-## 10. H — reusable FSIF conditions
-
-Start with named, parameterless Boolean expressions. Defer parameters, action macros and external includes until expansion, source mapping and compatibility are proven.
-
-**Proposed** FSIF 1.1 excerpt
-
-```yaml
-conditions:
-  flight_active: |-
-    ( not ( or ( is-cargo "Cleared" "Home" )
-               ( is-cargo "Recalled" "Home" ) ) )
-```
-
-An authored expression can use `( fsif-condition "flight_active" )` in a Boolean position. The reference is an authoring construct. Only ordinary FSO expressions may reach engine files.
-
-1. Retain the YAML root and source spans. Extend [scalar-style validation](FSIF_to_FS2_Converter/validate_sexp_scalar_styles.py) to definitions. Validate unique names and reject case-folded collisions, undefined references, non-Boolean expressions and side effects. Keep literal block scalars for SEXP fields.
-2. Parse using the shared expression parser. Build a dependency graph, report the full cycle on recursion and expand in topological order. Start with limits of 32 nested references and 10,000 expanded nodes per field. Enforce a total expansion budget per mission before allocation. Include both definition and use locations in errors.
-3. Implement a shared normalization function for the mission loader, `MissionFile.read` in the FCIF converter and the runner's `safe_stages` path. These currently read mission YAML independently. Ensure the advanced validator, mission logic, unlock audit, game writer and viewer consume equivalent expanded trees. Preserve original text and hashes for repair evidence. Never mutate cached source trees.
-4. Revalidate expanded operators and arguments normally. Ensure quoted strings, comments and similarly named entities remain untouched. Detect leftover authoring operators before writing. Retain the original path for 1.0 inputs.
-
-**Acceptance.** Compare inline and factored versions of the repeated `flight_active` guard in a temporary 1.4 fixture. Compare parsed expressions, diagnostics, debrief visibility, FCIF advancement and unlock results, and generated files after excluding only generated mission timestamps. Test a nested condition, two uses in different events, a cycle, an action in a definition, unknown names, malformed scalar styles and budget exhaustion.
 
 ## 11. I — offline mission visualization
 

@@ -50,7 +50,11 @@ READ_ONLY = {
 
 
 def load_yaml(path):
-    value = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+    if path.suffix.casefold() == ".fsif":
+        from FSIF_to_FS2_Converter.conditions import read_normalized
+        value = read_normalized(path)
+    else:
+        value = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
     if not isinstance(value, dict):
         raise ValueError(f"Expected a YAML mapping in {path}")
     return value

@@ -64,6 +64,9 @@ class MissionLoader:
         """Main execution method."""
         self._read_yaml()
         self._validate_version()
+        if self.fsif_version == "1.1":
+            from FSIF_to_FS2_Converter.conditions import normalize
+            self.data = normalize(self.data, self.root_node)
         self._validate_fsif_schema()
         self._check_required_sections()
         
