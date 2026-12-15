@@ -95,6 +95,7 @@ class MissionLoader:
 
         # Construct Mission
         return Mission(
+            acknowledgements=self.data.get("validation", {}).get("acknowledgements", []),
             mission_info=mission_info,
             environment=environment,
             player_setup=player_setup,
@@ -143,18 +144,18 @@ class MissionLoader:
         """
         Validate the 'fsif_version' field.
         
-        Currently accepted FSIF version: '1.0'.
+        Supported FSIF revisions are 1.0 and 1.1.
         
         Raises:
             ValueError: If 'fsif_version' is missing, malformed, or unsupported.
         """
         version_str = self.data.get('fsif_version')
         if not isinstance(version_str, str) or not version_str.strip():
-            raise ValueError("fsif_version is required and must be the exact string '1.0'.")
+            raise ValueError("fsif_version is required and must be a string, '1.0' or '1.1'.")
         version_str = version_str.strip()
-        if version_str != '1.0':
+        if version_str not in ('1.0', '1.1'):
             raise ValueError(
-                f"Unsupported fsif_version '{version_str}'. The current converter accepts FSIF version '1.0' only."
+                f"Unsupported fsif_version '{version_str}'. The current converter accepts FSIF versions '1.0' and '1.1'."
             )
         self.fsif_version = version_str
 
@@ -173,10 +174,11 @@ class MissionLoader:
         Raises:
             ValueError: If any field in the document violates the schema.
         """
-        from FSIF_to_FS2_Converter.data_models import FSIFDocument
+        from FSIF_to_FS2_Converter.data_models import FSIFDocument, FSIFDocument11
         from pydantic import ValidationError
         try:
-            document = FSIFDocument.model_validate(self.data)
+            model = FSIFDocument11 if self.fsif_version == "1.1" else FSIFDocument
+            document = model.model_validate(self.data)
             self.data = _normalize_authored_fields(self.data, document)
         except ValidationError as e:
             raise ValueError(f"FSIF document validation error:\n{e}")

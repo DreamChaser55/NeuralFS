@@ -55,7 +55,7 @@ environment:
             with self.assertRaises(ValueError) as ctx:
                 load_mission_from_fsif(str(fsif_path))
 
-        self.assertIn("accepts FSIF version '1.0' only", str(ctx.exception))
+        self.assertIn("accepts FSIF versions '1.0' and '1.1'", str(ctx.exception))
 
     def test_old_version_fsif_fails_with_version_error_not_pydantic_wall(self):
         """
@@ -116,7 +116,7 @@ mission_flow:
         error_msg = str(ctx.exception)
 
         self.assertIn("Unsupported fsif_version '0.5'", error_msg)
-        self.assertIn("accepts FSIF version '1.0' only", error_msg)
+        self.assertIn("accepts FSIF versions '1.0' and '1.1'", error_msg)
 
         self.assertNotIn("FSIF document validation error", error_msg,
                          "Schema validation ran before version check — Pydantic error wall was not suppressed.")

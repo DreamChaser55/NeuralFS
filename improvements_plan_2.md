@@ -25,7 +25,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 
 | Slice | Work | Prerequisite | Independently demonstrable result |
 | --- | --- | --- | --- |
-| G | [Structured diagnostics and acknowledgements](#9-g--structured-diagnostics-and-intentional-warnings) | Baseline | Intentional warnings stay visible and unexpected ones fail the example audit. |
 | H | [Reusable conditions](#10-h--reusable-fsif-conditions) | Shared parsed expressions and source locations from F and G | Inline and expanded missions generate equivalent FSO content. |
 | I | [Spatial and event visualization](#11-i--offline-mission-visualization) | Existing geometry for the first view, F for dependency overlays | An offline report explains positions, uncertain timing and dependencies. |
 
@@ -35,28 +34,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 - The pilot consumes only public observations from `cockpit.jsonl`. Private scenario checks, internal events, source, full traces and diagnostic conclusions stay with the verifier. Test this boundary in both local and MCP modes.
 - Use isolated pilots and disposable candidate missions. Preserve the expected assertions during a repair trial. Keep existing scenario deadlines and success criteria unless a separate mission-design change explicitly revises them.
 - Use simulation time for flight deadlines and monotonic wall time for process stalls and transport measurements. Record the time domain on every new metric.
-
-## 9. G — structured diagnostics and intentional warnings
-
-Start with stable identifiers and source locations. Introduce new FSIF authoring fields only after the diagnostic representation is dependable.
-
-3. Gate new `validation` and `conditions` fields behind a proposed opt-in FSIF 1.1 revision. [The current loader](FSIF_to_FS2_Converter/mission_loader.py) accepts only 1.0 and [FSIFDocument](FSIF_to_FS2_Converter/data_models.py) forbids unknown fields. Preserve strict 1.0 behavior and keep FCIF 1.0 unchanged. Introduce separate versioned input models and tests before using either extension in a shipping mission.
-4. Allow an acknowledgement only for an explicitly eligible advisory with an exact code, authored scope, subject and nonblank rationale. In the proposed syntax, expand a subject list to individual matches. For a mission-level warning use an explicit mission scope. Never allow a wildcard, an error acknowledgement or a global warning switch.
-
-**Proposed** FSIF 1.1 excerpt
-
-```yaml
-validation:
-  acknowledgements:
-    - code: STANDALONE_WING_MEMBER_NAME
-      field: entities.ships
-      subjects: [Beta 1, Beta 2, Beta 3]
-      reason: Each aircraft has an independent carrier recovery cue.
-```
-
-Keep acknowledged diagnostics in both human and structured output, with separate totals. An unknown code, forbidden severity or malformed scope is a schema or validation error. An unmatched acknowledgement is a stale-entry warning. CI should flag stale entries and unexpected warnings. Keep an exact warning baseline for all existing 1.0 missions. Do not migrate all missions just to silence output.
-
-**Acceptance.** Acknowledging the three Beta aircraft leaves all four Gamma diagnostics visible and unacknowledged. Rename one ship, duplicate an entry, omit the reason, add another warning and attempt to acknowledge an error. Verify each outcome. Require the same generated game content with and without acknowledgement metadata.
 
 ## 10. H — reusable FSIF conditions
 

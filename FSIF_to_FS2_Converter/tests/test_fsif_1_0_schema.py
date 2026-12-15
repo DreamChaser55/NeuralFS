@@ -137,8 +137,8 @@ class FSIF10SchemaTests(unittest.TestCase):
     # -------------------------------------------------------------------------
 
     def test_rejects_wrong_version_string(self):
-        """Current version: "1.0". Any non-1.0 version string must be rejected with a version mismatch error."""
-        for bad_version in ("2.0", "3.0", "4.0", "1.1", "0.9"):
+        """Reject unsupported versions before schema validation."""
+        for bad_version in ("2.0", "3.0", "4.0", "1.2", "0.9"):
             with self.subTest(version=bad_version):
                 fsif_text = MINIMAL_FSIF_1.replace(
                     'fsif_version: "1.0"',
@@ -147,7 +147,7 @@ class FSIF10SchemaTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as ctx:
                     self._write_and_load(fsif_text)
                 msg = str(ctx.exception)
-                self.assertIn("accepts FSIF version '1.0' only", msg)
+                self.assertIn("accepts FSIF versions '1.0' and '1.1'", msg)
                 self.assertNotIn("Extra inputs are not permitted", msg,
                                  f"Schema ran before version check for version '{bad_version}'")
 

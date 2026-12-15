@@ -682,7 +682,7 @@ class FSIFDocument(BaseModel):
     The loader uses the validated, authored fields for template expansion.
     """
     model_config = ConfigDict(extra='forbid')
-    fsif_version: str
+    fsif_version: Literal["1.0"]
     mission_info: MissionInfoInput
     environment: EnvironmentInput
     player_setup: PlayerSetupInput
@@ -692,6 +692,50 @@ class FSIFDocument(BaseModel):
 
 
 # =============================================================================
+# Only these advisories can be acknowledged. Codes and scopes are exact.
+ACK_FIELDS = {
+    "STANDALONE_WING_MEMBER_NAME": "entities.ships",
+    "FRIENDLY_CARGO_HIDDEN": "entities.ships",
+    "MISSING_ESCORT_LISTING": "entities.ships",
+    "MISSION_BALANCE": "mission",
+}
+
+
+class Acknowledgement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str
+    field: str
+    subjects: List[str] = Field(min_length=1)
+    reason: NonBlankName
+
+    @model_validator(mode="after")
+    def exact_scope(self):
+        if ACK_FIELDS.get(self.code) != self.field:
+            raise ValueError("Ineligible advisory code or incorrect acknowledgement field")
+        if self.field == "mission" and self.subjects != ["mission"]:
+            raise ValueError("Mission scope needs the single subject 'mission'")
+        if any(not s.strip() or any(char in s for char in "*?[]") for s in self.subjects):
+            raise ValueError("Acknowledgements require exact nonblank subjects")
+        return self
+
+
+class ValidationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    acknowledgements: List[Acknowledgement]
+
+    @model_validator(mode="after")
+    def unique_entries(self):
+        keys = [(a.code, a.field, s) for a in self.acknowledgements for s in a.subjects]
+        if len(set(keys)) != len(keys):
+            raise ValueError("Duplicate advisory acknowledgement")
+        return self
+
+
+class FSIFDocument11(FSIFDocument):
+    fsif_version: Literal["1.1"]
+    validation: Optional[ValidationInput] = None
+
+
 # --- Runtime Sub-Component Models ---
 # =============================================================================
 # These models represent the normalized, hydrated mission structure produced
@@ -1138,6 +1182,7 @@ class Mission(BaseModel):
     ``created``/``modified`` are internal timestamps generated at conversion time, never authored in FSIF.
     """
     model_config = ConfigDict(extra='forbid')
+    acknowledgements: List[Acknowledgement] = Field(default_factory=list, exclude=True)
     mission_info: MissionInfo
     environment: Environment = Field(default_factory=Environment)
     player_setup: PlayerSetup

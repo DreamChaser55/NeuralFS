@@ -182,6 +182,27 @@ class Validator(
                     evidence=None, correction=None):
         self._record("warning", msg, code, field, subjects, evidence, correction)
 
+    def apply_acknowledgements(self):
+        reasons = {(a.code, a.field, subject): a.reason
+                   for a in self.mission.acknowledgements for subject in a.subjects}
+        if not reasons:
+            return
+        matched = set()
+        for d in self.diagnostics:
+            if d.severity != "warning":
+                continue
+            keys = [(d.code, d.field, s) for s in d.subjects]
+            matched.update(k for k in keys if k in reasons)
+            if keys and all(k in reasons for k in keys):
+                d.acknowledged = True
+                d.rationale = " ".join(dict.fromkeys(reasons[k] for k in keys))
+                logger.info("[ACKNOWLEDGED] %s %s. %s", d.code, ", ".join(d.subjects), d.rationale)
+        for code, field, subject in sorted(reasons.keys() - matched):
+            self.log_warning(f"Stale acknowledgement for {code} at {field} '{subject}'. Remove or update it.",
+                             code="STALE_ACKNOWLEDGEMENT", field="validation.acknowledgements", subjects=(subject,))
+        totals = self.diagnostic_report()["totals"]
+        logger.info("[Validator] %d acknowledged, %d outstanding warnings", totals["acknowledged"], totals["warnings"])
+
     def diagnostic_report(self):
         return report(self.diagnostics, getattr(self, "debrief_coverage", None))
 
@@ -251,6 +272,7 @@ class Validator(
                 for e in style_errors:
                     self.log_error(e)
         
+        self.apply_acknowledgements()
         # Report results
         if self.warnings:
             logger.warning(f"\n[WARNING] [Validator] Warnings ({len(self.warnings)}):")
