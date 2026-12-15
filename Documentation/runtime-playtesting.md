@@ -127,3 +127,5 @@ Use `playthrough CAMPAIGN.fcif --replay RUN_DIRECTORY` on a recorded scripted fl
 ### Navigation range
 
 With the native profile configured, run `python -m neuralfs_playtest run tests/fixtures/navigation_range.fsif --case precision --speed 4`. The test requests an excessive speed, checks a reachable speed, matches a moving courier without an escort slot and brakes at 300 m. A reversed approach must produce a wave-off before the pilot crosses the mark on a new command. Inspect the navigation samples in the private trace after debrief.
+
+After a run closes, use `python scripts/ships_regression.py RUN_DIRECTORY --audit --summary-file AUDIT.json` to save a separate local summary. Choose a new filename to keep earlier evidence. Summaries link to local traces and list each attempt, named check, transition count and goal total. Resumed runs reference their earlier run for the original traces. An interrupted launch can have a runner error without a trace.

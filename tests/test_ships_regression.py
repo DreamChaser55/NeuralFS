@@ -18,3 +18,21 @@ def test_standalone_baseline_and_extra_evidence():
     rows = [dict(kind="cockpit", markers={"Rally": 501 if i == 10 else 300}, time=i/2) for i in range(21)]
     rows.append(dict(kind="event", name="Flight complete", status="true", time=10))
     assert trace_checks("sic_2_3", "observe", rows)[0]["status"] == "mission assertion failed"
+
+
+def test_audit_handles_setup_error_and_preserves_attempt_ids(tmp_path):
+    import json
+    from neuralfs_playtest.protocol import save_json
+    from scripts.ships_regression import summary
+    result = dict(status="runner error", reason="setup failed", run="id", case="flying", trace="trace.jsonl")
+    save_json(tmp_path / "result.json", result)
+    assert summary(tmp_path)["reason"] == "setup failed"
+    assert summary(tmp_path)["trace"] is None
+    result.update(mission="path/one.fsif", checks=[dict(name="Check", status="inconclusive")])
+    save_json(tmp_path / "result.json", result)
+    row = dict(kind="cockpit", run="id", attempt=2, mission="one", time=1)
+    (tmp_path / "trace.jsonl").write_text(json.dumps(row)+"\n", encoding="utf-8")
+    report = summary(tmp_path)
+    assert report["checks"][0]["attempt"] == 2
+    assert report["checks"][0]["mission"] == "one"
+    assert report["attempts"][0]["run"] == "id"
