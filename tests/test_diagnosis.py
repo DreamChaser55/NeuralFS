@@ -35,3 +35,15 @@ def test_warp_evidence_is_separate_from_request(times, expected):
     result, = warp_history(sorted(trace, key=lambda row: row["time"]))
     for key in ("started", "departed", "unconfirmed", "closed"):
         assert result.get(key) == expected.get(key)
+
+
+def test_configured_warp_deadlines_and_replacement_are_per_request():
+    from neuralfs_playtest.diagnosis import warp_history
+    first, second = warp_history([
+        dict(kind="warp_request", decision=1, time=2, start_timeout=20),
+        dict(kind="cockpit", time=17), dict(kind="cockpit", time=22),
+        dict(kind="warp_request", decision=2, time=23, departure_timeout=6),
+        dict(kind="warp_started", decision=2, time=24),
+        dict(kind="cockpit", time=30), dict(kind="warp_departed", decision=2, time=31)])
+    assert first["unconfirmed"] == 22 and first["replacement"] == 2 and "departed" not in first
+    assert second["unconfirmed"] == 30 and second["departed"] == 31

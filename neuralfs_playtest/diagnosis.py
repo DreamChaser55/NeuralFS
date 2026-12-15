@@ -81,15 +81,23 @@ def warp_history(trace, threshold=15):
         kind = row["kind"]
         if kind == "warp_request":
             requests[key, row["decision"]] = dict(zip(("run", "attempt", "mission"), key),
-                                                  decision=row["decision"], requested=row["time"])
+                                                  decision=row["decision"], requested=row["time"],
+                                                  start_timeout=row.get("start_timeout", threshold),
+                                                  departure_timeout=row.get("departure_timeout", 30))
         for (sortie, decision), history in requests.items():
             if key != sortie or "closed" in history:
                 continue
             if row.get("decision") == decision and kind in ("warp_started", "warp_departed"):
                 history[kind[5:]] = row["time"]
-            if kind in {"mission_debrief", "debrief", "pilot_lost", "warp_debrief"}:
+            if row.get("decision") == decision and kind == "objective" and row.get("status") == "unconfirmed":
+                history.setdefault("unconfirmed", row["time"])
+            if kind == "warp_request" and row.get("decision") != decision:
+                history.update(closed=row["time"], replacement=row["decision"])
+            elif kind in {"mission_debrief", "debrief", "pilot_lost", "warp_debrief"}:
                 history["closed"] = row["time"]
-            elif kind == "cockpit" and not {"started", "departed"}.intersection(history):
-                if row["time"] - history["requested"] >= threshold:
+            elif kind == "cockpit" and "departed" not in history:
+                limit = (history["started"] + history["departure_timeout"] if "started" in history else
+                         history["requested"] + history["start_timeout"])
+                if row["time"] >= limit:
                     history.setdefault("unconfirmed", row["time"])
     return list(requests.values())

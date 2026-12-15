@@ -25,7 +25,7 @@ def save_json(path, value):
     atomic_write(path, json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
 
-def records(path, offset=0):
+def records(path, offset=0, *, _cursor=None):
     """Only hand complete records to callers. Lua may be appending the last line."""
     for attempt in range(5):
         try:
@@ -40,6 +40,13 @@ def records(path, offset=0):
     result = []
     cockpit = path.name == "cockpit.jsonl"
     with stream:
+        if _cursor is not None and _cursor.tail:
+            # A truncate-and-rewrite can grow beyond the old offset on the same inode.
+            stream.seek(offset - len(_cursor.tail))
+            if stream.read(len(_cursor.tail)) != _cursor.tail:
+                _cursor.reset()
+                _cursor.fallbacks += 1
+                offset = 0
         stream.seek(offset)
         for line in stream:
             if not line.endswith(b"\n"):
@@ -54,6 +61,10 @@ def records(path, offset=0):
             if cockpit and (type(row.get("id")) is not int or row["id"] <= 0):
                 continue
             result.append(row)
+        if _cursor is not None:
+            size = min(offset, 128)
+            stream.seek(offset - size)
+            _cursor.tail = stream.read(size)
     return result, offset
 
 
@@ -128,6 +139,7 @@ class PublicReader:
 
     def reset(self):
         self.identity = self.stamp = self.run = None
+        self.tail = b""
         self.offset = self.last_id = self.bytes_read = self.parsed = 0
         self.recent = deque(maxlen=512)
         self.received = set()
@@ -139,6 +151,8 @@ class PublicReader:
         try:
             stat = self.path.stat()
         except FileNotFoundError:
+            if self.identity is not None:
+                self.fallbacks += 1
             self.reset()
             return self
         identity = stat.st_dev, stat.st_ino
@@ -149,11 +163,11 @@ class PublicReader:
         if self.identity is not None and (identity != self.identity or stat.st_size <= self.offset):
             self.reset()
             self.fallbacks += 1
-        rows, offset = records(self.path, self.offset)
+        rows, offset = records(self.path, self.offset, _cursor=self)
         if rows and self.last_id and (rows[0]["id"] <= self.last_id or rows[0].get("run") != self.run):
             self.reset()
             self.fallbacks += 1
-            rows, offset = records(self.path)
+            rows, offset = records(self.path, _cursor=self)
         self.bytes_read, self.parsed = offset - self.offset, len(rows)
         for row in rows:
             if self.last_id and (row["id"] <= self.last_id or row.get("run") != self.run):
@@ -314,9 +328,10 @@ def queue_rules(run, observation, rules=None, cancel=None):
 
 def queued(run, row):
     path = run / "queue.json"
-    if not path.exists():
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return []
-    state = json.loads(path.read_text(encoding="utf-8"))
     if state["attempt"] != row.get("attempt"):
         return []
     return [r for r in state["rules"] if r["expires"] > row["time"] and row["id"] >= state["after"]]

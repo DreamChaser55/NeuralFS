@@ -714,10 +714,7 @@ def run_case(opts):
             if remaining:
                 checks.append({"name": "Replay reached every recorded cockpit cue", "source": "recorded decisions",
                                "status": "inconclusive", "expect": remaining[0]["when"], "observed": None})
-        report["latency"] = latency_report(run, trace, opts.speed)
         report["checks"] = checks
-        report["loadout"] = next((r for r in trace if r["kind"] == "loadout"), None)
-        report["decisions"] = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((run / "decisions").glob("*.json"))]
         report["status"] = next((s for s in ("mission assertion failed", "inconclusive")
                                  if any(c["status"] == s for c in checks)), "passed")
         report["first_unmet"] = (
@@ -755,12 +752,17 @@ def run_case(opts):
             report["cleanup_warnings"] = warnings
         try:
             trace, _ = records(cache(run) / "trace.jsonl")
+            report["latency"] = latency_report(run, trace, opts.speed)
+            report["public_reader_fallbacks"] = public_reader(run).fallbacks
+            report["loadout"] = next((r for r in trace if r["kind"] == "loadout"), None)
+            report["decisions"] = [json.loads(p.read_text(encoding="utf-8"))
+                                   for p in sorted((run / "decisions").glob("*.json"))]
             if report.get("equipment") and playthrough:
                 from .inventory import audit_inventory
                 audit_inventory(report, trace)
             report["warps"] = warp_history(trace)
             report["diagnosis"] = diagnose(report, trace)
-        except (OSError, ValueError, KeyError) as exc:
+        except (OSError, ValueError, KeyError, TypeError) as exc:
             report["diagnosis"] = {"version": 1, "category": "unknown", "confidence": "unknown", "reason": str(exc)}
         save_json(run / "result.json", report)
     print(f"{report['status']}: {report.get('reason') or run / 'result.json'}", flush=True)

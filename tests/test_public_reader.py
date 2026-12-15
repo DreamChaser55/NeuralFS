@@ -63,3 +63,39 @@ def test_live_queue_bounds_cancellation_preemption_and_speed(tmp_path):
         submit(tmp_path, 1, "compression", speed=3)
     submit(tmp_path, 1, "compression", speed=4)
     assert not queued(tmp_path, row)
+
+
+def test_public_file_rewritten_past_old_offset(tmp_path):
+    path = tmp_path / "cockpit.jsonl"
+    row = dict(id=1, kind="radio", time=1, run="same", text="old")
+    path.write_text(json.dumps(row)+"\n", encoding="utf-8")
+    reader = PublicReader(path).refresh()
+    fresh = [dict(row, text="new"), dict(row, id=2, text="next")]
+    path.write_text("".join(json.dumps(r)+"\n" for r in fresh), encoding="utf-8")
+    assert reader.refresh().after(0) == fresh
+    assert reader.fallbacks == 1
+    assert reader.refresh().parsed == reader.bytes_read == 0
+
+
+def test_latency_uses_observed_speed_and_leaves_missing_receipts_unknown(tmp_path):
+    from neuralfs_playtest.latency import latency_report
+    from neuralfs_playtest.protocol import save_json
+
+    (tmp_path / "decisions").mkdir()
+    for i, action in enumerate(("launch", "compression", "hold", "jump"), 1):
+        save_json(tmp_path / "decisions" / f"{i}.json", dict(action=action, id=i))
+    trace = [dict(kind="cockpit", id=2, time=1),
+             dict(kind="objective", id=10, decision=2, action="compression", time=1.5, status="received"),
+             dict(kind="objective", id=11, decision=2, action="compression", time=5, requested=4,
+                  status="complete", observed=3.98),
+             dict(kind="radio", id=3, time=8),
+             dict(kind="objective", id=12, decision=3, action="hold", time=9, status="received"),
+             dict(kind="objective", id=13, decision=3, action="hold", time=10, status="timeout"),
+             dict(kind="cockpit", id=4, time=22)]
+    report = latency_report(tmp_path, trace, 1)
+    assert [s["speed"] for s in report["samples"]] == [1, 4, 4]
+    assert report["speed_changes"][0]["observed"] == 3.98
+    assert report["samples"][-1]["simulation_seconds"] is None
+    assert report["groups"][1]["expired"] == report["groups"][1]["missing_receipts"] == 1
+    assert report["groups"][1]["simulation_seconds"] == dict(p50=1, p95=1, maximum=1)
+    assert report["groups"][0]["monotonic_ms"]["read"] is None

@@ -407,7 +407,8 @@ local function startObjective(ship)
         end
     elseif action.verb == "jump" then
         warp = {decision=id, requested=clock, attempt=attempt}
-        record("warp_request", {decision=id, markers=glance(ship).markers})
+        record("warp_request", {decision=id, markers=glance(ship).markers, start_timeout=cfg.warpStart,
+                                departure_timeout=cfg.warpDeparture})
         goals("warp request", true)
         send("END_MISSION")
         respond("sent", "warp requested")
