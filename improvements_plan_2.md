@@ -21,15 +21,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 | The first failed check could be secondary | A blocked inspection at 234.59 s in a standalone By Hand run surfaced as missing debrief text. Two early finale runs ended in pilot death before later events could fire. | Keep assertion evidence and identify the earliest supported explanation separately. |
 | The pilot needed extra navigation aids | Both carrier recoveries used escort-list handoffs to steer from Home to the bay. Standard `approach` stops at 240 m. | Fly a disposable approach with visible references, verify speed and heading, and exercise a missed approach. |
 
-### First change — restore a trustworthy test baseline
-
-1. Run `python -m pytest -q` with native tests disabled. At this revision 1,162 tests passed and 15 skipped in the reference Windows run. Three example subtests failed on Act III warnings. Two unrelated Windows junction tests failed inside the sandbox and passed when rerun with junction creation available. Record environment limitations separately.
-2. Update only the example expectations in [test_agent_prompts_sync.py](tests/test_agent_prompts_sync.py) first. Commit `6551e86` already accounts for the two Act II exceptions mentioned in the earlier plan. Replace the single-warning assumption with an exact per-file list of warning subjects and counts. Check each bullet, independently of the shared warning header.
-3. Preserve the existing one-warning fixtures for 1.4, 2.2 and 2.3. Add three for 3.1 (Sounder cargo, the missing initial escort listing for Sounder and Lamia, force balance), one for 3.2 (force balance) and seven for 3.3 (Beta 1–3 and Gamma 1–4). Fail on a new, missing, duplicated or misattributed warning. Keep all other clean examples and the FCIF clean.
-4. Save a reproducible manifest of example paths, hashes, diagnostics and conversion results in test output. Compare new changes with `30cadf5` while retaining the historical Act II comparisons against `608d53a`. Avoid requiring a Git history checkout in unit tests.
-
-**Exit check.** The three previously failing example subtests pass. Injecting an extra warning into a copy of any fixture still fails the test. No campaign or game file changes are needed for this step.
-
 ## 2. Delivery order and shared constraints
 
 | Slice | Work | Prerequisite | Independently demonstrable result |

@@ -469,13 +469,23 @@ class DocumentationAndExampleTests(unittest.TestCase):
             ".txt": ("Fiction_Viewer_Validator.fiction_viewer_validator",),
         }
         sic = REPO_ROOT / "Ships_in_Company/fsif"
+        balance = "Mission balance may be lopsided:"
+        def detached(name):
+            return f"Standalone ship '{name}' has a wing-member-style name (prefix '{name.split()[0]}')."
+
         expected_warnings = {
-            # Alpha withdraws when the larger enemy force arrives.
-            sic / "sic_1_4.fsif": "Mission balance may be lopsided:",
-            # The rest of Gamma has already descended, leaving Gamma 4 alone.
-            sic / "sic_2_2.fsif": "Standalone ship 'Gamma 4' has a wing-member-style name (prefix 'Gamma').",
-            # Alpha can evade both patrols despite being outnumbered six to three.
-            sic / "sic_2_3.fsif": "Mission balance may be lopsided:",
+            sic / "sic_1_4.fsif": [balance],
+            sic / "sic_2_2.fsif": [detached("Gamma 4")],
+            sic / "sic_2_3.fsif": [balance],
+            sic / "sic_3_1.fsif": [
+                "Friendly ship 'Sounder' has cargo defined ('Survey crew')",
+                "Mission has 2 potentially important larger-than-fighter/bomber ship(s) "
+                "(Sounder (GTT Elysium), Lamia (SC Lilith))",
+                balance,
+            ],
+            sic / "sic_3_2.fsif": [balance],
+            sic / "sic_3_3.fsif": [detached(f"{wing} {i}") for wing, count in
+                                    (("Beta", 3), ("Gamma", 4)) for i in range(1, count + 1)],
         }
         for folder in ("Ships_in_Company", "Vega_Requiem", "missions", "campaigns"):
             for source in sorted((REPO_ROOT / folder).rglob("*")):
@@ -493,14 +503,23 @@ class DocumentationAndExampleTests(unittest.TestCase):
                     self.assertNotIn("Remove whitespace before '$}'", result.stdout)
                     # The FCIF feature showcase uses deliberately minimal missions and placeholder slots.
                     # Vega Requiem's balance and naming advisories are outside this clean-run check.
-                    if source in expected_warnings:
-                        self.assertEqual(result.stdout.count("[WARNING]"), 1, result.stdout)
-                        self.assertIn(
-                            f"[WARNING] [Validator] Warnings (1):\n  - {expected_warnings[source]}",
-                            result.stdout,
-                        )
-                    elif folder in ("Ships_in_Company", "missions") or source.suffix == ".txt":
-                        self.assertNotIn("[WARNING]", result.stdout)
+                    if folder in ("Ships_in_Company", "missions") or source.suffix == ".txt":
+                        self.check_warnings(result.stdout, expected_warnings.get(source, []))
+
+    def check_warnings(self, output, expected):
+        self.assertEqual(output.count("[WARNING]"), int(bool(expected)), output)
+        if expected:
+            self.assertIn(f"[WARNING] [Validator] Warnings ({len(expected)}):", output)
+            bullets = [line[4:] for line in output.splitlines() if line.startswith("  - ")]
+            self.assertEqual(len(bullets), len(expected), output)
+            for subject in expected:
+                self.assertEqual(sum(b.startswith(subject) for b in bullets), 1, output)
+
+    def test_unexpected_warning_bullets_fail(self):
+        for extra in ("New warning", "Known warning"):
+            with self.assertRaises(AssertionError):
+                self.check_warnings("[WARNING] [Validator] Warnings (1):\n  - Known warning\n  - " + extra,
+                                    ["Known warning"])
 
 
 if __name__ == "__main__":
