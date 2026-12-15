@@ -138,3 +138,19 @@ Add `--diagnostics-json findings.json` to conversion or validation. The versione
 lists severity, code, authored field, subjects, evidence, corrections and available line
 and column numbers. `debrief_coverage.partial` indicates unresolved conditions or an
 exhausted enumeration budget. The maximum is 4,096 assignments per mission.
+
+## Offline mission report
+
+```sh
+python -m FSIF_to_FS2_Converter.fsif_to_fs2 Ships_in_Company/fsif/sic_3_3.fsif --validate-only --report-html close-the-list.html
+```
+
+Open the file offline. Switch between plan, elevation and orbit, pan with the arrow
+keys, zoom with plus and minus, or inspect the object table. In orbit mode drag to
+rotate and Shift-drag to pan. Volumes attached to a moving ship use the ship's
+authored position and orientation. Scripted moves and conditional arrivals are
+separate from the launch configuration. Intersections use bounding boxes.
+
+Use `--report-trace RUN_DIRECTORY` to include a completed run with matching source
+hashes. The report shows observed times and ranges. It draws motion only when the
+trace supplies positions. Keep the report with the author during live playtesting.

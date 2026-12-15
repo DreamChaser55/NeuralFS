@@ -41,6 +41,7 @@ packages = [
 
 [tool.setuptools.package-data]
 neuralfs_playtest = ["pilot.lua"]
+FSIF_to_FS2_Converter = ["mission_report.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["FSIF_to_FS2_Converter", "FCIF_to_FC2_Converter", "Fiction_Viewer_Validator", "common", "tests"]

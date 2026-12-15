@@ -92,6 +92,11 @@ The converter provides both a command-line interface suitable for use by AI agen
 
 If provided with a Google Gemini, ElevenLabs, or Inworld API key, the converter can optionally generate voice files for briefings, messages, and debriefings using the respective TTS API.
 
+FSIF 1.0 remains supported. [FSIF 1.1](Documentation/fsif/specification.md#reusable-boolean-conditions-in-fsif-11)
+adds reusable Boolean conditions and scoped advisory acknowledgements.
+Request [structured diagnostics or an offline map](Documentation/fsif/converter/cli.md#diagnostic-output)
+with `--diagnostics-json findings.json` or `--report-html mission.html`.
+
 For details, see `FSIF_to_FS2_Converter/README.md`.
 
 #### FCIF to FC2 Converter

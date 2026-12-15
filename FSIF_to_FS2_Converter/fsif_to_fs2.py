@@ -92,7 +92,8 @@ def resolve_tts_provider(
     generation_enabled = (final_provider in _REAL_TTS_PROVIDERS)
     return (final_provider, generation_enabled, validation_provider)
 
-def process_mission(input_file, output_file=None, tts_settings=None, validate_only=False, diagnostics_json=None):
+def process_mission(input_file, output_file=None, tts_settings=None, validate_only=False, diagnostics_json=None,
+                    report_html=None, report_trace=None):
     """
     Core conversion logic.
     
@@ -223,6 +224,14 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
         logger.error("[ERROR] Validation failed. See logs above for details.")
         return False
 
+    if report_html:
+        from FSIF_to_FS2_Converter.mission_report import write_html
+        try:
+            write_html(validator, ip, report_html, report_trace)
+        except (OSError, ValueError, KeyError) as exc:
+            logger.error("[ERROR] Cannot create mission report. %s", exc)
+            return False
+
     # Validation-only / log-only mode: return here without writing FS2 or running TTS.
     if validate_only:
         suffix = " (with warnings)" if validator.warnings else ""
@@ -348,8 +357,12 @@ def main():
     parser.add_argument("--validate-only", dest="validate_only", action="store_true", default=False,
                         help="Run all validation checks and exit without writing an FS2 file or generating TTS output.")
 
+    parser.add_argument("--report-html", type=Path, help="Write an offline mission report")
+    parser.add_argument("--report-trace", type=Path, help="Overlay a completed matching playtest directory")
     parser.add_argument("--diagnostics-json", type=Path, help="Write structured validation results to JSON")
     args = parser.parse_args()
+    if args.report_trace and not args.report_html:
+        parser.error("--report-trace requires --report-html")
     if args.diagnostics_json and args.diagnostics_json.suffix.lower() != ".json":
         parser.error("--diagnostics-json requires a .json file")
 
@@ -376,7 +389,8 @@ def main():
 
     logger.info(f"Input file: {args.input_file}")
     success = process_mission(args.input_file, args.output, tts_settings, validate_only=args.validate_only,
-                              diagnostics_json=args.diagnostics_json)
+                              diagnostics_json=args.diagnostics_json, report_html=args.report_html,
+                              report_trace=args.report_trace)
     if not success:
         sys.exit(1)
 

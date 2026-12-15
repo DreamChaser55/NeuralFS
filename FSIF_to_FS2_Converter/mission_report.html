@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuralFS mission report</title>
+<style>
+*{box-sizing:border-box}:root{color-scheme:dark}body{margin:0;color:#e4ecf7;background:#0b111c;font:14px/1.5 system-ui,sans-serif}
+header,nav,.tools,.legend,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:21px 3vw 15px;justify-content:space-between}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.7px;margin:6px 0}
+h2{font-size:17px;margin:0 0 10px}p{margin:6px 0;color:#a8bbce}small,.tag{font:12px ui-monospace,Consolas,monospace;color:#93a9c1}
+.tag{text-transform:uppercase;letter-spacing:2px;color:#67ddcd}
+nav{padding:0 3vw;border-bottom:1px solid #29394e;gap:22px}
+button,input,select{font:inherit;color:inherit;background:#152034;border:1px solid #31435b;border-radius:6px;padding:7px 12px}
+button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#223c50;border-color:#60cfc4;color:#94f8ed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffcc70}
+nav button{background:none;border:none;color:#a9bad1;border-radius:0;padding:12px 0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{background:none;border-bottom:3px solid #65dfd2}
+main{padding:18px 3vw}section[hidden],div[hidden]{display:none}
+.tools{margin-bottom:14px;gap:7px}.tools label{display:flex;gap:4px;align-items:center;margin-left:6px;color:#c6d5e5}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:15px}
+.panel,aside,details{border:1px solid #28394e;border-radius:10px;background:#101a29;overflow:hidden}
+aside,.pad,details{padding:16px}aside{max-height:70vh;overflow:auto}aside input{width:100%}
+.list{height:30vh;overflow:auto;margin:12px -4px 16px}.list button,.entry{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;width:100%;margin-bottom:4px;padding:7px 10px}
+.list button{background:none;border-color:transparent}.list button[aria-pressed=true]{background:#193743}
+.list button:hover{border-color:#304660}.list small,.entry small{text-align:right}
+canvas{display:block;width:100%;height:clamp(410px,61vh,780px);touch-action:none;cursor:grab;background:#0c1624}
+.legend{padding:12px 15px;border-top:1px solid #243248;gap:15px;font-size:12px;color:#b1c6dc}
+.legend b{margin-right:4px}hr{border:0;border-bottom:1px solid #29394e;margin:13px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#c8ddf1}code{color:#8eebdf}
+details{margin-top:16px;overflow:auto}summary{cursor:pointer}table{width:100%;border-collapse:collapse;text-align:left;margin-top:12px}
+td,th{padding:8px 11px;border-bottom:1px solid #28394e}th{color:#83d6ce}td{font-variant-numeric:tabular-nums}
+#graph{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:center}
+#graph strong{border:1px solid #5ae1c9;background:#12333c;padding:15px;text-align:center;border-radius:8px}
+#graph button{width:100%;margin:4px 0;overflow-wrap:anywhere}.bar span{min-width:80px;color:#7ce6d5}
+.bar i{display:block;height:4px;background:#539cbd;border-radius:2px}.bar{margin:8px 0}
+#obs{max-height:64vh;overflow:auto}#obs th{position:sticky;top:0;background:#101a29}
+@media(max-width:850px){.split{grid-template-columns:1fr}aside{max-height:none}.list{height:23vh}#graph{grid-template-columns:1fr}nav{gap:12px}}
+</style>
+<header><div><div class="tag">NeuralFS &nbsp; / &nbsp; Mission report</div><h1 id="title">Mission geometry</h1></div>
+<div><div id="counts"></div><small id="revision"></small></div></header>
+<nav aria-label="Report sections"><button data-tab="map" aria-pressed="true">Spatial view</button><button data-tab="logic">Event dependencies</button><button data-tab="timeline">Timeline</button><button data-tab="trace">Flight evidence</button></nav>
+<main>
+<section id="map">
+<div class="tools">
+<button data-view="plan" aria-pressed="true">Plan</button><button data-view="elevation">Elevation</button><button data-view="orbit">Orbit 3D</button>
+<button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit</button>
+<select id="team" aria-label="Team"><option value="">All teams</option></select>
+<select id="phase" aria-label="Arrival"><option value="">All arrivals</option><option>Launch</option><option>Conditional</option><option>Unknown</option></select>
+<label><input id="paths" type="checkbox" checked>Routes</label>
+<label><input id="boxes" type="checkbox" checked>Triggers</label>
+<label><input id="moves" type="checkbox">Scripted moves</label>
+<label><input id="motion" type="checkbox" checked>Observed</label>
+</div>
+<div class="split">
+<div class="panel"><canvas id="sky" tabindex="0" aria-label="Mission geometry. Pan with arrows and zoom with plus or minus. In orbit mode drag to rotate."></canvas>
+<div class="legend"><span><b style="color:#67eade">●</b>Friendly</span><span><b style="color:#ff826c">●</b>Hostile</span><span>◇ Conditional</span><span><b style="color:#efbd76">▧</b>Trigger</span><span>× Route intersection</span><span id="axes"></span></div></div>
+<aside><h2>Mission objects</h2><input id="find" placeholder="Find an object" aria-label="Find an object">
+<div class="list" id="list"></div><hr><div id="detail" aria-live="polite"></div></aside></div>
+<p id="hint">Drag to pan. Scroll to zoom. Select an object to centre it. The map uses metres and authored frames.</p>
+<details><summary>Trigger volumes, intersections and scripted moves</summary><div id="spatialList"></div></details>
+</section>
+<section id="logic" hidden>
+<div class="split"><div class="panel pad"><h2>Dependencies</h2><p>Prerequisites → selected event or goal → dependents. Negative tests and alternatives are marked.</p>
+<div id="graph"></div><hr><div id="logicDetail"></div></div>
+<aside><h2>Events and goals</h2><input id="eventFind" placeholder="Find an event" aria-label="Find an event"><div class="list" id="events"></div></aside></div>
+</section>
+<section id="timeline" class="panel pad" hidden><h2>Mission clock</h2><p>Fixed thresholds in simulation seconds. Relative delays depend on the indicated event or goal. Conditional routes have no predicted arrival.</p><div id="fixed"></div><div id="relative"></div></section>
+<section id="trace" class="panel pad" hidden><h2>Observed flight</h2><p id="traceNote"></p><div id="obs"></div></section>
+<details><summary>Object table · positions in X, Y, Z order</summary><table><thead><tr><th>Object</th><th>Team</th><th>Class</th><th>Arrival</th><th>Position (m)</th><th>Line</th></tr></thead><tbody><!--ROWS--></tbody></table></details>
+</main>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), D=JSON.parse($("data").textContent), C=$("sky"), g=C.getContext("2d");
+const put=(parent,tag,text,cls)=>{let n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n};
+const fmt=a=>a?.map(v=>Math.round(v)).join(", ")||"Unknown";
+function table(parent,header,rows){
+ const t=put(parent,"table",""),head=put(t.createTHead(),"tr","");
+ header.forEach(x=>put(head,"th",x));const body=t.createTBody();
+ rows.forEach(row=>{let tr=put(body,"tr","");row.forEach(x=>put(tr,"td",x??"Unknown"))});
+}
+$("title").textContent=document.title=D.name;
+$("counts").textContent=D.entities.length+" objects   ·   "+D.events.length+" events   ·   "+D.goals.length+" goals";
+$("revision").textContent="SHA-256  "+D.sha256.slice(0,16)+"    /    Report v"+D.version;
+function active(attr,value){document.querySelectorAll("["+attr+"]").forEach(b=>b.setAttribute("aria-pressed",b.getAttribute(attr)===value))}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+ active("data-tab",b.dataset.tab);document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==b.dataset.tab);draw()
+});
+let W,H,k=1,zoom=1,pan=[0,0],origin=[0,0,0],yaw=.6,pitch=.55,view="plan",selected=D.entities.find(e=>e.id===D.player)||D.entities[0],hits=[];
+const color=e=>e.team==="Friendly"?"#66dfce":e.team==="Hostile"?"#ff856d":e.team==="Navigation"?"#95acd3":"#ccb4ff";
+function project(p){
+ const x=p[0]-origin[0],y=p[1]-origin[1],z=p[2]-origin[2],u=Math.cos(yaw),v=Math.sin(yaw);
+ const a=view==="orbit"?x*u-z*v:x,b=view==="orbit"?y*Math.cos(pitch)+(x*v+z*u)*Math.sin(pitch):view==="plan"?z:y;
+ return [W/2+pan[0]+a*k,H/2+pan[1]-b*k]
+}
+let size=1;
+function fit(){
+ let points=D.entities.map(e=>e.position).filter(Boolean);if(!points.length)return;
+ let low=[0,1,2].map(i=>Math.min(...points.map(p=>p[i]))),high=[0,1,2].map(i=>Math.max(...points.map(p=>p[i])));
+ origin=low.map((v,i)=>(v+high[i])/2);
+ const dx=high[0]-low[0],dy=high[1]-low[1],dz=high[2]-low[2];
+ size=view==="orbit"?Math.max(300,Math.hypot(dx,dy,dz)):Math.max(300,dx*C.clientHeight/C.clientWidth,view==="plan"?dz:dy);pan=[0,0];zoom=1;draw()
+}
+const filtered=()=>D.entities.filter(e=>(!$("team").value||e.team===$("team").value)&&(!$("phase").value||e.phase===$("phase").value));
+function line(a,b,col,width=1){g.strokeStyle=col;g.lineWidth=width;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+function route(points,col,width){for(let i=1;i<points.length;i++)line(project(points[i-1]),project(points[i]),col,width)}
+function box(points,col){points.forEach((p,i)=>{for(const n of [1,2,4])if(!(i&n))line(project(p),project(points[i+n]),col,1.3)})}
+function draw(){
+ if($("map").hidden)return;
+ W=C.clientWidth;H=C.clientHeight;let dpr=devicePixelRatio||1;C.width=W*dpr;C.height=H*dpr;g.scale(dpr,dpr);
+ k=Math.min(W,H)*.83/size*zoom;g.font="12px system-ui";hits=[];
+ let step=10**Math.round(Math.log10(100/k));if(step*k>175)step/=2;
+ let grid=step*k;
+ for(let x=(W/2+pan[0])%grid;x<W;x+=grid)line([x,0],[x,H],"#1b2b40");
+ for(let y=(H/2+pan[1])%grid;y<H;y+=grid)line([0,y],[W,y],"#1b2b40");
+ $("axes").textContent=({plan:"X →  Z ↑",elevation:"X →  Y ↑",orbit:"3D · Shift-drag to pan"})[view];
+ if($("paths").checked){
+  for(const [name,path] of Object.entries(D.paths))route(path,selected?.path===name?"#effaff":"#557699",selected?.path===name?3:1.4);
+  for(const hit of D.intersections){let [x,y]=project(hit.position);g.fillStyle="#ffab89";g.fillText("×",x-3,y+3)}
+ }
+ if($("boxes").checked)D.volumes.forEach(t=>box(t.points,"#ffbf6088"));
+ if($("moves").checked)for(const m of D.moves){
+  let e=D.entities.find(e=>e.id===m.entity);
+  if(e?.position&&m.position.every(Number.isFinite)){g.setLineDash([3,5]);route([e.position,m.position],"#e39eee",2);g.setLineDash([])}
+ }
+ if($("motion").checked)for(const attempt of new Set(D.observations.map(r=>r.attempt))){
+  let path=D.observations.filter(r=>r.attempt===attempt&&r.position).map(r=>r.position);route(path,"#fff",2)
+ }
+ let labels=[];
+ let objects=filtered().filter(e=>e.position).sort((a,b)=>Number(b===selected)-Number(a===selected));
+ for(const e of objects){
+  let [x,y]=project(e.position),c=color(e),r=e.kind==="Waypoint"?2.6:4,chosen=e===selected;
+  if(x<-80||x>W+80||y<-40||y>H+40)continue;
+  hits.push([x,y,e]);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1.6;g.beginPath();
+  if(e.phase==="Launch"||e.phase==="Chart"){g.arc(x,y,r,0,2*Math.PI);g.fill()}
+  else{g.moveTo(x,y-5);g.lineTo(x+5,y);g.lineTo(x,y+5);g.lineTo(x-5,y);g.closePath();g.stroke()}
+  if(chosen){
+   g.beginPath();g.arc(x,y,11,0,2*Math.PI);g.stroke();
+   if(e.bounds){
+    let b=e.bounds;box(Array.from({length:8},(_,n)=>b.center.map((v,i)=>v+b.axes.reduce((a,t,j)=>a+t[i]*b.extents[j]*(n&(1<<j)?1:-1),0))),c+"aa")
+   }
+  }
+  let w=g.measureText(e.id).width+14;
+  if(chosen||e.kind!=="Waypoint"&&!labels.some(l=>Math.abs(l[1]-y)<17&&x<l[0]+l[2]&&x+w>l[0])){
+   labels.push([x,y,w]);g.fillStyle=chosen?"#fff":"#c4d6e8";g.fillText(e.id,x+10,y-7)
+  }
+ }
+ if(selected?.position){
+  const [x,y]=project(selected.position);
+  g.strokeStyle="#b9fff4";g.lineWidth=1.5;g.beginPath();g.arc(x,y,12,0,2*Math.PI);g.stroke()
+ }
+ g.fillStyle="#acc7dc";line([18,H-21],[18+grid,H-21],"#acc7dc",2);g.fillText(step+" m",18,H-29)
+}
+function choose(e,focus=true){
+ selected=e;if(focus&&e.position){origin=e.position;pan=[0,0]}
+ let parent=$("detail");parent.replaceChildren();put(parent,"h2",e.id);put(parent,"p",e.kind+" · "+e.phase);
+ put(parent,"code",fmt(e.position)+" m");put(parent,"p","Source line "+(e.source.line||"unknown"));
+ if(e.method)put(parent,"p",e.method+(e.anchor?" · "+e.anchor:"")+" · "+e.delay+" s delay");
+ if(e.uncertain)put(parent,"p","Arrival location uncertain. Carrier position shown when known.");
+ if(e.radius)put(parent,"p",(e.approximate?"Approximate radius ":"Bounding radius ")+Math.round(e.radius)+" m");
+ if(e.cue)put(parent,"pre",e.cue);
+ for(let m of D.moves.filter(m=>m.entity===e.id))put(parent,"p","Moved by "+m.event);
+ list();draw()
+}
+function list(){
+ let p=$("list");p.replaceChildren();for(let e of filtered().filter(e=>e.id.toLowerCase().includes($("find").value.toLowerCase()))){
+ let b=put(p,"button",e.id);b.style.color=color(e);put(b,"small",e.phase);b.setAttribute("aria-pressed",e===selected);b.onclick=()=>choose(e)}
+}
+for(let t of new Set(D.entities.map(e=>e.team)))put($("team"),"option",t);
+for(let id of ["find","team","phase","moves","motion","boxes","paths"])$(id).oninput=()=>{list();draw()};
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;active("data-view",view);fit()});
+function scale(f){zoom=Math.min(100,Math.max(.15,zoom*f));draw()}
+$("in").onclick=()=>scale(1.4);$("out").onclick=()=>scale(1/1.4);$("fit").onclick=fit;
+C.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+let drag;
+C.onpointerdown=e=>{drag=[e.clientX,e.clientY,false];C.setPointerCapture(e.pointerId)};
+C.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY,drag[2]||Math.abs(dx)+Math.abs(dy)>1];
+ if(view==="orbit"&&!e.shiftKey){yaw+=dx*.009;pitch=Math.max(-1.57,Math.min(1.57,pitch+dy*.01))}else{pan[0]+=dx;pan[1]+=dy}draw()};
+C.onpointerup=e=>{if(drag&&!drag[2]){let hit=hits.find(([x,y])=>Math.hypot(e.offsetX-x,e.offsetY-y)<11);if(hit)choose(hit[2])}drag=null};
+C.onpointercancel=()=>drag=null;
+C.onkeydown=e=>{let a=e.key;if(a==="+"||a==="=")scale(1.3);else if(a==="-")scale(.77);else if(a.startsWith("Arrow")){
+ e.preventDefault();pan[0]+=(a==="ArrowRight"?1:a==="ArrowLeft"?-1:0)*25;pan[1]+=(a==="ArrowDown"?1:a==="ArrowUp"?-1:0)*25;draw()}};
+window.onresize=draw;fit();if(selected)choose(selected,false);
+table($("spatialList"),["Event or route","Reference","Geometry"],[
+ ...D.volumes.map(t=>[t.event,t.frame||"World","Local bounds "+t.local.join(", ")+(t.points.length?"":" · unresolved")]),
+ ...D.intersections.map(t=>[t.route+" #"+t.segment,t.ship,"Possible intersection at "+fmt(t.position)]),
+ ...D.moves.map(t=>[t.event,t.entity,t.expression])]);
+const items=[...D.goals,...D.events],edgeLabel=e=>(e.negative?"NOT ":"")+(e.alternative?"OR ":"")+(e.name||"Dynamic")+" +"+(e.delay??"?")+" "+e.unit;
+function graph(e){
+ let panel=$("graph");panel.replaceChildren();let left=put(panel,"div","");put(panel,"strong",e.name);let right=put(panel,"div","");
+ function link(parent,item,text){let b=put(parent,"button",text);if(item)b.onclick=()=>graph(item);else b.disabled=true}
+ for(let r of e.edges)link(left,(r.operator.startsWith("is-goal")?D.goals:D.events).find(x=>x.name===r.name),edgeLabel(r)+" →");
+ for(let item of items){
+  if(item.edges.some(r=>r.name===e.name&&r.operator.startsWith(D.goals.includes(e)?"is-goal":"is-event")))link(right,item,"→ "+item.name);
+  if(item.resets.includes(e.name))link(left,item,item.name+" ↻ reset")
+ }
+ for(let r of e.resets)link(right,D.events.find(x=>x.name===r),"↻ "+r);
+ let p=$("logicDetail");p.replaceChildren();put(p,"p",e.field+" · line "+(e.source.line||"?")+(e.terminal?" · Ends mission":""));
+ put(p,"pre",[e.guard,...e.actions].join("\n"))
+}
+function events(){let p=$("events");p.replaceChildren();for(let e of items.filter(e=>e.name.toLowerCase().includes($("eventFind").value.toLowerCase()))){
+ let b=put(p,"button",e.name);put(b,"small",D.goals.includes(e)?"Goal":e.terminal?"Ending":e.resets.length?"Reset":"Event");b.onclick=()=>graph(e)}}
+events();$("eventFind").oninput=events;if(items.length)graph(items[0]);
+const fixed=items.filter(e=>e.fixed!==null).sort((a,b)=>a.fixed-b.fixed);
+for(let e of fixed){let bar=put($("fixed"),"div","","bar");put(bar,"span",e.fixed+" s");put(bar,"i","").style.width=(1+55*e.fixed/Math.max(1,fixed[fixed.length-1].fixed))+"%";put(bar,"b",e.name)}
+table($("relative"),["Conditional event or goal","Prerequisites","Action"],items.filter(e=>e.fixed===null).map(e=>[e.name,e.edges.map(edgeLabel).join(" · ")||"Unknown time",e.terminal?"End mission":e.resets.length?"Reset "+e.resets.join(", "):"—"]));
+$("traceNote").textContent=!D.observations.length?"No completed flight attached.":D.observations.some(r=>r.position)?"Observed positions appear in white on the map.":"Observed ranges and times only. No positions were recorded.";
+table($("obs"),["Attempt","Simulation seconds","Kind","Observed"],D.observations.map(r=>[r.attempt,r.time,r.kind,r.markers?Object.entries(r.markers).map(([m,v])=>m+" "+v+" m").join(" · "):[r.name,r.status].filter(Boolean).join(" ")]));
+</script></html>
