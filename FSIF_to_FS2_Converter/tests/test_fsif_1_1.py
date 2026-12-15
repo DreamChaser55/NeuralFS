@@ -131,7 +131,6 @@ def test_definitions_keep_internal_comments_and_do_not_swallow_caller(tmp_path):
 @pytest.mark.parametrize("extra, reason", [
     ('conditions:\n  second: |-\n    (true)\n', "duplicate conditions"),
     ('  unused: |-\n    (is-destroyed-delay 0 "Missing ship")\n', "conditions.unused"),
-    ('  deeply_nested: |-\n    ' + "(not "*1200 + "(true)" + ")"*1200 + "\n", "nesting"),
 ])
 def test_unreferenced_condition_errors_are_local(tmp_path, extra, reason):
     path = tmp_path / "mission.fsif"
@@ -150,3 +149,31 @@ def test_multibyte_expansion_budget_and_null_validation(tmp_path, monkeypatch):
     monkeypatch.setattr(conditions, "MAX_BYTES", 200)
     with pytest.raises(ValueError, match="mission expansion budget"):
         load_mission_from_fsif(str(path))
+
+
+def test_expression_stack_exhaustion_is_a_located_error(tmp_path):
+    import sys
+    path = tmp_path / "mission.fsif"
+    nested = "(not "*1200 + "(true)" + ")"*1200
+    path.write_text(factored()+f"  deeply_nested: |-\n    {nested}\n", encoding="utf-8")
+    previous = sys.getrecursionlimit()
+    try:
+        # Some integrations raise the process-wide limit during test collection.
+        sys.setrecursionlimit(1000)
+        with pytest.raises(ValueError, match="deeply_nested.*nesting"):
+            load_mission_from_fsif(str(path))
+    finally:
+        sys.setrecursionlimit(previous)
+
+
+def test_reference_depth_at_and_beyond_limit(tmp_path):
+    path = tmp_path / "mission.fsif"
+    for count in (32, 33):
+        chain = "".join(f'  n{i}: |-\n    (fsif-condition "n{i+1}")\n' for i in range(count-1))
+        text = factored().replace('( fsif-condition "flight_active" )', '(fsif-condition "n0")')
+        path.write_text(text + chain + f"  n{count-1}: |-\n    (true)\n", encoding="utf-8")
+        if count == 32:
+            assert load_mission_from_fsif(str(path)).events
+        else:
+            with pytest.raises(ValueError, match="32 nested conditions"):
+                load_mission_from_fsif(str(path))
