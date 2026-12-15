@@ -179,3 +179,52 @@ def navigation(mission, index):
         if reveals or (charted and not removed):
             yield (f"entities.ships '{name}' arrival_cue risks early visibility through shared sensors at {distance:.0f} m "
                    f"with a {nebula.sensor_range:g} m nebula range. Check early reveal and guard arrival by range.")
+
+
+def termination_guards(actions, guards):
+    """Only descend into actions whose execution semantics are known."""
+    from common.sexp import boolean_literal
+    if any(boolean_literal(c) is False for guard in guards for c in terms(guard)):
+        return
+    for action in actions:
+        if action.text == "end-mission":
+            yield guards
+        elif action.text == "when" and len(action.children) >= 2:
+            yield from termination_guards(action.children[1:], [*guards, action.children[0]])
+        elif action.text in {"perform-actions", "do-actions"}:
+            yield from termination_guards(action.children, guards)
+
+
+def pending_at_end(event_name, root, goal_name, goal):
+    """A same-frame success is not a settled primary goal."""
+    if root.text != "when" or not root.children:
+        return
+    direct = {"is-event-true-delay", "is-event-true-msecs-delay", "is-event-true"}
+    for site, guards in enumerate(termination_guards(root.children[1:], [root.children[0]]), 1):
+        conditions = list(c for guard in guards for c in terms(guard))
+        if any(c.text == "is-goal-true-delay" and c.children and literal(c.children[0]) == goal_name
+               for c in conditions):
+            continue
+        required = False
+        for test in terms(goal):
+            if test.text in direct and test.children and literal(test.children[0]) == event_name:
+                if len(test.children) == 1 or integer_literal(test.children[1]) == 0:
+                    required = True
+                    continue
+            if test.text != "true" and all(repr(test) != repr(c) for c in conditions):
+                break
+        else:
+            if required:
+                yield site
+
+
+def pending_goals(index):
+    reset_goals = {literal(c) for event in index.events.values()
+                   for node in event.calls("reset-goal") for c in node.children}
+    for event in index.events.values():
+        if not index.once(event) or not event.calls("end-mission"):
+            continue
+        for goal in index.goals.values():
+            if goal.primary and goal.name not in reset_goals and None not in reset_goals:
+                for site in pending_at_end(event.name, event.root, goal.name, goal.root):
+                    yield event, goal, site

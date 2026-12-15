@@ -32,8 +32,22 @@ _DEPARTURE_CHECK_OPERATORS: Dict[str, Tuple[int, bool, bool]] = {
 
 class SexpChecksMixin:
     def validate_mission_logic(self):
-        for message in mission_logic_warnings(self.mission, self.sexp_cache, getattr(self, "event_index", None)):
+        from .event_index import EventIndex
+        from .event_checks import pending_goals
+        index = getattr(self, "event_index", None) or EventIndex(self.mission, self.sexp_cache)
+        messages = list(mission_logic_warnings(self.mission, self.sexp_cache, index))
+        for message in messages:
             self.log_warning(message)
+        for event, goal, site in pending_goals(index):
+            if any(m.startswith(f"Event '{event.name}' appears unreachable") for m in messages):
+                continue
+            correction = f"Move end-mission to a separate event guarded by is-goal-true-delay for '{goal.name}'."
+            self.log_warning(
+                f"GOAL_PENDING_AT_END {event.path} '{event.name}' can end the mission before "
+                f"primary goal '{goal.name}' receives credit for that event. {correction}",
+                code="GOAL_PENDING_AT_END", field=event.path, subjects=(event.name, goal.name),
+                evidence={"site": site, "goal": goal.path, "dependency": repr(goal.root)}, correction=correction,
+            )
 
     def validate_sexps(self):
         """Check field boundaries and engine token limits with the semantic validator's parser."""

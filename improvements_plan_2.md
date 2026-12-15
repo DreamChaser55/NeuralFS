@@ -25,7 +25,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 
 | Slice | Work | Prerequisite | Independently demonstrable result |
 | --- | --- | --- | --- |
-| F | [Act II analysis and mission termination timing](#8-f--integrate-static-analysis-with-the-act-ii-plan) | Baseline, then Act II rule dependencies | Immediate termination raises a targeted warning. Corrected missions stay clean of that warning. |
 | G | [Structured diagnostics and acknowledgements](#9-g--structured-diagnostics-and-intentional-warnings) | Baseline | Intentional warnings stay visible and unexpected ones fail the example audit. |
 | H | [Reusable conditions](#10-h--reusable-fsif-conditions) | Shared parsed expressions and source locations from F and G | Inline and expanded missions generate equivalent FSO content. |
 | I | [Spatial and event visualization](#11-i--offline-mission-visualization) | Existing geometry for the first view, F for dependency overlays | An offline report explains positions, uncertain timing and dependencies. |
@@ -36,25 +35,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 - The pilot consumes only public observations from `cockpit.jsonl`. Private scenario checks, internal events, source, full traces and diagnostic conclusions stay with the verifier. Test this boundary in both local and MCP modes.
 - Use isolated pilots and disposable candidate missions. Preserve the expected assertions during a repair trial. Keep existing scenario deadlines and success criteria unless a separate mission-design change explicitly revises them.
 - Use simulation time for flight deadlines and monotonic wall time for process stalls and transport measurements. Record the time domain on every new metric.
-
-## 8. F — integrate static analysis with the Act II plan
-
-Use one event index for both plans. Build it from [SexpCache](common/sexp.py) and [iter_mission_sexps](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py). Store field path, owner, prerequisites, branch polarity, delays and units, actions, resets and reference edges. Preserve unknowns. Keep operator type checking in the advanced validator and cross-event checks in [mission_logic.py](FSIF_to_FS2_Converter/validator/mission_logic.py) through [sexp_checks.py](FSIF_to_FS2_Converter/validator/sexp_checks.py). Run the same checks in normal conversion and `--validate-only`.
-
-### Sequence and ownership
-
-| Order | Existing work to retain | New use in this plan |
-| --- | --- | --- |
-Ship these as separate reviews. The termination fixture can be written immediately. Its analysis can follow F3 as soon as the dependency index exists. Do not duplicate the Act II truth-table evaluator or infer success from the spelling of an event name.
-
-### New rule — ending before a goal is credited
-
-1. Index primary goal formulas and each reachable `end-mission` action. Start with one-shot event `E` whose own action terminates the mission and a primary goal `G` requiring `is-event-true-delay E 0`. Distinguish required dependencies from alternatives. An unrelated `or` branch may already have satisfied the goal.
-2. Follow action guards and prerequisite paths. Identify whether the terminating branch can establish the last condition for `G` during that same evaluation. Check for an earlier guaranteed goal-success guard. Treat resets, unresolved variables, optional paths and unknown operators conservatively. Do not warn on every forced ending or on an intentional failure exit.
-3. Issue one advisory per termination site and affected goal under the proposed code `GOAL_PENDING_AT_END`. Include the event, goal, source location, dependency and a repair suggestion. During FCIF validation, add context if that event also controls advancement. Never assume every campaign requires every primary goal.
-4. Recommend a separate completion event followed by a termination event guarded by goal success. Check that the added guard itself is reachable and cannot deadlock the mission. Keep the existing corrected timing for 1.4 and 3.3. Never insert an arbitrary sleep or silently rewrite authored logic.
-
-**Regression pair.** In copies of 1.4 and 3.3 move `end-mission` into `Flight complete` and remove the separate termination event. Expect a warning naming `Return to the fleet` or `Get the fleet through`. Restore the originals and expect the warning to disappear. Include independent alternatives, separate failure exits, optional goals, explicit goal confirmation and unknown dynamic references. Recheck the native debrief, credited primary and next briefing or ending. A successful debrief stage alone is insufficient.
 
 ## 9. G — structured diagnostics and intentional warnings
 

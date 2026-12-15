@@ -32,6 +32,7 @@ class _Entities(BaseModel):
 
 
 class _NamedFormula(BaseModel):
+    type: Optional[str] = "Primary"
     name: Optional[str] = None
     formula: Optional[str] = None
 

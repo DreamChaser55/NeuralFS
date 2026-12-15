@@ -613,6 +613,16 @@ def check_campaign_advance_condition_references(fcif: 'FCIF', input_path: Path, 
         reference = defined_items[referenced_name]
         if collection_key == "events" and reference.formula:
             roots = source.sexp_cache.parse(reference.formula).roots
+            if roots and field_name == "success_event":
+                from FSIF_to_FS2_Converter.validator.event_checks import pending_at_end
+                for goal in flow.goals or []:
+                    if not goal.formula or not goal.name or (goal.type or "").lower() != "primary":
+                        continue
+                    tests = source.sexp_cache.parse(goal.formula).roots
+                    if tests and any(pending_at_end(referenced_name, roots[0], goal.name, tests[0])):
+                        logger.warning("[WARNING] GOAL_PENDING_AT_END %s advances on '%s' before '%s' may be credited. "
+                                       "Guard a separate ending event with goal success.",
+                                       mission.filename, referenced_name, goal.name)
             if roots and roots[0].text.casefold() in {"every-time", "every-time-argument"}:
                 logger.error(
                     "Mission '%s' uses repeating event '%s' (%s) for '%s'. Choose a one-shot event or a goal.",

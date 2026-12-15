@@ -103,3 +103,24 @@ def test_structured_diagnostics_are_deterministic(tmp_path):
     report = json.loads(before)
     assert report["totals"]["warnings"] == 7
     assert len({d["line"] for d in report["diagnostics"]}) == 7
+
+
+@pytest.mark.parametrize("stem, ending, goal", [("sic_1_4", "On deck", "Return to the fleet"),
+                                               ("sic_3_3", "Receiving watch", "Get the fleet through")])
+def test_same_frame_termination(stem, ending, goal):
+    mission = example(stem)
+    assert not warnings(mission)
+    mission.events = [e for e in mission.events if e.name != ending]
+    complete = next(e for e in mission.events if e.name == "Flight complete")
+    complete.formula = complete.formula.rstrip()[:-1] + " (end-mission (false)))"
+    validator = make_validator(mission)
+    validator.validate_mission_logic()
+    finding, = [d for d in validator.diagnostics if d.code == "GOAL_PENDING_AT_END"]
+    assert finding.subjects == ("Flight complete", goal)
+    target = next(g for g in mission.goals if g.name == goal)
+    original = target.formula
+    for formula in (f"(or {original} (true))", '(is-event-true-delay "<argument>" 0)'):
+        target.formula = formula
+        assert not any("GOAL_PENDING" in m for m in warnings(mission))
+    target.formula, target.type = original, "Bonus"
+    assert not any("GOAL_PENDING" in m for m in warnings(mission))
