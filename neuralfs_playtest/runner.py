@@ -761,7 +761,7 @@ def run_case(opts):
                 from .inventory import audit_inventory
                 audit_inventory(report, trace)
             report["warps"] = warp_history(trace)
-            report["diagnosis"] = diagnose(report, trace)
+            report["diagnosis"] = diagnose(report, trace, run)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             report["diagnosis"] = {"version": 1, "category": "unknown", "confidence": "unknown", "reason": str(exc)}
         save_json(run / "result.json", report)

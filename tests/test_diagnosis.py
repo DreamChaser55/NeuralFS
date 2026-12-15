@@ -47,3 +47,41 @@ def test_configured_warp_deadlines_and_replacement_are_per_request():
         dict(kind="cockpit", time=30), dict(kind="warp_departed", decision=2, time=31)])
     assert first["unconfirmed"] == 22 and first["replacement"] == 2 and "departed" not in first
     assert second["unconfirmed"] == 30 and second["departed"] == 31
+
+
+def test_scoped_trace_and_generated_event_location_are_revision_checked(tmp_path):
+    import hashlib
+    from neuralfs_playtest.protocol import cache
+
+    mission = cache(tmp_path).parent / "missions" / "one.fs2"
+    mission.parent.mkdir(parents=True)
+    mission.write_bytes(b"#Events\n+Name: Clearance\n#Messages\n$Name: Clearance\n")
+    file = dict(path="one.fsif", source="candidate.fsif", sha256="input",
+                generated=hashlib.sha256(mission.read_bytes()).hexdigest())
+    scope = dict(run="r", attempt=1, mission="one")
+    rows = [dict(scope, kind="radio", time=1, id=1),
+            dict(scope, kind="objective", action="jump", status="received", decision=1, time=2),
+            dict(scope, kind="objective", action="jump", status="unconfirmed", decision=1, time=17),
+            dict(kind="pilot_lost", mission="two", run="r", attempt=2, time=5)]
+    check = dict(scope, name="Clearance", source="mission_flow.events", precondition=rows[0],
+                 expect=dict(kind="event", name="Clearance"))
+    report = dict(run="r", first_unmet=check, status="mission assertion failed", files={"one.fsif": file},
+                  decisions=[dict(scope, id=1, action="jump", when={"kind": "radio"})])
+    diagnosis = diagnose(report, rows, tmp_path)
+    assert diagnosis["source"]["generated_location"] == dict(file="one.fs2", line=2)
+    assert [r["trace_line"] for r in diagnosis["evidence"]["chain"]] == [1, 2, 3]
+    assert diagnosis["evidence"]["prerequisite_line"] == 1
+    assert diagnosis["alternatives"][-1]["evidence"]["mission"] == "two"
+    assert "expected" not in diagnosis["alternatives"][-1]["evidence"]
+    mission.write_bytes(b"edited")
+    assert "generated_location" not in diagnose(report, rows, tmp_path)["source"]
+
+
+def test_inventory_value_and_wrong_transition_are_safe_diagnosis_inputs():
+    report = dict(run="r", status="mission assertion failed",
+                  first_unmet=dict(name="Launch with Apollo", observed="Apollo", mission="one"))
+    assert diagnose(report, [])["category"] == "assertion"
+    report["first_unmet"] = dict(name="Unexpected briefing", source="FreeSpace Open campaign sequence",
+                                observed=dict(kind="briefing_ready", mission="three", attempt=2))
+    result = diagnose(report, [report["first_unmet"]["observed"]])
+    assert result["category"] == "mission_logic" and result["evidence"]["trace_line"] == 1
