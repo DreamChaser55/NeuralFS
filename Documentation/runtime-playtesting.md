@@ -114,6 +114,8 @@ inventory differences and stops before launch.
 
 ## Ships in Company regressions
 
+See the [verification results](ships-in-company-verification.md) for the comparison baselines, campaign outcomes and repeated flights.
+
 Run `python scripts/ships_regression.py .neuralfs-playtests/suite` for all 32 standalone
 cases. Use a new directory for new inputs. Reusing the directory resumes an interrupted
 batch. The local summary records the 162 original checks separately from the contact,
