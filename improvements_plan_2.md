@@ -51,22 +51,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 
 ## 5. C — failure diagnosis and warp confirmation
 
-### Explain the first divergence
-
-Add a post-flight analysis pass after `evaluate` and campaign reconciliation in [runner.py](neuralfs_playtest/runner.py). Preserve `status`, `checks`, `first_unmet`, exit codes and raw traces. Add a versioned `diagnosis` object to `result.json` and a concise summary to `review_run`.
-
-| Field | Contract |
-| --- | --- |
-| `category` | `mission_logic`, `pilot_capability`, `pilot_execution`, `engine_action`, `assertion`, `infrastructure` or `unknown` |
-| `confidence` | `observed` for direct evidence, `inferred` for a plausible link and `unknown` when evidence is insufficient |
-| `evidence` | Run, attempt, mission, simulation time, event or observation ID, decision ID and relevant trace references |
-| `effect` | First affected expectation, subsequent missed checks and terminal result |
-| `source` | Authored field or named event and generated location where available, with revision hashes |
-
-Build a chronological chain from public cue through decision, receipt, observed action and expected result. First identify hard stops such as process errors, pilot loss or a deadline. Trace back only through related decisions and prerequisites. A blocked action superseded by a successful action is weak evidence. Keep multiple plausible explanations when the trace cannot distinguish them. A late stage assertion alone cannot establish faulty mission logic.
-
-**Acceptance.** Use synthetic traces for a failed inspection followed by a missed deadline, pilot loss before rescue, missing warp start, a genuine missing success stage, a wrong campaign transition and a harmless target change. Keep the original assertion verdict visible in every case. Verify that `read_source` selects the failed sortie after later retries. The live observation surface must never expose the analysis.
-
 ### Confirm warp progress
 
 In [pilot.lua](neuralfs_playtest/pilot.lua), an objective currently receives `sent` after the warp input. Preserve that receipt. Track the outstanding request beyond the lifetime of the input action, using its original decision and attempt.

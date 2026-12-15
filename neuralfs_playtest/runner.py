@@ -18,6 +18,7 @@ import yaml
 from common.sexp import SexpParser
 from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
 
+from .diagnosis import diagnose
 from .latency import latency_report
 from .route import AttemptLimit, Route
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
@@ -684,6 +685,11 @@ def run_case(opts):
             warnings = [f"Could not inspect staged engine copies: {exc}"]
         if warnings:
             report["cleanup_warnings"] = warnings
+        try:
+            trace, _ = records(cache(run) / "trace.jsonl")
+            report["diagnosis"] = diagnose(report, trace)
+        except (OSError, ValueError, KeyError) as exc:
+            report["diagnosis"] = {"version": 1, "category": "unknown", "confidence": "unknown", "reason": str(exc)}
         save_json(run / "result.json", report)
     print(f"{report['status']}: {report.get('reason') or run / 'result.json'}", flush=True)
     return EXIT_CODES[report["status"]]

@@ -98,6 +98,8 @@ def evidence(run):
     result["control_evidence"] = {kind: next(r for r in rows if r["kind"] == kind)
                                   for kind in control_kinds if any(r["kind"] == kind for r in rows)}
     result["report_path"] = str(run / "result.json")
+    if result.get("diagnosis"):
+        result["diagnosis_summary"] = result["diagnosis"]["reason"]
     first = result.get("first_unmet") or {}
     source = first.get("source", "")
     if result.get("files") and source:
