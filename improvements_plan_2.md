@@ -44,11 +44,6 @@ Extend the pilot in two increments. First expose ordinary flight controls, then 
 
 | Proposed control | Behavior | Completion or blocked evidence |
 | --- | --- | --- |
-| `approach` with `standoff_m` | Brake toward a chosen radius around a charted, visible marker. Default to 240 m. | Measured range and speed, or lost reference |
-| `face` | Rotate toward a visible target with a configurable angular tolerance. | Heading error held within tolerance for a short interval |
-| `set_speed` | Request a forward speed in m/s within the aircraft's available range. | Measured speed, sustained limitation or timeout |
-| `match_speed` | Follow a visible target's movement without requiring an escort-list slot. | Relative speed and separation, or lost contact |
-| `fly_through` | Cross a visible mark along the approach direction without braking at the center. | Directional plane crossing within a specified radius |
 | `land` | Fly the approach mark, turn onto a visible centerline and decelerate for the threshold. | Native recovery and debrief, wave-off, lost reference or timeout |
 
 - Update [protocol validation](neuralfs_playtest/protocol.py), [CLI options](neuralfs_playtest/__main__.py), [MCP schemas](neuralfs_playtest/tools.py), Lua input parsing and dispatch, replay serialization and [cockpit documentation](Documentation/playtest-cockpit.md) together. Reject invalid combinations, non-finite numbers, missing targets and out-of-range values before publishing. Negotiate new controls through a protocol capability or version check.

@@ -381,6 +381,9 @@ local function startObjective(ship)
     if action.verb == "approach" or action.verb == "withdraw" then
         action.handle = chartPosition(ship, action.target)
         if not action.handle then respond("blocked", "destination unavailable") end
+    elseif action.verb == "set_speed" or action.verb == "match_speed" or action.verb == "fly_through"
+            or action.verb == "face" then
+        nextTarget = clock
     elseif action.verb == "escort" then
         action.handle = visibleEscort(action.target)
         if not action.handle or not action.handle:isValid() then respond("blocked", "escort unavailable") end
@@ -495,7 +498,87 @@ local function fireAt(ship, target, aim)
     nextShot = clock + 0.3
 end
 
+local function dot(a, b)
+    return a.x*b.x + a.y*b.y + a.z*b.z
+end
+
+local function precision(ship)
+    local ci = ba.getControlInfo()
+    local speed = ship.Physics.Velocity:getMagnitude()
+    local maximum = math.max(1, ship.Physics.VelocityMax.z)
+    local verb = action.verb
+    local within, evidence = false, {decision=action.decision, action=verb, speed=speed}
+    if verb == "set_speed" then
+        local desired = tonumber(action.options.speed_mps)
+        if desired > maximum then respond("blocked", "requested speed exceeds available forward speed"); return end
+        ci.ForwardCruise = desired/maximum
+        within = math.abs(speed-desired) <= 1
+    else
+        local other = action.handle or chartPosition(ship, action.target) or acquireContact(ship, action.target, false)
+        if not other then return end
+        if not other:isValid() or other:checkVisibility(ship) ~= 2 then
+            respond("blocked", "lost visual reference"); return
+        end
+        action.handle = other
+        local delta = other.Position - ship.Position
+        local range = delta:getMagnitude()
+        local direction = delta:getNormalized()
+        local relative = ship.Physics.Velocity - other.Physics.Velocity
+        local offset = ship.Orientation:rotateVector(direction)
+        local angle = math.deg(math.acos(math.min(1, math.max(-1, offset.z))))
+        evidence.range, evidence.heading_error_deg, evidence.relative_speed = range, angle, relative:getMagnitude()
+        if verb == "fly_through" then
+            action.plane = action.plane or direction
+            local remaining = dot(delta, action.plane)
+            if remaining <= 0 then
+                local lateral = math.sqrt(math.max(0,range*range-remaining*remaining))
+                evidence.lateral = lateral
+                record("navigation", evidence)
+                if dot(relative, action.plane) > 0 and lateral <= (tonumber(action.options.radius_m) or 100) then
+                    respond("complete", "crossed mark")
+                else respond("blocked", "missed crossing") end
+                return
+            end
+            steer(ship, other, 0, other.Position + action.plane*math.max(0, 80-remaining))
+        elseif verb == "face" then
+            steer(ship, other, 0)
+            ci.ForwardCruise = 0
+            within = angle <= (tonumber(action.options.tolerance_deg) or 5)
+        elseif verb == "match_speed" then
+            local v = other.Physics.Velocity
+            local targetSpeed = v:getMagnitude()
+            if targetSpeed > maximum+1 then respond("blocked", "reference is receding too fast"); return end
+            local radius = tonumber(action.options.standoff_m) or range
+            if math.abs(range-radius) > 30 then
+                steer(ship, other, 0)
+                ci.ForwardCruise = math.min(1, math.max(0, (dot(v,direction)+(range-radius)*0.35)/maximum))
+            else
+                if targetSpeed > 1 then steer(ship, other, 0, ship.Position+v) end
+                ci.ForwardCruise = targetSpeed/maximum
+                within = evidence.relative_speed < 2
+            end
+        else
+            local radius = tonumber(action.options.standoff_m)
+            local distance = range-radius
+            steer(ship, other, 0)
+            local brake = math.max(0, math.min(maximum, distance*0.4))
+            ci.ForwardCruise = offset.z > 0.7 and brake/maximum or 0
+            within = math.abs(distance) < 10 and speed < 4
+            if distance < -15 and speed < 4 then respond("blocked", "inside requested radius"); return end
+        end
+    end
+    if clock >= (action.measure or 0) then
+        record("navigation", evidence)
+        action.measure = clock+0.25
+    end
+    if within then
+        action.stable = action.stable or clock
+        if clock-action.stable >= 0.5 then respond("complete", "within tolerance") end
+    else action.stable = nil end
+end
+
 local function navigate(ship)
+    if action.verb == "approach" and action.options.standoff_m then precision(ship); return end
     local other = action.handle
     local escort = action.verb == "escort"
     if not other:isValid() or other:checkVisibility(ship) ~= 2 then
@@ -629,6 +712,7 @@ local function engage(ship)
 end
 
 local handlers = {
+    face=precision, set_speed=precision, match_speed=precision, fly_through=precision,
     approach=navigate, withdraw=navigate, escort=navigate, order=commandWingman,
     acquire=targetOrInspect, inspect=targetOrInspect, select_subsystem=selectSubsystem,
     select_bank=selectBank, intercept=intercept, engage=engage

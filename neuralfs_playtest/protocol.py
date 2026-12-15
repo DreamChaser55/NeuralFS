@@ -12,9 +12,10 @@ from sys import float_info
 from common.utils import atomic_write
 
 LEGACY_ACTIONS = {"approach", "escort", "engage", "order", "withdraw", "jump", "hold"}
-ACTIONS = LEGACY_ACTIONS | {"compression", "launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
+NAVIGATION = {"face", "set_speed", "match_speed", "fly_through"}
+ACTIONS = LEGACY_ACTIONS | NAVIGATION | {"compression", "launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
 MENUS = ("ships", "wings", "reinforcements", "support")
-OPTION_FIELDS = ("speed", "menu", "selector", "bank", "weapon", "fire", "standoff_m", "match_speed", "threat")
+OPTION_FIELDS = ("speed_mps", "tolerance_deg", "radius_m", "speed", "menu", "selector", "bank", "weapon", "fire", "standoff_m", "match_speed", "threat")
 DECISION_FIELDS = ("action", "target", "recipient", "order", "duration", "stop", "until_radio", *OPTION_FIELDS)
 PHASES = {"briefing_ready": "briefing", "sortie_started": "flight", "mission_debrief": "debrief", "ended": "finished"}
 EXIT_CODES = {"passed": 0, "mission assertion failed": 1, "runner error": 2, "inconclusive": 3}
@@ -229,7 +230,15 @@ def validate_options(action, target, recipient, order, options):
                "fire": ("primary", "secondary", "both"), "threat": ("bomb", "asteroid")}
     if action == "compression" and (type(options.get("speed")) is not int or options["speed"] not in (1, 2, 4)):
         raise ValueError("Choose speed 1, 2 or 4")
-    fields = {"compression": {"speed"}, "order": {"menu"}, "acquire": {"selector"}, "select_bank": {"bank", "weapon"},
+    for key, low, high in (("tolerance_deg", 0.1, 90), ("radius_m", 1, 3000), ("speed_mps", 0, 1000)):
+        if key in options and (not finite_number(options[key]) or not low <= options[key] <= high):
+            raise ValueError(f"{key} must be between {low} and {high}")
+    if action == "set_speed" and ("speed_mps" not in options or target):
+        raise ValueError("set_speed needs speed_mps and no target")
+    if action in NAVIGATION and (recipient or order):
+        raise ValueError("Navigation actions do not use comm fields")
+    fields = {"face": {"tolerance_deg"}, "set_speed": {"speed_mps"}, "fly_through": {"radius_m"},
+              "match_speed": {"standoff_m"}, "approach": {"standoff_m"}, "compression": {"speed"}, "order": {"menu"}, "acquire": {"selector"}, "select_bank": {"bank", "weapon"},
               "engage": {"fire"}, "escort": {"standoff_m", "match_speed"}, "intercept": {"threat", "fire"}}
     for key, value in options.items():
         if key not in fields.get(action, ()) or (key in choices and value not in choices[key]):
@@ -246,7 +255,7 @@ def validate_options(action, target, recipient, order, options):
                 or (menu == "reinforcements" and not recipient)
                 or (menu == "support" and not order)):
             raise ValueError("Supply the recipient or command shown in the selected comm menu")
-    if (action in ("approach", "withdraw", "escort", "inspect", "select_subsystem")
+    if (action in ("face", "match_speed", "fly_through", "approach", "withdraw", "escort", "inspect", "select_subsystem")
             or action == "acquire" and options.get("selector", "named") == "named") and not target:
         raise ValueError("Supply an observed destination, contact, or subsystem")
     if action == "select_bank" and not (options.get("bank") and options.get("weapon")):
@@ -316,6 +325,8 @@ def submit(run, observation, action, target="", recipient="", order="", duration
         raise ValueError("This flight is running a recorded or scripted policy")
     validate_objective(action, target, recipient, order, duration, stop, until_radio, **options)
     modern = assignment.get("wire_version") == 2
+    if (action in NAVIGATION or action == "approach" and options) and "navigation" not in assignment.get("capabilities", []):
+        raise ValueError("Precision navigation unsupported on this run")
     if action == "compression" and "compression" not in assignment.get("capabilities", []):
         raise ValueError("Time compression unsupported on this run")
     if not modern and (action not in LEGACY_ACTIONS or options):

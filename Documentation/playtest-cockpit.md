@@ -38,3 +38,13 @@ neuralfs-playtest objective RUN 43 compression --speed 2
 
 Compression accepts 1, 2 or 4. Check the measured simulation seconds per wall second
 on the receipt. Each launch restores the configured speed. Deadlines stay in mission time.
+
+## Precision navigation
+
+Check for the `navigation` capability. Use `approach` with `standoff_m` (50–3,000 m)
+to brake near a visible charted mark. Omitting it retains the 240 m approach.
+Use `face` with optional `tolerance_deg`, `set_speed` with `speed_mps`,
+`match_speed` with a visible target and optional separation in `standoff_m`,
+or `fly_through` with a target and optional `radius_m`. A missed crossing or
+lost reference requires a new objective. The private navigation trace records
+heading error, speed and range when available.
