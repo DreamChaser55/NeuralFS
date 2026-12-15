@@ -48,3 +48,9 @@ Use `face` with optional `tolerance_deg`, `set_speed` with `speed_mps`,
 or `fly_through` with a target and optional `radius_m`. A missed crossing or
 lost reference requires a new objective. The private navigation trace records
 heading error, speed and range when available.
+
+Use `land` after clearance. Set `target` to the approach mark and `centerline` to
+the second visible reference. The controller brakes at the first mark, turns,
+then flies at up to `speed_mps` (35 by default, maximum 40). A lost reference,
+overshoot or unsafe threshold crossing produces a blocked receipt. Go around
+with a new objective. Confirm recovery from the native debrief and credited goal.

@@ -12,10 +12,10 @@ from sys import float_info
 from common.utils import atomic_write
 
 LEGACY_ACTIONS = {"approach", "escort", "engage", "order", "withdraw", "jump", "hold"}
-NAVIGATION = {"face", "set_speed", "match_speed", "fly_through"}
+NAVIGATION = {"land", "face", "set_speed", "match_speed", "fly_through"}
 ACTIONS = LEGACY_ACTIONS | NAVIGATION | {"compression", "launch", "acquire", "inspect", "select_subsystem", "select_bank", "intercept"}
 MENUS = ("ships", "wings", "reinforcements", "support")
-OPTION_FIELDS = ("speed_mps", "tolerance_deg", "radius_m", "speed", "menu", "selector", "bank", "weapon", "fire", "standoff_m", "match_speed", "threat")
+OPTION_FIELDS = ("centerline", "speed_mps", "tolerance_deg", "radius_m", "speed", "menu", "selector", "bank", "weapon", "fire", "standoff_m", "match_speed", "threat")
 DECISION_FIELDS = ("action", "target", "recipient", "order", "duration", "stop", "until_radio", *OPTION_FIELDS)
 PHASES = {"briefing_ready": "briefing", "sortie_started": "flight", "mission_debrief": "debrief", "ended": "finished"}
 EXIT_CODES = {"passed": 0, "mission assertion failed": 1, "runner error": 2, "inconclusive": 3}
@@ -233,11 +233,17 @@ def validate_options(action, target, recipient, order, options):
     for key, low, high in (("tolerance_deg", 0.1, 90), ("radius_m", 1, 3000), ("speed_mps", 0, 1000)):
         if key in options and (not finite_number(options[key]) or not low <= options[key] <= high):
             raise ValueError(f"{key} must be between {low} and {high}")
+    if action == "land":
+        line = options.get("centerline", "")
+        if not target.strip() or not line.strip() or line.casefold() == target.casefold():
+            raise ValueError("A landing requires distinct approach and centerline references")
+        if not 1 <= options.get("speed_mps", 35) <= 40:
+            raise ValueError("Landing speed must be from 1 to 40 m/s")
     if action == "set_speed" and ("speed_mps" not in options or target):
         raise ValueError("set_speed needs speed_mps and no target")
     if action in NAVIGATION and (recipient or order):
         raise ValueError("Navigation actions do not use comm fields")
-    fields = {"face": {"tolerance_deg"}, "set_speed": {"speed_mps"}, "fly_through": {"radius_m"},
+    fields = {"land": {"centerline", "speed_mps"}, "face": {"tolerance_deg"}, "set_speed": {"speed_mps"}, "fly_through": {"radius_m"},
               "match_speed": {"standoff_m"}, "approach": {"standoff_m"}, "compression": {"speed"}, "order": {"menu"}, "acquire": {"selector"}, "select_bank": {"bank", "weapon"},
               "engage": {"fire"}, "escort": {"standoff_m", "match_speed"}, "intercept": {"threat", "fire"}}
     for key, value in options.items():
@@ -268,7 +274,7 @@ def validate_objective(action, target="", recipient="", order="", duration=60,
                        stop="objective reached", until_radio="", **options):
     if not isinstance(action, str) or action not in ACTIONS or not finite_number(duration) or not 1 <= duration <= 600:
         raise ValueError("Invalid objective or duration (1–600 mission seconds)")
-    for value in (target, recipient, order, stop, until_radio, options.get("weapon", "")):
+    for value in (target, recipient, order, stop, until_radio, options.get("centerline", ""), options.get("weapon", "")):
         if not isinstance(value, str) or len(value) > 250 or any(ord(c) < 32 for c in value):
             raise ValueError("Objective arguments must be short, single-line text")
     if not stop.strip():

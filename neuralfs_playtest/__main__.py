@@ -84,6 +84,7 @@ def main(argv=None):
     act.add_argument("--bank", choices=("primary", "secondary"))
     act.add_argument("--weapon")
     act.add_argument("--fire", choices=("primary", "secondary", "both"))
+    act.add_argument("--centerline")
     act.add_argument("--speed-mps", type=float)
     act.add_argument("--tolerance-deg", type=float)
     act.add_argument("--radius-m", type=float)

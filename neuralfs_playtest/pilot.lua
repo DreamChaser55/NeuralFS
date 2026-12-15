@@ -381,7 +381,7 @@ local function startObjective(ship)
     if action.verb == "approach" or action.verb == "withdraw" then
         action.handle = chartPosition(ship, action.target)
         if not action.handle then respond("blocked", "destination unavailable") end
-    elseif action.verb == "set_speed" or action.verb == "match_speed" or action.verb == "fly_through"
+    elseif action.verb == "land" or action.verb == "set_speed" or action.verb == "match_speed" or action.verb == "fly_through"
             or action.verb == "face" then
         nextTarget = clock
     elseif action.verb == "escort" then
@@ -577,6 +577,44 @@ local function precision(ship)
     else action.stable = nil end
 end
 
+local function land(ship)
+    local threshold = action.step == 2
+    local name = threshold and action.options.centerline or action.target
+    local other = action.handle or chartPosition(ship, name) or visibleEscort(name) or acquireContact(ship, name, false)
+    if not other then return end
+    if not other:isValid() or other:checkVisibility(ship) ~= 2 then
+        respond("blocked", "wave off: lost reference"); return
+    end
+    action.handle = other
+    local ci = ba.getControlInfo()
+    local delta = other.Position - ship.Position
+    local speed = ship.Physics.Velocity:getMagnitude()
+    local vmax = math.max(1, ship.Physics.VelocityMax.z)
+    local _, range, cosine = steer(ship, other, 0)
+    local angle = math.deg(math.acos(math.min(1, math.max(-1, cosine))))
+    local direction = delta:getNormalized()
+    local drift = dot(other.Physics.Velocity, direction)
+    local relative = dot(ship.Physics.Velocity, direction)-drift
+    local limit = threshold and (tonumber(action.options.speed_mps) or 35) or vmax
+    local desired = math.min(limit, math.max(0, drift+(range-55)*0.4))
+    if angle > (threshold and 12 or 35) then desired = 0 end
+    if clock >= (action.measure or 0) then
+        record("navigation", {decision=action.decision, action="land", reference=name, step=action.step,
+               range=range, speed=speed, closing=relative, heading_error_deg=angle})
+        action.measure = clock+0.2
+    end
+    if threshold and (range < 55 or (range < 180 and (angle > 20 or speed > 40))) then
+        ci.ForwardCruise = 0
+        respond("blocked", "wave off: unsafe speed, alignment or overshoot"); return
+    end
+    if not threshold and range < 110 and speed < 24 then
+        action.step, action.handle, action.cycles, nextTarget = 2, nil, 0, clock
+        record("approach_mark", {decision=action.decision, range=range, speed=speed}, true)
+        desired = 0
+    end
+    ci.ForwardCruise = math.min(1, desired/vmax)
+end
+
 local function navigate(ship)
     if action.verb == "approach" and action.options.standoff_m then precision(ship); return end
     local other = action.handle
@@ -712,7 +750,7 @@ local function engage(ship)
 end
 
 local handlers = {
-    face=precision, set_speed=precision, match_speed=precision, fly_through=precision,
+    land=land, face=precision, set_speed=precision, match_speed=precision, fly_through=precision,
     approach=navigate, withdraw=navigate, escort=navigate, order=commandWingman,
     acquire=targetOrInspect, inspect=targetOrInspect, select_subsystem=selectSubsystem,
     select_bank=selectBank, intercept=intercept, engage=engage
@@ -1059,6 +1097,7 @@ end
 
 local function debrief()
     atDebrief = true
+    if action and action.verb == "land" then respond("complete", "native debrief reached; verify recovery goal") end
     ba.setControlMode(NORMAL_CONTROLS)
     ba.getControlInfo().clearLuaButtonInfo()
     ba.setButtonControlMode(NORMAL_BUTTON_CONTROLS)

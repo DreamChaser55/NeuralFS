@@ -51,7 +51,7 @@ ACT = tool("submit_objective", "Issue a bounded objective from the active briefi
             "fire": {"type": "string", "enum": ["primary", "secondary", "both"]},
             "rules": {"type": "array", "maxItems": 8, "items": {"type": "object"}},
             "cancel": STRING, "speed": {"type": "integer", "enum": [1, 2, 4]},
-            "speed_mps": {"type": "number", "minimum": 0, "maximum": 1000},
+            "centerline": STRING, "speed_mps": {"type": "number", "minimum": 0, "maximum": 1000},
             "tolerance_deg": {"type": "number", "minimum": 0.1, "maximum": 90},
             "radius_m": {"type": "number", "minimum": 1, "maximum": 3000},
             "standoff_m": {"type": "number"}, "match_speed": {"type": "boolean"},
