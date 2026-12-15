@@ -238,7 +238,7 @@ class CampaignProgress:
         self.checkpoint = {"run": row["run"], "next_mission": row["mission"],
                            "players": players.relative_to(self.run).as_posix(),
                            "revision": campaign_revision(self.report), "completed": list(self.completed),
-                           "sorties": self.sorties, "handoffs": self.handoffs}
+                           "sorties": list(self.sorties), "handoffs": list(self.handoffs)}
         if self.route:
             self.checkpoint["script"] = self.route.state()
         self.checkpoint["inventory"] = self.latest_inventory
@@ -251,4 +251,4 @@ class CampaignProgress:
                 "briefings": self.briefings, "handoffs": self.handoffs, "terminal": self.terminal,
                 "checkpoint": self.checkpoint and {"next_mission": self.checkpoint["next_mission"],
                                                    "run": self.checkpoint["run"], "manifest": "checkpoint.json"},
-                "first_unmet": self.first_unmet}
+                "first_unmet": self.first_unmet or self.report.get("first_unmet")}

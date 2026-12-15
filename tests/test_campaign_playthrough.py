@@ -247,3 +247,50 @@ def test_scripted_replay_partitions_results_and_resumes(campaign_run, tmp_path):
     report["route"] = {"case": "other"}
     with pytest.raises(ValueError, match="scenario"):
         restore_checkpoint(run, new, report, ["one", "two"])
+
+
+def test_scripted_replay_retains_frozen_checks_and_rejects_tampering(tmp_path):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from neuralfs_playtest.runner import Route, load_policy
+
+    campaign = Path(__file__).resolve().parents[1] / "Ships_in_Company/Ships_in_Company.fcif"
+    paths = sorted((campaign.parent / "fsif").glob("*.fsif"))
+    original = SimpleNamespace(scenario=None, case="replay-opening")
+    baseline = Route(original, campaign, paths, tmp_path, {}, load_policy)
+    replay = tmp_path / "replay"
+    replay.mkdir()
+    info = {}
+    opts = SimpleNamespace(replay=tmp_path)
+    route = Route(opts, campaign, paths, replay, info, load_policy, baseline.revision)
+    assert info["case"] == "replay-opening"
+    assert route.policies == baseline.policies
+    with (tmp_path / "sic_1_2.playtest.yaml").open("a", encoding="utf-8") as file:
+        file.write("\n# altered case\n")
+    with pytest.raises(ValueError, match="recorded campaign scenario"):
+        Route(opts, campaign, paths, replay, info, load_policy, baseline.revision)
+
+
+def test_launch_waits_for_both_streams_and_honours_recorded_attempt(campaign_run):
+    from neuralfs_playtest.protocol import public_reader, replay_rules, save_json
+    from neuralfs_playtest.runner import launch_scripted, ReplayDiverged
+
+    run, report = campaign_run
+    cache(run).mkdir(parents=True)
+    (run / "decisions").mkdir()
+    save_json(run / "assignment.json", dict(wire_version=2, policy="scripted"))
+    gate = briefing("one", 1)
+    assert not launch_scripted(run, gate)
+    (cache(run) / "cockpit.jsonl").write_text(json.dumps(gate) + "\n", encoding="utf-8")
+    public_reader(run).refresh()
+    with pytest.raises(BlockingIOError):
+        launch_scripted(run, gate)
+    CampaignProgress(run, report, ["one"]).feed(gate)
+    assert launch_scripted(run, gate)
+    rules = replay_rules(run / "decisions", campaign=True)
+    assert rules[0]["when"] == dict(kind="briefing_ready", mission="one", attempt=1)
+    assert not matches(briefing("one", 2), rules[0]["when"])
+    rules[0]["when"]["attempt"] = 2
+    with pytest.raises(ReplayDiverged):
+        launch_scripted(run, gate, rules)
+    assert len(list((run / "decisions").glob("*.json"))) == 1

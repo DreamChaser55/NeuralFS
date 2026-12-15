@@ -119,3 +119,7 @@ cases. Use a new directory for new inputs. Reusing the directory resumes an inte
 batch. The local summary records the 162 original checks separately from the contact,
 survivor, range and Rally observations. The hold check uses sampled cockpit positions.
 Use `python scripts/ships_regression.py RUN --audit` for a completed campaign or case.
+
+### Replaying a scripted route
+
+Use `playthrough CAMPAIGN.fcif --replay RUN_DIRECTORY` on a recorded scripted flight. The verifier checks the saved campaign scenario and each mission sidecar against the original hashes and retains the original named assertions. Decisions follow the recorded public cues within their original mission and attempt. A different briefing cannot trigger a recorded launch. Older hand-authored recordings without IDs keep their explicit cue conditions. The report lists mission and campaign assertions under `checks`, advancing goal verdicts under `primary_checks`, and the engine's ending separately under `native_completion`.

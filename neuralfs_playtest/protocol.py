@@ -424,12 +424,27 @@ def replay_cue(cue):
     return {"kind": kind}
 
 
-def replay_rules(directory):
+def replay_rules(directory, *, campaign=False):
     decisions = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(directory.glob("*.json"))]
     if not decisions:
         raise ValueError("The replay contains no decisions")
-    return [{"when": d["when"], "do": {k: d[k] for k in
-             DECISION_FIELDS if k in d}} for d in decisions]
+    # Legacy hand-authored recordings have no observation IDs. Keep their explicit cues.
+    cues = {}
+    if campaign and any("id" in d for d in decisions):
+        cues = {r["id"]: r for r in records(cache(directory.parent) / "cockpit.jsonl")[0]}
+    rules = []
+    for decision in decisions:
+        when = dict(decision["when"])
+        if campaign:
+            cue = cues.get(decision.get("id"), {})
+            for field in ("attempt", "mission"):
+                value = decision.get(field, cue.get(field))
+                if value is not None:
+                    if value != cue.get(field, value) or value != when.get(field, value):
+                        raise ValueError(f"Recorded {field} disagrees with the original cockpit cue")
+                    when[field] = value
+        rules.append({"when": when, "do": {k: decision[k] for k in DECISION_FIELDS if k in decision}})
+    return rules
 
 
 def assertion_window(check):

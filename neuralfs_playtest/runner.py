@@ -24,7 +24,7 @@ from .route import AttemptLimit, Route
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
 from .protocol import (
     DECISION_FIELDS, EXIT_CODES, assertion_window, cache, evaluate, finite_number,
-    matches, queued, records, replay_rules, save_json, submit, validate_condition, validate_objective,
+    matches, public_reader, queued, records, replay_rules, save_json, submit, validate_condition, validate_objective,
 )
 
 ASSETS = Path(__file__).parent
@@ -368,7 +368,7 @@ def setup_run(opts, run, info):
         case = {"assignment": "Fly the campaign in order. Complete the primary objectives and follow recovery orders.",
                 "mission_timeout": 1500}
         markers, sample_seconds, watched, checks = None, 0.5, [], []
-        rules = replay_rules(Path(opts.replay) / "decisions") if opts.replay else []
+        rules = replay_rules(Path(opts.replay) / "decisions", campaign=True) if opts.replay else []
         validate_rules(rules)
     else:
         case, markers, sample_seconds, watched, rules, checks, spec_file, snapshot = case_policy(opts, run, src)
@@ -408,8 +408,14 @@ def setup_run(opts, run, info):
             raise ValueError("A fresh campaign case must start with its first mission")
     route = None
     prior_counts = {}
-    if playthrough and opts.policy == "scripted" and not opts.replay:
-        route = Route(opts, campaign, paths, run, info, load_policy)
+    revision = None
+    if playthrough and opts.replay:
+        prior_result = Path(opts.replay) / "result.json"
+        if prior_result.is_file():
+            revision = json.loads(prior_result.read_text(encoding="utf-8")).get("route")
+    if playthrough and (revision is not None or opts.policy == "scripted" and not opts.replay):
+        route = Route(opts, campaign, paths, run, info, load_policy, revision)
+        route.recorded = rules
         if opts.resume_run:
             prior = json.loads((Path(opts.resume_run) / "checkpoint.json").read_text(encoding="utf-8"))
             prior_counts = prior["script"]["attempts"]
@@ -516,6 +522,29 @@ def check_native_log(path, offset, *, final=False):
     return offset + complete
 
 
+class ReplayDiverged(Exception):
+    """The recorded launch no longer belongs to the verified briefing."""
+
+
+def launch_scripted(run, briefing, recorded=None):
+    # The public and verifier logs are flushed independently. Either can arrive first.
+    cue = next((r for r in public_reader(run).refresh().after(briefing["id"] - 1)
+                if r["id"] == briefing["id"]), None)
+    if cue is None:
+        return False
+    if any(cue.get(k) != briefing[k] for k in ("kind", "run", "attempt", "mission")):
+        raise ValueError("Public briefing disagrees with the verified campaign sortie")
+    if recorded is not None:
+        if not recorded or recorded[0]["do"]["action"] != "launch" or not matches(cue, recorded[0]["when"]):
+            raise ReplayDiverged("No matching recorded launch for this briefing")
+        rule = recorded[0]
+        submit(run, cue["id"], trigger=rule["when"], **rule["do"])
+        recorded.pop(0)
+    else:
+        submit(run, cue["id"], "launch", trigger={"kind": "briefing_ready"})
+    return True
+
+
 def supervise(opts, run, cmd, root, rules, campaign=None):
     env = dict(os.environ, FSO_PREFERENCES_PATH=str(run))
     startup = None
@@ -528,8 +557,9 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
     last_state = None
     awaiting_launch = False
     route = rules if isinstance(rules, Route) else None
-    remaining = [] if route else list(rules)
-    launch_id = None
+    remaining = list(route.recorded if route else rules)
+    launch_pending = False
+    launch_time = None
     pending = []
     native = run / "data" / "fs2_open.log"
     with (run / "process.log").open("wb") as out:
@@ -551,9 +581,11 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                                     raise RestoreComplete
                                 awaiting_launch = True
                                 if route:
-                                    remaining = list(route.active["rules"])
+                                    if not opts.replay:
+                                        remaining = list(route.active["rules"])
                                     pending.clear()
-                                    launch_id = row["id"]
+                                    launch_pending = True
+                                    launch_time = now
                             elif (row["kind"] == "objective" and row["action"] == "launch"
                                   and row.get("status") == "received" and campaign.active_sortie(row)
                                   and row.get("decision") == campaign.current["id"]):
@@ -569,9 +601,10 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                     raise RuntimeError(reason)
                 public, pub_offset = records(cache(run) / "cockpit.jsonl", pub_offset)
                 if route:
-                    if launch_id is not None and any(r["id"] == launch_id for r in public):
-                        submit(run, launch_id, "launch", trigger={"kind": "briefing_ready"})
-                        launch_id = None
+                    if awaiting_launch and now - launch_time > opts.stall_timeout:
+                        raise RuntimeError("Scripted briefing or launch receipt timed out")
+                    if launch_pending and launch_scripted(run, campaign.current, remaining if opts.replay else None):
+                        launch_pending = False
                     public = [r for r in public if campaign.active_sortie(r) and not campaign.debrief
                               and r["id"] > campaign.current["id"]]
                 if route and campaign.debrief:
@@ -675,8 +708,9 @@ def run_case(opts):
             raise RuntimeError("The engine exited without a terminal trace record")
         checks = evaluate(checks, trace)
         if opts.replay:
-            report["replay"] = {"original": str(Path(opts.replay).resolve()), "expected": len(rules),
-                                "matched": len(rules) - len(remaining)}
+            expected = len(rules.recorded if isinstance(rules, Route) else rules)
+            report["replay"] = {"original": str(Path(opts.replay).resolve()), "expected": expected,
+                                "matched": expected - len(remaining)}
             if remaining:
                 checks.append({"name": "Replay reached every recorded cockpit cue", "source": "recorded decisions",
                                "status": "inconclusive", "expect": remaining[0]["when"], "observed": None})
@@ -695,7 +729,7 @@ def run_case(opts):
     except RestoreComplete:
         report.update(status="passed" if "inventory_restore" in report else "inconclusive",
                       mode="verify-restore", checks=[])
-    except AttemptLimit as exc:
+    except (AttemptLimit, ReplayDiverged) as exc:
         report.update(status="inconclusive", reason=str(exc))
     except CampaignMismatch as exc:
         report.update(status="mission assertion failed", reason=str(exc))

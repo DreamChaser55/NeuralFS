@@ -22,11 +22,16 @@ class UniqueLoader(yaml.SafeLoader):
         return result
 
 
-def snapshot(path, destination, workspace):
-    path = path.resolve(strict=True)
+def snapshot(path, destination, workspace, frozen=None):
+    path = path.resolve(strict=frozen is None)
     if not path.is_relative_to(workspace):
         raise ValueError("A scenario or mission sidecar leaves the workspace")
-    shutil.copyfile(path, destination)
+    source = path
+    if frozen is not None:
+        source = (frozen / destination.name).resolve(strict=True)
+        if source.parent != frozen:
+            raise ValueError("A recorded scenario leaves its run directory")
+    shutil.copyfile(source, destination)
     data = destination.read_bytes()
     spec = yaml.load(data, Loader=UniqueLoader)
     if not isinstance(spec, dict):
@@ -36,20 +41,23 @@ def snapshot(path, destination, workspace):
 
 
 class Route:
-    def __init__(self, opts, campaign, paths, run, info, load_policy):
+    def __init__(self, opts, campaign, paths, run, info, load_policy, revision=None):
         workspace = Path.cwd().resolve()
         if not campaign.is_relative_to(workspace):
             workspace = campaign.parent
-        source = Path(opts.scenario or campaign.with_suffix(".playtest.yaml")).resolve(strict=True)
-        spec, manifest = snapshot(source, run / "scenario.yaml", workspace)
+        frozen = Path(opts.replay).resolve(strict=True) if revision else None
+        name = revision["case"] if revision else opts.case
+        source = ((workspace / revision["manifest"]["path"]).resolve() if revision else
+                  Path(opts.scenario or campaign.with_suffix(".playtest.yaml")).resolve(strict=True))
+        spec, manifest = snapshot(source, run / "scenario.yaml", workspace, frozen)
         if (type(spec.get("version")) is not int or spec["version"] != 1
                 or not isinstance(spec.get("campaign"), str)
                 or (source.parent / spec["campaign"]).resolve() != campaign
                 or not isinstance(spec.get("cases"), dict)):
             raise ValueError("Expected a version 1 scenario for this campaign")
-        case = spec["cases"].get(opts.case)
+        case = spec["cases"].get(name)
         if not isinstance(case, dict) or not isinstance(case.get("missions"), dict):
-            raise ValueError(f"Unknown or invalid campaign case {opts.case!r}")
+            raise ValueError(f"Unknown or invalid campaign case {name!r}")
         self.limit = case.get("max_attempts_per_mission", 1)
         if type(self.limit) is not int or self.limit < 1:
             raise ValueError("max_attempts_per_mission must be a positive integer")
@@ -62,7 +70,7 @@ class Route:
         if len(slots) != len(paths) or len(selected) != len(case["missions"]) or slots.keys() != selected.keys():
             raise ValueError("Supply each campaign mission exactly once without ambiguous stems")
         self.policies, self.settings, self.expect = {}, {}, set()
-        self.revision = {"case": opts.case, "manifest": manifest, "sidecars": {}}
+        self.revision = {"case": name, "manifest": manifest, "sidecars": {}}
         for key, path in slots.items():
             if not path.resolve().is_relative_to(workspace):
                 raise ValueError("Campaign mission leaves the workspace")
@@ -76,7 +84,7 @@ class Route:
             else:
                 raise ValueError(f"Invalid case selection for {key}")
             sidecar = path.with_suffix(".playtest.yaml")
-            scenario, stamp = snapshot(sidecar, run / sidecar.name, workspace)
+            scenario, stamp = snapshot(sidecar, run / sidecar.name, workspace, frozen)
             self.revision["sidecars"][key] = dict(stamp, selected=names)
             self.policies[key], self.settings[key] = [], []
             for name in names:
@@ -90,7 +98,10 @@ class Route:
                                                watch=watch, nextShip=policy.get("next_ship", ""),
                                                warpStart=policy.get("warp_start_timeout", 15),
                                                warpDeparture=policy.get("warp_departure_timeout", 30)))
-        info.update(route=self.revision, scenario=str(source), scenario_sha256=manifest["sha256"])
+        if revision is not None and revision != self.revision:
+            raise ValueError("The recorded campaign scenario or mission cases changed")
+        self.recorded = []
+        info.update(case=self.revision["case"], route=self.revision, scenario=str(source), scenario_sha256=manifest["sha256"])
         self.counts, self.results, self.rows = {}, [], []
         self.active = None
 
@@ -147,19 +158,20 @@ class Route:
     def reconcile(self, report, terminal):
         if self.active:
             self.close(None)
-        checks = []
+        checks = list(report.get("checks", []))
+        primary_checks = []
         for result in self.results:
             checks.extend(result["checks"])
             if result["primary"] != "not required":
-                checks.append({k: result[k] for k in ("run", "mission", "attempt")} |
+                primary_checks.append({k: result[k] for k in ("run", "mission", "attempt")} |
                               dict(name="All advancing primary goals complete", source="mission_flow.goals",
                                    status=result["primary"]))
         report.update(attempts=self.counts, attempt_results=self.results, checks=checks,
-                      native_completion=bool(terminal))
+                      primary_checks=primary_checks, native_completion=bool(terminal))
         if report["status"] in ("runner error", "mission assertion failed"):
             return
         for verdict in ("mission assertion failed", "inconclusive"):
-            first = next((c for c in checks if c["status"] == verdict), None)
+            first = next((c for c in checks + primary_checks if c["status"] == verdict), None)
             if first:
                 report.update(status=verdict, first_unmet=first)
                 return
