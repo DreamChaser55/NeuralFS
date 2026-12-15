@@ -958,6 +958,9 @@ local function gameplay()
         lastView.compression = compression
         if warp and warp.warned and not warp.started then lastView.warp_retry_ready = true end
         record("cockpit", lastView, true)
+        -- Post-flight map only. Keep absolute coordinates out of the public record.
+        local p = ship.Position
+        record("position", {position={p.x, p.y, p.z}})
         goals("flight", false)
         watchEvents()
         sample = clock + cfg.sampleSeconds

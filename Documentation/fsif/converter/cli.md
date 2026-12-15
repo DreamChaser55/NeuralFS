@@ -153,4 +153,6 @@ separate from the launch configuration. Intersections use bounding boxes.
 
 Use `--report-trace RUN_DIRECTORY` to include a completed run with matching source
 hashes. The report shows observed times and ranges. It draws motion only when the
-trace supplies positions. Keep the report with the author during live playtesting.
+trace supplies positions. New flights record the pilot’s coordinates in the private trace.
+A white line shows the observed track for each attempt. Older traces can still supply
+event times and range readings. Keep the report with the author during live playtesting.

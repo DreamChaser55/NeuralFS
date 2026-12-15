@@ -205,5 +205,5 @@ const fixed=items.filter(e=>e.fixed!==null).sort((a,b)=>a.fixed-b.fixed);
 for(let e of fixed){let bar=put($("fixed"),"div","","bar");put(bar,"span",e.fixed+" s");put(bar,"i","").style.width=(1+55*e.fixed/Math.max(1,fixed[fixed.length-1].fixed))+"%";put(bar,"b",e.name)}
 table($("relative"),["Conditional event or goal","Prerequisites","Action"],items.filter(e=>e.fixed===null).map(e=>[e.name,e.edges.map(edgeLabel).join(" · ")||"Unknown time",e.terminal?"End mission":e.resets.length?"Reset "+e.resets.join(", "):"—"]));
 $("traceNote").textContent=!D.observations.length?"No completed flight attached.":D.observations.some(r=>r.position)?"Observed positions appear in white on the map.":"Observed ranges and times only. No positions were recorded.";
-table($("obs"),["Attempt","Simulation seconds","Kind","Observed"],D.observations.map(r=>[r.attempt,r.time,r.kind,r.markers?Object.entries(r.markers).map(([m,v])=>m+" "+v+" m").join(" · "):[r.name,r.status].filter(Boolean).join(" ")]));
+table($("obs"),["Attempt","Simulation seconds","Kind","Observed"],D.observations.map(r=>[r.attempt,r.time,r.kind,r.position?fmt(r.position):r.markers?Object.entries(r.markers).map(([m,v])=>m+" "+v+" m").join(" · "):[r.name,r.status].filter(Boolean).join(" ")]));
 </script></html>

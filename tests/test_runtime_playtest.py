@@ -778,7 +778,9 @@ def assert_native_case(source, case, out, *, campaign=None):
     assert report["status"] == "passed"
     public, _ = records(cache(out) / "cockpit.jsonl")
     assert public
-    assert all(r["kind"] not in {"event", "message_id", "message_state", "stage"} for r in public)
+    private = {"event", "message_id", "message_state", "stage", "position", "inventory",
+               "selectable_ship", "selectable_weapon", "navigation", "diagnosis"}
+    assert all(r["kind"] not in private and "position" not in r and "checks" not in r for r in public)
 
 
 @REQUIRES_FSO
@@ -802,6 +804,7 @@ def test_native_precision_controls_and_wave_off(tmp_path):
     out = tmp_path / "flight"
     assert_native_case(ROOT / "tests/fixtures/navigation_range.fsif", "precision", out)
     trace, _ = records(cache(out) / "trace.jsonl")
+    assert any(r["kind"] == "position" and len(r["position"]) == 3 for r in trace)
     approach = [r for r in trace if r["kind"] == "navigation" and r["action"] == "approach"]
     assert any(r["braking_distance"] > 0 for r in approach)
     assert abs(approach[-1]["range"] - 300) < 10 and approach[-1]["speed"] < 4

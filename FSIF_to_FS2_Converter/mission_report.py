@@ -37,7 +37,7 @@ def intersection(a, b, box):
 
 
 def overlay(directory, mission, digest):
-    from neuralfs_playtest.protocol import records
+    from neuralfs_playtest.protocol import finite_number, records
     directory = Path(directory).resolve()
     info = json.loads((directory / "result.json").read_text(encoding="utf-8"))
     if info.get("files", {}).get(mission.name, {}).get("sha256") != digest:
@@ -52,6 +52,10 @@ def overlay(directory, mission, digest):
     for row in rows:
         if row.get("mission") != mission.stem.lower() or row.get("run") != info["run"]:
             continue
+        if "position" in row:
+            position = row["position"]
+            if not isinstance(position, list) or len(position) != 3 or not all(map(finite_number, position)):
+                raise ValueError("Invalid observed position in completed trace")
         if row["kind"] in {"event", "message_id", "goal", "cockpit", "position", "mission_debrief", "debrief"}:
             result.append({k: row[k] for k in ("kind", "time", "attempt", "name", "status", "markers", "position")
                            if k in row})

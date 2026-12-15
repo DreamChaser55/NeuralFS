@@ -52,3 +52,19 @@ def test_offline_render_and_trace_provenance(tmp_path):
     (tmp_path/"trace.jsonl").write_text("", encoding="utf-8")
     with pytest.raises(ValueError, match="completed trace"):
         overlay(tmp_path, source, checksum)
+
+
+def test_motion_overlay_accepts_only_finite_observed_world_coordinates(tmp_path):
+    source, _, _ = report("sic_3_3")
+    checksum = hashlib.sha256(source.read_bytes()).hexdigest()
+    result = dict(files={source.name: dict(sha256=checksum)}, trace="trace.jsonl", run="recording")
+    (tmp_path/"result.json").write_text(json.dumps(result), encoding="utf-8")
+    row = dict(run="recording", mission=source.stem, attempt=1, time=10, kind="position", position=[2, 4, 6])
+    end = dict(row, kind="finished")
+    trace = tmp_path / "trace.jsonl"
+    trace.write_text(json.dumps(row)+"\n"+json.dumps(end)+"\n", encoding="utf-8")
+    assert overlay(tmp_path, source, checksum)[0]["position"] == [2, 4, 6]
+    for invalid in ([1, 2], [1, 2, None], [1, True, 3]):
+        trace.write_text(json.dumps(dict(row, position=invalid))+"\n"+json.dumps(end)+"\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="position"):
+            overlay(tmp_path, source, checksum)
