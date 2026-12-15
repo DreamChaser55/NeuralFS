@@ -25,7 +25,6 @@ Use small, deterministic fixtures for automated regressions. Use the checked-in 
 
 | Slice | Work | Prerequisite | Independently demonstrable result |
 | --- | --- | --- | --- |
-| A | [Scripted campaign execution and assertion isolation](#3-a--scripted-full-campaign-playthroughs) | Baseline | A two-mission fixture retries, advances, resumes and terminates. |
 | B | [Incremental cockpit reads and bounded cue handling](#4-b--cockpit-latency-and-reliable-command-delivery) | Existing protocol tests | Old and new readers agree across 11,059 public records. |
 | C | [Failure explanations and warp confirmation](#5-c--failure-diagnosis-and-warp-confirmation) | Existing trace schema | A missing warp start is reported promptly with its original decision. |
 | D | [Campaign inventory and save verification](#6-d--campaign-equipment-and-persistence) | A for whole campaigns | The Medusa grant survives reopening the 1.2 briefing. |
@@ -41,66 +40,6 @@ Start A and the first Act II rule immediately after the baseline. B, C and diagn
 - The pilot consumes only public observations from `cockpit.jsonl`. Private scenario checks, internal events, source, full traces and diagnostic conclusions stay with the verifier. Test this boundary in both local and MCP modes.
 - Use isolated pilots and disposable candidate missions. Preserve the expected assertions during a repair trial. Keep existing scenario deadlines and success criteria unless a separate mission-design change explicitly revises them.
 - Use simulation time for flight deadlines and monotonic wall time for process stalls and transport measurements. Record the time domain on every new metric.
-
-## 3. A — scripted full-campaign playthroughs
-
-### Public interface
-
-Add an optional `--case` selector and `--scenario` override to `playthrough` in [the CLI](neuralfs_playtest/__main__.py). With no selector, retain live operation. Resolve the default scenario by replacing the FCIF suffix with `.playtest.yaml`. An explicit scenario requires a case. Reject scripted selection together with `--replay`. Permit `--resume-run` only after revision and policy checks.
-
-**Proposed** `Ships_in_Company/Ships_in_Company.playtest.yaml`
-
-```yaml
-version: 1
-campaign: Ships_in_Company.fcif
-cases:
-  complete-campaign:
-    max_attempts_per_mission: 5
-    require_campaign_completion: true
-    require_all_primary_goals: true
-    missions:
-      sic_1_1: on-station
-      sic_1_2: on-station
-      sic_1_3: on-station
-      sic_1_4: on-station
-      sic_2_1: quiet-passage
-      sic_2_2: rear-guard
-      sic_2_3: observe
-      sic_3_1: by-hand
-      sic_3_2: false-bearing
-      sic_3_3: close-the-list
-```
-
-```sh
-python -m neuralfs_playtest playthrough Ships_in_Company/Ships_in_Company.fcif --case complete-campaign --speed 4
-```
-
-The FCIF owns mission order and advance conditions. The scenario selects case names from adjacent mission sidecars. Resolve `campaign` relative to the scenario, require it to match the supplied FCIF, and reject duplicate YAML keys, ambiguous normalized stems, missing slots, unknown cases, invalid limits and extra entries before starting FSO. Use the same workspace path restrictions as existing MCP calls.
-
-For a deliberate replay test, let a mission entry also accept a mapping such as `{first_attempt: early-jump, subsequent: on-station, expect_first_replay: true}`. Validate both cases up front. Use each case's own assertions and persist which attempt is next. Count a requested replay as covered only when FSO actually repeats that mission and the selected failure-path checks pass.
-
-### Implementation
-
-1. Extract the parsing and validation in [runner.py](neuralfs_playtest/runner.py) `case_policy` into a reusable loader. Keep single-mission snapshot behavior. For campaigns, snapshot the manifest and each selected sidecar separately, with hashes, relative paths and selected names. Preserve their original checks, including `campaign_checks`.
-2. Replace the single global watch list, marker filter, timeout and sampling interval in scripted campaign setup with per-mission settings. Use the existing `briefing_markers` and `safe_stages` filters. Reset settings, rule position, pending cues, action state and watched-event history at every attempt in [pilot.lua](neuralfs_playtest/pilot.lua) and the supervisor. Retain the current defaults for live flights.
-3. Keep [CampaignProgress](neuralfs_playtest/campaign.py) responsible for native advancement, replay, checkpoints and ending. Wait for the verified briefing gate. Publish exactly one `launch` using its observation ID and wait for its receipt. A wrong briefing blocks launch. Drive subsequent objectives with the existing ordered public-cue policy, including preemption by later recall cues.
-4. Partition evidence by `(run, attempt, mission)` before calling [evaluate](neuralfs_playtest/protocol.py). Project `mission_debrief` to the existing `debrief` check shape. Associate the next verified handoff and briefing inventory with the preceding attempt using explicit source and destination keys. Use the preceding debrief time for the transition in that check window and retain the original timestamps. A new sortie resets mission time to zero.
-5. Keep separate results for native progression, primary goals and scenario assertions. Apply the primary-goal requirement only to advancing sorties. Leave the authored FCIF condition authoritative. Require a native terminal record after the last advance. Preserve inconclusive results for missing prerequisites and uninspected stages.
-6. Count the initial launch against the attempt limit. Allow a retry only after a native replay request and a verified return to the same briefing. Keep unsuccessful attempts in the report. An expected replay passes only if its own checks pass. An unexpected replay is recorded as a retry, with the case result and cause retained. Never erase a confirmed assertion failure, accept a wrong advance or retry a runner error until it looks successful. On exhaustion, stop at the briefing with the checkpoint and diagnosis.
-7. Save case selection, assertion summaries, per-mission attempt counts and scenario hashes with the existing checkpoint. Continue checking mission and campaign revisions, including the current narrow timestamp exception. Restore only from a verified checkpoint. Reject changed policies on a scripted resume. Preserve live resumes of old checkpoints. Keep replay decisions scoped to their original attempt.
-8. Add an optional case selector to `start_campaign` in [tools.py](neuralfs_playtest/tools.py). Expose progress and the terminal review. Prevent live and scripted publishers from controlling the same flight concurrently. Preserve attachment, observation and read-only review of scripted runs.
-
-**Result policy**
-
-| Observation | Result |
-| --- | --- |
-| Native ending reached, required route checks passed, only expected replays | Passed |
-| Unexpected replay followed by success | Keep the successful progression and report the retry. Preserve any failed assertion. Unresolved required evidence keeps the result inconclusive. |
-| Wrong briefing, missing required advance, proven check mismatch or failed primary on a required advancing flight | Mission assertion failed |
-| Pilot loss before verification, exhausted attempts or unavailable required observations | Inconclusive unless a definite failure was already observed |
-| Invalid setup, corrupt run state or infrastructure failure | Runner error with the last verified checkpoint, if any |
-
-**Acceptance.** Extend [campaign tests](tests/test_campaign_playthrough.py) with repeated mission names across attempts, stale receipts, missing debrief, invalid next briefing, premature ending, checkpoint tampering and a resumed success. Include a fixture where a later success would incorrectly satisfy a prior failed check if the trace were pooled. At the current revision the ordinary route selects 99 mission checks and four campaign checks across ten advancing attempts. Report their individual verdicts and native progression separately. Add a dedicated replay fixture selecting `early-jump` once and `on-station` on the next attempt. Verify that only the second attempt releases the flight.
 
 ## 4. B — cockpit latency and reliable command delivery
 

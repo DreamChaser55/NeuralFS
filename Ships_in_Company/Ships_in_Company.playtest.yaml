@@ -1,0 +1,33 @@
+version: 1
+campaign: Ships_in_Company.fcif
+cases:
+  complete-campaign:
+    max_attempts_per_mission: 5
+    require_campaign_completion: true
+    require_all_primary_goals: true
+    missions:
+      sic_1_1: on-station
+      sic_1_2: on-station
+      sic_1_3: on-station
+      sic_1_4: on-station
+      sic_2_1: quiet-passage
+      sic_2_2: rear-guard
+      sic_2_3: observe
+      sic_3_1: by-hand
+      sic_3_2: false-bearing
+      sic_3_3: close-the-list
+  replay-opening:
+    max_attempts_per_mission: 5
+    require_campaign_completion: true
+    require_all_primary_goals: true
+    missions:
+      sic_1_1: {first_attempt: early-jump, subsequent: on-station, expect_first_replay: true}
+      sic_1_2: on-station
+      sic_1_3: on-station
+      sic_1_4: on-station
+      sic_2_1: quiet-passage
+      sic_2_2: rear-guard
+      sic_2_3: observe
+      sic_3_1: by-hand
+      sic_3_2: false-bearing
+      sic_3_3: close-the-list

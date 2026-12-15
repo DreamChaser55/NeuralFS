@@ -57,6 +57,14 @@ def restore_checkpoint(previous, run, report, order):
     checkpoint = json.loads((previous / "checkpoint.json").read_text(encoding="utf-8"))
     if not matching_revision(checkpoint["revision"], campaign_revision(report), previous, run):
         raise ValueError("The campaign checkpoint belongs to a different campaign or mission revision")
+    if checkpoint.get("script", {}).get("revision") != report.get("route"):
+        raise ValueError("The campaign checkpoint belongs to a different scenario or policy")
+    if "checksum" in checkpoint:
+        checksum = checkpoint.pop("checksum")
+        if checksum != checkpoint_digest(checkpoint):
+            raise ValueError("Campaign checkpoint checksum mismatch")
+    elif report.get("route"):
+        raise ValueError("Missing scripted checkpoint checksum")
     completed = checkpoint["completed"]
     if (completed != order[:len(completed)] or len(completed) >= len(order)
             or checkpoint["next_mission"] != order[len(completed)]):
@@ -64,6 +72,8 @@ def restore_checkpoint(previous, run, report, order):
     saves = (previous / checkpoint["players"]).resolve(strict=True)
     if not saves.is_relative_to(previous / "checkpoints"):
         raise ValueError("The saved pilot must be inside the run's checkpoints directory")
+    if "save_hashes" in checkpoint and save_hashes(saves) != checkpoint["save_hashes"]:
+        raise ValueError("The checkpoint pilot or save changed")
     copy_pilot(saves, run / "data" / "players", Path(report["campaign"]["path"]).stem)
     report["resumed_from"] = str(previous)
     report["resumed_checkpoint"] = {"next_mission": checkpoint["next_mission"], "run": checkpoint["run"]}
@@ -81,8 +91,20 @@ def copy_pilot(source, destination, campaign):
         shutil.copy2(path, destination / path.name)
 
 
+def checkpoint_digest(checkpoint):
+    return hashlib.sha256(json.dumps(checkpoint, sort_keys=True).encode()).hexdigest()
+
+
+def save_hashes(players):
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in players.iterdir() if p.is_file()}
+
+
 class CampaignProgress:
-    def __init__(self, run, report, order, checkpoint=None):
+    def __init__(self, run, report, order, checkpoint=None, route=None):
+        self.route = route
+        self.inventory = []
+        if checkpoint and route:
+            route.restore(checkpoint)
         self.run = run
         self.report = report
         self.order = order
@@ -105,6 +127,13 @@ class CampaignProgress:
 
     def feed(self, row):
         kind = row["kind"]
+        if self.route:
+            if row.get("run") != self.report["run"]:
+                raise ValueError("Trace belongs to a different run")
+            if kind in {"selectable_ship", "selectable_weapon", "inventory"}:
+                self.inventory.append(row)
+            elif self.route.active and self.active_sortie(row):
+                self.route.rows.append(row)
         if kind == "briefing_ready":
             self.briefing(row)
         elif kind == "campaign_advance":
@@ -127,6 +156,8 @@ class CampaignProgress:
                 self.mismatch("The campaign reached its ending before all mission advances were verified", row)
             self.completed.append(self.order[-1])
             self.terminal = row
+            if self.route:
+                self.route.close(self.debrief)
 
     def active_sortie(self, row):
         return self.current and all(row.get(key) == self.current[key] for key in ("mission", "attempt"))
@@ -174,9 +205,17 @@ class CampaignProgress:
                 checkpoint_needed = True
         if mission != expected:
             self.mismatch(f"Expected the {expected} briefing, reached {mission}", row)
+        if self.route and self.current:
+            if row["attempt"] <= self.current["attempt"]:
+                self.mismatch("Stale campaign attempt", row)
+            self.route.close(self.debrief, row, self.inventory)
+            checkpoint_needed = True
+        self.inventory = []
         if checkpoint_needed:
             self.save_checkpoint(row)
         self.current, self.debrief, self.advance = row, None, None
+        if self.route:
+            self.route.begin(row)
         self.resuming = False
         save_json(self.run / "briefing.json", {"observation": row["id"], "attempt": row["attempt"]})
 
@@ -188,6 +227,10 @@ class CampaignProgress:
                            "players": players.relative_to(self.run).as_posix(),
                            "revision": campaign_revision(self.report), "completed": list(self.completed),
                            "sorties": self.sorties, "handoffs": self.handoffs}
+        if self.route:
+            self.checkpoint["script"] = self.route.state()
+        self.checkpoint["save_hashes"] = save_hashes(players)
+        self.checkpoint["checksum"] = checkpoint_digest(self.checkpoint)
         save_json(self.run / "checkpoint.json", self.checkpoint)
 
     def summary(self):

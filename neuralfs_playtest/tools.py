@@ -35,7 +35,7 @@ def tool(name, description, properties=None, required=()):
 START = tool("start_run", "Start a live FSO flight using the user's mission and case. Receive only the pilot assignment.",
              {"mission": STRING, "case": STRING, "campaign": STRING, **ENGINE_OPTIONS}, ["mission", "case"])
 CAMPAIGN = tool("start_campaign", "Start a live campaign at its first briefing or at a verified saved briefing.",
-                {"campaign": STRING, "resume_run": STRING, **ENGINE_OPTIONS}, ["campaign"])
+                {"campaign": STRING, "case": STRING, "scenario": STRING, "resume_run": STRING, **ENGINE_OPTIONS}, ["campaign"])
 ATTACH = tool("attach_run", "Reconnect to a workspace playtest by its run directory name.", {"run": STRING}, ["run"])
 CHECK = tool("check_setup", "Check the configured FSO binary, retail data and mods before flying.", ENGINE_OPTIONS)
 OBS = tool("read_observation", "Read briefing, radio, cockpit information and objective receipts after a cursor.",
@@ -336,6 +336,12 @@ class FlightTools:
         if name == "start_campaign":
             campaign = workspace_file(self.root, args["campaign"], ".fcif")
             flags = [campaign]
+            if "case" in args:
+                flags.extend(["--case", args["case"]])
+            if "scenario" in args:
+                if "case" not in args:
+                    raise ValueError("A scenario requires a case")
+                flags.extend(["--scenario", workspace_file(self.root, args["scenario"], ".yaml")])
             if "resume_run" in args:
                 flags.extend(["--resume-run", self.workspace_run(args["resume_run"])])
             flags.extend(self.engine_flags(args))

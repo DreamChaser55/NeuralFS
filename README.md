@@ -48,7 +48,11 @@ neuralfs-playtest doctor
 neuralfs-playtest run Ships_in_Company/fsif/sic_1_1.fsif --case early-jump --campaign Ships_in_Company/Ships_in_Company.fcif
 ```
 
-The pilot jumps after ten seconds to check the early-departure debrief and replay. Use `--case on-station` to fly the escort and check the next briefing. For a [full campaign playthrough](Documentation/runtime-playtesting.md), give the pilot the FCIF path. The runner saves reports under `.neuralfs-playtests/`.
+To run the ten-mission route locally, use
+`neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --case complete-campaign --speed 4`.
+Use `--case replay-opening` to test an early jump and retry in the first mission.
+
+In the single-mission example, the pilot jumps after ten seconds to check the early-departure debrief and replay. Use `--case on-station` to fly the escort and check the next briefing. For a [full campaign playthrough](Documentation/runtime-playtesting.md), give the pilot the FCIF path. The runner saves reports under `.neuralfs-playtests/`.
 
 ## Main Components
 

@@ -18,6 +18,7 @@ import yaml
 from common.sexp import SexpParser
 from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
 
+from .route import AttemptLimit, Route
 from .campaign import CampaignMismatch, CampaignProgress, restore_checkpoint
 from .protocol import (
     DECISION_FIELDS, EXIT_CODES, assertion_window, cache, evaluate, finite_number,
@@ -273,10 +274,16 @@ def case_policy(opts, run, src):
     snapshot = run / "scenario.yaml"
     shutil.copyfile(spec_file, snapshot)
     spec = load_yaml(snapshot)
+    policy = load_policy(spec, opts.case, spec_file, opts.campaign, opts.resume_run,
+                         opts.policy == "scripted", opts.replay)
+    return (*policy, spec_file, snapshot)
+
+
+def load_policy(spec, name, spec_file, campaign=True, resume=False, scripted=True, replay=None):
     cases = spec.get("cases")
-    if not isinstance(cases, dict) or not isinstance(cases.get(opts.case), dict):
-        raise ValueError(f"Unknown playtest case {opts.case!r} in {spec_file}")
-    case = cases[opts.case]
+    if not isinstance(cases, dict) or not isinstance(cases.get(name), dict):
+        raise ValueError(f"Unknown playtest case {name!r} in {spec_file}")
+    case = cases[name]
     assignment = case.get("assignment")
     if not isinstance(assignment, str) or not assignment.strip() or not isinstance(case.get("checks"), list):
         raise ValueError("A case needs a pilot assignment and a list of checks")
@@ -294,15 +301,15 @@ def case_policy(opts, run, src):
     if not isinstance(watched, list) or not all(isinstance(n, str) and n and len(n) <= 64
             and all(c.isprintable() and c not in ('"', "\\") for c in n) for n in watched):
         raise ValueError("watch_events must contain named mission events")
-    campaign_checks = case.get("campaign_checks", []) if opts.campaign else []
+    campaign_checks = case.get("campaign_checks", []) if campaign else []
     if not isinstance(campaign_checks, list):
         raise ValueError("campaign_checks must be a list")
-    checks = campaign_checks if opts.resume_run else [*case["checks"], *campaign_checks]
+    checks = campaign_checks if resume else [*case["checks"], *campaign_checks]
     authored_rules = case.get("rules", [])
     validate_rules(authored_rules)
-    rules = authored_rules if opts.policy == "scripted" else []
-    if opts.replay:
-        rules = replay_rules(Path(opts.replay) / "decisions")
+    rules = authored_rules if scripted else []
+    if replay:
+        rules = replay_rules(Path(replay) / "decisions")
         validate_rules(rules)
     if not checks:
         raise ValueError("A case needs at least one assertion")
@@ -314,9 +321,9 @@ def case_policy(opts, run, src):
         validate_condition(check.get("after"))
         validate_condition(check.get("expect", check.get("forbid")))
         assertion_window(check)
-    if opts.resume_run:
+    if resume:
         checks = [dict(c, after={"kind": "state", "name": "GS_STATE_BRIEFING"}) for c in checks]
-    return case, markers, sample_seconds, watched, rules, checks, spec_file, snapshot
+    return case, markers, sample_seconds, watched, rules, checks
 
 
 def mission_sources(paths, start, opts):
@@ -385,6 +392,14 @@ def setup_run(opts, run, info):
             info["advance_conditions"] = advance
         elif paths[0] != src:
             raise ValueError("A fresh campaign case must start with its first mission")
+    route = None
+    prior_counts = {}
+    if playthrough and opts.policy == "scripted" and not opts.replay:
+        route = Route(opts, campaign, paths, run, info, load_policy)
+        if opts.resume_run:
+            prior = json.loads((Path(opts.resume_run) / "checkpoint.json").read_text(encoding="utf-8"))
+            prior_counts = prior["script"]["attempts"]
+        rules = route
     sources = mission_sources(paths, src, opts)
     if opts.campaign:
         validation_source = authored_campaign
@@ -407,7 +422,7 @@ def setup_run(opts, run, info):
         parsed = load_yaml(authored)
         key = path.stem.lower()
         player_ship[key] = parsed["player_setup"]["start_ship"]
-        charts[key] = briefing_markers(parsed, markers)
+        charts[key] = briefing_markers(parsed, route.policies[key][0]["markers"] if route else markers)
         stages[key] = safe_stages(parsed)
         stage_assets(path, data, parsed)
         info["files"][path.name] = {"path": str(path), "source": str(authored),
@@ -417,6 +432,8 @@ def setup_run(opts, run, info):
               "limit": case.get("mission_timeout", 420), "campaign": bool(opts.campaign),
               "resume": bool(opts.resume_run) and not playthrough, "playthrough": playthrough,
               "nextShip": case.get("next_ship", ""), "advance": advance}
+    if route:
+        config.update(routes=route.settings, counts=prior_counts)
     script = (ASSETS / "pilot.lua").read_text(encoding="utf-8")
     (data / "tables" / "neuralfs-sct.lua").write_text("local cfg = " + lua_literal(config) + "\n" + script,
                                                        encoding="utf-8")
@@ -491,7 +508,9 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
     pub_offset = trace_offset = log_offset = 0
     last_state = None
     awaiting_launch = False
-    remaining = list(rules)
+    route = rules if isinstance(rules, Route) else None
+    remaining = [] if route else list(rules)
+    launch_id = None
     pending = []
     native = run / "data" / "fs2_open.log"
     with (run / "process.log").open("wb") as out:
@@ -510,7 +529,13 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                             campaign.feed(row)
                             if row["kind"] == "briefing_ready":
                                 awaiting_launch = True
-                            elif row["kind"] == "objective" and row["action"] == "launch":
+                                if route:
+                                    remaining = list(route.active["rules"])
+                                    pending.clear()
+                                    launch_id = row["id"]
+                            elif (row["kind"] == "objective" and row["action"] == "launch"
+                                  and row.get("status") == "received" and campaign.active_sortie(row)
+                                  and row.get("decision") == campaign.current["id"]):
                                 awaiting_launch = False
                 error = next((r["reason"] for r in trace if r["kind"] == "error"), None)
                 if error:
@@ -522,8 +547,16 @@ def supervise(opts, run, cmd, root, rules, campaign=None):
                     reason = f"No Lua progress in {last_state}" if last_state else "No Lua startup heartbeat"
                     raise RuntimeError(reason)
                 public, pub_offset = records(cache(run) / "cockpit.jsonl", pub_offset)
+                if route:
+                    if launch_id is not None and any(r["id"] == launch_id for r in public):
+                        submit(run, launch_id, "launch", trigger={"kind": "briefing_ready"})
+                        launch_id = None
+                    public = [r for r in public if campaign.active_sortie(r) and not campaign.debrief
+                              and r["id"] > campaign.current["id"]]
+                if route and campaign.debrief:
+                    pending.clear()
                 pending.extend(public)
-                while pending:
+                while pending and not (route and awaiting_launch):
                     row = pending[0]
                     candidates = remaining[:1] if opts.replay else remaining
                     rule = next((r for r in candidates if matches(row, r["when"])), None)
@@ -598,7 +631,7 @@ def run_case(opts):
         if playthrough:
             order = report["expected_missions"]
             checkpoint = restore_checkpoint(opts.resume_run, run, report, order) if opts.resume_run else None
-            campaign = CampaignProgress(run, report, order, checkpoint)
+            campaign = CampaignProgress(run, report, order, checkpoint, rules if isinstance(rules, Route) else None)
         remaining = supervise(opts, run, cmd, root, rules, campaign)
         trace, _ = records(cache(run) / "trace.jsonl")
         errors = [r for r in trace if r["kind"] == "error"]
@@ -624,6 +657,8 @@ def run_case(opts):
         )
         if campaign and not campaign.terminal:
             report["status"] = "inconclusive"
+    except AttemptLimit as exc:
+        report.update(status="inconclusive", reason=str(exc))
     except CampaignMismatch as exc:
         report.update(status="mission assertion failed", reason=str(exc))
     except KeyboardInterrupt:
@@ -633,6 +668,8 @@ def run_case(opts):
     finally:
         if campaign:
             report.update(campaign.summary())
+            if campaign.route:
+                campaign.route.reconcile(report, campaign.terminal)
             if report["status"] == "inconclusive" and not report["first_unmet"]:
                 mission = (campaign.current or {}).get("mission")
                 report["first_unmet"] = {"name": "The campaign did not reach its native ending",

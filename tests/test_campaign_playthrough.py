@@ -195,3 +195,55 @@ def test_resume_allows_only_converter_timestamp_differences(tmp_path):
     assert matching_revision(prior, revision, original, regenerated)
     staged.write_bytes(changed.replace(b"( true )", b"( false )"))
     assert not matching_revision(prior, revision, original, regenerated)
+
+
+def test_route_snapshots_all_selected_assertions(tmp_path):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from neuralfs_playtest.runner import Route, load_policy
+
+    campaign = Path(__file__).resolve().parents[1] / "Ships_in_Company/Ships_in_Company.fcif"
+    paths = sorted((campaign.parent / "fsif").glob("*.fsif"))
+    opts = SimpleNamespace(scenario=None, case="complete-campaign")
+    route = Route(opts, campaign, paths, tmp_path, {}, load_policy)
+    assert sum(len(pair[0]["checks"]) for pair in route.policies.values()) == 103
+    assert len(route.revision["sidecars"]) == 10
+    opts.case = "replay-opening"
+    route = Route(opts, campaign, paths, tmp_path, {}, load_policy)
+    assert route.expect == {"sic_1_1"}
+    assert [p["name"] for p in route.policies["sic_1_1"]] == ["early-jump", "on-station"]
+    with pytest.raises(ValueError, match="exactly once"):
+        Route(opts, campaign, paths + paths[:1], tmp_path, {}, load_policy)
+
+
+def test_scripted_replay_partitions_results_and_resumes(campaign_run, tmp_path):
+    from neuralfs_playtest.route import Route
+
+    run, report = campaign_run
+    report.update(run="run", route={"case": "fixture"}, status="passed")
+    route = Route.__new__(Route)
+    check = dict(name="released", source="fixture", after={"kind": "briefing_ready"},
+                 expect={"kind": "debrief", "must_replay": False})
+    policy = dict(name="pass", checks=[check])
+    route.__dict__.update(limit=2, primary=True, completion=True, counts={}, results=[], active=None,
+                          revision=report["route"], expect={"one"}, policies={"one": [policy, policy],
+                                                                            "two": [policy, policy]})
+    progress = CampaignProgress(run, report, ["one", "two"], route=route)
+    for row in (briefing("one", 1), debrief("one", 1, False), briefing("one", 2),
+                debrief("one", 2), briefing("two", 3)):
+        progress.feed(dict(row, run="run", time=10))
+    assert not route.results[0]["replay_covered"]
+    assert route.results[1]["checks"][0]["status"] == "passed"
+    new = tmp_path / "restore"
+    checkpoint = restore_checkpoint(run, new, report, ["one", "two"])
+    report["run"] = "resume"
+    progress = CampaignProgress(new, report, ["one", "two"], checkpoint, route)
+    for row in (briefing("two", 1), debrief("two", 1), {"kind": "campaign_terminal"}):
+        progress.feed(dict(row, run="resume", time=10))
+    route.reconcile(report, progress.terminal)
+    assert report["native_completion"] and report["attempts"] == {"one": 2, "two": 1}
+    assert report["first_unmet"]["attempt"] == 1 and report["first_unmet"]["mission"] == "one"
+    assert report["status"] == "mission assertion failed"
+    report["route"] = {"case": "other"}
+    with pytest.raises(ValueError, match="scenario"):
+        restore_checkpoint(run, new, report, ["one", "two"])

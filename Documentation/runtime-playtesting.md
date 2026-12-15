@@ -32,6 +32,20 @@ neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --resume-ru
 
 In the editor, call `attach_run` with the run directory name to connect to a game started in a terminal. Use the last observation cursor with `read_observation` to catch up on radio and receipts. An MCP connection stops its own flights when it closes. Each of those runs stores launcher diagnostics in `launcher.log`. Resume copies the isolated pilot from the most recent verified checkpoint into a new run directory and validates the source and converted mission revisions. The report lists each attempt, native debrief, actual handoff and any checkpoint used.
 
+### Run a scripted campaign
+
+```sh
+neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --case complete-campaign --speed 4
+```
+
+Choose `replay-opening` to jump early once and require a native replay before clearance.
+The [campaign manifest](../Ships_in_Company/Ships_in_Company.playtest.yaml) selects adjacent
+mission cases in FCIF order. Use `--scenario` with `--case` for another manifest or supply
+`case` and optional `scenario` to `start_campaign`. Scripted flights accept read-only observation.
+Resume with the same case and unchanged sidecars. The runner checks the pilot, save, inputs
+and policy before launch. Each attempt retains its own assertions and primary results in
+`attempt_results`. Native progression, retries and final ending are recorded separately.
+
 ## Repeat a case from the terminal
 
 ```sh

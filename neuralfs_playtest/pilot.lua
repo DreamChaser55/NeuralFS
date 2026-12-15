@@ -836,6 +836,25 @@ local function atBriefing()
     started, atDebrief, pulseFrame = false, false, false
     nextTarget, nextShot, menuDue = 0, 0, 0
     warp, supportRequested, fired, reinforcing = nil, false, {}, {}
+    if cfg.routes and cfg.routes[mission] then
+        local count = (cfg.counts[mission] or 0) + 1
+        cfg.counts[mission] = count
+        local policy = cfg.routes[mission][math.min(count, 2)]
+        if cfg.nextShip ~= "" then
+            for i = 1, #tb.ShipClasses do
+                local sc = tb.ShipClasses[i]
+                if sc.Name == cfg.nextShip then
+                    local spare = ui.ShipWepSelect.Ship_Pool[i]
+                    local slot = ui.ShipWepSelect.Loadout_Ships[1]
+                    local equipped = slot and slot.ShipClassIndex == i
+                    record("selectable_ship", {name=sc.Name, spares=spare, equipped=equipped,
+                           unlocked=sc.AllowedInCampaign, available=sc.AllowedInCampaign and (equipped or spare > 0)})
+                end
+            end
+        end
+        cfg.limit, cfg.watch, cfg.sampleSeconds, cfg.nextShip =
+            policy.limit, policy.watch, policy.sampleSeconds, policy.nextShip
+    end
     local brief = ui.Briefing.getBriefing()
     for i = 1, #brief do
         local txt = brief[i].Text

@@ -50,10 +50,13 @@ def main(argv=None):
     playthrough = sub.add_parser("playthrough", help="Fly a complete live FCIF campaign")
     playthrough.add_argument("campaign", type=Path)
     playthrough.add_argument("--resume-run", type=Path, help="Copy the most recent verified checkpoint from this run")
-    playthrough.add_argument("--replay", help="Replay decisions from a completed campaign playthrough")
+    selection = playthrough.add_mutually_exclusive_group()
+    selection.add_argument("--case", help="Run the named campaign scenario locally")
+    playthrough.add_argument("--scenario", type=Path)
+    selection.add_argument("--replay", help="Replay decisions from a completed campaign playthrough")
     variant_options(playthrough)
     flight_options(playthrough, 5400)
-    playthrough.set_defaults(case="campaign-playthrough", policy="live", mission=None, scenario=None, pilot=None)
+    playthrough.set_defaults(case=None, policy="live", mission=None, scenario=None, pilot=None)
     doctor = sub.add_parser("doctor", help="Check the configured FSO installation and ordered mods")
     engine_options(doctor)
     obs = sub.add_parser("observe", help="Read the pilot assignment, latest cockpit and new visible events")
@@ -87,6 +90,13 @@ def main(argv=None):
                 parser.error("timeouts must be positive")
             if (opts.resume_run or opts.campaign_variant) and not opts.campaign:
                 parser.error("--resume-run and --campaign-variant require --campaign")
+            if opts.command == "playthrough":
+                if opts.scenario and not opts.case:
+                    parser.error("--scenario requires --case")
+                if opts.case:
+                    opts.policy = "scripted"
+                else:
+                    opts.case = "campaign-playthrough"
             return run_case(opts)
         if opts.command == "doctor":
             result = check_setup(opts)
