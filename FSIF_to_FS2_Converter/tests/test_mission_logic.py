@@ -123,6 +123,7 @@ def test_contradictory_cues_and_blocked_dependents():
 def test_valid_changing_delayed_or_optional_conditions(cue):
     mission = make_valid_mission()
     mission.ships[0].arrival_cue = "(false)"
+    mission.wings[0].arrival_delay = 1
     mission.wings[0].departure_cue = cue
     assert warnings(mission) == []
 
@@ -144,7 +145,7 @@ def test_arrival_cycle_blocks_a_goal_until_an_independent_trigger_is_added():
         "name": "Escort", "arrival_cue": '(is-event-true-delay "Clearance" 1)',
     })
     mission.ships.append(escort)
-    mission.events = [event("Clearance", '(has-arrived-delay 2 "Alpha 1" "Escort")')]
+    mission.events = [event("Clearance", '(has-arrived-delay 2 "Escort")')]
     mission.goals = [goal("Meet", '(has-arrived "Escort")')]
     messages = warnings(mission)
     assert len(messages) == 2
@@ -158,6 +159,7 @@ def test_arrival_cycle_blocks_a_goal_until_an_independent_trigger_is_added():
 def test_member_and_wing_arrivals_use_the_wing_cue(target):
     mission = make_valid_mission()
     mission.ships[0].arrival_cue = "(false)"  # Set by the loader even for ships present at launch.
+    mission.wings[0].arrival_delay = 1
     mission.events = [event("Gate", f'(has-arrived "{target}")')]
     assert warnings(mission) == []
     mission.wings[0].arrival_cue = '(is-event-true "Gate")'
@@ -261,3 +263,29 @@ def test_action_references_dynamic_names_and_invalid_fields_do_not_close_cycles(
     mission.wings[0].arrival_cue = "(and)"
     mission.goals = [goal("Malformed", "(not)")]
     assert warnings(mission) == []
+
+
+def test_initial_presence_is_not_a_logged_arrival():
+    mission = make_valid_mission()
+    wing = mission.wings[0]
+    wing.name = "Vishnu"
+    wing.ships[0].name = "Vishnu 1"
+    wing.ships[0].arrival_cue = "(false)"
+    mission.ships.append(mission.ships[0].model_copy(update={
+        "name": "Bulwark", "arrival_delay": 5, "arrival_cue": "(true)"}))
+    mission.events = [
+        event("Vishnu 1 on sweep", '(has-arrived-delay 0 "Bulwark" "Vishnu 1")'),
+        event("Charge", '(has-arrived-delay 360 "Bulwark")'),
+        event("Inverse", '(not (has-arrived "Vishnu"))'),
+        event("Alternative", '(or (has-arrived "Vishnu") (has-time-elapsed 20))'),
+        event("Second order", '(is-event-true "Vishnu 1 on sweep")'),
+    ]
+    mission.goals = [goal("Convoy", '(is-event-true "Second order")')]
+    messages = warnings(mission)
+    assert len(messages) == 2
+    assert all("Wing 'Vishnu'" in m and "is-in-mission" in m for m in messages)
+    assert "Convoy" in messages[-1]
+    wing.wave_count = 3
+    assert not warnings(mission)
+    mission.ships[-1].arrival_delay = 0
+    assert any("Ship 'Bulwark'" in w for w in warnings(mission))

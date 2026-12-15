@@ -1,7 +1,7 @@
 """Conservative reachability checks over the mission's cached SEXP trees."""
 
 from collections import defaultdict, deque
-from typing import Dict, Iterator, Optional, Set, Tuple
+from typing import NamedTuple, Dict, Iterator, Optional, Set, Tuple
 
 from common.sexp import SexpCache, SexpNode, boolean_literal, integer_literal
 from FSIF_to_FS2_Converter.data_models import Mission
@@ -107,27 +107,47 @@ def _contradiction(node: SexpNode) -> Optional[str]:
     return None
 
 
-def _arrival_sources(mission: Mission) -> Dict[str, str]:
-    """Map each ordinary arrival to the cue that controls the first spawn."""
+class Arrival(NamedTuple):
+    owner: str
+    initial: bool
+
+
+def _arrival_sources(mission: Mission, cache: SexpCache) -> Dict[str, Arrival]:
+    """Members inherit the wing cue, even when their generated cue is false."""
     excluded = {entry.name for entry in mission.reinforcements}
     for ship in mission.ships:
         if ship.docked_with:
             excluded.update((ship.name, ship.docked_with))
         if ship.destroyed_before_mission_seconds or "reinforcement" in ship.flags:
             excluded.add(ship.name)
+    for event in mission.events:
+        for root in cache.parse(event.formula).roots:
+            for node in root.walk():
+                if node.is_list and node.text in {"ship-create", "ship-create-object", "ship-respawn", "wing-create"}:
+                    if not node.children or node.children[0].is_list or node.children[0].text.startswith(("@", "&", "<")):
+                        return {}
+                    excluded.add(node.children[0].text)
     members = {member.name for wing in mission.wings for member in wing.ships}
-    sources = {
-        ship.name: f"Ship '{ship.name}' arrival_cue" for ship in mission.ships
-        if ship.name not in excluded and ship.name not in members
-    }
-    for wing in mission.wings:
-        names = {wing.name, *(member.name for member in wing.ships)}
-        if "reinforcement" not in wing.flags and names.isdisjoint(excluded):
-            sources.update(dict.fromkeys(names, f"Wing '{wing.name}' arrival_cue"))
+    sources = {}
+    for kind, entities in (("Ship", mission.ships), ("Wing", mission.wings)):
+        for entity in entities:
+            if kind == "Ship" and entity.name in members:
+                continue
+            names = {entity.name}
+            if kind == "Wing":
+                if entity.wave_count != 1:
+                    continue
+                names.update(member.name for member in entity.ships)
+            if "reinforcement" in entity.flags or not names.isdisjoint(excluded):
+                continue
+            roots = cache.parse(entity.arrival_cue).roots
+            initial = entity.arrival_delay == 0 and len(roots) == 1 and boolean_literal(roots[0]) is True
+            source = Arrival(f"{kind} '{entity.name}' arrival_cue", initial)
+            sources.update(dict.fromkeys(names, source))
     return sources
 
 
-def _blockers(node: SexpNode, waiting: Set[str], arrivals: Dict[str, str],
+def _blockers(node: SexpNode, waiting: Set[str], arrivals: Dict[str, Arrival],
               inverted: bool = False) -> Tuple[str, ...]:
     """Return a sufficient reason for failure, or () if success remains possible."""
     value = boolean_literal(node)
@@ -149,8 +169,12 @@ def _blockers(node: SexpNode, waiting: Set[str], arrivals: Dict[str, str],
         # All listed objects must have arrived. A delay is never an alternative trigger.
         targets = args[1:] if op == "has-arrived-delay" else args
         for arg in targets:
-            if not arg.is_list and arg.text in arrivals and arrivals[arg.text] in waiting:
-                return (arrivals[arg.text],)
+            arrival = None if arg.is_list else arrivals.get(arg.text)
+            if arrival and arrival.initial:
+                return (f"'{op}' waits for a logged arrival of '{arg.text}', but {arrival.owner} "
+                        "starts it in the mission. Use is-in-mission for presence or has-time-elapsed for a timer",)
+            if arrival and arrival.owner in waiting:
+                return (arrival.owner,)
     if op not in {"and", "or", "and-in-sequence"} or len(args) < 2:
         return ()
     if op == "and-in-sequence" and inverted:
@@ -247,7 +271,7 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
     for goal in mission.goals:
         for root in cache.parse(goal.formula).roots:
             conditions[f"Goal '{goal.name}'"] = root
-    arrivals = _arrival_sources(mission)
+    arrivals = _arrival_sources(mission, cache)
     for kind, entities in (("Ship", mission.ships), ("Wing", mission.wings)):
         for entity in entities:
             for cue in ("arrival_cue", "departure_cue"):
@@ -257,7 +281,7 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
                 label = f"{kind} '{entity.name}' {cue}"
                 for root in cache.parse(formula).roots:
                     if boolean_literal(root) is False:
-                        if arrivals.get(entity.name) == label:
+                        if entity.name in arrivals and arrivals[entity.name].owner == label:
                             unavailable[label] = ("arrival is disabled by (false)",)
                     else:
                         conditions[label] = root
@@ -287,5 +311,8 @@ def mission_logic_warnings(mission: Mission, cache: SexpCache) -> Iterator[str]:
     paths = {**unavailable, **reasons}
     for label in reasons:
         message = _explain(label, paths, reported)
+        if message and "waits for a logged arrival" in message and not label.startswith("Goal "):
+            if all(reason in paths for reason in reasons[label]):
+                continue  # Report the first blocked trigger and each affected goal.
         if message:
             yield message

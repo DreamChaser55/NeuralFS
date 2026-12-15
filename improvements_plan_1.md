@@ -19,32 +19,6 @@ The observations below come from earlier revisions flown in FSO 25.0.0 with the 
 
 ## Implementation order
 
-### 1. Distinguish initial presence from logged arrival
-
-The [operator reference](Documentation/FSO%20SEXPs/Objectives.txt) describes the launch exception. A separate FSO test evaluated each predicate ten seconds into a mission. The delayed ships entered at about four seconds.
-
-| Target | `is-in-mission` | `has-arrived` | `has-arrived-delay` with 0 or 2 s |
-|---|---|---|---|
-| Starting standalone ship, player wing, other starting wing and their first members | True | Never fired | Never fired |
-| Delayed standalone ship, delayed wing and its first member | True | True | True |
-
-Extend [mission_logic.py](FSIF_to_FS2_Converter/validator/mission_logic.py) in a focused first change.
-
-1. Use the loader's wing membership in `_arrival_sources`. Classify an ordinary single-wave object with a literal true effective cue and zero delay as present at launch. Check the owning wing's cue and delay for a member. Its generated ship cue can be false.
-2. Keep positive delays and conditional arrivals separate. Preserve the existing exclusions for docked groups, reinforcements and pre-destroyed ships. Leave multiple waves, scripted spawns, re-entry and unresolved arguments unknown unless the lifecycle can be proved.
-3. In `_blockers`, account for every literal target of arrival predicates. A required launch-only target can block a multi-target test. Preserve negation, independent `or` branches and the existing dependency explanation. Report the first blocked trigger and affected goals once. An unreachable action alone does not make the entire event unreachable.
-4. Start with a warning. Reserve errors for cases where all completion paths for a required objective are demonstrably blocked. An intentionally impossible optional branch should never stop conversion.
-
-Example diagnostic
-
-```text
-Event 'Vishnu 1 on sweep' waits for a logged arrival of 'Vishnu 1'.
-Wing 'Vishnu' starts in the mission and has one wave.
-Use is-in-mission for current presence or has-time-elapsed for a launch timer.
-```
-
-In [test_mission_logic.py](FSIF_to_FS2_Converter/tests/test_mission_logic.py), separate tests of cue ownership from assumptions about logged arrivals. Keep the cycle fixture focused on its delayed escort. Add positive controls for Bulwark's five-second entry and 360-second charge, a negated predicate and a valid alternate trigger. A scan of 21 example missions found 212 `has-arrived-delay` expressions. The only literal launch candidate was [DurgaWarning](missions/battle_of_endor_style.fsif), whose wing has three waves. Keep it as a counterexample to a blanket warning.
-
 ### 2. Check debriefing coverage by outcome
 
 [validate_debriefing](FSIF_to_FS2_Converter/validator/briefing.py) already checks unconditional stages and single-stage debriefings. Add a bounded evaluation of the display conditions. Start with Boolean connectives and zero-delay event success tests. Reuse the parsed trees and keep unknown values distinct from false.
