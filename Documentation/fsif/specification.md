@@ -69,7 +69,7 @@ An optional field set to YAML `null` uses the same default or inherited value as
     - `name` (String, required)
     - `position` (List[Float], required). Format: `[x, y, z]`.
 - `mission_flow` (Mapping, required):
-  - `fiction_viewer` (String, optional): Filename of the text file to display.
+  - `fiction_viewer` (String, optional) takes a bare ASCII `.txt` filename up to 30 characters including the extension. Omit directory components. The converter looks beside the FSIF, in the campaign's `fiction/` and `data/fiction/` directories, and under `Detailed_Mission_Design_Documents/`. Missing or ambiguous files produce a warning so you can still convert a source-only checkout. Run `fiction-validate` on the actual story before packaging.
   - `events` (List[Mapping], optional):
     - `name` (String, optional)
     - `formula` (String, required). SEXP.

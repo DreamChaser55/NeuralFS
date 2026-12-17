@@ -15,7 +15,8 @@ if str(root_dir) not in sys.path:
 
 from common.text_styling_utils import validate_span_style_tags
 from common.utils import sanitize_path
-from common.validation_utils import MAX_FSO_FILENAME_LENGTH, find_non_ascii_characters, validate_fso_text
+from common.fiction import validate_fiction_filename
+from common.validation_utils import find_non_ascii_characters, validate_fso_text
 
 
 class FictionViewerValidator:
@@ -42,11 +43,10 @@ class FictionViewerValidator:
         """
         self.errors.clear()
         self.warnings.clear()
-        if len(self.file_path.name) > MAX_FSO_FILENAME_LENGTH:
-            self.log_error(
-                f"Fiction filename '{self.file_path.name}' exceeds {MAX_FSO_FILENAME_LENGTH} characters "
-                "(including the .txt extension)."
-            )
+        try:
+            validate_fiction_filename(self.file_path.name)
+        except ValueError as exc:
+            self.log_error(str(exc))
         try:
             # Read raw bytes so _check_non_ascii can report the actual byte
             # values and byte offsets. Using read_text with errors='replace'

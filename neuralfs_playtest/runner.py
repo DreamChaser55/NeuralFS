@@ -15,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+from common.fiction import find_story
 from common.sexp import SexpParser
 from common.yaml_loader import UniqueKeyLoader
 from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
@@ -240,22 +241,18 @@ def convert(source, dest, log, validate_first=False):
 
 
 def stage_assets(source, data, mission):
-    # FSIF fiction references are resolved relative to the source campaign.
+    """Stage voice assets and a uniquely identified story. Return any fiction warning."""
     name = (mission.get("mission_flow") or {}).get("fiction_viewer")
-    if name:
-        filename = Path(name).name
-        campaign = source.parent.parent if source.parent.name.lower() == "fsif" else source.parent
-        locations = [source.parent / filename, campaign / "fiction" / filename, campaign / "data" / "fiction" / filename]
-        design = campaign / "Detailed_Mission_Design_Documents"
-        if design.is_dir():
-            locations.extend(sorted(design.rglob(filename)))
-        story = next((p for p in locations if p.is_file()), None)
-        if story:
+    warning = None
+    if name is not None:
+        story, warning = find_story(source, name)
+        if story is not None:
             (data / "fiction").mkdir(exist_ok=True)
-            shutil.copy2(story, data / "fiction" / filename)
+            shutil.copy2(story, data / "fiction" / name)
     for folder in (source.parent / "voice", source.parent / "data" / "voice", source.parent.parent / "data" / "voice"):
         if folder.is_dir():
             shutil.copytree(folder, data / "voice", dirs_exist_ok=True)
+    return warning
 
 
 def validate_rules(rules):
@@ -451,7 +448,9 @@ def setup_run(opts, run, info):
         player_ship[key] = parsed["player_setup"]["start_ship"]
         charts[key] = briefing_markers(parsed, route.policies[key][0]["markers"] if route else markers)
         stages[key] = safe_stages(parsed)
-        stage_assets(path, data, parsed)
+        warning = stage_assets(path, data, parsed)
+        if warning:
+            info.setdefault("asset_warnings", []).append(f"{path.name}: {warning} Story not staged.")
         info["files"][path.name] = {"path": str(path), "source": str(authored),
                                     "sha256": digest(authored), "generated": digest(dest)}
     config = {"run": info["run"], "player": player_ship, "charts": charts,

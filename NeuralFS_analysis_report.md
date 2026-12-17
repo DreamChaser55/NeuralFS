@@ -44,12 +44,6 @@ Finding numbers stay stable as resolved items are removed.
 | Optional evidence | [The runner](neuralfs_playtest/runner.py#L753) collects latency, decisions, inventory verdicts, warp history and diagnosis in one `try`. An unreadable metric or malformed decision can skip the subsequent inventory audit and leave the earlier status intact. | Run mandatory inventory checks before best-effort analytics. Simulate a bad metric with a missing permission. The missing permission must still affect the verdict. |
 | Trace integrity | [`records`](neuralfs_playtest/protocol.py#L51) correctly waits for a complete line but silently discards malformed complete rows. [Negative assertions](neuralfs_playtest/protocol.py#L505) can pass on a closed window when a forbidden row was discarded. | Count discarded rows and expose degraded evidence. Keep live polling tolerant. At final verification, mark affected absence checks inconclusive. Test a partial line later completed and a permanently invalid line separately. |
 
-### 12. Fiction files have three different validation boundaries
-
-**Medium · Reproduced.** The [fiction CLI](Fiction_Viewer_Validator/fiction_viewer_validator.py#L37) checks the 30-character filename limit, bytes and spans. [FSIF](FSIF_to_FS2_Converter/validator/ascii_checks.py#L48) checks only the reference as an identifier. A 42-character filename and an absent `absent.txt` both passed conversion. The longer reference was written as `$File`. [Staging](neuralfs_playtest/runner.py#L241) takes the basename, silently skips a missing file and picks the first match across several locations. [Lua](neuralfs_playtest/pilot.lua#L1168) skips the viewer, so a successful flight cannot prove that the story was deployed or rendered.
-
-**Fix and test.** Share a bare `.txt` filename check between the two validators. Warn on missing or ambiguous files where the packaging layout is known, while allowing conversion from a source-only folder. Test an overlong name, path component, absent story, duplicate basenames in two acts and a valid story stored beside its MDD. Keep the fiction text validator independent of the FS2 XSTR escape rules.
-
 ### 14. Standalone audit success can mean no checks ran
 
 **Medium · Reproduced.** [The audit command](scripts/ships_regression.py#L96) returned 0 and printed `[]` for a temporary `result.json` containing only `{"status":"runner error","reason":"test failure"}`. It tests only the supplemental [Act II checks](scripts/ships_regression.py#L15), which cover three specific mission/case pairs. A missing trace also yields no checks. Batch mode inspects the run status, but [reuses prior results by folder name](scripts/ships_regression.py#L108) even if the source, scenario or speed has changed. Its 32 standalone cases cover 162 standalone assertions. Nine additional campaign assertions need a campaign run.
@@ -213,6 +207,6 @@ I started from the root README and inventoried 333 tracked files. The review fol
 ## Suggested sequence
 
 1. **Restore reliable checks.** Clarify audit exit behavior.
-2. **Align authoring behavior.** Address count bounds and fiction references. Give the 1.1 features a small runnable example.
+2. **Align authoring behavior.** Address count bounds. Give the 1.1 features a small runnable example.
 3. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
 4. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.

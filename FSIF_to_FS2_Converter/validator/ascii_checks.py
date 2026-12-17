@@ -1,4 +1,5 @@
 from typing import Optional, List
+from common.fiction import find_story, validate_fiction_filename
 from common.validation_utils import (
     find_non_ascii_characters,
     validate_fso_identifier,
@@ -45,7 +46,20 @@ class AsciiChecksMixin:
           ``.fs2`` file; consumed only by the TTS generation pipeline.
         - Internal converter-only fields such as wing template names.
         """
-        self._validate_ascii_text('mission_flow.fiction_viewer', self.mission.fiction_viewer)
+        name = self.mission.fiction_viewer
+        if name is not None:
+            field = "mission_flow.fiction_viewer"
+            try:
+                if self.fsif_path is None:
+                    validate_fiction_filename(name)
+                else:
+                    _, warning = find_story(self.fsif_path, name)
+                    if warning:
+                        self.log_warning(warning, code="FICTION_LOOKUP", field=field, subjects=(name,))
+            except ValueError as exc:
+                self.log_error(f"{field}: {exc}", code="FICTION_FILENAME", field=field)
+            except OSError as exc:
+                self.log_warning(f"Cannot locate fiction file '{name}': {exc}", code="FICTION_LOOKUP", field=field)
 
         info = self.mission.mission_info
         self._validate_xstr_text('mission_info.name', info.name)

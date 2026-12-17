@@ -52,6 +52,11 @@ The installed command is `neuralfs-playtest`. The default scripted policy makes 
 
 Each run keeps `result.json`, decisions, converter output, native log, generated mission, and separate cockpit and diagnostic JSON Lines under `nfsplaytest/data/cache/`. Reports identify source and generated-file hashes, loadout, actual difficulty, time compression and ordered mods. Exit codes are 0 for passed, 1 for mission assertion failed, 2 for runner error and 3 for inconclusive. A pilot that dies on the return flight leaves the jump result inconclusive. The `--timeout` and `--stall-timeout` options bound wall-clock time and missing progress. Use `--speed 2` or `--speed 4` for accelerated runs. Match speed and pilot setup across a comparison. Combat outcomes can vary.
 
+Playtest staging uses the [FSIF story search](fsif/specification.md) and copies only a unique match.
+If a story is missing or ambiguous, the runner skips the copy and records an
+`asset_warnings` entry in `result.json`. The automated pilot skips the fiction viewer.
+Check story rendering separately in the packaged mod.
+
 ## Author a scenario
 
 Place `NAME.playtest.yaml` beside `NAME.fsif`, or supply `--scenario`. List charted markers and named cases. The pilot can navigate to a sensor-visible nav buoy when its label appears as a navigation icon on a delivered briefing stage that names it. Set `sample_seconds` to change the cockpit sampling interval (0.1–5 mission seconds, default 0.5). `watch_events` lists authored events whose status changes go into the verifier trace. Each case defines the pilot assignment, a positive `mission_timeout` in mission seconds (default 420) and checks.
