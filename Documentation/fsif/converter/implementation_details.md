@@ -18,7 +18,7 @@ Ship flags: +Flags and +Flags2 are emitted from entities.ships[*].flags (single 
 
 Briefing/loadout lock flags (pre-launch): ship-locked/weapons-locked/primaries-locked/secondaries-locked prevent changing class/weapons for that ship in the loadout screen. Operational locks: afterburners-locked disables afterburner usage; lock-all-turrets disables all turrets until freed at runtime. Note: `no-shields` only affects fighters/bombers; it has no effect on larger ships. Related properties supported: +Respawn priority (respawn_priority), +Escort priority (escort_list_priority; emitted when the `escort` flag is present or `escort_list_priority > 0`; the validator requires the `escort` flag to be set whenever `escort_list_priority` is non-zero), and +Destroy At (destroyed_before_mission_seconds > 0).
 
-AI goals: wing-level and per-ship initial_orders are emitted.
+For ship and wing `initial_orders`, the loader trims leading and trailing whitespace from the entire block and wraps the bare orders in `( goals ... )`. Supplying the wrapper yourself is an error.
 
 Wings placement:
 - Wings carry a single centroid position (entities.wings[*].position). The converter computes individual ship locations during loading by arranging wing members in a straight line along the X axis, centered on the centroid, spaced 50 m apart by default (optionally overridden by a per-wing `member_spacing` value).
@@ -30,7 +30,9 @@ Localization: XSTR wrapping is applied to mission name/description, goals $Messa
 
 The converter computes `+Flags` from the FSO mission flag order. It matches the tokens in `mission_info.flags` case-insensitively and warns about unknown tokens.
 
-Validation: `player_setup.start_ship` must be a member of a Friendly `Alpha`, `Beta`, or `Gamma` wing — standalone player starts are a hard validation error that aborts conversion. The converter preserves SEXP text verbatim and will print an error for any SEXP validation failures it detects.
+`player_setup.start_ship` must be a member of a Friendly `Alpha`, `Beta`, or `Gamma` wing. A standalone player start aborts conversion.
+
+The converter reports invalid SEXPs. [FSIF 1.1 condition expansion](../specification.md#reusable-boolean-conditions-in-fsif-11) preserves expression text outside the replaced reference spans. The converter checks the aggregate limit of 16,000,000 UTF-8 bytes before rendering expanded text. Initial orders then receive the `goals` wrapper described above.
 
 Briefing/Debriefing/Command Briefing: these sections are optional. If present, their `stages` key may be omitted, set to `null`, or set to an explicit list; omitted and `null` values both normalize to an empty list. Briefing stage `icons` likewise may be omitted or `null` and normalize to an empty list. The writer still emits the corresponding FS2 sections with zero stages when no stages are present.
 

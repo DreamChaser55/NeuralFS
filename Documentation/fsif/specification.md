@@ -8,7 +8,7 @@
 
 ## Token fidelity requirement
 - Author only the canonical tokens enumerated in this spec or linked references. Do not invent synonyms, alternative casing, or punctuation variants.
-- FSIF embeds SEXP strings verbatim; operator names, wildcard literals, and message priorities must match exactly.
+- Match operator names, wildcard literals and message priorities exactly. The converter preserves expression text outside replaced [condition references](#reusable-boolean-conditions-in-fsif-11). For ship and wing `initial_orders`, supply bare orders. The converter trims surrounding whitespace and wraps the orders in `( goals ... )`.
 
 ## FSIF document structure
 
@@ -229,7 +229,8 @@ conditions:
 Use `( fsif-condition "flight_active" )` in a Boolean position in another literal
 SEXP block. Names must be unique even after case folding. Only one side-effect-free
 Boolean expression is allowed per definition. References can nest up to 32 levels.
-Expansion allows 10,000 nodes per field, 100,000 per mission and 16 million characters.
+Expansion allows 10,000 nodes per field. Expanded definitions and mission fields
+together may use up to 100,000 nodes and 16,000,000 UTF-8 bytes per mission.
 External includes, parameters and action macros are unsupported.
 
 For a 1.0 downgrade, replace each reference with its inline expression, remove

@@ -8,7 +8,7 @@
 See `specification.md` for the normative schema and constraints. The three non-negotiable rules are:
 - **Token fidelity**: Use exact canonical tokens only. See `../FSO and fs2 format/FSO_Tokens_Reference.md`.
 - **Token length limit**: All names (ships, wings, events, messages, etc.) must be < 30 characters.
-- **SEXP fidelity**: FSIF embeds SEXP verbatim. The converter does not "fix" invalid SEXP.
+- **Author valid SEXPs.** The converter expands [condition references](specification.md#reusable-boolean-conditions-in-fsif-11) and wraps bare `initial_orders` in `goals`. It reports invalid expressions for you to correct.
 
 ## Minimal FSIF skeleton
 - These are the minimum fields required for a valid FSIF file.
