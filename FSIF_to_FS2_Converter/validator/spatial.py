@@ -168,7 +168,8 @@ class SpatialChecksMixin:
             self.log_warning(
                 "Mission design recommendation: All objects are currently placed on the 2D XZ plane (Y=0). "
                 "Spreading objects in the third dimension (Y-axis) creates more interesting 3D missions "
-                "and prevents unintended collisions."
+                "and prevents unintended collisions.",
+                code="PLANAR_LAYOUT", field="entities",
             )
 
     def validate_spawn_collisions(self):

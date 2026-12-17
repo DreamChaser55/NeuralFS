@@ -65,31 +65,32 @@ class Entry:
 
 class EventIndex:
     def __init__(self, mission, cache):
-        self.events, self.goals, self.stages = {}, {}, []
+        self.events, self.goals = {}, {}
+        self.stages = [None] * len(mission.debriefing.stages)
         self.resets = set()
         self.formulas = []
         from .mission_logic import _arrival_sources
         self.arrivals = _arrival_sources(mission, cache)
-        for i, field in enumerate(iter_mission_sexps(mission)):
+        for field in iter_mission_sexps(mission):
+            i = field.index
             parsed = field.parse(cache)
             self.formulas.extend(parsed.roots)
-            if field.post_mission:
-                self.stages.append(parsed.roots[0] if parsed.roots else None)
+            if field.kind == "stage":
+                self.stages[i] = parsed.roots[0] if parsed.roots else None
             if len(parsed.roots) != 1:
                 continue
             root, = parsed.roots
-            if i < len(mission.events):
+            if field.kind == "event":
                 name = mission.events[i].name or f"#{i+1}"
                 offset = 1 if root.text.endswith("-argument") else 0
                 guard = root.children[offset] if len(root.children) > offset else root
-                item = Entry(name, f"mission_flow.events[{i}].formula", root, guard,
+                item = Entry(name, field.path, root, guard,
                              root.children[offset+1:], list(edges(guard)))
                 self.events[name] = item
                 self.resets.update(literal(c) for node in item.calls("reset-event") for c in node.children)
-            elif i < len(mission.events)+len(mission.goals):
-                j = i-len(mission.events)
-                goal = mission.goals[j]
-                self.goals[goal.name] = Entry(goal.name, f"mission_flow.goals[{j}].formula", root,
+            elif field.kind == "goal":
+                goal = mission.goals[i]
+                self.goals[goal.name] = Entry(goal.name, field.path, root,
                                               root, [], list(edges(root)), goal.type == "Primary")
 
     def once(self, item):

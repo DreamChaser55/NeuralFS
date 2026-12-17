@@ -49,8 +49,9 @@ def _normalize_authored_fields(raw, parsed):
 
 
 class MissionLoader:
-    def __init__(self, fsif_path: str):
+    def __init__(self, fsif_path: str, *, diagnostics=None):
         self.fsif_path = Path(fsif_path)
+        self.diagnostics = diagnostics
         self.data: Dict[str, Any] = {}
         self.fsif_version: Optional[str] = None
         self.root_node: Optional[yaml.Node] = None
@@ -189,7 +190,7 @@ class MissionLoader:
             document = model.model_validate(self.data)
             self.data = _normalize_authored_fields(self.data, document)
         except ValidationError as e:
-            raise ValueError(f"FSIF document validation error:\n{e}")
+            raise ValueError(f"FSIF document validation error:\n{e}") from e
 
     def _check_required_sections(self):
         required = ['mission_info', 'environment', 'player_setup', 'entities', 'mission_flow']
@@ -247,7 +248,16 @@ class MissionLoader:
 
             # Enforce constraint: a debris field cannot be active.
             if object_type != 'asteroid' and behavior == 'active':
-                logger.warning(f"[WARNING] Debris field cannot be active; coercing to passive.")
+                message = "Debris field cannot be active; coercing to passive."
+                if self.diagnostics is None:
+                    logger.warning("[WARNING] %s", message)
+                else:
+                    from .validator.diagnostics import Diagnostic, locate
+                    field = "environment.asteroid_field.behavior"
+                    self.diagnostics.append(Diagnostic(
+                        "PASSIVE_DEBRIS", "warning", field, (), message,
+                        correction="Set behavior to passive.", **locate(self.root_node, field),
+                    ))
                 behavior = 'passive'
 
             # Map bounds to min_vec/max_vec

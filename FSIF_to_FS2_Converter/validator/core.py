@@ -42,9 +42,8 @@ class Validator(
     Invariant contract:
     - ``validate()`` returns True when no errors are accumulated, even if
       warnings are present.  A single recorded error causes False.
-    - Mixins append to ``self.errors`` (fatal) or ``self.warnings``
-      (advisory) via ``log_error`` / ``log_warning`` — they never raise or
-      print directly.
+    - Mixins record diagnostics via ``log_error`` and ``log_warning``.
+      The message lists reflect only outstanding findings.
     - Reference data loaded in ``load_reference_data()`` is the sole source
       of truth for canonical token sets used during validation.
     """
@@ -67,8 +66,6 @@ class Validator(
         self.documentation_dir = root_dir / 'Documentation'
         
         self.diagnostics = []
-        self.errors: List[str] = []
-        self.warnings: List[str] = []
         self.sexp_cache = SexpCache()
         
         # Reference Data Containers (Dynamic)
@@ -112,7 +109,6 @@ class Validator(
         self.allowed_secondary_weapons = fs_data.ALLOWED_SECONDARY_WEAPONS
         self.allowed_weapons = fs_data.ALLOWED_WEAPONS
         
-        # Load Dynamic Data
         self.load_reference_data()
 
     def load_reference_data(self):
@@ -168,12 +164,21 @@ class Validator(
         return self.tts_provider in TTS_PROVIDERS
 
 
+    @property
+    def errors(self) -> List[str]:
+        return [d.message for d in self.diagnostics if d.severity == "error"]
+
+    @property
+    def warnings(self) -> List[str]:
+        return [d.message for d in self.diagnostics if d.severity == "warning" and not d.acknowledged]
+
     def _record(self, severity, msg, code, field, subjects, evidence=None, correction=None):
+        # A balance waiver covers the whole mission. Point its reader at the force list.
+        location = "entities" if code == "MISSION_BALANCE" else field
         record = Diagnostic(code, severity, field, tuple(subjects), msg, evidence, correction,
-                            **locate(self.fsif_root_node, field, subjects))
+                            **locate(self.fsif_root_node, location, subjects))
         if record not in self.diagnostics:
             self.diagnostics.append(record)
-            (self.errors if severity == "error" else self.warnings).append(msg)
 
     def log_error(self, msg, *, code="VALIDATION_ERROR", field="mission", subjects=()):
         self._record("error", msg, code, field, subjects)
@@ -200,24 +205,18 @@ class Validator(
         for code, field, subject in sorted(reasons.keys() - matched):
             self.log_warning(f"Stale acknowledgement for {code} at {field} '{subject}'. Remove or update it.",
                              code="STALE_ACKNOWLEDGEMENT", field="validation.acknowledgements", subjects=(subject,))
-        totals = self.diagnostic_report()["totals"]
-        logger.info("[Validator] %d acknowledged, %d outstanding warnings", totals["acknowledged"], totals["warnings"])
 
     def diagnostic_report(self):
         return report(self.diagnostics, getattr(self, "debrief_coverage", None))
 
     def validate(self, *, check_player_outcomes: bool = True) -> bool:
-        """Run all FSIF invariant checks and return whether the mission is valid.
+        """Run core checks and report outstanding diagnostics for standalone callers."""
+        self.collect(check_player_outcomes=check_player_outcomes)
+        return self.finish()
 
-        Invariant: the mission is considered valid (returns True) when every
-        mixin check completes without appending to ``self.errors``.  Warnings
-        do not affect the return value.  The full error and warning lists are
-        logged after all checks run so the author receives a consolidated
-        report.
-        """
-        self.diagnostics.clear()
-        self.errors.clear()
-        self.warnings.clear()
+    def collect(self, *, check_player_outcomes=True, loader_diagnostics=(), advanced=False):
+        """Start a fresh validation pass, deferring reporting until advanced checks finish."""
+        self.diagnostics = list(loader_diagnostics)
         self.sexp_cache = SexpCache()
         self.event_index = EventIndex(self.mission, self.sexp_cache)
         logger.info("[INFO] [Validator] Starting validation...")
@@ -254,7 +253,7 @@ class Validator(
         self.validate_briefing_span_tags()
         self.validate_briefing_text_styling_scope()
         self.validate_mission_has_briefing_text_styling()
-        self.validate_sexps()
+        self.validate_sexps(advanced=advanced)
         self.validate_mission_logic()
         self.validate_audio()
         self.validate_goals_and_directives()
@@ -272,17 +271,23 @@ class Validator(
                 for e in style_errors:
                     self.log_error(e)
         
+    def finish(self):
+        """Apply acknowledgements after all passes and log each outstanding finding once."""
         self.apply_acknowledgements()
-        # Report results
-        if self.warnings:
-            logger.warning(f"\n[WARNING] [Validator] Warnings ({len(self.warnings)}):")
-            for w in self.warnings:
-                logger.warning(f"  - {w}")
-                
-        if self.errors:
-            logger.error(f"\n[ERROR] [Validator] Errors ({len(self.errors)}):")
-            for e in self.errors:
-                logger.error(f"  - {e}")
+        totals = self.diagnostic_report()["totals"]
+        logger.info("[Validator] %d errors, %d outstanding warnings, %d acknowledged",
+                    totals["errors"], totals["warnings"], totals["acknowledged"])
+        if totals["warnings"]:
+            logger.warning("\n[WARNING] [Validator] Warnings (%d):", totals["warnings"])
+            for d in self.diagnostics:
+                if d.severity == "warning" and not d.acknowledged:
+                    logger.warning("[WARNING] %s" if d.code == "SEXP_WARNING" else "  - %s", d.message)
+
+        if totals["errors"]:
+            logger.error("\n[ERROR] [Validator] Errors (%d):", totals["errors"])
+            for d in self.diagnostics:
+                if d.severity == "error":
+                    logger.error("[FAIL] %s" if d.code == "SEXP_ARGUMENT" else "  - %s", d.message)
             logger.error("\n[FAILED] [Validator] Validation FAILED.")
             return False
             

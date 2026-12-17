@@ -2,25 +2,26 @@
 # Main executable script for the converter.
 
 import argparse
+import json
 import sys
 import logging
 import tempfile
 import yaml
 from pathlib import Path
+from pydantic import ValidationError
 
 if not __package__:  # Direct invocation from a source checkout.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from FSIF_to_FS2_Converter.Advanced_SEXP_Validator import advanced_sexp_validator
-from FSIF_to_FS2_Converter.mission_loader import load_mission_with_yaml_root
+from FSIF_to_FS2_Converter.mission_loader import MissionLoader
 from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
 from FSIF_to_FS2_Converter.tts_provider_base import TTS_PROVIDERS as _REAL_TTS_PROVIDERS
 from FSIF_to_FS2_Converter.validator import Validator
-from FSIF_to_FS2_Converter.validator.diagnostics import Diagnostic, report, write_report
+from FSIF_to_FS2_Converter.validator.diagnostics import Diagnostic, locate, report, write_report
 from FSIF_to_FS2_Converter.voice_manager import VoiceManager
 from common.utils import conversion_output, sanitize_path
 
-# Setup basic module logger
 logger = logging.getLogger(__name__)
 
 
@@ -92,6 +93,77 @@ def resolve_tts_provider(
     generation_enabled = (final_provider in _REAL_TTS_PROVIDERS)
     return (final_provider, generation_enabled, validation_provider)
 
+
+def _check_destinations(source, fs2, diagnostics, html, trace):
+    """Reject aliases and file/directory conflicts before any output is published."""
+    outputs = [Path(p) for p in (fs2, diagnostics, html) if p is not None]
+    inputs = [source]
+    if trace is not None:
+        if html is None:
+            raise ValueError("A trace overlay requires an HTML report")
+        result = Path(trace) / "result.json"
+        info = json.loads(result.read_text(encoding="utf-8"))
+        if not isinstance(info, dict) or not isinstance(info.get("trace"), str):
+            raise ValueError("Missing trace path in the run result")
+        inputs.extend((result, Path(trace) / info["trace"]))
+    for path in outputs:
+        if path.exists() and not path.is_file():
+            raise ValueError(f"Output '{path}' is not a file.")
+        parent = next((p for p in path.parents if p.exists()), None)
+        if parent is not None and not parent.is_dir():
+            raise ValueError(f"Cannot write '{path}' beneath file '{parent}'.")
+    for index, left in enumerate(outputs):
+        a = left.resolve()
+        for right in inputs + outputs[index + 1:]:
+            b = right.resolve()
+            if (a == b or a in b.parents or b in a.parents
+                    or (left.exists() and right.exists() and left.samefile(right))):
+                raise ValueError(f"Conflicting paths '{left}' and '{right}'. Choose distinct output files.")
+    if diagnostics is not None and Path(diagnostics).suffix.lower() != ".json":
+        raise ValueError("A diagnostic report requires a .json filename")
+    if html is not None and Path(html).suffix.lower() not in {".htm", ".html"}:
+        raise ValueError("Select an .html filename for the report")
+
+
+def _write_diagnostics(destination, result):
+    try:
+        write_report(destination, result)
+    except (OSError, ValueError) as exc:
+        logger.error("[ERROR] Cannot write diagnostics to '%s': %s", destination, exc)
+        return False
+    return True
+
+
+def _load_error(loader, exc, diagnostics):
+    """Preserve schema field paths when the loader wraps a Pydantic error."""
+    cause = exc if isinstance(exc, ValidationError) else exc.__cause__
+    if isinstance(cause, ValidationError):
+        for error in cause.errors(include_url=False):
+            path = "".join(f"[{part}]" if isinstance(part, int) else f".{part}"
+                           for part in error["loc"]).lstrip(".") or "mission"
+            diagnostics.append(Diagnostic("FSIF_SCHEMA", "error", path, (), error["msg"],
+                                          **locate(loader.root_node, path)))
+    else:
+        code = "FSIF_SCHEMA" if isinstance(exc, (ValueError, yaml.YAMLError)) else "FSIF_LOAD_ERROR"
+        diagnostics.append(Diagnostic(code, "error", "mission", (), str(exc)))
+
+
+def _validate_mission(validator, loader_diagnostics):
+    """Collect core and advanced findings before applying any acknowledgements."""
+    validator.collect(check_player_outcomes=False, loader_diagnostics=loader_diagnostics, advanced=True)
+    prior_errors = len(validator.errors)
+    try:
+        ok = advanced_sexp_validator.validate_mission(
+            validator.mission, sexp_cache=validator.sexp_cache, diagnostics=validator,
+        )
+        if not ok and len(validator.errors) == prior_errors:
+            validator.log_error("Advanced SEXP validation failed without details.", code="SEXP_INTERNAL_ERROR")
+    except Exception as exc:
+        validator.log_error(f"Advanced SEXP validation crashed: {exc}", code="SEXP_INTERNAL_ERROR")
+        logger.debug("Advanced SEXP validation failed", exc_info=True)
+    return validator.finish()
+
+
 def process_mission(input_file, output_file=None, tts_settings=None, validate_only=False, diagnostics_json=None,
                     report_html=None, report_trace=None):
     """
@@ -111,9 +183,12 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
                           an FS2 file or running TTS filename normalization / voice generation.
                           Exit status semantics are preserved: True on clean validation, False on
                           any validation failure. Defaults to False (normal conversion behavior).
-    :return: True if successful, False otherwise.
+    :param diagnostics_json: Optional JSON destination, including for invalid missions.
+    :param report_html: Optional offline map and validation report for valid missions.
+    :param report_trace: Completed run directory to overlay on the HTML map.
+    :return: True on success. A validation or report failure returns False before
+             synthesis. Only enabled, non-dry-run synthesis can make paid calls.
     """
-    # Default TTS settings
     tts_opts = {
         'enabled': False,
         'provider': None,
@@ -127,51 +202,40 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     if tts_settings:
         tts_opts.update(tts_settings)
 
-    ip = Path(sanitize_path(input_file))
-    if not ip.exists() or not ip.is_file():
-        logger.error(f"[ERROR] Input file not found at '{ip}'")
+    source_path = Path(sanitize_path(input_file))
+    if not source_path.exists() or not source_path.is_file():
+        logger.error(f"[ERROR] Input file not found at '{source_path}'")
         return False
 
-    if ip.suffix.lower() != '.fsif':
+    if source_path.suffix.lower() != '.fsif':
         logger.error("[ERROR] Input file must have a .fsif extension.")
         return False
 
-    if validate_only:
-        requested = sanitize_path(output_file)
-        op = Path(requested) if requested else ip.with_suffix('.fs2')
-    else:
-        try:
-            op = conversion_output(ip, output_file, '.fs2')
-            if op.exists() and not op.is_file():
-                raise ValueError(f"Output '{op}' is not a file.")
-        except (ValueError, OSError) as exc:
-            logger.error("[ERROR] %s", exc)
-            return False
-
-    logger.info(f"[INFO] Loading and processing '{ip}'...")
     try:
-        # Load mission (without voice generation)
-        mission, fsif_root_node = load_mission_with_yaml_root(str(ip))
-    except ValueError as e:
-        # Covers FSIF schema errors, YAML parse errors re-raised by the loader,
-        # version mismatches, and all other load-time validation failures.
-        logger.error(f"[ERROR] Validation failed during loading: {e}")
+        if validate_only:
+            requested = sanitize_path(output_file)
+            destination_path = Path(requested) if requested else source_path.with_suffix('.fs2')
+        else:
+            destination_path = conversion_output(source_path, output_file, '.fs2')
+        _check_destinations(source_path, None if validate_only else destination_path,
+                            diagnostics_json, report_html, report_trace)
+    except (ValueError, OSError, RuntimeError) as exc:
+        logger.error("[ERROR] %s", exc)
+        return False
+
+    logger.info("[INFO] Loading and processing '%s'...", source_path)
+    loader_diagnostics = []
+    loader = MissionLoader(str(source_path), diagnostics=loader_diagnostics)
+    try:
+        mission = loader.load()
+    except Exception as exc:
+        if isinstance(exc, (ValueError, yaml.YAMLError, OSError)):
+            logger.error("[ERROR] Validation failed during loading: %s", exc)
+        else:
+            logger.exception("[ERROR] Unexpected error while loading '%s': %s", source_path, exc)
         if diagnostics_json:
-            write_report(diagnostics_json, report([Diagnostic("FSIF_SCHEMA", "error", "mission", (), str(e))]))
-        return False
-    except yaml.YAMLError as e:
-        # Defensive: yaml.YAMLError should normally be caught and re-raised
-        # as ValueError inside mission_loader, but catch it here too so that
-        # any future code path that omits that conversion still fails cleanly.
-        logger.error(f"[ERROR] YAML parse error in '{ip}': {e}")
-        return False
-    except OSError as e:
-        logger.error(f"[ERROR] Could not read FSIF file '{ip}': {e}")
-        return False
-    except Exception as e:
-        # Pydantic ValidationError or any other unexpected exception during
-        # loading — log with a stack trace so bugs remain visible, then abort.
-        logger.exception(f"[ERROR] Unexpected error while loading '{ip}': {e}")
+            _load_error(loader, exc, loader_diagnostics)
+            _write_diagnostics(diagnostics_json, report(loader_diagnostics))
         return False
 
     # Determine final TTS provider and enable state via the canonical helper.
@@ -198,28 +262,13 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
         else:
             logger.info("[INFO] TTS generation disabled (no TTS provider specified; voice-name validation skipped).")
 
-    # Extended Validation
-    logger.info(f"[INFO] Validating mission structure...")
-    # Determine root directory (where script/Documentation are)
-    # We assume fsif_to_fs2.py is in the FSIF_to_FS2_Converter subdirectory, so root is parent.
     root_dir = Path(__file__).parent.parent.resolve()
-    validator = Validator(mission, root_dir, ip, tts_provider=validation_provider,
-                          fsif_root_node=fsif_root_node, fs2_path=op)
-    is_valid = validator.validate(check_player_outcomes=False)
-
-    # Advanced SEXP Validation (Core Feature)
-    logger.info("[INFO] Running Advanced SEXP Validation...")
-    try:
-        if not advanced_sexp_validator.validate_mission(
-            mission, sexp_cache=validator.sexp_cache, warnings=validator.warnings, diagnostics=validator,
-        ):
-            is_valid = False
-    except Exception as e:
-        logger.exception(f"[ERROR] Advanced SEXP validation crashed: {e}")
-        is_valid = False
-
-    if diagnostics_json:
-        write_report(diagnostics_json, validator.diagnostic_report())
+    validator = Validator(mission, root_dir, source_path, tts_provider=validation_provider,
+                          fsif_root_node=loader.root_node, fs2_path=destination_path)
+    is_valid = _validate_mission(validator, loader_diagnostics)
+    results = validator.diagnostic_report()
+    if diagnostics_json and not _write_diagnostics(diagnostics_json, results):
+        return False
     if not is_valid:
         logger.error("[ERROR] Validation failed. See logs above for details.")
         return False
@@ -227,25 +276,24 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     if report_html:
         from FSIF_to_FS2_Converter.mission_report import write_html
         try:
-            write_html(validator, ip, report_html, report_trace)
+            write_html(validator, source_path, report_html, report_trace)
         except (OSError, ValueError, KeyError) as exc:
             logger.error("[ERROR] Cannot create mission report. %s", exc)
             return False
 
-    # Validation-only / log-only mode: return here without writing FS2 or running TTS.
+    suffix = " (with warnings)" if results["totals"]["warnings"] else ""
     if validate_only:
-        suffix = " (with warnings)" if validator.warnings else ""
         logger.info(f"[SUCCESS] Validation successful{suffix}; no FS2 file written (validation-only mode).")
         return True
 
     try:
-        op.parent.mkdir(parents=True, exist_ok=True)
+        destination_path.parent.mkdir(parents=True, exist_ok=True)
         if generation_enabled:
             # Test actual access before normalizing or paying to synthesize voice files.
-            with tempfile.TemporaryFile(dir=op.parent):
+            with tempfile.TemporaryFile(dir=destination_path.parent):
                 pass
     except OSError as exc:
-        logger.error("[ERROR] Cannot write to output directory '%s': %s", op.parent, exc)
+        logger.error("[ERROR] Cannot write to output directory '%s': %s", destination_path.parent, exc)
         return False
 
     mode = str(tts_opts['mode']).lower().strip()
@@ -266,7 +314,7 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
                 rate_limit_delay=tts_opts.get('rate_limit_delay', 0.0)
             )
             
-            VoiceManager(mission, ip, {
+            VoiceManager(mission, source_path, {
                 "mode": mode, "provider": final_provider, "model_id": tts_config.model_id,
             }).process()
             generator = get_provider(tts_config)
@@ -274,7 +322,7 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
                 logger.error("[ERROR] TTS provider '%s' is unavailable. Install the %s-tts extra.", final_provider, final_provider)
                 return False
             logger.info(f"[INFO] Generating voice files (Provider: {final_provider}, Mode: {mode})...")
-            items = generator.collect_items_from_mission(mission, ip.parent)
+            items = generator.collect_items_from_mission(mission, source_path.parent)
             generated = generator.generate_all(items)
             if tts_config.dry_run:
                 logger.info("[INFO] [DRY RUN] Would generate %d voice file(s)", generated)
@@ -286,13 +334,12 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     else:
         logger.info("[INFO] TTS disabled: Skipping voice filename generation (voice lines will be silent in FS2).")
 
-    logger.info(f"[INFO] Writing to '{op}'...")
+    logger.info(f"[INFO] Writing to '{destination_path}'...")
     
     # Allow logic errors to propagate with stack trace
     try:
-        writer = FS2Writer(mission, str(op))
+        writer = FS2Writer(mission, str(destination_path))
         writer.write_mission()
-        suffix = " (with warnings)" if validator.warnings else ""
         logger.info(f"[SUCCESS] Conversion successful{suffix}.")
         return True
     except OSError as e:

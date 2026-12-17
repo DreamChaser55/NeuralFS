@@ -142,6 +142,14 @@ lists severity, code, authored field, subjects, evidence, corrections and availa
 and column numbers. `debrief_coverage.partial` indicates unresolved conditions or an
 exhausted enumeration budget. The maximum is 4,096 assignments per mission.
 
+Use distinct paths for the FS2, JSON, HTML, and source files. The converter checks
+aliases before writing. A report write failure stops conversion before voice generation.
+JSON includes validation failures. The HTML report requires a valid mission.
+The GUI log, CLI, JSON and HTML separate outstanding warnings from acknowledged
+advisories. Expand **Validation** in the HTML report for the affected fields,
+corrections and acknowledgement reasons. Mission balance findings point to
+`entities` and keep the mission-wide acknowledgement subject.
+
 ## Offline mission report
 
 ```sh

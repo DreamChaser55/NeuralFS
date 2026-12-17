@@ -52,27 +52,28 @@ class SexpChecksMixin:
                 evidence={"site": site, "goal": goal.path, "dependency": repr(goal.root)}, correction=correction,
             )
 
-    def validate_sexps(self):
+    def validate_sexps(self, *, advanced=False):
         """Check field boundaries and engine token limits with the semantic validator's parser."""
         for field in iter_mission_sexps(self.mission):
             context = field.label
             parsed = field.parse(self.sexp_cache)
             if parsed.error:
                 detail = f"Mismatched parentheses: {parsed.error}" if "parenthesis" in parsed.error else parsed.error
-                self.log_error(f"SEXP error: {context}: {detail}")
+                if not advanced:
+                    self.log_error(f"SEXP error: {context}: {detail}", code="SEXP_PARSE", field=field.path)
                 continue
             for root in parsed.roots:
-                if root.text not in OPERATORS:
-                    self.log_error(f"SEXP error: {context}: Unknown operator '{root.text}'.")
+                if not advanced and root.text not in OPERATORS:
+                    self.log_error(f"SEXP error: {context}: Unknown operator '{root.text}'.", field=field.path)
             for token in parsed.tokens:
                 if token.startswith('"'):
                     continue
                 if token == "#":
-                    self.log_error(f"SEXP error: {context}: Likely YAML comment leakage ('# ' found).")
+                    self.log_error(f"SEXP error: {context}: Likely YAML comment leakage ('# ' found).", field=field.path)
                 if len(token) > MAX_SEXP_TOKEN_LENGTH:
                     self.log_error(
                         f"SEXP error: {context}: Token '{token[:15]}...' length {len(token)} "
-                        f"exceeds limit ({MAX_SEXP_TOKEN_LENGTH})."
+                        f"exceeds limit ({MAX_SEXP_TOKEN_LENGTH}).", field=field.path,
                     )
 
     def validate_directive_text_sexp_compatibility(self):
@@ -117,7 +118,8 @@ class SexpChecksMixin:
                     f"initially determine whether the event could become true or false, so "
                     f"the grey directive will never be displayed on the HUD. "
                     f"Use simpler, directly-evaluable conditions (e.g., is-destroyed-delay, "
-                    f"has-arrived-delay, percent-ships-destroyed) in events with hud_directive_text."
+                    f"has-arrived-delay, percent-ships-destroyed) in events with hud_directive_text.",
+                    field=f"mission_flow.events[{i}].formula",
                 )
 
     def validate_ship_vanish_departure_conflicts(self):
@@ -183,7 +185,7 @@ class SexpChecksMixin:
                                 f"'{node.text}' will never trigger for '{target}'. Use a normal "
                                 f"warp-out (departure_cue / ai-warp-out) if departure tracking "
                                 f"is needed, or chain off the vanishing event with "
-                                f"'is-event-true-delay'."
+                                f"'is-event-true-delay'.", field=field.path,
                             )
                         elif accepts_wings and target in vanished_wing_members:
                             key = (ctx, node.text, target)
@@ -205,7 +207,7 @@ class SexpChecksMixin:
                                 f"not log a departure, so '{node.text}' may not evaluate as "
                                 f"expected for wing '{target}'. Use a normal warp-out "
                                 f"(departure_cue / ai-warp-out) or track the vanishing event "
-                                f"with 'is-event-true-delay'."
+                                f"with 'is-event-true-delay'.", field=field.path,
                             )
 
     def validate_player_ship_outcome_sexps(self):
@@ -229,7 +231,7 @@ class SexpChecksMixin:
                 self.log_warning(
                     f"{field.label} uses '{operator}' to check player ship '{player_ship}'. "
                     f"FreeSpace ends the mission when the player ship is destroyed or departs. "
-                    f"Use this check in a debriefing stage."
+                    f"Use this check in a debriefing stage.", field=field.path,
                 )
 
     def validate_message_usage_and_speakers(self):

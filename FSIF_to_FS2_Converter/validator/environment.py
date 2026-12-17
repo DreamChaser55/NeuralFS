@@ -50,7 +50,8 @@ class EnvironmentChecksMixin:
                 self.log_warning(
                     f"This mission has only {background_nebula_count} background nebula bitmap(s). "
                     f"Good-looking missions usually include at least 3. "
-                    f"Consider adding more background nebulae so the sky does not look too empty."
+                    f"Consider adding more background nebulae so the sky does not look too empty.",
+                    code="SPARSE_BACKGROUND", field="environment.background_bitmaps" if env.background_bitmaps else "environment",
                 )
 
         # Nebula
@@ -74,7 +75,10 @@ class EnvironmentChecksMixin:
         if af:
             if af.target_ships:
                 if not (af.behavior == 'active' and af.object_type == 'asteroid'):
-                    self.log_warning(f"The asteroid field defines target_ships but they will be ignored (behavior='{af.behavior}', object_type='{af.object_type}'). target_ships are only supported for active asteroid fields.")
+                    self.log_warning(
+                        f"The asteroid field defines target_ships but they will be ignored (behavior='{af.behavior}', object_type='{af.object_type}'). target_ships are only supported for active asteroid fields.",
+                        code="IGNORED_ASTEROID_TARGETS", field="environment.asteroid_field.target_ships",
+                    )
 
     def validate_asteroid_field_object_variants(self):
         """

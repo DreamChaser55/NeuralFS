@@ -4,15 +4,11 @@ Reviewed on 17 December 2026 against `43aea5e0611d87bd924a678736ad6d3535155e93` 
 
 ## Decisions for maintainers
 
-The priority table highlights work still open. Finding numbers stay stable as resolved items are removed.
+Finding numbers stay stable as resolved items are removed.
 
 **Test results.** All 1,262 tests that ran in the default suite passed. All 33 example inputs converted or validated successfully. A smaller reference set cut the measured initial reference text for a localized edit by about 77% before task-specific reads.
 
 [Findings](#findings-by-impact) · [Code and performance](#code-organization-maintainability-and-cost) · [Comments and names](#comments-docstrings-and-naming) · [Documentation](#documentation-corrections) · [Agent prompts](#agent-prompts-and-context-cost) · [Verification](#verification-and-limits) · [Suggested sequence](#suggested-sequence)
-
-| Priority | What an author would notice | Evidence | First change |
-| --- | --- | --- | --- |
-| [Medium · 10](#10-structured-reports-can-omit-important-information-or-overwrite-one-another) | Authoring diagnostics disagree with the output or omit source locations | Reproduced on modified demos and measured across examples | Normalize once, report all corrections and carry YAML paths through validation |
 
 **Reading guide.** The findings below give the affected code, evidence, and a suggested regression test. “Reproduced” means I observed the behavior locally. Code inspection identifies a path worth fixing or testing, without claiming an engine failure. Proposals are design choices for maintainers. The review concerns engineering and documentation. It does not certify narrative continuity, every engine operator, or every possible flight.
 
@@ -37,16 +33,6 @@ The priority table highlights work still open. Finding numbers stay stable as re
 | Authored Pilot health is dropped | [Validation](FSIF_to_FS2_Converter/validator/ship_wing_checks.py#L173) exempts `Pilot`. [The writer](FSIF_to_FS2_Converter/fs2_writer.py#L539) skips it. A custom entry with `health: 25` passed with no findings and no corresponding damage line. | If the synthetic Pilot block is reserved for banks, reject this authoring input with an explanation. Test a real subsystem and the reserved entry side by side. |
 
 [`MissionLoader.load`](FSIF_to_FS2_Converter/mission_loader.py#L63) also keeps `all_ships` and `all_wings` across calls. Loading Nebula Patrol twice through one loader produced **13 then 26 ships**. The public helpers create a fresh loader, so this is lower priority. Reset per-load state at entry or make the object explicitly single-use. Test a second load and a retry after an error.
-
-### 10. Structured reports can omit important information or overwrite one another
-
-**Medium · Reproduced.**
-
-- An active debris field was changed to passive by [the loader](FSIF_to_FS2_Converter/mission_loader.py#L256). The converter logged a warning but JSON showed zero warnings. Acknowledgements have the inverse presentation issue. [The validator](FSIF_to_FS2_Converter/validator/core.py#L185) marks a diagnostic acknowledged, then prints every original warning and [the CLI](FSIF_to_FS2_Converter/fsif_to_fs2.py#L236) bases its success suffix on that unfiltered list. A human or an agent parsing the console can count a resolved issue again.
-- Across 24 example missions the diagnostic objects contained **42 warnings**, of which **18** had line information. Fourteen were generic `VALIDATION_WARNING` findings, and ten were mission-wide balance findings. An unknown operator in `AllHostilesClear` gave `field = "Event 'AllHostilesClear' formula"` with no line. [The advanced pass](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py#L1524) provides a display label where [`locate`](FSIF_to_FS2_Converter/validator/diagnostics.py#L27) expects a YAML path.
-- `-o same.json --diagnostics-json same.json` succeeded with `#Mission Info` at the start of the named JSON file. The FS2 writer replaced the diagnostic report. The output helper only checks source identity. A diagnostic path beneath an ordinary file raised an uncaught `FileExistsError`. [Both JSON writes](FSIF_to_FS2_Converter/fsif_to_fs2.py#L159) occur outside a dedicated output error handler, including [the main path](FSIF_to_FS2_Converter/fsif_to_fs2.py#L221). An unexpected advanced-validation exception can also leave the JSON error count at zero even when conversion fails.
-
-**Fix and test.** Check all requested destinations pairwise before writing. Compare normalized paths for destinations that do not yet exist and file identity for existing ones. Report I/O failures once and return failure. Use a single collection of diagnostics for loader corrections, core and advanced validation, with explicit internal-error records when appropriate. Keep the display label separate from a machine-readable path. Derive counts from the same totals for JSON, HTML, GUI and console. Test an unwritable path, colliding report names, a bad event operator, an acknowledged-only mission and a forced advanced-pass exception.
 
 ### 11. Runtime evidence and queue ownership have edge cases
 
@@ -84,7 +70,7 @@ These changes can be made in small patches behind the current commands and outpu
 | --- | --- | --- |
 | [Mission conversion](FSIF_to_FS2_Converter/fsif_to_fs2.py#L95) | `process_mission` spans 213 lines. Extract validation/reporting and synthesis into named functions with explicit inputs. Leave the orchestration in one place. Both GUI and CLI should use it. | Fail validation and destination checks before spending money. Preserve validation-only, dry run, voice assignment before FS2 serialization, and atomic replacement. |
 | [FSIF loading](FSIF_to_FS2_Converter/mission_loader.py#L66) | [Condition expansion](FSIF_to_FS2_Converter/conditions.py#L36) validates the entire 1.1 schema and then the loader validates it again. Label the pre-expansion and post-expansion invariants. Retain the validated values and YAML node locations where possible. Measure before dropping a pass. | Campaign inspection also calls normalization. Keep raw authoring models distinct from expanded game objects. Preserve alias, omission, null and template semantics. |
-| [Validator](FSIF_to_FS2_Converter/validator/core.py#L25) | Eight mixins share mutable state. Keep the explicit pass order. Move pure calculations out of the largest passes as they change. Avoid another dispatch system. Schedule cheap validity and size checks before expensive geometry. | [The event index](FSIF_to_FS2_Converter/validator/event_index.py#L73) infers field kind from iteration position. Add kind, index and source path to [the existing field record](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py#L1513). Test a reordered field list. This also addresses finding 10. |
+| [Validator](FSIF_to_FS2_Converter/validator/core.py#L25) | Eight mixins share mutable state. Keep the explicit pass order. Move pure calculations out of the largest passes as they change. Avoid another dispatch system. Schedule cheap validity and size checks before expensive geometry. | Preserve the explicit formula kind, source path and index during pass reordering. |
 | [Geometry](FSIF_to_FS2_Converter/validator/spatial.py#L376) | The 179-line waypoint pass builds boxes, chooses obstacles, checks paths and formats warnings. Extract box construction and per-path analysis. Reuse vector math and axis conventions. | [The HTML report](FSIF_to_FS2_Converter/mission_report.py#L22) clips a center line. The validator uses swept boxes with formation padding. Keep these questions separate and label the difference. Test rotated boxes and zero-length legs. |
 | [Campaign conversion](FCIF_to_FC2_Converter/fcif_to_fc2.py#L171) | The four gate names reappear in mutual exclusion, [formula writing](FCIF_to_FC2_Converter/fcif_to_fc2.py#L287) and [reference lookup](FCIF_to_FC2_Converter/fcif_to_fc2.py#L508). One small table of field, kind, expected outcome and operator would keep them aligned. | Exercise all four gates, the ungated case and the last mission. Keep inventory inference and runtime advancement separate. |
 | [Runtime](neuralfs_playtest/runner.py#L363) | Separate profile discovery, staging, supervision and result assembly at existing boundaries. Extract repair handling from [the 137-line tool dispatcher](neuralfs_playtest/tools.py#L337). Keep one operation responsible for checking and applying the candidate. | Retain isolation, session ownership, receipts and failure cleanup. Keep `pilot.lua` as one packaged asset with small local functions for state transitions. Test timeouts, retries and stale attempts. |
@@ -127,7 +113,7 @@ def evaluate(checks, trace):
 | Document first | What a caller needs to know |
 | --- | --- |
 | [`normalize`](FSIF_to_FS2_Converter/conditions.py#L36) and `Expansion.render` | Input map versus composed YAML root, 1.0 pass-through, copied 1.1 document, source map mutation, Boolean positions, byte and node bounds, and invalid cycles. |
-| [`process_mission`](FSIF_to_FS2_Converter/fsif_to_fs2.py#L95), `process_campaign` and the writer | Explain `diagnostics_json`, `report_html` and `report_trace`, the Boolean result, when each file is written, and which options can make paid calls. The existing mission docstring omits these report arguments. |
+| [`process_mission`](FSIF_to_FS2_Converter/fsif_to_fs2.py#L95), `process_campaign` and the writer | Explain `diagnostics_json`, `report_html` and `report_trace`, the Boolean result, when each file is written, and which options can make paid calls. |
 | [`analyze_unlocks`](FCIF_to_FC2_Converter/campaign_unlocks.py#L125), `MissionFile.read` and `coverage` | Distinguish inferred and guaranteed grants, missing sources, unknown runtime facts and incomplete enumeration. State what each collection in the result represents. |
 | [`setup_run`](neuralfs_playtest/runner.py#L363), `supervise`, `run_case`, [`submit`](neuralfs_playtest/protocol.py#L362), [`Route.close`](neuralfs_playtest/route.py#L127) and `FlightTools.call` | Specify ownership of files and processes, cursor validity, clock units, authorization, return status and cleanup. Explain why destination evidence is copied onto the prior debrief's clock. |
 | [`transpile_cpp_to_python`](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/generation_tools/generate_argument_logic.py#L20), `generate_file` and `trace_checks` | Identify the supported input subset, unsupported constructs, output files, overwrite policy and the meaning of an empty result. |
@@ -138,7 +124,6 @@ def evaluate(checks, trace):
 
 | Current name | Suggested internal name | Reason |
 | --- | --- | --- |
-| `ip`, `op` in `process_mission` | `source_path`, `destination_path` | Distinguishes two paths from SEXP operators and report destinations. |
 | `MissionData` in `campaign_missions.py` | `CampaignMissionView` | Signals the deliberately partial mission model. |
 | `sources` in `conditions.normalize` | `condition_origins` | Indicates the optional map populated for diagnostics. |
 | `Expansion.size`, `Expansion.length` | `expanded_node_count`, `expanded_utf8_bytes` | Makes the two independent limits visible in calculations. |
@@ -228,7 +213,6 @@ I started from the root README and inventoried 333 tracked files. The review fol
 ## Suggested sequence
 
 1. **Restore reliable checks.** Clarify audit exit behavior.
-2. **Protect authored work.** Check all output paths for collisions. Confirm rejected operations preserve every pre-existing file.
-3. **Align authoring behavior.** Address count bounds, fiction references and diagnostic paths. Give the 1.1 features a small runnable example.
-4. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
-5. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.
+2. **Align authoring behavior.** Address count bounds and fiction references. Give the 1.1 features a small runnable example.
+3. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
+4. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.

@@ -1521,6 +1521,9 @@ class MissionSexpField:
     label: str
     formula: str
     expected_type: SexpReturnType
+    kind: str
+    index: int
+    path: str
     order_subject: Optional[str] = None
     post_mission: bool = False
 
@@ -1530,25 +1533,39 @@ class MissionSexpField:
 
 def iter_mission_sexps(mission):
     """Yield each formula and the context in which the engine evaluates it."""
-    for event in mission.events:
-        yield MissionSexpField(f"Event '{event.name or '<unnamed>'}' formula", event.formula, SexpReturnType.NULL)
-    for goal in mission.goals:
-        yield MissionSexpField(f"Goal '{goal.name}' formula", goal.formula, SexpReturnType.BOOL)
-    for kind, entities in (("Ship", mission.ships), ("Wing", mission.wings)):
-        for entity in entities:
+    for i, event in enumerate(mission.events):
+        yield MissionSexpField(f"Event '{event.name or '<unnamed>'}' formula", event.formula,
+                               SexpReturnType.NULL, "event", i, f"mission_flow.events[{i}].formula")
+    for i, goal in enumerate(mission.goals):
+        yield MissionSexpField(f"Goal '{goal.name}' formula", goal.formula,
+                               SexpReturnType.BOOL, "goal", i, f"mission_flow.goals[{i}].formula")
+    # Expanded members have no YAML ship index, but programmatic missions
+    # can still assign them orders. Attribute those to their owning wing.
+    members = {id(ship): i for i, wing in enumerate(mission.wings) for ship in wing.ships}
+    for kind, entities in (("ship", mission.ships), ("wing", mission.wings)):
+        authored_index = 0
+        for i, entity in enumerate(entities):
+            owner = members.get(id(entity))
+            if owner is None:
+                base = f"entities.{kind}s[{authored_index}]"
+                authored_index += 1
+            else:
+                base = f"entities.wings[{owner}]"
+            label = f"{kind.title()} '{entity.name}'"
             for cue_name in ("arrival_cue", "departure_cue"):
                 cue = getattr(entity, cue_name)
                 if cue is not None:
-                    yield MissionSexpField(f"{kind} '{entity.name}' {cue_name}", cue, SexpReturnType.BOOL)
+                    yield MissionSexpField(f"{label} {cue_name}", cue, SexpReturnType.BOOL,
+                                           kind, i, f"{base}.{cue_name}")
             if entity.initial_orders is not None:
                 yield MissionSexpField(
-                    f"{kind} '{entity.name}' initial_orders", entity.initial_orders,
-                    SexpReturnType.NULL, order_subject=entity.name,
+                    f"{label} initial_orders", entity.initial_orders, SexpReturnType.NULL,
+                    kind, i, f"{base}.initial_orders", order_subject=entity.name,
                 )
-    for index, stage in enumerate(mission.debriefing.stages, 1):
+    for i, stage in enumerate(mission.debriefing.stages):
         yield MissionSexpField(
-            f"Debriefing stage {index} display_condition", stage.display_condition,
-            SexpReturnType.BOOL, post_mission=True,
+            f"Debriefing stage {i+1} display_condition", stage.display_condition, SexpReturnType.BOOL,
+            "stage", i, f"mission_flow.debriefing.stages[{i}].display_condition", post_mission=True,
         )
 
 
@@ -1572,9 +1589,10 @@ def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None,
         validator.current_subject = field.order_subject
         parsed = field.parse(cache)
         if parsed.error:
-            if diagnostics:
-                diagnostics.log_error(f"{field.label}: {parsed.error}", code="SEXP_PARSE", field=field.label)
-            logger.error(f"[ERROR] {field.label}: {parsed.error}")
+            if diagnostics is not None:
+                diagnostics.log_error(f"{field.label}: {parsed.error}", code="SEXP_PARSE", field=field.path)
+            else:
+                logger.error(f"[ERROR] {field.label}: {parsed.error}")
             total_errors += 1
             continue
 
@@ -1585,20 +1603,25 @@ def validate_mission(mission, *, sexp_cache: Optional[SexpCache] = None,
                 )
                 for warning in validator.warnings:
                     message = f"{field.label}: {warning}"
-                    logger.warning(f"[WARNING] {message}")
-                    if diagnostics:
-                        diagnostics.log_warning(message, code="SEXP_WARNING", field=field.label)
-                    elif warnings is not None:
-                        warnings.append(message)
+                    if diagnostics is not None:
+                        diagnostics.log_warning(message, code="SEXP_WARNING", field=field.path)
+                    else:
+                        logger.warning(f"[WARNING] {message}")
+                        if warnings is not None:
+                            warnings.append(message)
                 if errors:
-                    logger.error(f"[ERROR] [FAIL] {field.label}:")
                     for e in errors:
-                        if diagnostics:
-                            diagnostics.log_error(f"{field.label}: {e}", code="SEXP_ARGUMENT", field=field.label)
-                        logger.error(f"  - {e}")
+                        if diagnostics is not None:
+                            diagnostics.log_error(f"{field.label}: {e}", code="SEXP_ARGUMENT", field=field.path)
+                        else:
+                            logger.error("[ERROR] [FAIL] %s: %s", field.label, e)
                     total_errors += len(errors)
         except Exception as e:
-            logger.error(f"[ERROR] [CRASH] {field.label}: Validation exception: {e}")
+            message = f"{field.label}: Validation exception: {e}"
+            if diagnostics is not None:
+                diagnostics.log_error(message, code="SEXP_INTERNAL_ERROR", field=field.path)
+            else:
+                logger.exception("[ERROR] [CRASH] %s", message)
             total_errors += 1
 
     if total_errors > 0:

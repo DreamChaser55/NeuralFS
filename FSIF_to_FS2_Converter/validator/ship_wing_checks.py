@@ -280,7 +280,8 @@ class ShipWingChecksMixin:
             if not wing.initial_orders or not wing.initial_orders.strip():
                 self.log_warning(
                     f"Wing '{wing.name}' lacks initial_orders. "
-                    f"AI-controlled ships in this wing will sit idle."
+                    f"AI-controlled ships in this wing will sit idle.",
+                    code="MISSING_WING_ORDERS", field="entities.wings", subjects=(wing.name,),
                 )
 
     def validate_standalone_wing_name_patterns(self):

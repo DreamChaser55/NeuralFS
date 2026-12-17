@@ -40,6 +40,7 @@ td,th{padding:8px 11px;border-bottom:1px solid #28394e}th{color:#83d6ce}td{font-
 <div><div id="counts"></div><small id="revision"></small></div></header>
 <nav aria-label="Report sections"><button data-tab="map" aria-pressed="true">Spatial view</button><button data-tab="logic">Event dependencies</button><button data-tab="timeline">Timeline</button><button data-tab="trace">Flight evidence</button></nav>
 <main>
+<details><summary id="validationSummary">Validation</summary><div id="diagnostics"></div></details>
 <section id="map">
 <div class="tools">
 <button data-view="plan" aria-pressed="true">Plan</button><button data-view="elevation">Elevation</button><button data-view="orbit">Orbit 3D</button>
@@ -82,6 +83,11 @@ function table(parent,header,rows){
 $("title").textContent=document.title=D.name;
 $("counts").textContent=D.entities.length+" objects   ·   "+D.events.length+" events   ·   "+D.goals.length+" goals";
 $("revision").textContent="SHA-256  "+D.sha256.slice(0,16)+"    /    Report v"+D.version;
+const totals=D.validation.totals;
+$("validationSummary").textContent=`Validation · ${totals.errors} errors · ${totals.warnings} warnings · ${totals.acknowledged} acknowledged`;
+table($("diagnostics"),["Status","Code","Field","Line","Finding","Resolution"],D.validation.diagnostics.map(d=>[
+ d.acknowledged?"Acknowledged":d.severity,d.code,d.field,d.line??"—",d.message,d.rationale||d.correction||"—"
+]));
 function active(attr,value){document.querySelectorAll("["+attr+"]").forEach(b=>b.setAttribute("aria-pressed",b.getAttribute(attr)===value))}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
  active("data-tab",b.dataset.tab);document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==b.dataset.tab);draw()

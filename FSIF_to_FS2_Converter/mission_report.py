@@ -83,6 +83,7 @@ def model(validator, source, trace=None):
     mission, index, root = validator.mission, validator.event_index, validator.fsif_root_node
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     data = dict(version=1, name=mission.mission_info.name, sha256=digest, player=mission.player_setup.start_ship,
+                validation=validator.diagnostic_report(),
                 entities=[], paths=mission.waypoints, intersections=[], volumes=[], moves=[],
                 events=[event_record(item, root) for item in index.events.values()],
                 goals=[event_record(item, root) for item in index.goals.values()],
