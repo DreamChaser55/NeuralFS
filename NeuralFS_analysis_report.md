@@ -6,14 +6,13 @@ Reviewed on 17 December 2026 against `43aea5e0611d87bd924a678736ad6d3535155e93` 
 
 The priority table highlights work still open. Finding numbers stay stable as resolved items are removed.
 
-**Test results.** All 1,262 tests that ran in the default suite passed. Of 14 opt-in native tests, 12 passed and two failed before launch. Both missions passed separately with the current scenario name. All 33 example inputs converted or validated successfully. A smaller reference set cut the measured initial reference text for a localized edit by about 77% before task-specific reads.
+**Test results.** All 1,262 tests that ran in the default suite passed. All 33 example inputs converted or validated successfully. A smaller reference set cut the measured initial reference text for a localized edit by about 77% before task-specific reads.
 
 [Findings](#findings-by-impact) · [Code and performance](#code-organization-maintainability-and-cost) · [Comments and names](#comments-docstrings-and-naming) · [Documentation](#documentation-corrections) · [Agent prompts](#agent-prompts-and-context-cost) · [Verification](#verification-and-limits) · [Suggested sequence](#suggested-sequence)
 
 | Priority | What an author would notice | Evidence | First change |
 | --- | --- | --- | --- |
 | [Medium · 5](#5-scenario-assertions-need-stronger-preflight-checks) | An invalid scenario can pass trivially or break evaluation after a flight | Reproduced with synthetic cases | Validate assertions and optional conditions before launching |
-| [Medium · 6](#6-the-native-test-matrix-points-to-two-removed-cases) | Two native tests cannot reach the engine | Reproduced using the installed profile | Update the case references and test all references offline |
 | [Medium · 10](#10-structured-reports-can-omit-important-information-or-overwrite-one-another) | Authoring diagnostics disagree with the output or omit source locations | Reproduced on modified demos and measured across examples | Normalize once, report all corrections and carry YAML paths through validation |
 
 **Reading guide.** The findings below give the affected code, evidence, and a suggested regression test. “Reproduced” means I observed the behavior locally. Code inspection identifies a path worth fixing or testing, without claiming an engine failure. Proposals are design choices for maintainers. The review concerns engineering and documentation. It does not certify narrative continuity, every engine operator, or every possible flight.
@@ -35,12 +34,6 @@ The priority table highlights work still open. Finding numbers stay stable as re
 [`validate_condition` and `matches`](neuralfs_playtest/protocol.py#L75) also accept an empty mapping. `expect: {}` passed using only the precondition record. An absent field compares equal to a requested null value. A misspelled field under `forbid` can make the negative check vacuously pass when the window closes.
 
 **Fix and test.** Validate every supplied condition, including `unless_seen`, before starting the process. Require a nonempty assertion pattern and distinguish a missing field from a present JSON null. Retain unconditional rule triggers if intended. Document that the `after` row is included in the window. Test malformed exclusions, missing versus explicit null, a zero-second window, empty patterns and an uninspected stage. Use synthetic traces so these cases stay in the default suite.
-
-### 6. The native test matrix points to two removed cases
-
-**Medium · Reproduced.** [The opt-in parameter table](tests/test_runtime_playtest.py#L786) requests `cover-the-lift` for `sic_1_1` and `cover-the-rescue` for `sic_1_3`. Both stop with “Unknown playtest case” before a sortie. The corresponding sidecars now provide `early-jump` and `on-station`. The latter covers [the transfer](Ships_in_Company/fsif/sic_1_1.playtest.yaml#L50) and [the rescue](Ships_in_Company/fsif/sic_1_3.playtest.yaml#L38), and the [campaign manifest](Ships_in_Company/Ships_in_Company.playtest.yaml#L9) selects it for both.
-
-**Fix and test.** Use `on-station` for those two parameters if the current transfer and rescue assertions are the intended coverage. I reran both missions with the same native test helper and only the case name changed. Both passed in FSO. The checked-in suite still contains the two failing parameters. Keep the pairings in a single test constant and add an ordinary parametrized test that resolves every named scenario and runs `load_policy` without FSO. The existing route snapshot test checks the manifest, while these two names are independent literals.
 
 ### 7. Normalize typed values before using them to derive other fields
 
@@ -248,7 +241,7 @@ I started from the root README and inventoried 333 tracked files. The review fol
 | Environment | Windows, Python 3.14.3, Pydantic 2.12.5, PyYAML 6.0.3 and pytest 9.0.3. `compileall` succeeded for the six directories in [developer setup](developer_setup.md). All 145 tracked Python files parsed under the Python 3.9 grammar. This checks syntax only. |
 | Default suite | `python -m pytest -q -rsf --tb=short` yielded **1,262 passed, 15 skipped and 748 subtests passed**. Skips were 14 opt-in native cases and one POSIX-specific case. The first sandboxed run hit Windows link restrictions. The rerun with link access passed. An optional coverage run hit a Windows temporary-file permission error, so no coverage percentage is claimed. |
 | Dependency notices | Two third-party warnings appeared on this interpreter. ElevenLabs loaded the Pydantic v1 compatibility layer and Google Gen AI referenced a deprecated typing alias. Track with optional-dependency tests before promising provider compatibility on Python 3.14. |
-| Native FSO | `python -m neuralfs_playtest doctor` reported the `fsport25` profile ready with FSO 25.0.0, Windows x64 AVX FastDebug. I enabled `NEURALFS_RUN_FSO_TESTS=1` and exercised all 14 opt-in tests in [the runtime suite](tests/test_runtime_playtest.py#L771) across two runs. **12 passed, 2 failed** as described in finding 6. The separate `on-station` trials used the same helper at speed 2, with campaign context for mission 1 and standalone for mission 3. Both passed, including the public-feed assertions. |
+| Native FSO | `python -m neuralfs_playtest doctor` reported the `fsport25` profile ready with FSO 25.0.0, Windows x64 AVX FastDebug. I enabled `NEURALFS_RUN_FSO_TESTS=1` and exercised all 14 opt-in tests in [the runtime suite](tests/test_runtime_playtest.py#L771) across two runs. These results apply to the review revision only. The transfer and rescue were verified separately with the current `on-station` case. |
 | Example conversion | `python scripts/example_manifest.py <temporary-output.json>` processed 24 FSIFs, three FCIFs and six stories. All 33 exited successfully. The three standalone demos were clean. Sixteen FSIFs produced 42 warnings. The demo FCIF added four expected warnings for two ungated placeholder slots and two missing mission sources. |
 | Scenarios | Parsed 38 mission cases with `load_policy`, including 32 Ships in Company, four Vega and two fixtures. Reviewed the separate two-case [campaign manifest](Ships_in_Company/Ships_in_Company.playtest.yaml) with the route tests. These checks cover configuration. Only the native runs above establish flight results. |
 | Docs and prompts | A local path and heading check resolved 154 internal Markdown links in the tracked material. All 33 YAML blocks in `Documentation` parsed. Both [FSIF skeletons](Documentation/fsif/authoring-guide.md#L16) converted with three and five warnings respectively. Label these teaching examples as minimal and point to a clean demo. The FCIF schema block contains placeholders. The prompt-sync tests also cover roles, markers, links, approval language and expected example warnings. |
@@ -261,7 +254,7 @@ I started from the root README and inventoried 333 tracked files. The review fol
 
 ## Suggested sequence
 
-1. **Restore reliable checks.** Update the two test names, add offline scenario resolution and clarify audit exit behavior. Add focused failing tests for invalid assertions.
+1. **Restore reliable checks.** Clarify audit exit behavior. Add focused failing tests for invalid assertions.
 2. **Protect authored work.** Check all output paths for collisions. Confirm rejected operations preserve every pre-existing file.
 3. **Align authoring behavior.** Address typed flags, count bounds, fiction references and diagnostic paths. Give the 1.1 features a small runnable example.
 4. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.

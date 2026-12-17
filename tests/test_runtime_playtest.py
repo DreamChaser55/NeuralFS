@@ -20,7 +20,7 @@ from neuralfs_playtest import protocol, tools
 from neuralfs_playtest.protocol import cache, evaluate, observe, records, replay_rules, save_json, submit
 from neuralfs_playtest.runner import (
     PROFILE_MODS, RETAIL_FILES, briefing_markers, check_native_log, digest, lua_literal,
-    profile_paths, safe_stages, setup_run, stage_assets, supervise,
+    load_policy, load_yaml, profile_paths, safe_stages, setup_run, stage_assets, supervise,
 )
 from neuralfs_playtest.tools import FlightTools, evidence, serve_stdio
 
@@ -814,11 +814,20 @@ def assert_native_case(source, case, out, *, campaign=None):
     assert all(r["kind"] not in private and "position" not in r and "checks" not in r for r in public)
 
 
+NATIVE_SHIPS_CASES = [
+    (1, "early-jump"), (1, "on-station"), (2, "early-jump"),
+    (3, "early-jump"), (3, "on-station"),
+]
+
+
+@pytest.mark.parametrize("mission,case", NATIVE_SHIPS_CASES)
+def test_native_ships_scenario_resolves_offline(mission, case):
+    scenario = SHIPS_IN_COMPANY / "fsif" / f"sic_1_{mission}.playtest.yaml"
+    load_policy(load_yaml(scenario), case, scenario, campaign=mission == 1)
+
+
 @REQUIRES_FSO
-@pytest.mark.parametrize("mission,case", [
-    (1, "early-jump"), (1, "cover-the-lift"), (2, "early-jump"),
-    (3, "early-jump"), (3, "cover-the-rescue"),
-])
+@pytest.mark.parametrize("mission,case", NATIVE_SHIPS_CASES)
 def test_ships_in_company_cases(tmp_path, mission, case):
     source = SHIPS_IN_COMPANY / "fsif" / f"sic_1_{mission}.fsif"
     campaign = SHIPS_IN_COMPANY / "Ships_in_Company.fcif" if mission == 1 else None
