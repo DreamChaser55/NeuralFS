@@ -88,7 +88,7 @@ Critique `<basename>_implementation_plan.md` adversarially before authoring or e
 - **Source / Request Fidelity**: Every MDD beat or user requirement is mapped (or any FSO-driven adjustment is explicitly documented).
 - **SEXP Signature Verification**: Every planned SEXP operator, argument order, ship-vs-wing compatibility, and AI goal priority is verified against `Documentation/FSO SEXPs/`. Confirm no event/goal-referencing SEXPs in `hud_directive_text` events and no `ship-vanish` vs. departure-check conflicts.
 - **Debriefing Truth Table**: Draft the exact boolean partition of `display_condition`s in the plan and confirm mutual exclusivity + collective exhaustiveness (success, partial, failure, premature AWOL departure).
-- **3D Spatial & Timing Math**: Check non-flat Y variation, mission scale (<20 km overall, <10 km enemy wing `arrival_distance`), opening sightlines/orientations, and travel-time vs. message-delay alignment.
+- **Check spatial design and timing.** Review Y-axis variation, opening sightlines, orientations and travel time against message delays. Use 20 km between points of interest as design guidance. For anchor-based arrivals, aim for at most 20 km for ships and 10 km for wings of any team. The validator warns when distances exceed these targets.
 - **Campaign Unlock Reachability**: Any `allow-ship` / `allow-weapon` needed for the next mission must live in an event guaranteed to fire on the mission's advance path.
 - **Regression Blast Radius (Editing Agent)**: When editing an existing mission/campaign, list every untouched event, goal, message, debriefing stage, briefing icon, or parent `.fcif` advance condition/loadout that could be affected.
 
@@ -116,7 +116,7 @@ Critique `<basename>_implementation_plan.md` adversarially before authoring or e
 2. Audit across all mission `.fsif` files + `.fcif`:
    - **Unlock Reachability**: Review the converter's unlock audit log and verify every `allow-ship` / `allow-weapon` needed by Mission `N+1` runs on *every* victory path satisfying Mission `N`'s advance condition (never trapped in an optional/secondary event).
    - **Advance ↔ Debriefing Alignment**: Failing a mission's FCIF advance condition must show a failure/repeat debriefing; passing it must show a victory debriefing.
-   - **Red-Alert Parity**: For any `red_alert` mission, verify `red-alert-carry` ship names match verbatim in both Mission `N` and Mission `N+1`.
+   - **Check red-alert carryover.** When the receiving mission has `red_alert`, compare every ship it marks with `red-alert-carry` against the immediately preceding mission. Each must have the same name and carry flag there. Include names of individual wing members after expansion. A first mission with `red_alert` has no predecessor and triggers a warning.
    - **Campaign Continuity**: Consistent `audio.tts_provider`, consistent recurring character voices, and coherent star-system environments across missions.
 3. Run full `fcif_to_fc2.py` conversion to produce `.fc2`.
 
