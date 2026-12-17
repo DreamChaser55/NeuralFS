@@ -44,12 +44,6 @@ Finding numbers stay stable as resolved items are removed.
 | Optional evidence | [The runner](neuralfs_playtest/runner.py#L753) collects latency, decisions, inventory verdicts, warp history and diagnosis in one `try`. An unreadable metric or malformed decision can skip the subsequent inventory audit and leave the earlier status intact. | Run mandatory inventory checks before best-effort analytics. Simulate a bad metric with a missing permission. The missing permission must still affect the verdict. |
 | Trace integrity | [`records`](neuralfs_playtest/protocol.py#L51) correctly waits for a complete line but silently discards malformed complete rows. [Negative assertions](neuralfs_playtest/protocol.py#L505) can pass on a closed window when a forbidden row was discarded. | Count discarded rows and expose degraded evidence. Keep live polling tolerant. At final verification, mark affected absence checks inconclusive. Test a partial line later completed and a permanently invalid line separately. |
 
-### 14. Standalone audit success can mean no checks ran
-
-**Medium · Reproduced.** [The audit command](scripts/ships_regression.py#L96) returned 0 and printed `[]` for a temporary `result.json` containing only `{"status":"runner error","reason":"test failure"}`. It tests only the supplemental [Act II checks](scripts/ships_regression.py#L15), which cover three specific mission/case pairs. A missing trace also yields no checks. Batch mode inspects the run status, but [reuses prior results by folder name](scripts/ships_regression.py#L108) even if the source, scenario or speed has changed. Its 32 standalone cases cover 162 standalone assertions. Nine additional campaign assertions need a campaign run.
-
-**Fix and test.** Distinguish a failed run, insufficient evidence, no applicable extra checks and all checks passed. Include the run verdict in the default audit output and document exit codes. Require a fresh batch folder or verify saved input hashes and run options before reuse. Test a runner error, absent trace, unrelated mission, passing Act II trace and stale result. Similarly, [the example manifest](scripts/example_manifest.py#L49) prints comparison differences but exits according to conversion failures alone. Document that behavior or add an explicit `--fail-on-change` for CI.
-
 ### 15. Align small validation and diagnostics contracts
 
 - **TTS delay.** [The GUI](FSIF_to_FS2_Converter/fsif_converter_gui.py#L354) rejects negative and non-finite delays. [The CLI](FSIF_to_FS2_Converter/fsif_to_fs2.py#L353) accepts any float. Infinity can reach [sleep](FSIF_to_FS2_Converter/tts_provider_base.py#L241) after an API call. Validate once before the first billable operation for both interfaces. Test negative, NaN, infinity, zero and a small delay with a mock provider.
@@ -206,7 +200,6 @@ I started from the root README and inventoried 333 tracked files. The review fol
 
 ## Suggested sequence
 
-1. **Restore reliable checks.** Clarify audit exit behavior.
-2. **Align authoring behavior.** Address count bounds. Give the 1.1 features a small runnable example.
-3. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
-4. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.
+1. **Align authoring behavior.** Address count bounds. Give the 1.1 features a small runnable example.
+2. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
+3. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.

@@ -46,6 +46,31 @@ For a single demo flight, save the [Nebula Patrol scenario](Documentation/runtim
 python -m neuralfs_playtest run missions/Demo_missions/nebula_demo.fsif --case ambush-warning
 ```
 
+### Regression audits
+
+Run `python scripts/ships_regression.py --audit RUN_DIRECTORY` to print the
+original run verdict and a separate `audit_status`. Use `--summary-file NEW.json`
+to keep the expanded report. The supplemental checks cover `sic_2_2` with
+`rear-guard` and `sic_2_3` with `observe` or `evade`.
+
+| Audit exit | Meaning |
+| --- | --- |
+| 0 | Run passed and all applicable supplemental checks passed |
+| 1 | Run failed a mission assertion or a supplemental check failed |
+| 2 | Runner error, invalid arguments or unreadable result |
+| 3 | Inconclusive run or insufficient trace evidence |
+| 4 | Run passed with trace evidence but no supplemental checks apply |
+
+Use `python scripts/ships_regression.py NEW_DIRECTORY --speed 4` for a native batch.
+Choose a new or empty directory. Batch mode runs the standalone scenarios, writes
+`summary.json` after each case and returns 0 when all runs pass with sufficient
+evidence and all applicable extra checks pass. Use a campaign run for campaign assertions.
+
+Use `python scripts/example_manifest.py current.json --compare baseline.json`
+for an offline comparison. By default differences print for review and only
+conversion or validation failures make the comparison fail. Add `--fail-on-change`
+to fail on any difference in CI.
+
 ## 4. Run a Python syntax check
 
 ```bash

@@ -42,17 +42,32 @@ def manifest(root):
     return rows
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--compare", type=Path, action="append", default=[])
-    args = parser.parse_args()
+    parser.add_argument("--fail-on-change", action="store_true",
+                        help="Also fail if any --compare baseline differs from this run")
+    args = parser.parse_args(argv)
+    if args.fail_on_change and not args.compare:
+        parser.error("--fail-on-change requires --compare")
+    if any(not ref.is_file() for ref in args.compare):
+        parser.error("Choose an existing file for each comparison baseline")
+    if any(args.output.resolve() == ref.resolve() or (args.output.exists() and args.output.samefile(ref))
+           for ref in args.compare):
+        parser.error("Choose an output path distinct from the comparison baselines")
     current = manifest(args.root.resolve())
     args.output.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    changed = False
     for reference in args.compare:
         baseline = json.loads(reference.read_text(encoding="utf-8"))
+        changed |= current != baseline
         print(reference, {key: [k for k in sorted(set(current.get(key, {})) | set(baseline.get(key, {})))
                                 if current.get(key, {}).get(k) != baseline.get(key, {}).get(k)]
                           for key in sorted(current.keys() | baseline.keys()) if current.get(key) != baseline.get(key)})
-    sys.exit(any(row["exit"] for row in current.values()))
+    return int(any(row["exit"] for row in current.values()) or (args.fail_on_change and changed))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
