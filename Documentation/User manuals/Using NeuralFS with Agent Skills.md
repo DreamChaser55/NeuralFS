@@ -25,7 +25,9 @@ python scripts/link_skill.py claude
 python scripts/link_skill.py windsurf
 ```
 
-On Windows this creates a directory junction (no Administrator privileges or Developer Mode required); on macOS and Linux it creates a relative symlink. Pass `--copy` if you prefer a static copy, `--dest PATH` for another folder, or `--remove` to clean up. `.claude/skills/neuralfs` and `.windsurf/skills/neuralfs` are ignored by `.gitignore` so local links do not dirty the repository or create duplicate skill entries for other editors.
+On Windows this creates a directory junction without requiring Administrator privileges or Developer Mode. On macOS and Linux it creates a relative symlink. Pass `--copy` for a static copy or `--dest PATH` for another folder. Git ignores `.claude/skills/neuralfs` and `.windsurf/skills/neuralfs`.
+
+Use `--remove` to remove the link or an exact copy of the current skill. Cleanup stops if you added files, edited the copy or updated the original. Compare the folders and save any local work before using `--force`, which removes the whole destination.
 
 Claude Code also reads the root `CLAUDE.md`, which points it to `.agents/skills/neuralfs/SKILL.md` even before running the bridge script. Linking `.claude/skills/neuralfs` adds native `/neuralfs` slash-command discovery.
 

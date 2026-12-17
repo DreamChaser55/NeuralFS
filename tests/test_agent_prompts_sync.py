@@ -209,6 +209,29 @@ class AgentSkillTests(unittest.TestCase):
             self.assertEqual(link_skill.main(["claude", "--remove", "--force", "--root", str(root)]), 0)
             self.assertFalse(unrelated.exists())
 
+    def test_link_skill_preserves_modified_and_unrecognized_copies(self):
+        helper = load_link_skill_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / helper.SKILL_REL_PATH
+            (source / "references").mkdir(parents=True)
+            (source / "SKILL.md").write_text("---\nname: neuralfs\n---\n", encoding="utf-8")
+            (source / "references/guide.md").write_bytes(b"original")
+            for name, contents in [("notes.txt", b"mine"), ("references/guide.md", b"modified"),
+                                   ("SKILL.md", b"name: neuralfs-other")]:
+                with self.subTest(name=name):
+                    dest = root / Path(name).stem
+                    helper.create_bridge(source, dest, copy=True)
+                    (dest / name).write_bytes(contents)
+                    with self.assertRaisesRegex(ValueError, "unchanged copy"):
+                        helper.remove_bridge(source, dest)
+                    self.assertEqual((dest / name).read_bytes(), contents)
+
+            dest = root / "exact"
+            helper.create_bridge(source, dest, copy=True)
+            helper.remove_bridge(source, dest)
+            self.assertFalse(dest.exists())
+
     def test_link_skill_protects_the_canonical_tree(self):
         link_skill = load_link_skill_module()
         with tempfile.TemporaryDirectory() as tmp:

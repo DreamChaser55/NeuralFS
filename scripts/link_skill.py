@@ -56,15 +56,27 @@ def remove_entry(path: Path) -> None:
         path.unlink()
 
 
-def looks_like_neuralfs_copy(path: Path) -> bool:
-    skill_md = path / "SKILL.md"
-    if not skill_md.is_file():
+def matches_copy(source: Path, dest: Path) -> bool:
+    """Return whether dest has exactly the files and bytes under source.
+
+    Compare real directories recursively. Reject nested links and special files
+    so a copied skill can be checked without following paths outside either tree.
+    """
+    entries = {item.name: item for item in source.iterdir()}
+    if entries.keys() != {item.name for item in dest.iterdir()}:
         return False
-    try:
-        head = skill_md.read_text(encoding="utf-8")[:512]
-    except OSError:
-        return False
-    return "name: neuralfs" in head
+    for name, original in entries.items():
+        copied = dest / name
+        if is_link_or_junction(original) or is_link_or_junction(copied):
+            return False
+        if original.is_dir():
+            if not copied.is_dir() or not matches_copy(original, copied):
+                return False
+        elif not original.is_file() or not copied.is_file():
+            return False
+        elif original.stat().st_size != copied.stat().st_size or original.read_bytes() != copied.read_bytes():
+            return False
+    return True
 
 
 def validate_destination(source: Path, dest: Path) -> Path:
@@ -129,17 +141,17 @@ def remove_bridge(source: Path, dest: Path, *, force: bool = False) -> str:
     if not path_exists_or_link(dest):
         return f"Nothing to remove: {dest}"
 
-    safe = False
-    if is_link_or_junction(dest):
-        safe = points_to_source(dest, source_resolved)
-    elif dest.is_dir():
-        safe = looks_like_neuralfs_copy(dest)
-
-    if not safe and not force:
-        raise ValueError(
-            f"Refusing to remove {dest}: not a recognized NeuralFS skill bridge "
-            "(pass --force to remove anyway)"
-        )
+    if not force:
+        if is_link_or_junction(dest):
+            safe = points_to_source(dest, source_resolved)
+        else:
+            safe = (dest.is_dir() and (source_resolved / "SKILL.md").is_file()
+                    and matches_copy(source_resolved, dest))
+        if not safe:
+            raise ValueError(
+                f"Refusing to remove {dest}: not a recognized NeuralFS skill bridge. "
+                "Expected a link or an unchanged copy. Review the destination before using --force."
+            )
 
     remove_entry(dest)
     return f"Removed: {dest}"
@@ -194,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--remove",
         action="store_true",
-        help="Remove an existing skill bridge instead of creating one.",
+        help="Remove a link to the canonical skill or an exact copy of its current contents.",
     )
     parser.add_argument(
         "--force",

@@ -14,7 +14,6 @@ The priority table lists outstanding findings. Cross-mission voice collisions an
 | --- | --- | --- | --- |
 | [High · 2](#2-voice-filenames-can-bind-multiple-missions-to-different-dialogue) | The wrong dialogue can play across multiple missions in `keep` or `overwrite` mode | 33 conflicting names across two campaign folders | Scope filenames to the mission and detect conflicting identities before synthesis |
 | [High · 3](#3-the-repair-tool-and-the-pilots-verification-promise-diverge) | A verified repair can be applied on less evidence than the pilot workflow requires | Reproduced with disposable files | Require the baseline case and the promised neighboring check, and recheck relevant inputs |
-| [High · 4](#4-skill-cleanup-can-remove-a-modified-copy) | Removing a copied skill can also delete unrelated work | Code inspection, no removal performed | Refuse removal of a modified or unrecognized directory by default |
 | [High · 13](#13-player-start-and-selection-pools-accept-non-player-classes) | A player can be assigned a class the profile marks as unplayable | Reproduced with a navigation buoy | Check player-specific class metadata and establish profile exceptions |
 | [Medium · 5](#5-scenario-assertions-need-stronger-preflight-checks) | An invalid scenario can pass trivially or break evaluation after a flight | Reproduced with synthetic cases | Validate assertions and optional conditions before launching |
 | [Medium · 6](#6-the-native-test-matrix-points-to-two-removed-cases) | Two native tests cannot reach the engine | Reproduced using the installed profile | Update the case references and test all references offline |
@@ -49,12 +48,6 @@ I grouped the assigned names by section and filename within each campaign, count
 [Candidate launch](neuralfs_playtest/tools.py#L267) verifies the broader baseline before flight. If a sibling mission or campaign changes after the last trial, apply only rechecks the target and candidate. The earlier verdict can be stale. This is a consistency defect in the authoring workflow. The explicit authorization check is present and should stay.
 
 **Fix and test.** Record the baseline case and distinct adjacent case explicitly. Offer and accept apply only once both results refer to the current candidate and pass. Share the baseline revision check between launch and apply. Define an explicit review path for a campaign without an adjacent case, and keep it review-only until the author and workflow have a way to resolve the gap. Extend [the repair test](tests/test_runtime_playtest.py#L637) with baseline-only, repeated-same-case, changed sibling, failed adjacent and revoked authorization cases. Confirm unchanged source bytes for every rejected application.
-
-### 4. Skill cleanup can remove a modified copy
-
-**High · Code inspection.** [`looks_like_neuralfs_copy`](scripts/link_skill.py#L59) accepts any directory whose `SKILL.md` contains the text `name: neuralfs` in the first 512 characters. [Removal](scripts/link_skill.py#L126) treats it as safe and [recursively removes the directory](scripts/link_skill.py#L47), including user additions or edits. The canonical overlap check and different handling for links are valuable, but the substring test does not establish ownership. This matters for the documented `--copy`, `--dest` and `--remove` combination.
-
-**Fix and test.** For a physical copy, compare its relative file set and bytes with the canonical tree, or write a small manifest at copy time if older clean copies must remain removable. Refuse default removal on unexpected files, changed bytes or unrecognized copies. Keep explicit force separate. Use temporary folders to test an extra note, an edited reference, a similarly named skill, an unchanged copy and a junction. I did not remove a user directory.
 
 ### 5. Scenario assertions need stronger preflight checks
 
@@ -300,7 +293,7 @@ I started from the root README and inventoried 333 tracked files. The review fol
 ## Suggested sequence
 
 1. **Restore reliable checks.** Update the two test names, add offline scenario resolution and clarify audit exit behavior. Add focused failing tests for invalid assertions, cross-mission voice collisions and repair evidence.
-2. **Protect authored work.** Implement repair and copy ownership safeguards, output-path checks and shared-folder voice preflight. Confirm rejected operations preserve every pre-existing file.
+2. **Protect authored work.** Implement repair safeguards, output-path checks and shared-folder voice preflight. Confirm rejected operations preserve every pre-existing file.
 3. **Align authoring behavior.** Address typed flags, player classes, count bounds, fiction references and diagnostic paths. Update the campaign and voice docs with each fix. Give the 1.1 features a small runnable example.
 4. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
 5. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.
