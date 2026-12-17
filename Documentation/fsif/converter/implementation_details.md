@@ -69,26 +69,17 @@ Versioning:
 
 ## Voice Filename Generation
 
-The converter enforces automatic generation of voice filenames to ensure compatibility with FSO engine limits and filesystem uniqueness.
+A voiced line gets a readable prefix from the FSIF filename and the message name or spoken text. A 12-digit hexadecimal suffix comes from the SHA-256 digest of the complete case-folded mission stem, resolved provider and model, section, voice, delivery instructions and spoken text with styling removed. The stem stays within 25 characters, including any numeric suffix. Moving a campaign to another directory preserves the names.
 
-The stem comes from the message name or spoken text after removing color tags. It uses lowercase letters, digits, and underscores, with a suffix for reserved names such as `con` and `none`. The stem including any suffix can contain up to 25 characters.
-
-Lines that resolve to the same filename share a WAV only when their section, voice, delivery instructions, and spoken text match. The provider synthesizes each output path once per conversion. Existing `.wav` files are matched without regard to case. Keep and overwrite modes reuse the spelling on disk in the corresponding voice directory.
+For example, Vega Requiem's `Mission_1_1.fsif` and `Mission_1_2.fsif` both have a `Msg1`. Their different lines now produce `mission_msg1_66717cae5bd8.wav` and `mission_msg1_c3297de3904f.wav` with the bundled settings.
 
 ### Voice Filename Generation Strategies
-The converter supports three strategies for managing voice filename collisions (when a generated filename matches a file that already exists on disk). These can be selected via the CLI (`--tts-mode`) or the GUI.
 
-1.  **Unique (Default)**:
-    -   **Behavior**: If `message.wav` exists, the converter generates a new unique filename by appending a deterministic counter (e.g., `message_1.wav`, `message_2.wav`). The base filename is truncated if necessary to respect the engine's length limits.
-    -   **Use Case**: Preserves old assets; useful when converting multiple missions in a batch that might share common message names (like "Arrival") to prevent them from overwriting each other's audio files.
+Within one conversion, matching names share a WAV only for the same spoken identity. The converter determines all names before synthesis. On disk it matches names case-insensitively and cannot verify the contents of an existing recording. See the [CLI migration instructions](cli.md#tts-options) before rebuilding an older voice pack.
 
-2.  **Overwrite**:
-    -   **Behavior**: The converter uses the canonical filename (e.g., `message.wav`) even if it exists. The TTS engine forces generation, replacing the file on disk.
-    -   **Use Case**: Updating voice lines after text changes; regenerating assets with a new voice model.
-
-3.  **Keep**:
-    -   **Behavior**: The converter uses the canonical filename (e.g., `message.wav`) even if it exists. The TTS engine *skips* generation for that file, preserving the existing audio.
-    -   **Use Case**: Rapid iteration where only new lines need voicing; saving API costs.
+- `unique` (default) appends a counter if a name already exists, shortening the readable prefix to retain the fingerprint.
+- `overwrite` synthesizes a fresh take even when the file exists. A changed line, model or voice gets a new name.
+- `keep` skips existing files. Both `keep` and `overwrite` preserve the original spelling of a matching name in the section's directory.
 
 **Output Location:**
 Generated voice files are automatically sorted into FSO-compliant subfolders within the `voice` directory:

@@ -97,7 +97,7 @@ class GoogleTTSProvider(BaseTTSProvider):
 
             response = self.request_with_retry(
                 lambda: self.client.models.generate_content(
-                    model=self.config.model_id or "gemini-3.1-flash-tts-preview",
+                    model=self.config.model_id,
                     contents=prompt_text,
                     config=config,
                 ),

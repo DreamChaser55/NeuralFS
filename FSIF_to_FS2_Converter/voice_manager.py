@@ -1,18 +1,15 @@
+import hashlib
+import json
 from pathlib import Path
 from typing import Optional, Union
 
 from FSIF_to_FS2_Converter.data_models import BriefingStage, CommandBriefingStage, DebriefingStage, Message, Mission
-from FSIF_to_FS2_Converter.tts_provider_base import VOICE_SUBFOLDERS
+from FSIF_to_FS2_Converter.tts_provider_base import DEFAULT_MODELS, VOICE_SUBFOLDERS
 from common.text_styling_utils import strip_text_styling_tags
 from common.utils import slugify_filename
 
 
 _MAX_STEM_LENGTH = 25
-_RESERVED_STEMS = {
-    "none", "con", "aux", "prn", "nul",
-    *(f"com{i}" for i in range(1, 10)),
-    *(f"lpt{i}" for i in range(1, 10)),
-}
 _SILENT_FILENAMES = {
     "messages": None,
     "briefing": "none.wav",
@@ -23,9 +20,14 @@ VoiceIdentity = tuple[str, str, str, str]
 
 
 class VoiceManager:
+    """Assign WAV names scoped to one FSIF and its resolved synthesis settings."""
+
     def __init__(self, mission: Mission, fsif_path: Path, tts_settings: dict):
         self.mission = mission
         self.mode = str(tts_settings.get("mode", "unique")).lower().strip()
+        self.mission_stem = fsif_path.stem.casefold()
+        self.provider = tts_settings.get("provider") or mission.audio.tts_provider
+        self.model = tts_settings.get("model_id") or DEFAULT_MODELS.get(self.provider)
         self.voice_dir = fsif_path.parent.resolve() / "voice"
         self.reserved_filenames: dict[str, VoiceIdentity] = {}
         self.existing_voice_files: dict[str, dict[Path, str]] = {}
@@ -66,7 +68,7 @@ class VoiceManager:
 
         identity = (section, voice, item.voice_style_instructions or "", text)
         slug = slugify_filename(strip_text_styling_tags(name) or text)
-        filename = self._resolve_collision(slug, identity)
+        filename = self._voice_filename(slug, identity)
         self.reserved_filenames[filename] = identity
         if self.mode != "unique":
             folder = self.voice_dir / VOICE_SUBFOLDERS[section]
@@ -74,20 +76,26 @@ class VoiceManager:
         item.voice_filename = filename
         item.voice_name = voice
 
-    def _resolve_collision(self, slug: str, identity: VoiceIdentity) -> str:
-        stem = slug[:_MAX_STEM_LENGTH]
-        suffix_number = 1
-        while not self._is_available(stem, identity):
-            suffix = f"_{suffix_number}"
+    def _voice_filename(self, slug: str, identity: VoiceIdentity) -> str:
+        """Return a portable WAV name for a message or stage and its spoken identity.
+
+        Keep the full mission stem in the hash so truncated prefixes can safely
+        share a voice folder. Shorten only the readable label for numeric retries.
+        """
+        inputs = (self.mission_stem, self.provider, self.model, *identity)
+        fingerprint = hashlib.sha256(json.dumps(inputs, separators=(",", ":")).encode()).hexdigest()[:12]
+        label = f"{slugify_filename(self.mission_stem)[:7]}_{slug}"
+        counter = 0
+        while True:
+            suffix = f"_{fingerprint}" + (f"_{counter}" if counter else "")
             if len(suffix) >= _MAX_STEM_LENGTH:
                 raise RuntimeError(f"Unable to generate a unique voice filename for '{slug}'.")
-            stem = slug[:_MAX_STEM_LENGTH - len(suffix)] + suffix
-            suffix_number += 1
-        return stem + ".wav"
+            stem = label[:_MAX_STEM_LENGTH - len(suffix)] + suffix
+            if self._is_available(stem, identity):
+                return stem + ".wav"
+            counter += 1
 
     def _is_available(self, stem: str, identity: VoiceIdentity) -> bool:
-        if stem in _RESERVED_STEMS:
-            return False
         filename = stem + ".wav"
         reserved = self.reserved_filenames.get(filename)
         if reserved is not None:

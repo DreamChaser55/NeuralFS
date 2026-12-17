@@ -33,9 +33,9 @@ The converter supports automatic voice generation using Google GenAI, ElevenLabs
 - `--enable-tts`: Request TTS generation. Generation proceeds only when a real provider is specified by `--tts-provider` or by `audio.tts_provider` in the `.fsif` file. If no provider is specified, the converter emits a warning and skips TTS generation.
 - `--tts-provider <google|elevenlabs|inworld|none>`: Force a specific TTS provider, overriding the `.fsif` file setting. Using `none` will skip TTS generation with a warning when `--enable-tts` is passed.
 - `--tts-mode <mode>`: Voice filename strategy (default: `unique`).
-  - `unique`: Generate unique filenames (e.g. `msg1.wav`) to avoid collisions with existing files. Useful for batch conversions or shared output directories.
-  - `overwrite`: Use canonical filenames (e.g. `msg.wav`) and overwrite existing files on disk.
-  - `keep`: Use canonical filenames but skip generation if the file already exists.
+  - `unique` preserves existing WAVs and generates new names as needed. Recommended for shared directories.
+  - `overwrite` regenerates a take at its mission-specific name, replacing any matching WAV.
+  - `keep` skips synthesis for an existing mission-specific name. Use this to rebuild unchanged lines without paying for them again.
 - `--tts-overwrite`: [Deprecated] Equivalent to `--tts-mode overwrite`.
 - `--tts-skip-existing`: [Deprecated] Equivalent to `--tts-mode keep`.
   An explicit `--tts-mode` takes precedence over either legacy flag.
@@ -47,6 +47,8 @@ The converter supports automatic voice generation using Google GenAI, ElevenLabs
 - `--elevenlabs-model <id>`: ElevenLabs model ID (default: `eleven_v3`).
 - `--inworld-model <id>`: Inworld model ID (default: `inworld-tts-1.5-max`).
 - `--tts-rate-limit-delay <seconds>`: Delay in seconds between consecutive TTS API calls (default: `0.0`).
+
+**Upgrading an existing voice pack.** [Voice filenames](implementation_details.md#voice-filename-generation) now depend on the mission, provider, model and spoken line. Old short names such as `msg1.wav` are left untouched. Even `keep` can incur synthesis costs after an upgrade. Preview with `--enable-tts --tts-dry-run -o preview.fs2` and a selected provider. To reuse recordings, match each old line to its new reference, copy the verified WAV to that name and rebuild with `--tts-mode keep`. Keep older packs available for previously generated missions.
 
 Each provider sets a 60-second request timeout and retries transient failures up to twice. A voice file replaces an existing WAV only after synthesis and WAV writing finish.
 

@@ -252,19 +252,7 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
     if mode not in {'unique', 'overwrite', 'keep'}:
         logger.warning(f"[WARNING] Unknown TTS mode '{mode}', defaulting to 'unique'.")
         mode = 'unique'
-    tts_opts['mode'] = mode
 
-    # Voice Filename Normalization (if TTS enabled)
-    if generation_enabled:
-        logger.info(f"[INFO] Normalizing voice filenames (Mode: {mode})...")
-        # Update tts_opts so VoiceManager uses the resolved provider
-        tts_opts['provider'] = final_provider
-        vm = VoiceManager(mission, ip, tts_opts)
-        vm.process()
-    else:
-        logger.info("[INFO] TTS disabled: Skipping voice filename generation (voice lines will be silent in FS2).")
-
-    # Generate TTS voice files (if enabled and library available)
     if generation_enabled:
         try:
             from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig, get_provider
@@ -278,6 +266,9 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
                 rate_limit_delay=tts_opts.get('rate_limit_delay', 0.0)
             )
             
+            VoiceManager(mission, ip, {
+                "mode": mode, "provider": final_provider, "model_id": tts_config.model_id,
+            }).process()
             generator = get_provider(tts_config)
             if not tts_config.dry_run and not generator.is_available():
                 logger.error("[ERROR] TTS provider '%s' is unavailable. Install the %s-tts extra.", final_provider, final_provider)
@@ -292,6 +283,8 @@ def process_mission(input_file, output_file=None, tts_settings=None, validate_on
         except Exception as e:
             logger.exception(f"[ERROR] TTS generation failed: {e}")
             return False
+    else:
+        logger.info("[INFO] TTS disabled: Skipping voice filename generation (voice lines will be silent in FS2).")
 
     logger.info(f"[INFO] Writing to '{op}'...")
     

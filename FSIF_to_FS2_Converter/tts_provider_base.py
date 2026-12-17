@@ -21,6 +21,11 @@ _PROVIDERS = {
     "inworld": ("tts_inworld", "InworldTTSProvider"),
 }
 TTS_PROVIDERS = frozenset(_PROVIDERS)
+DEFAULT_MODELS = {
+    "google": "gemini-3.1-flash-tts-preview",
+    "elevenlabs": "eleven_v3",
+    "inworld": "inworld-tts-1.5-max",
+}
 _RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 _RETRY_DELAYS = (2, 4)
 
@@ -43,6 +48,10 @@ class TTSConfig:
     api_key: Optional[str] = None  # Provider-specific API Key
     model_id: Optional[str] = None  # Provider-specific model ID, if supported by the provider
     rate_limit_delay: float = 0.0  # Delay in seconds between consecutive API calls
+
+    def __post_init__(self):
+        # Use the same model for filename identity and the provider request.
+        self.model_id = self.model_id or DEFAULT_MODELS.get(self.provider)
 
 
 class BaseTTSProvider(ABC):

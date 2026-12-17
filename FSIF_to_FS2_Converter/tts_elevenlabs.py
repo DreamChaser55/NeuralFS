@@ -92,9 +92,6 @@ class ElevenLabsTTSProvider(BaseTTSProvider):
         try:
             self._ensure_client()
 
-            # Determine model
-            model_id = self.config.model_id or "eleven_v3"
-            
             # Eleven v3 supports emotional control and delivery instructions via audio tags
             # enclosed in square brackets. We wrap the style instructions and prepend them.
             prompt_text = text
@@ -105,7 +102,7 @@ class ElevenLabsTTSProvider(BaseTTSProvider):
                 return b"".join(self.client.text_to_speech.convert(
                     text=prompt_text,
                     voice_id=voice_id,
-                    model_id=model_id,
+                    model_id=self.config.model_id,
                     output_format="pcm_24000",
                     request_options={"max_retries": 0},
                 ))

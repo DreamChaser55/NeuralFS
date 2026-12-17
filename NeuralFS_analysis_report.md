@@ -4,7 +4,7 @@ Reviewed on 17 December 2026 against `43aea5e0611d87bd924a678736ad6d3535155e93` 
 
 ## Decisions for maintainers
 
-The priority table lists outstanding findings. Check shared voice directories before rebuilding a campaign.
+The priority table highlights work still open. Finding numbers stay stable as resolved items are removed.
 
 **Test results.** All 1,262 tests that ran in the default suite passed. Of 14 opt-in native tests, 12 passed and two failed before launch. Both missions passed separately with the current scenario name. All 33 example inputs converted or validated successfully. A smaller reference set cut the measured initial reference text for a localized edit by about 77% before task-specific reads.
 
@@ -12,7 +12,6 @@ The priority table lists outstanding findings. Check shared voice directories be
 
 | Priority | What an author would notice | Evidence | First change |
 | --- | --- | --- | --- |
-| [High · 2](#2-voice-filenames-can-bind-multiple-missions-to-different-dialogue) | The wrong dialogue can play across multiple missions in `keep` or `overwrite` mode | 33 conflicting names across two campaign folders | Scope filenames to the mission and detect conflicting identities before synthesis |
 | [Medium · 5](#5-scenario-assertions-need-stronger-preflight-checks) | An invalid scenario can pass trivially or break evaluation after a flight | Reproduced with synthetic cases | Validate assertions and optional conditions before launching |
 | [Medium · 6](#6-the-native-test-matrix-points-to-two-removed-cases) | Two native tests cannot reach the engine | Reproduced using the installed profile | Update the case references and test all references offline |
 | [Medium · 10](#10-structured-reports-can-omit-important-information-or-overwrite-one-another) | Authoring diagnostics disagree with the output or omit source locations | Reproduced on modified demos and measured across examples | Normalize once, report all corrections and carry YAML paths through validation |
@@ -28,16 +27,6 @@ The priority table lists outstanding findings. Check shared voice directories be
 - The [runtime protocol](neuralfs_playtest/protocol.py#L132) separates player-visible observations from verifier evidence and handles partial JSONL writes. The [pilot](neuralfs_playtest/pilot.lua#L1114) avoids evaluating unrecognized debrief expressions. Preserve the fresh-chat boundary, receipt checks, checkpoint hashes and disposable candidates.
 
 ## Findings by impact
-
-### 2. Voice filenames can bind multiple missions to different dialogue
-
-**High · Reproduced offline.** [VoiceManager](FSIF_to_FS2_Converter/voice_manager.py#L55) distinguishes section, speaker, style and text within one invocation. A message's filename comes from its name, and a stage's filename comes from truncated text. Each mission begins with a fresh reservation table. The on-disk lookup stores names, without the prior speaker or transcript. [Folder conversion](FSIF_to_FS2_Converter/fsif_converter_gui.py#L335) invokes the converter once per file with a shared `voice` directory. [Synthesis](FSIF_to_FS2_Converter/tts_provider_base.py#L263) skips an existing destination in `keep` mode.
-
-I grouped the assigned names by section and filename within each campaign, counting a conflict only when the spoken text differed. There were **19** in `Ships_in_Company/fsif` and **14** in `Vega_Requiem/fsif`. For example, [mission 1](Vega_Requiem/fsif/Mission_1_1.fsif#L377) and [mission 2](Vega_Requiem/fsif/Mission_1_2.fsif#L571) both use `Msg1`. Schedar and Laomedeia deliver different lines. Both map to `voice/special/msg1.wav` in `keep` and `overwrite`. The earlier audio would be reused or replaced. With a placeholder for the first file present, `unique` chose `msg1_1.wav` for the second.
-
-**Immediate guidance.** Use the default `unique` for a real multi-mission build. It avoids existing names, although repeated builds can accumulate suffixed files. Previewing a folder without writing WAVs cannot reserve names across processes.
-
-**Fix and test.** Use a short mission prefix and a stable short suffix derived from section, provider, model, voice, style and spoken text within the existing filename budget. Alternatively, keep the current naming contract and preflight a folder-wide map that rejects conflicting reuse. Explain what happens to existing voice packs before changing the scheme. Use two missions with the same message name, different dialogue and a mock provider. Assert each emitted FS2 still resolves to its own line after both conversions and a rerun. Cover identical lines, long stems, changed providers and case variants. Never require real API calls for this test.
 
 ### 5. Scenario assertions need stronger preflight checks
 
@@ -198,7 +187,6 @@ Apply renames as the relevant code changes. Preserve YAML keys, SEXP vocabulary,
 
 | Priority and location | Discrepancy and suggested wording or change |
 | --- | --- |
-| High · [Voice identity](Documentation/fsif/converter/implementation_details.md#L76) and [mode selection](Documentation/fsif/converter/cli.md#L35) | Limit the identity guarantee to a single conversion. Existing files are matched by name. Add the two-mission `Msg1` example and recommend `unique` for a shared voice directory. Keep the existing warning that a TTS dry run still writes the FS2. |
 | Medium · [Expansion bounds](Documentation/fsif/specification.md#L228) and [verbatim output](Documentation/fsif/converter/implementation_details.md#L33) | The aggregate text limit is **16,000,000 UTF-8 bytes**. [The expansion code](FSIF_to_FS2_Converter/conditions.py#L120) counts encoded bytes. State that expression text is preserved outside replaced condition spans, with [initial orders](FSIF_to_FS2_Converter/mission_loader.py#L326) trimmed and wrapped in `goals` by the converter. |
 | Medium · [Advanced validator example](<FSIF_to_FS2_Converter/Advanced_SEXP_Validator/README and Documentation.md#L12>) | The bare `advanced_sexp_validator` import failed from the project root. Import `SexpParser` from `common.sexp` and `MissionContext`, `SexpReturnType` and `SexpValidator` from `FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator`. Remove unused `OperatorDef`. The corrected example validated successfully. |
 | Medium · [Review guide](Documentation/agent-self-criticism-guide.md#L119) | “When the **receiving** mission has `red_alert`, check its carry names against the immediately preceding mission.” [The converter](FCIF_to_FC2_Converter/fcif_to_fc2.py#L705) warns if the first mission has the flag and compares the receiver with its predecessor. Label scale targets in Gate 2 as design guidance. |
@@ -269,12 +257,12 @@ I started from the root README and inventoried 333 tracked files. The review fol
 
 **Interpreting the sample warnings.** The 42 FSIF warnings comprised 14 generic warnings, 13 standalone ships with wing-like names, ten balance warnings, four hidden friendly cargo warnings and one missing escort listing. [Ships in Company 3.3](Ships_in_Company/fsif/sic_3_3.fsif) accounts for seven wing-like names. [Vega Requiem 1.2](Vega_Requiem/fsif/Mission_1_2.fsif) has three hidden friendly cargo advisories and one balance advisory. Check whether each design depends on independent arrivals, scan requirements or asymmetric forces before changing it. Preserve justified examples with documented rationale. Avoid blanket suppression or automatic rebalancing.
 
-**Limits.** No billable voice synthesis, visual GUI walkthrough, cross-platform runtime matrix or full end-to-end flight of both long campaigns was performed. The speech collision test examined filename assignment and existing-file behavior. Native outcomes can vary by build, profile and timing. The prompt comparison measures input size, with agent behavior still to be evaluated on equivalent tasks.
+**Limits.** No billable voice synthesis, visual GUI walkthrough, cross-platform runtime matrix or full end-to-end flight of both long campaigns was performed. Native outcomes can vary by build, profile and timing. The prompt comparison measures input size, with agent behavior still to be evaluated on equivalent tasks.
 
 ## Suggested sequence
 
-1. **Restore reliable checks.** Update the two test names, add offline scenario resolution and clarify audit exit behavior. Add focused failing tests for invalid assertions and cross-mission voice collisions.
-2. **Protect authored work.** Implement output-path checks and shared-folder voice preflight. Confirm rejected operations preserve every pre-existing file.
-3. **Align authoring behavior.** Address typed flags, count bounds, fiction references and diagnostic paths. Update the voice docs. Give the 1.1 features a small runnable example.
+1. **Restore reliable checks.** Update the two test names, add offline scenario resolution and clarify audit exit behavior. Add focused failing tests for invalid assertions.
+2. **Protect authored work.** Check all output paths for collisions. Confirm rejected operations preserve every pre-existing file.
+3. **Align authoring behavior.** Address typed flags, count bounds, fiction references and diagnostic paths. Give the 1.1 features a small runnable example.
 4. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
 5. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.

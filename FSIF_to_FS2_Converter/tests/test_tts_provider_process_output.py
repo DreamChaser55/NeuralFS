@@ -15,7 +15,7 @@ import pytest
 
 from common import fs_data
 from FSIF_to_FS2_Converter import fsif_to_fs2, tts_elevenlabs, tts_google, tts_inworld
-from FSIF_to_FS2_Converter.tts_provider_base import TTSConfig
+from FSIF_to_FS2_Converter.tts_provider_base import BaseTTSProvider, TTSConfig
 
 _tests_dir = Path(__file__).resolve().parent
 _converter_dir = _tests_dir.parent
@@ -188,6 +188,43 @@ class TestTtsProviderProcessOutput(unittest.TestCase):
         self.assertIn("TTS generation requested, but no active TTS provider was specified", logs)
         self.assertNotIn("unknown voice_name", logs)
         mock_get_provider.assert_not_called()
+
+
+@pytest.mark.parametrize("mode", ["keep", "overwrite", "unique"])
+def test_shared_folder_preserves_both_missions_across_rebuilds(tmp_path, monkeypatch, mode):
+    calls = []
+
+    class RecordingProvider(BaseTTSProvider):
+        def is_available(self):
+            return True
+
+        def synthesize_to_wav(self, voice_name, style, text, output_path):
+            calls.append(text)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(text, encoding="utf-8")
+            return True
+
+    monkeypatch.setattr("FSIF_to_FS2_Converter.tts_provider_base.get_provider", RecordingProvider)
+    options = {"enabled": True, "provider": "google", "mode": mode}
+    template = _fsif_with_voice_and_audio(min(fs_data.ALLOWED_VOICES_GOOGLE))
+    folder = tmp_path / "voice/special"
+    folder.mkdir(parents=True)
+    legacy = folder / "ttsmsg.wav"
+    legacy.write_bytes(b"original pack")
+    references = {}
+    for build in range(2):
+        for name, line in [("mission_one", "Advance."), ("mission_two", "Withdraw.")]:
+            source = tmp_path / (name + ".fsif")
+            source.write_text(template.replace("Test voice line.", line), encoding="utf-8")
+            assert process_mission(source, tts_settings=options)
+            output = source.with_suffix(".fs2").read_text(encoding="utf-8")
+            wav = output.split("+Wave Name: ")[1].splitlines()[0]
+            assert len(wav) <= 29
+            references[name, build] = (folder / wav, line)
+        for path, text in references.values():
+            assert path.read_text(encoding="utf-8") == text
+    assert len(calls) == (2 if mode == "keep" else 4)
+    assert legacy.read_bytes() == b"original pack"
 
 
 @pytest.mark.parametrize("provider", ["google", "elevenlabs", "inworld"])

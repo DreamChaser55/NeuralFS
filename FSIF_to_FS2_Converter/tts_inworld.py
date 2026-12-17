@@ -56,12 +56,10 @@ class InworldTTSProvider(BaseTTSProvider):
                 "Content-Type": "application/json"
             }
 
-            model_id = self.config.model_id or "inworld-tts-1.5-max"
-
             payload = {
                 "text": text,
                 "voiceId": voice_name,
-                "modelId": model_id,
+                "modelId": self.config.model_id,
                 "audioConfig": {
                     "speakingRate": 1,
                     "audioEncoding": "PCM",
