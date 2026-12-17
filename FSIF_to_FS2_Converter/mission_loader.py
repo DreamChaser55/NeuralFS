@@ -236,13 +236,6 @@ class MissionLoader:
                 "FSIF requires environment.ambient_light_level to be authored as [red, green, blue]."
             )
         
-        # Nebula Normalization
-        neb_src = env_data.get('nebula')
-        if isinstance(neb_src, dict) and neb_src.get('enabled'):
-            flags = mission_info.flags
-            if not any(resolve_mission_flag(flag) == 'fullneb' for flag in flags):
-                flags.append('fullneb')
-        
         # Asteroid Field Normalization
         #   Authored FSIF key  -> internal AsteroidField field
         #   object_type        -> object_type  ('asteroid' | 'debris')
@@ -282,7 +275,14 @@ class MissionLoader:
             # Cleanup source for strict model
             af_src.pop('bounds', None)
 
-        return Environment(**env_data)
+        environment = Environment(**env_data)
+        # Use the same Boolean as the writer, including for quoted YAML values.
+        has_fullneb = any(resolve_mission_flag(flag) == "fullneb" for flag in mission_info.flags)
+        if environment.nebula.enabled and not has_fullneb:
+            mission_info.flags.append("fullneb")
+        elif has_fullneb and not environment.nebula.enabled:
+            raise ValueError("Remove fullneb from mission_info.flags or set environment.nebula.enabled to true.")
+        return environment
 
     def _load_player_setup(self) -> PlayerSetup:
         ps_data = self.data.get('player_setup', {})

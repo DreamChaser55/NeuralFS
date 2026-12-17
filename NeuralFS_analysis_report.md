@@ -26,12 +26,6 @@ The priority table highlights work still open. Finding numbers stay stable as re
 
 ## Findings by impact
 
-### 7. Normalize typed values before using them to derive other fields
-
-**Medium · Reproduced.** [The loader](FSIF_to_FS2_Converter/mission_loader.py#L28) uses Pydantic's field set for null handling and aliases, then returns the original scalar. [Nebula flag injection](FSIF_to_FS2_Converter/mission_loader.py#L240) tests the truthiness of the raw `enabled` value. A nonempty string `"false"` is truthy there. The runtime model subsequently converts it to Boolean false. In both FSIF versions the modified Nebula Patrol demo emitted `+Flags: 4` with no nebula block. Unquoted `false` emitted `+Flags: 0`. Both conversions succeeded. Supplying `fullneb` manually with a disabled nebula also produces inconsistent output.
-
-**Fix and test.** Derive the flag from the validated Boolean, and diagnose or normalize contradictory manual flags. Decide whether coercible strings remain supported. If changing the generic helper, test aliases, omitted versus explicit null, shallow template replacement, author-supplied icon fields and matrix expansions before replacing raw values wholesale. Start with the narrow fix. Test both YAML spellings, `null`, disabled with an explicit flag, and enabled with the bitmap override.
-
 ### 8. Invalid or misleading ship data survives too long
 
 | Finding | Evidence | Minimal correction and regression |
@@ -247,6 +241,6 @@ I started from the root README and inventoried 333 tracked files. The review fol
 
 1. **Restore reliable checks.** Clarify audit exit behavior.
 2. **Protect authored work.** Check all output paths for collisions. Confirm rejected operations preserve every pre-existing file.
-3. **Align authoring behavior.** Address typed flags, count bounds, fiction references and diagnostic paths. Give the 1.1 features a small runnable example.
+3. **Align authoring behavior.** Address count bounds, fiction references and diagnostic paths. Give the 1.1 features a small runnable example.
 4. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
 5. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.

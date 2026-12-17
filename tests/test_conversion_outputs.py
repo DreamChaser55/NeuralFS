@@ -141,6 +141,34 @@ def test_optional_loadout_works_with_implicit_starting_weapons(tmp_path):
     assert '"Harbinger"\t9\n' in source.with_suffix(".fs2").read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("version", ["1.0", "1.1"])
+@pytest.mark.parametrize(("value", "enabled"), [
+    ("false", False), ('"false"', False), ("null", False), ("true", True), ('"true"', True),
+])
+def test_nebula_flag_matches_emitted_environment(tmp_path, version, value, enabled):
+    source = tmp_path / "nebula.fsif"
+    text = DEMO.read_text(encoding="utf-8").replace('fsif_version: "1.0"', f'fsif_version: "{version}"')
+    source.write_text(text.replace("environment:\n", f"environment:\n  nebula: {{enabled: {value}}}\n"),
+                      encoding="utf-8")
+    assert fsif_to_fs2.process_mission(source)
+    output = source.with_suffix(".fs2").read_text(encoding="utf-8")
+    assert f"+Flags: {4 if enabled else 0}\n" in output
+    assert ("+Neb2:" in output) == enabled
+    assert ("+NebAwacs:" in output) == enabled
+
+
+@pytest.mark.parametrize("version", ["1.0", "1.1"])
+def test_disabled_nebula_rejects_manual_flag(tmp_path, caplog, version):
+    source = tmp_path / "contradiction.fsif"
+    text = DEMO.read_text(encoding="utf-8").replace('fsif_version: "1.0"', f'fsif_version: "{version}"')
+    text = text.replace("mission_info:\n", 'mission_info:\n  flags: [" FullNeb "]\n')
+    source.write_text(text.replace("environment:\n", 'environment:\n  nebula: {enabled: "false"}\n'),
+                      encoding="utf-8")
+    assert not fsif_to_fs2.process_mission(source)
+    assert "Remove fullneb" in caplog.text
+    assert not source.with_suffix(".fs2").exists()
+
+
 @pytest.mark.parametrize(("flags", "nebula", "mask"), [
     ('"  FullNeb  "', True, 1 << 2),
     ('" SubSpace ", " RED_ALERT "', False, 1 | (1 << 16)),

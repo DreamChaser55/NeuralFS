@@ -238,7 +238,7 @@ environment:
 - `cloud_sprites` is an optional list of FSO nebula poof sprite tokens that fill the space. Omit the list to suppress the moving cloud layer entirely.
 
 **Authoring rules:**
-- **Do not add `fullneb` to `mission_info.flags` manually.** The converter injects this flag automatically when `environment.nebula.enabled: true`.
+- **Do not add `fullneb` to `mission_info.flags` manually.** The converter adds this flag when `environment.nebula.enabled: true` and rejects a manual flag when the nebula is disabled. Quoted Boolean values are accepted. Omitted or null `enabled` defaults to false.
 - To keep background bitmaps in a full nebula, add `fullneb_background_bitmaps` to `mission_info.flags`. This flag cannot override the subspace restriction.
 - **Suns are still allowed.** They are visible inside the nebula and can be authored normally.
 - **The "at least 3 background nebula bitmaps" richness advisory does not apply** to full nebula missions.
