@@ -105,6 +105,10 @@ def normalize(data, root, *, sources=None):
                     parent = part.parent
                     if parent is None:
                         valid = boolean
+                    elif parent.text == "<container>" and parent.parent and parent.parent.text == "cond":
+                        valid = part is parent.children[0]
+                    elif parent.text == "cond":
+                        valid = False
                     else:
                         operator = OPERATORS.get(parent.text.casefold())
                         valid = operator and get_argument_type(operator.id, parent.children.index(part)) == OPF_BOOL

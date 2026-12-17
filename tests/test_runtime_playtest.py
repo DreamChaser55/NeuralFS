@@ -1065,19 +1065,24 @@ def test_strange_fires_in_real_game(tmp_path):
 
 
 @REQUIRES_FSO
-@pytest.mark.parametrize(("jump_time", "available"), [(5, False), (30, True)], ids=["early", "late"])
-def test_conditional_campaign_grant_in_real_game(tmp_path, jump_time, available):
+@pytest.mark.parametrize(("jump_time", "available", "use_cond"), [
+    (5, False, False), (30, True, False), (30, True, True),
+], ids=["early", "late", "cond"])
+def test_conditional_campaign_grant_in_real_game(tmp_path, jump_time, available, use_cond):
     fixture = ROOT / "campaigns/Demo_campaigns/fsif/demo_m01.fsif"
     text = fixture.read_text(encoding="utf-8")
     sources = tmp_path / "fsif"
     sources.mkdir()
     first = sources / "unlock_first.fsif"
-    first.write_text(text.replace("mission_flow:\n", """\
+    grant = '( allow-ship "GTF Valkyrie" )'
+    if use_cond:
+        grant = f"( cond ( ( true ) {grant} ) )"
+    first.write_text(text.replace("mission_flow:\n", f"""\
 mission_flow:
   events:
     - name: Late grant
       formula: |
-        ( when ( has-time-elapsed 25 ) ( allow-ship "GTF Valkyrie" ) )
+        ( when ( has-time-elapsed 25 ) {grant} )
 """), encoding="utf-8")
     (sources / "unlock_next.fsif").write_text(text.replace("entities:\n", """\
   additional_ship_choices:

@@ -38,18 +38,6 @@ The priority table highlights work still open. Finding numbers stay stable as re
 
 [`MissionLoader.load`](FSIF_to_FS2_Converter/mission_loader.py#L63) also keeps `all_ships` and `all_wings` across calls. Loading Nebula Patrol twice through one loader produced **13 then 26 ships**. The public helpers create a fresh loader, so this is lower priority. Reset per-load state at entry or make the object explicitly single-use. Test a second load and a retry after an error.
 
-### 9. Campaign inspection and mission validation disagree on some inputs
-
-**Medium · Reproduced.** [`MissionFile.read`](FCIF_to_FC2_Converter/campaign_missions.py#L111) intentionally loads a small projection. [`_cond_grants`](FCIF_to_FC2_Converter/campaign_unlocks.py#L74) analyzes clause containers, while [the advanced validator](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/advanced_sexp_validator.py#L608) rejects a nested container in an FSIF event. Adding this event formula to the demo produced a guaranteed Apollo grant in the campaign reader and two `SEXP_ARGUMENT` errors in mission validation.
-
-```lisp
-( when ( true ) ( cond ( ( true ) ( allow-ship "GTF Apollo" ) ) ) )
-```
-
-An ordinary `when` grant and a corresponding `if-then-else` passed both paths. This establishes a tool discrepancy. It does not establish that FSO accepts the disputed expression in an event. [The campaign documentation](Documentation/fcif/converter/implementation_details.md#L162) presents `cond` as understood, and a [campaign unit test](FCIF_to_FC2_Converter/tests/test_event_grants_and_carry.py#L45) exercises it.
-
-**Fix and test.** Decide whether that clause form is supported in mission events using a native fixture. If supported, validate the clause's Boolean head and action tail in that operator's context only. Otherwise document the restriction and avoid presenting grant inference as proof that the mission converts. Preserve the lightweight campaign projection for incomplete projects. Run both converters on every grant fixture intended to be playable.
-
 ### 10. Structured reports can omit important information or overwrite one another
 
 **Medium · Reproduced.**

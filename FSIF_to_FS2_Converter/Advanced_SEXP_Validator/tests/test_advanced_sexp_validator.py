@@ -42,6 +42,21 @@ class TestAdvancedSexpValidator(unittest.TestCase):
         errors = self.validate_string('(when (true) (do-nothing))', SexpReturnType.NULL)
         self.assertEqual(errors, [])
 
+    def test_only_cond_accepts_boolean_action_clauses(self):
+        self.assertEqual(self.validate_string(
+            '(cond ((false) (do-nothing)) ((true) (do-nothing) (allow-ship "GTF Apollo")))'), [])
+        for invalid in (
+            '(when ((true) (do-nothing)) (do-nothing))',
+            '(cond (true) (do-nothing))',
+            '(cond ((true)))',
+            '(cond ((do-nothing) (do-nothing)))',
+            '(cond ((true) (true)))',
+            '(cond ((true) (do-nothing) (unknown)))',
+            '(cond ((true) (protect-ship "Unknown Ship")))',
+        ):
+            with self.subTest(expression=invalid):
+                self.assertTrue(self.validate_string(invalid))
+
     def test_numeric_and_string_data_in_flexible_slots(self):
         for expression in (
             '(modify-variable "counter" 42)',

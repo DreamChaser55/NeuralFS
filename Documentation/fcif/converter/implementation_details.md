@@ -165,6 +165,8 @@ A later mission can rely on a grant when the analysis proves that the item is aw
 
 The audit reports `on-mission-skip` grants as unreachable on normal advancement. For `allow-ship` and `allow-weapon` actions that take `<argument>`, it reports individual items supplied by literal providers such as `any-of`.
 
+The campaign reader inspects only the mission data needed for this audit. Validate each complete mission with `fsif-convert --validate-only` to check [event syntax and argument types](../../fsif/specification.md#selected-sexp-notes), including the predicate and actions in each `cond` clause.
+
 ### Output
 
 - A missing `.fsif` yields a loadout warning. An unreadable or malformed file stops conversion with an error that identifies the mission.

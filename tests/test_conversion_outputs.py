@@ -74,6 +74,40 @@ def test_campaign_rejects_repeated_mission_filenames(tmp_path, caplog, filename)
     assert not source.with_suffix(".fc2").exists()
 
 
+@pytest.mark.parametrize("action", [
+    '{grant}',
+    '( if-then-else ( true ) {grant} ( do-nothing ) )',
+    '( cond ( ( true ) {grant} ) )',
+    '( cond ( ( false ) ( do-nothing ) ) ( ( fsif-condition "Ready" ) {grant} ) )',
+])
+def test_playable_grants_agree_across_converters(tmp_path, caplog, action):
+    directory = tmp_path / "fsif"
+    directory.mkdir()
+    text = DEMO.read_text(encoding="utf-8")
+    first = directory / "first.fsif"
+    second = directory / "second.fsif"
+    action = action.format(grant='( allow-ship "GTF Valkyrie" )')
+    mission = text.replace("mission_flow:\n", f"""mission_flow:
+  events:
+    - name: Unlock
+      formula: |
+        ( when ( true ) {action} )
+""")
+    if "fsif-condition" in action:
+        mission = mission.replace('fsif_version: "1.0"', 'fsif_version: "1.1"\nconditions:\n  Ready: |\n    ( true )')
+    first.write_text(mission, encoding="utf-8")
+    second.write_text(text.replace("entities:\n", "  additional_ship_choices: [{class: GTF Valkyrie, count: 1}]\nentities:\n"),
+                      encoding="utf-8")
+    campaign = tmp_path / "unlock.fcif"
+    campaign.write_text(CAMPAIGN.replace("ships: [], weapons: []",
+                                         "ships: [GTF Apollo], weapons: [ML-16 Laser, Avenger, MX-50]")
+                        .replace("example.fs2", "first.fs2\n  - filename: second.fs2"), encoding="utf-8")
+    assert fsif_to_fs2.process_mission(first)
+    assert fsif_to_fs2.process_mission(second)
+    assert fcif_to_fc2.process_campaign(campaign)
+    assert "has only conditional grants" not in caplog.text
+
+
 @pytest.mark.parametrize("value", [".nan", ".inf", "-.inf", '"Infinity"'])
 def test_mission_rejects_nonfinite_coordinates(tmp_path, caplog, value):
     source = tmp_path / "coordinates.fsif"

@@ -564,8 +564,7 @@ class SexpValidator:
         The actual return type of *node* is determined:
         - If *node* is a list (operator), its ``OperatorDef.return_type`` is used.
           Unknown operators produce an error and abort further descent.
-          Anonymous ``<container>`` nodes (i.e. ``((...))``) are also flagged and
-          treated as ``NONE`` to force a type-mismatch error.
+          Only ``cond`` handles anonymous clause lists before ordinary descent.
         - If *node* is an atom, ``_get_atom_return_type()`` classifies it as
           ``NUMBER``, ``BOOL``, ``STRING``, or a named variable type.
 
@@ -610,9 +609,6 @@ class SexpValidator:
                 op_def = OPERATORS[node.text]
                 actual_type = op_def.return_type
             elif node.text == "<container>":
-                # Special handling for containers?
-                # FSO does not generally allow anonymous lists (containers) where an operator is expected.
-                # If we encounter one, it's likely a syntax error (e.g. ((...))).
                 errors.append(self._format_error(f"Unexpected nested list (container). Expected an operator.", context))
                 actual_type = SexpReturnType.NONE  # Force type mismatch if expected type is strict
             else:
@@ -678,6 +674,17 @@ class SexpValidator:
 
             if recursive:
                 for i, child in enumerate(node.children):
+                    if node.text == "cond":
+                        # The generated signature applies inside each clause.
+                        label = f"Clause {i+1} of 'cond'"
+                        if child.text != "<container>" or len(child.children) < 2:
+                            errors.append(self._format_error(
+                                "Expected a list containing a Boolean expression and at least one action.", label))
+                            continue
+                        for j, expression in enumerate(child.children):
+                            expected = SexpReturnType.BOOL if j == 0 else SexpReturnType.NULL
+                            errors.extend(self._validate_recursive(expression, expected, True, label))
+                        continue
                     # Determine what OPF type the operator expects for this argument
                     arg_opf_type = self._query_operator_argument_type(op_def, i)
                     
