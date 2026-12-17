@@ -72,15 +72,34 @@ def finite_number(value):
     return type(value) in (int, float) and -float_info.max <= value <= float_info.max
 
 
-def validate_condition(condition):
+# Absence checks can pass without ever seeing the requested row. Check their
+# field names against pilot.lua and the extra fields added by Route.close.
+FORBID_FIELDS = frozenset("""
+    kind time run mission attempt id name status phase text reason index decision
+    action stop button speed target target_kind target_range selected_target escort_status
+    primary markers escorts hostiles partial_returns hull banks directive_lines secondary_ammo
+    compression warp_retry_ready ship secondary difficulty campaign start_timeout departure_timeout
+    choices label menu range heading_error_deg relative_speed lateral closing braking_distance
+    reference step cargo_read target_speed bank weapon threat sender recipient shooter order
+    member command late observed requested wall_seconds position ships weapons slots spares
+    equipped unlocked available pool type view condition satisfied must_replay state
+    original_time source_sortie destination_sortie all_primary_complete advances
+""".split())
+
+
+def validate_condition(condition, *, assertion=False, forbidden=False):
     if not isinstance(condition, dict):
         raise ValueError("A condition must be a mapping of evidence fields")
+    if assertion and not condition:
+        raise ValueError("An assertion condition must be nonempty")
     for key, wanted in condition.items():
         if not isinstance(key, str):
             raise ValueError("Condition field names must be text")
         field, sep, operator = key.partition("__")
-        if not all(field.split(".")) or (sep and operator not in ("contains", "gte", "lte")):
+        if not all(part.strip() for part in field.split(".")) or (sep and operator not in ("contains", "gte", "lte")):
             raise ValueError(f"Invalid condition field {key!r}")
+        if forbidden and field.split(".", 1)[0] not in FORBID_FIELDS:
+            raise ValueError(f"Unknown evidence field {key!r} in forbid")
         if operator == "contains" and not isinstance(wanted, str):
             raise ValueError(f"Condition {key!r} requires text")
         if operator in ("gte", "lte") and not finite_number(wanted):
@@ -95,7 +114,9 @@ def matches(record, condition):
         else:
             actual = record
             for part in field.split("."):
-                actual = actual.get(part) if isinstance(actual, dict) else None
+                if not isinstance(actual, dict) or part not in actual:
+                    return False
+                actual = actual[part]
         if operator == "contains":
             if not isinstance(actual, str) or not isinstance(wanted, str) or wanted.casefold() not in actual.casefold():
                 return False
@@ -489,6 +510,11 @@ def assertion_window(check):
 
 
 def evaluate(checks, trace):
+    """Search each assertion's inclusive window from its first after row.
+
+    An earlier unless_seen match, missing trigger, open window or uninspected
+    stage leaves an unproven result inconclusive. Return results in check order.
+    """
     results = []
     for check in checks:
         window = assertion_window(check)

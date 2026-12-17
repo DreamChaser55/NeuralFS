@@ -208,6 +208,15 @@ def test_assertions_distinguish_pilot_failure_deadline_and_debrief():
     assert evaluate([rule], [arrival, dict(failure, status="complete"), final])[0]["status"] == "passed"
 
 
+def test_zero_second_window_includes_trigger_and_requires_present_null():
+    check = dict(name="nullable", source="trace", after={"kind": "goal"}, within=0,
+                 expect={"status": None, "view.target": None})
+    row = dict(kind="goal", time=1, status=None, view={"target": None})
+    assert evaluate([check], [row])[0]["status"] == "passed"
+    for missing in (dict(row, view={}), dict(row, view=None), dict(kind="goal", time=1, view=row["view"])):
+        assert evaluate([check], [missing, dict(row, time=1.1)])[0]["status"] == "mission assertion failed"
+
+
 def test_uninspected_stage_and_unreached_branch_are_inconclusive():
     check = {"name": "debrief", "source": "stage", "after": {"kind": "jump"},
              "forbid": {"kind": "stage", "text__contains": "shield"}, "unless_seen": {"kind": "encounter"}}
@@ -466,6 +475,12 @@ cases:
     (("markers",), "Nav One", "markers"),
     (("markers",), ["\n"], "markers"),
     (("case", "rules"), {}, "rules must be a list"),
+    (("check", "after"), {}, "nonempty"),
+    (("check", "expect"), {}, "nonempty"),
+    (("check", "unless_seen"), "yes-please", "unless_seen"),
+    (("check", "unless_seen"), None, "unless_seen"),
+    (("check", "unless_seen"), {}, "nonempty"),
+    (("check", "unless_seen"), {"time__gte": "soon"}, "requires a finite number"),
     (("rule", "when"), {"time__gte": "soon"}, "requires a finite number"),
     (("rule", "do"), {"action": "invent"}, "Invalid objective"),
     (("rule", "do"), {"action": "hold", "duration": True}, "Invalid objective or duration"),
@@ -479,7 +494,7 @@ def test_scenario_rejects_invalid_policy_before_launch(tmp_path, monkeypatch, pa
             "checks": [{"name": "Reach debriefing", "source": "trace",
                         "after": {"kind": "debrief"}, "expect": {"kind": "finished"}}]}
     spec = {"cases": {"preflight": case}}
-    containers = {"case": case, "rule": rule}
+    containers = {"case": case, "rule": rule, "check": case["checks"][0]}
     container = spec if len(path) == 1 else containers[path[0]]
     container[path[-1]] = value
     scenario = tmp_path / "preflight.playtest.yaml"
@@ -491,6 +506,17 @@ def test_scenario_rejects_invalid_policy_before_launch(tmp_path, monkeypatch, pa
     assert main(["run", str(MISSION), "--case", "preflight", "--scenario", str(scenario), "--output", str(out)]) == 2
     assert error in json.loads((out / "result.json").read_text(encoding="utf-8"))["reason"]
     launch.assert_not_called()
+
+
+@pytest.mark.parametrize("pattern", [{}, {"kind": "goal", "staus": "complete"}])
+def test_invalid_forbid_fails_even_for_inactive_campaign_checks(pattern):
+    check = dict(name="goal", source="trace", after={"kind": "goal"})
+    case = dict(assignment="Wait.", checks=[dict(check, expect={"kind": "goal"})],
+                campaign_checks=[dict(check, forbid=pattern)], rules=[{"when": {}, "do": {"action": "hold"}}])
+    with pytest.raises(ValueError, match="forbid"):
+        load_policy({"cases": {"hold": case}}, "hold", "scenario", campaign=False)
+    case["campaign_checks"][0]["forbid"] = {"kind": "goal", "status": "failed"}
+    assert load_policy({"cases": {"hold": case}}, "hold", "scenario", campaign=False)[-1] == case["checks"]
 
 
 def test_lua_literal_uses_lua_null_and_sequence_syntax():

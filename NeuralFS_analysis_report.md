@@ -12,7 +12,6 @@ The priority table highlights work still open. Finding numbers stay stable as re
 
 | Priority | What an author would notice | Evidence | First change |
 | --- | --- | --- | --- |
-| [Medium · 5](#5-scenario-assertions-need-stronger-preflight-checks) | An invalid scenario can pass trivially or break evaluation after a flight | Reproduced with synthetic cases | Validate assertions and optional conditions before launching |
 | [Medium · 10](#10-structured-reports-can-omit-important-information-or-overwrite-one-another) | Authoring diagnostics disagree with the output or omit source locations | Reproduced on modified demos and measured across examples | Normalize once, report all corrections and carry YAML paths through validation |
 
 **Reading guide.** The findings below give the affected code, evidence, and a suggested regression test. “Reproduced” means I observed the behavior locally. Code inspection identifies a path worth fixing or testing, without claiming an engine failure. Proposals are design choices for maintainers. The review concerns engineering and documentation. It does not certify narrative continuity, every engine operator, or every possible flight.
@@ -26,14 +25,6 @@ The priority table highlights work still open. Finding numbers stay stable as re
 - The [runtime protocol](neuralfs_playtest/protocol.py#L132) separates player-visible observations from verifier evidence and handles partial JSONL writes. The [pilot](neuralfs_playtest/pilot.lua#L1114) avoids evaluating unrecognized debrief expressions. Preserve the fresh-chat boundary, receipt checks, checkpoint hashes and disposable candidates.
 
 ## Findings by impact
-
-### 5. Scenario assertions need stronger preflight checks
-
-**Medium · Reproduced with synthetic inputs.** [`load_policy`](neuralfs_playtest/runner.py#L315) validates `after`, `expect` or `forbid` and the time window. It skips `unless_seen`. A string such as `unless_seen: yes-please` passes setup, then [`evaluate`](neuralfs_playtest/protocol.py#L491) calls `matches` on the string if there is an earlier row. I observed `AttributeError` from `.items()`. The [runner exception list](neuralfs_playtest/runner.py#L735) does not handle this, and route reconciliation can also invoke evaluation during finalization.
-
-[`validate_condition` and `matches`](neuralfs_playtest/protocol.py#L75) also accept an empty mapping. `expect: {}` passed using only the precondition record. An absent field compares equal to a requested null value. A misspelled field under `forbid` can make the negative check vacuously pass when the window closes.
-
-**Fix and test.** Validate every supplied condition, including `unless_seen`, before starting the process. Require a nonempty assertion pattern and distinguish a missing field from a present JSON null. Retain unconditional rule triggers if intended. Document that the `after` row is included in the window. Test malformed exclusions, missing versus explicit null, a zero-second window, empty patterns and an uninspected stage. Use synthetic traces so these cases stay in the default suite.
 
 ### 7. Normalize typed values before using them to derive other fields
 
@@ -254,7 +245,7 @@ I started from the root README and inventoried 333 tracked files. The review fol
 
 ## Suggested sequence
 
-1. **Restore reliable checks.** Clarify audit exit behavior. Add focused failing tests for invalid assertions.
+1. **Restore reliable checks.** Clarify audit exit behavior.
 2. **Protect authored work.** Check all output paths for collisions. Confirm rejected operations preserve every pre-existing file.
 3. **Align authoring behavior.** Address typed flags, count bounds, fiction references and diagnostic paths. Give the 1.1 features a small runnable example.
 4. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.

@@ -313,10 +313,12 @@ def load_policy(spec, name, spec_file, campaign=True, resume=False, scripted=Tru
     if not isinstance(watched, list) or not all(isinstance(n, str) and n and len(n) <= 64
             and all(c.isprintable() and c not in ('"', "\\") for c in n) for n in watched):
         raise ValueError("watch_events must contain named mission events")
-    campaign_checks = case.get("campaign_checks", []) if campaign else []
+    campaign_checks = case.get("campaign_checks", [])
     if not isinstance(campaign_checks, list):
         raise ValueError("campaign_checks must be a list")
-    checks = campaign_checks if resume else [*case["checks"], *campaign_checks]
+    checks = [] if resume else list(case["checks"])
+    if campaign:
+        checks.extend(campaign_checks)
     authored_rules = case.get("rules", [])
     validate_rules(authored_rules)
     rules = authored_rules if scripted else []
@@ -325,13 +327,17 @@ def load_policy(spec, name, spec_file, campaign=True, resume=False, scripted=Tru
         validate_rules(rules)
     if not checks:
         raise ValueError("A case needs at least one assertion")
-    for check in checks:
+    for check in [*case["checks"], *campaign_checks]:
         if (not isinstance(check, dict) or ("expect" in check) == ("forbid" in check)
                 or not all(isinstance(check.get(k), str) and check[k].strip() for k in ("name", "source"))
                 or check.get("on_miss", "mission assertion failed") not in ("mission assertion failed", "inconclusive")):
             raise ValueError("Each assertion needs a name, source, after, and one expected or forbidden condition")
-        validate_condition(check.get("after"))
-        validate_condition(check.get("expect", check.get("forbid")))
+        for field in ("after", "expect", "forbid", "unless_seen"):
+            if field == "after" or field in check:
+                try:
+                    validate_condition(check.get(field), assertion=True, forbidden=field == "forbid")
+                except ValueError as exc:
+                    raise ValueError(f"Assertion {check['name']!r} {field}: {exc}") from exc
         assertion_window(check)
     if resume:
         checks = [dict(c, after={"kind": "state", "name": "GS_STATE_BRIEFING"}) for c in checks]
