@@ -8,35 +8,27 @@ The tool depends on internal NeuralFS converter components (e.g., `fs_data.py`, 
 
 ### **Example Usage in Code**
 
-```python
-from advanced_sexp_validator import SexpParser, SexpValidator, MissionContext, OperatorDef, SexpReturnType
-```
+Run this example from the NeuralFS checkout root. An event formula must return an action (`NULL`). For an arrival cue, use `SexpReturnType.BOOL`.
 
-1. Set up context (mocking a mission)
 ```python
+from common.sexp import SexpParser
+from FSIF_to_FS2_Converter.Advanced_SEXP_Validator.advanced_sexp_validator import (
+    MissionContext,
+    SexpReturnType,
+    SexpValidator,
+)
+
 ctx = MissionContext()
 ctx.ships.add("Alpha 1")
-ctx.variables["hull_strength"] = SexpReturnType.NUMBER  # Use Enum for variable types
-```
 
-2. Parse a string
-```python
-parser = SexpParser()
 raw_sexp = '(when (has-arrived-delay 0 "Alpha 1") (do-nothing))'
-roots = parser.parse(raw_sexp)
-```
-
-3. Validate
-```python
+root, = SexpParser().parse_field(raw_sexp)
 validator = SexpValidator(ctx)
-# We treat the root as an Event Formula (which expects an Action/NULL return).
-# For a boolean expression (like an arrival cue), use expected_type=SexpReturnType.BOOL.
-errors = validator.validate(roots[0], expected_type=SexpReturnType.NULL)
+errors = validator.validate(root, expected_type=SexpReturnType.NULL)
 
 if errors:
-    print("Errors found:", errors)
-else:
-    print("SEXP is valid!")
+    raise ValueError(errors)
+print("SEXP is valid!")
 ```
 
 ## **Architecture & Documentation**
@@ -52,7 +44,8 @@ There is also `FSO SEXP validation logic.md`, which contains the analysis of FSO
 
 ### **Project File Structure**
 
-- `advanced_sexp_validator.py`: Main validator — parser, knowledge base, and recursive validation logic.
+- [Shared parser](../../common/sexp.py) builds the expression tree.
+- `advanced_sexp_validator.py` looks up operators and validates the tree recursively.
 - `/tests/test_advanced_sexp_validator.py`: Unit tests for the validator.
 
 #### **Generator Scripts**

@@ -465,6 +465,15 @@ class AgentPromptSyncTests(unittest.TestCase):
 
 
 class DocumentationAndExampleTests(unittest.TestCase):
+    def test_advanced_validator_example_runs_from_checkout_root(self):
+        readme = REPO_ROOT / "FSIF_to_FS2_Converter/Advanced_SEXP_Validator/README and Documentation.md"
+        example = re.search(r"```python\n(.*?)\n```", readme.read_text(encoding="utf-8"), re.S)
+        self.assertIsNotNone(example)
+        result = subprocess.run([sys.executable, "-c", example.group(1)], cwd=REPO_ROOT,
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "SEXP is valid!")
+
     def test_documentation_links_resolve_inside_checkout(self):
         docs = [REPO_ROOT / "README.md", REPO_ROOT / "developer_setup.md",
                 *sorted((REPO_ROOT / "Documentation").rglob("*.md"))]
