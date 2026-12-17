@@ -28,7 +28,7 @@ def locate(root, field, subjects=()):
     node = root
     for part in re.findall(r"[^.\[\]]+", field):
         if isinstance(node, yaml.MappingNode):
-            node = next((v for k, v in node.value if k.value == part), None)
+            node = next((v for k, v in reversed(node.value) if k.value == part), None)
         elif isinstance(node, yaml.SequenceNode) and part.isdigit() and int(part) < len(node.value):
             node = node.value[int(part)]
         else:

@@ -40,10 +40,6 @@ def normalize(data, root, *, sources=None):
         return data
     from .data_models import FSIFDocument11
     FSIFDocument11.model_validate(data)
-    for section in ("conditions", "validation"):
-        occurrences = [k.start_mark.line+1 for k, _ in root.value if k.value == section]
-        if len(occurrences) > 1:
-            raise ValueError(f"duplicate {section} sections on lines {occurrences}")
     errors = validate_sexp_styles(root_node=root)
     if errors:
         raise ValueError("\n".join(errors))

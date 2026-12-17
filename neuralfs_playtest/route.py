@@ -7,19 +7,12 @@ import shutil
 
 import yaml
 
+from common.yaml_loader import UniqueKeyLoader
 from .protocol import evaluate
 
 
 class AttemptLimit(Exception):
     """Stop at a verified briefing without asking the engine for another launch."""
-
-
-class UniqueLoader(yaml.SafeLoader):
-    def construct_mapping(self, node, deep=False):
-        result = super().construct_mapping(node, deep)
-        if len(result) != len(node.value):
-            raise ValueError(f"Duplicate YAML key near line {node.start_mark.line + 1}")
-        return result
 
 
 def snapshot(path, destination, workspace, frozen=None):
@@ -33,7 +26,7 @@ def snapshot(path, destination, workspace, frozen=None):
             raise ValueError("A recorded scenario leaves its run directory")
     shutil.copyfile(source, destination)
     data = destination.read_bytes()
-    spec = yaml.load(data, Loader=UniqueLoader)
+    spec = yaml.load(data, Loader=UniqueKeyLoader)
     if not isinstance(spec, dict):
         raise ValueError(f"Expected a scenario mapping in {path}")
     return spec, {"path": path.relative_to(workspace).as_posix(), "snapshot": destination.name,

@@ -16,6 +16,7 @@ from pathlib import Path
 import yaml
 
 from common.sexp import SexpParser
+from common.yaml_loader import UniqueKeyLoader
 from common.text_styling_utils import flatten_fso_text, render_fso_punctuation
 
 from .diagnosis import diagnose, warp_history
@@ -54,7 +55,7 @@ def load_yaml(path):
         from FSIF_to_FS2_Converter.conditions import read_normalized
         value = read_normalized(path)
     else:
-        value = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+        value = yaml.load(path.read_text(encoding="utf-8-sig"), Loader=UniqueKeyLoader)
     if not isinstance(value, dict):
         raise ValueError(f"Expected a YAML mapping in {path}")
     return value

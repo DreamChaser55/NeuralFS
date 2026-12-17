@@ -4,15 +4,14 @@ Reviewed on 17 December 2026 against `43aea5e0611d87bd924a678736ad6d3535155e93` 
 
 ## Decisions for maintainers
 
-The first changes I would ship are duplicate-key detection, protection against cross-mission voice collisions, and a repair gate that checks the promised evidence. Each addresses a case in which a successful operation can leave the author with the wrong result. The smallest immediate fix is updating two stale native test parameters. The largest context saving is to change which files the editor attaches to a small edit.
+The priority table lists outstanding findings. Cross-mission voice collisions and the repair evidence requirement are especially important because a successful operation can leave the author with the wrong result.
 
-**Test results.** All 1,262 tests that ran in the default suite passed. Of 14 opt-in native tests, 12 passed and two failed before launch. Both missions passed separately with the current scenario name. All 33 example inputs converted or validated successfully. A local loader experiment reduced median validation time for 24 missions by about 49%. A smaller reference set cut the measured initial reference text for a localized edit by about 77% before task-specific reads.
+**Test results.** All 1,262 tests that ran in the default suite passed. Of 14 opt-in native tests, 12 passed and two failed before launch. Both missions passed separately with the current scenario name. All 33 example inputs converted or validated successfully. A smaller reference set cut the measured initial reference text for a localized edit by about 77% before task-specific reads.
 
 [Findings](#findings-by-impact) · [Code and performance](#code-organization-maintainability-and-cost) · [Comments and names](#comments-docstrings-and-naming) · [Documentation](#documentation-corrections) · [Agent prompts](#agent-prompts-and-context-cost) · [Verification](#verification-and-limits) · [Suggested sequence](#suggested-sequence)
 
 | Priority | What an author would notice | Evidence | First change |
 | --- | --- | --- | --- |
-| [High · 1](#1-duplicate-yaml-keys-silently-discard-authored-data) | An unintended edit can silently change progression, wing size or formulas | Reproduced in FSIF and FCIF | Reject duplicate keys before constructing a mapping |
 | [High · 2](#2-voice-filenames-can-bind-multiple-missions-to-different-dialogue) | The wrong dialogue can play across multiple missions in `keep` or `overwrite` mode | 33 conflicting names across two campaign folders | Scope filenames to the mission and detect conflicting identities before synthesis |
 | [High · 3](#3-the-repair-tool-and-the-pilots-verification-promise-diverge) | A verified repair can be applied on less evidence than the pilot workflow requires | Reproduced with disposable files | Require the baseline case and the promised neighboring check, and recheck relevant inputs |
 | [High · 4](#4-skill-cleanup-can-remove-a-modified-copy) | Removing a copied skill can also delete unrelated work | Code inspection, no removal performed | Refuse removal of a modified or unrecognized directory by default |
@@ -32,16 +31,6 @@ The first changes I would ship are duplicate-key detection, protection against c
 - The [runtime protocol](neuralfs_playtest/protocol.py#L132) separates player-visible observations from verifier evidence and handles partial JSONL writes. The [pilot](neuralfs_playtest/pilot.lua#L1114) avoids evaluating unrecognized debrief expressions. Preserve the fresh-chat boundary, receipt checks, checkpoint hashes and disposable candidates.
 
 ## Findings by impact
-
-### 1. Duplicate YAML keys silently discard authored data
-
-**High · Reproduced.** [FSIF loading](FSIF_to_FS2_Converter/validate_sexp_scalar_styles.py#L17) builds a plain safe-loader document, [FCIF loading](FCIF_to_FC2_Converter/fcif_to_fc2.py#L269) calls `yaml.safe_load`, and [single-case loading](neuralfs_playtest/runner.py#L52) does likewise. Pydantic sees the last value after the earlier value has disappeared. FSIF 1.1 has local checks for duplicates under `conditions` and for repeated extension sections. [Route snapshots](neuralfs_playtest/route.py#L17) already have a stricter loader. The same sidecar can therefore receive different treatment depending on how it is launched.
-
-- In a copy of `nebula_demo.fsif`, adding a second `count: 2` immediately after Alpha's `count: 4` generated two members with zero findings. Putting an invalid first `formula` immediately before the valid one in `MissionStart` also passed.
-- A minimal FCIF with successive `success_goal: Mandatory` and `success_goal: null` in one slot loaded with all four gates unset. It passed validation with warnings, even with no mission source. [Formula generation](FCIF_to_FC2_Converter/fcif_to_fc2.py#L347) then advances unconditionally.
-- [Style lookup](FSIF_to_FS2_Converter/validate_sexp_scalar_styles.py#L30) searches in reverse, whereas [location lookup](FSIF_to_FS2_Converter/validator/diagnostics.py#L31) uses the first match. A finding can point at a discarded value.
-
-**Fix and test.** Put a small safe loader in `common` and reuse it for both formats, single cases and routes. Report the key and both line numbers before construction. Decide how explicit YAML merge overrides should behave and test that separately from accidental repeated keys. Retain the composed node for style checks. Add the above cases and a duplicate scenario check to the non-native suite. Assert nonzero exit and unchanged pre-existing output.
 
 ### 2. Voice filenames can bind multiple missions to different dialogue
 
@@ -174,16 +163,6 @@ These changes can be made in small patches behind the current commands and outpu
 | [Table generation](common/parsers_and_generators/parse_tables.py#L38) | Share the ship header iterator with [weapon compatibility](common/parsers_and_generators/generate_weapons_compatibility.py#L5). The latter searches whole name blocks while the former excludes subsystems. | Add a turret with different bank flags. Fail the process on missing input in [hardpoints](common/parsers_and_generators/extract_hardpoints.py#L15) and [SEXP generation](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/generation_tools/generate_sexp_db.py#L60). Printing an error and returning normally can leave stale output in place. |
 
 **Small cleanup candidates.** I found no in-tree consumer for [`XYInt`](FSIF_to_FS2_Converter/data_models.py#L789) or [`Validator.documentation_dir`](FSIF_to_FS2_Converter/validator/core.py#L67). Check external imports before deleting public names. Remove the unused `INT_MAX` import in the advanced validator and its [generated import](FSIF_to_FS2_Converter/Advanced_SEXP_Validator/generation_tools/generate_argument_logic.py#L121) at the generator. The demo-specific `.fc2` ignore rule is redundant under `*.fc2`. Keep generated lookup tables, explanatory FSO excerpts, fixture missions and the parser import used by existing clients. Size alone is a poor reason to remove reproducible reference material.
-
-### Measured performance opportunity
-
-In a profile of 24 example missions in one process, [`load_yaml_with_styles`](FSIF_to_FS2_Converter/validate_sexp_scalar_styles.py#L17) accounted for about 57% of cumulative validation time. Spawn collision checks accounted for 5.7%, schema validation 1.2% and waypoint collision checks 0.1%. Profiling adds overhead. I used separate unprofiled runs to measure elapsed time.
-
-After one warm-up per loader, I called `process_mission(..., validate_only=True)` over all 24 examples three times per configuration with logging suppressed. The stock loader took 1.66, 1.70 and 1.70 seconds. Selecting `yaml.CSafeLoader` in memory took 0.84, 0.86 and 0.87 seconds. The medians were **1.697 and 0.865 seconds**, about **49% less elapsed time**. The resulting diagnostic JSON matched byte for byte for every example. All FS2 bodies matched using [the existing comparison helper](neuralfs_playtest/campaign.py#L25), which removes creation and modification timestamps. All 24 examples were FSIF 1.0.
-
-A separate run of the FSIF test directory with the C loader selected inside the pytest process passed 847 tests and 406 subtests. Child processes still used the project's defaults. This is a local experiment on Windows with PyYAML 6.0.3. Production code was unchanged.
-
-**Recommendation.** After fixing duplicate keys, derive the shared safe loader from `getattr(yaml, "CSafeLoader", yaml.SafeLoader)` and test both bases. Include FSIF 1.1 aliases, style markers, line numbers, malformed input, nested duplicates, merges and non-ASCII text. Keep the pure Python fallback. The measurements give little reason to complicate spatial indexing or remove schema checks for speed on this corpus.
 
 ## Comments, docstrings and naming
 
@@ -320,8 +299,8 @@ I started from the root README and inventoried 333 tracked files. The review fol
 
 ## Suggested sequence
 
-1. **Restore reliable checks.** Update the two test names, add offline scenario resolution and clarify audit exit behavior. Add focused failing tests for duplicate keys, invalid assertions, cross-mission voice collisions and repair evidence.
-2. **Protect authored work.** Implement duplicate-key detection, repair and copy ownership safeguards, output-path checks and shared-folder voice preflight. Confirm rejected operations preserve every pre-existing file.
+1. **Restore reliable checks.** Update the two test names, add offline scenario resolution and clarify audit exit behavior. Add focused failing tests for invalid assertions, cross-mission voice collisions and repair evidence.
+2. **Protect authored work.** Implement repair and copy ownership safeguards, output-path checks and shared-folder voice preflight. Confirm rejected operations preserve every pre-existing file.
 3. **Align authoring behavior.** Address typed flags, player classes, count bounds, fiction references and diagnostic paths. Update the campaign and voice docs with each fix. Give the 1.1 features a small runnable example.
-4. **Reduce ongoing cost.** Test both safe loaders, document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
+4. **Reduce ongoing cost.** Document the important runtime contracts and trial the smaller editor reference set. Compare the same typo, mission logic, loadout and campaign tasks before and after the change.
 5. **Keep the checks inexpensive.** Run converters, default tests, prompt consistency, example comparisons, regeneration and a wheel smoke test on Windows and Linux in CI. Include the declared minimum Python and a recent interpreter. Keep installed-engine tests opt-in on a prepared host. Retain reports for failures with the profile, case, input revision and first unmet check.

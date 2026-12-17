@@ -12,6 +12,8 @@
 
 ## FSIF document structure
 
+Each mapping must have unique keys. The FSIF, FCIF and playtest readers report both lines of a repeated key. An explicit key may override an inherited YAML merge (`<<`). Use a single merge with a list of sources to inherit from multiple mappings.
+
 An optional field set to YAML `null` uses the same default or inherited value as an omitted field. An explicit empty list remains an empty list.
 
 - `fsif_version` (String, required): Use `"1.0"` or opt into `"1.1"` for the extensions below.

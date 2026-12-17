@@ -15,6 +15,7 @@ from common.text_styling_utils import format_xstr
 from common.utils import atomic_text_output, conversion_output, sanitize_path
 from common.validation_utils import AsciiStr, FsoIdentifier, MAX_FSO_FILENAME_LENGTH, XstrText
 from common.fs_data import ALLOWED_SHIP_CLASSES, ALLOWED_WEAPONS
+from common.yaml_loader import UniqueKeyLoader
 
 SUCCESS_LEVEL = 25
 logging.addLevelName(SUCCESS_LEVEL, "SUCCESS")
@@ -268,7 +269,7 @@ def load_fcif(path: Path) -> Optional[FCIF]:
     """
     try:
         with open(path, 'r', encoding='utf-8') as f:
-            data = yaml.safe_load(f)
+            data = yaml.load(f, Loader=UniqueKeyLoader)
         return FCIF(**data)
     except yaml.YAMLError as e:
         logger.error(f"Error parsing YAML: {e}")

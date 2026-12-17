@@ -5,11 +5,10 @@ from pathlib import Path
 import subprocess
 import sys
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from neuralfs_playtest.protocol import records, save_json
+from neuralfs_playtest.runner import load_yaml
 
 
 def trace_checks(stem, case, rows):
@@ -107,7 +106,7 @@ def main():
     results = []
     for sidecar in sorted((ROOT / "Ships_in_Company/fsif").glob("*.playtest.yaml")):
         mission = sidecar.with_suffix("").with_suffix(".fsif")
-        for case in yaml.safe_load(sidecar.read_text(encoding="utf-8"))["cases"]:
+        for case in load_yaml(sidecar)["cases"]:
             run = args.directory / f"{mission.stem}-{case}"
             if not (run / "result.json").exists():
                 subprocess.run([sys.executable, "-m", "neuralfs_playtest", "run", str(mission), "--case", case,

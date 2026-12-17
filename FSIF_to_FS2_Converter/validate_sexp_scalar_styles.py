@@ -3,6 +3,8 @@ from typing import List, Optional
 
 import yaml
 
+from common.yaml_loader import UniqueKeyLoader
+
 
 ENTITY_FIELDS = ("arrival_cue", "departure_cue", "initial_orders")
 SEXP_LISTS = {
@@ -16,7 +18,7 @@ SEXP_LISTS = {
 
 def load_yaml_with_styles(stream):
     """Parse once with SafeLoader and retain scalar styles and source marks."""
-    loader = yaml.SafeLoader(stream)
+    loader = UniqueKeyLoader(stream)
     try:
         root = loader.get_single_node()
         data = loader.construct_document(root) if root is not None else None

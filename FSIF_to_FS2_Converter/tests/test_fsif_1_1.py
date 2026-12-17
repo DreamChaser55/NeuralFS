@@ -129,7 +129,7 @@ def test_definitions_keep_internal_comments_and_do_not_swallow_caller(tmp_path):
 
 
 @pytest.mark.parametrize("extra, reason", [
-    ('conditions:\n  second: |-\n    (true)\n', "duplicate conditions"),
+    ('conditions:\n  second: |-\n    (true)\n', "duplicate YAML key 'conditions'"),
     ('  unused: |-\n    (is-destroyed-delay 0 "Missing ship")\n', "conditions.unused"),
 ])
 def test_unreferenced_condition_errors_are_local(tmp_path, extra, reason):
