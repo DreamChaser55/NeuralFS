@@ -19,7 +19,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from FSIF_to_FS2_Converter.data_models import Mission
+from FSIF_to_FS2_Converter.data_models import BackgroundBitmap, Mission
 from FSIF_to_FS2_Converter.fs2_writer import FS2Writer
 from FSIF_to_FS2_Converter.mission_loader import load_mission_from_fsif
 from FSIF_to_FS2_Converter.validator import Validator
@@ -172,6 +172,21 @@ mission_flow: {}
         mission = self._write_and_load("sensor_range: 2000.0")
         validator = Validator(mission, REPO_ROOT)
         self.assertTrue(validator.validate(), validator.errors)
+
+    def test_nebula_bitmap_override_respects_subspace(self):
+        mission = self._write_and_load("")
+        mission.environment.background_bitmaps = [BackgroundBitmap(texture="neb02", angles=[0, 0, 0])]
+        validator = Validator(mission, REPO_ROOT)
+        self.assertFalse(validator.validate())
+        self.assertIn("requires the fullneb_background_bitmaps flag", " ".join(validator.errors))
+
+        mission.mission_info.flags.append("fullneb_background_bitmaps")
+        self.assertTrue(validator.validate(), validator.errors)
+        self.assertIn("$Starbitmap: neb02", self._write_fs2(mission))
+
+        mission.mission_info.flags.append("subspace")
+        self.assertFalse(validator.validate())
+        self.assertIn("must be empty in subspace", " ".join(validator.errors))
 
     def test_validator_rejects_invalid_explicit_pattern(self):
         """An unrecognised pattern token must still fail validation."""

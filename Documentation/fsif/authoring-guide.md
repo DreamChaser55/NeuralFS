@@ -187,7 +187,7 @@ environment:
 - Only one `asteroid_field` is allowed per mission.
 
 ## Environment: background suns and bitmaps
-Author background suns and `background_bitmaps`; full nebula is a separate feature and unconditionally suppresses background bitmaps.
+Author background suns and `background_bitmaps` separately. Subspace missions always require an empty bitmap list. A full nebula suppresses background bitmaps by default.
 ```yaml
 environment:
   ambient_light_level: [0, 0, 0]
@@ -222,7 +222,7 @@ Full nebula fills the entire mission with volumetric fog and cloud sprites, redu
 environment:
   ambient_light_level: [5, 5, 5]
   suns: []             # optional; suns are still rendered inside the nebula
-  background_bitmaps: []    # must be empty in full nebula missions
+  background_bitmaps: []    # default for a full nebula
   nebula:
     enabled: true
     pattern: "nbackblue1"                        # optional; omit for a completely black background with no stars
@@ -239,7 +239,7 @@ environment:
 
 **Authoring rules:**
 - **Do not add `fullneb` to `mission_info.flags` manually.** The converter injects this flag automatically when `environment.nebula.enabled: true`.
-- **`background_bitmaps` must be empty.** Authored background bitmaps are an error when full nebula is enabled.
+- To keep background bitmaps in a full nebula, add `fullneb_background_bitmaps` to `mission_info.flags`. This flag cannot override the subspace restriction.
 - **Suns are still allowed.** They are visible inside the nebula and can be authored normally.
 - **The "at least 3 background nebula bitmaps" richness advisory does not apply** to full nebula missions.
 - **Increase visibility via design.** With reduced sensor range, players cannot easily navigate. Use visible `Terran NavBuoy` ships, clear HUD directives, and in-mission comms to guide the player, or create more compact missions. Do not rely on distant ships being visible or targetable.

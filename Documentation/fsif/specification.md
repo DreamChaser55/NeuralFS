@@ -178,7 +178,7 @@ Optional list and mapping fields in FSIF may be omitted entirely or set explicit
 - For pre-spawn docking, author a pair on the follower and keep player ships out of the pair. The follower's arrival cue must be literal false. The leader can use the default true cue or a conditional cue.
 - Author only canonical per-ship subsystem and dockpoint names (see references)
 - Reinforcements: author them in `entities.reinforcement_wings` / `entities.reinforcement_ships`.
-- Subspace missions: add `"subspace"` to `mission_info.flags`; `background_bitmaps` must be empty in subspace and nebula missions.
+- Missions with `subspace` in `mission_info.flags` always require an empty `environment.background_bitmaps` list. In a full nebula, a nonempty list requires `fullneb_background_bitmaps` in `mission_info.flags`.
 - Message priorities: `"Low"`, `"Normal"`, `"High"` (canonical spellings)
 - Object, event, goal, and message names must contain fewer than 30 characters. Unquoted SEXP tokens can contain up to 31 characters.
 - Avoid YAML `#` comments inside SEXP blocks.
