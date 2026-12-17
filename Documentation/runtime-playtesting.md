@@ -93,7 +93,9 @@ cases:
 
 ## Reproduce and repair
 
-Match the first unmet assertion to its cue, decision, input and engine response in the report. Compare the generated condition with the authored FSIF or FCIF. Use `read_source` to locate the exact line in the authored or generated file. `test_repair` stages an exact FSIF or FCIF replacement, validates it and replays the original decisions on matching cues. `verify_adjacent_case` flies a second case using the same candidate and setup. `apply_verified_repair` requires author authorization, passing trial reports and matching source hashes.
+Match the first unmet assertion to its cue, decision, input and engine response in the report. Compare the generated condition with the authored FSIF or FCIF. Use `read_source` to locate the exact line in the authored or generated file. `test_repair` stages an exact FSIF or FCIF replacement, validates it and replays the original decisions on matching cues.
+
+Use `verify_adjacent_case` with a **different** case name from the same scenario. The original case and all adjacent cases must pass on the same candidate and setup. `apply_verified_repair` requires explicit author approval for the specific change and rechecks the staged sources, campaign, engine and expectations before writing. If a live campaign or single-case scenario has no neighboring case, leave the candidate for review. To apply through the tool, run a scenario with both cases and test the repair there.
 
 To replay the Nebula Patrol case against an edited copy, save the copy as `nebula_candidate.fsif` in the checkout root and replace `ORIGINAL_RUN` with the original run directory.
 

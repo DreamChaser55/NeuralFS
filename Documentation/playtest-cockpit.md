@@ -24,7 +24,7 @@ Read the receipts. A received objective can subsequently complete, become blocke
 
 A jump request has a `sent` receipt. Watch for `warp_started` and then `warp_departed` or `warp_debrief` to confirm what FSO did.
 
-When the flight ends, review the run. Identify the first unmet expectation and the evidence relating it to the authored mission. Use `read_source` for an exact excerpt, `test_repair` to test a change on a disposable copy and `verify_adjacent_case` for related outcomes. Apply a verified change to the author's source only within the approval given for that change.
+When the flight ends, review the run. Identify the first unmet expectation and the evidence relating it to the authored mission. Use `read_source` for an exact excerpt, `test_repair` for a disposable copy and `verify_adjacent_case` for a different named case. Apply only after both pass and the author explicitly approves that change. If no adjacent case exists, leave the candidate for review.
 
 ## Local cue handling
 

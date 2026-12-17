@@ -644,10 +644,15 @@ def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monk
     base.mkdir()
     snapshot = base / "scenario.yaml"
     snapshot.write_text("cases: {}")
+    sibling = tmp_path / "next.fsif"
+    sibling.write_bytes(b"mission_flow: {}")
+    campaign = tmp_path / "campaign.fcif"
+    campaign.write_bytes(b"campaign: {}")
     report = {"case": "early", "profile": "fsport25", "scenario": str(tmp_path / "moved.yaml"),
               "scenario_sha256": digest(snapshot), "binary": str(binary), "binary_sha256": digest(binary),
               "fs2_root": str(tmp_path), "speed": 1, "status": "mission assertion failed",
-              "files": {source.name: {"source": str(source), "sha256": digest(source)}}}
+              "campaign": {"path": str(campaign), "sha256": digest(campaign)},
+              "files": {p.name: {"source": str(p), "sha256": digest(p)} for p in (source, sibling)}}
     save_json(base / "result.json", report)
     calls = []
     def fake_launch(cmd, **kwargs):
@@ -665,15 +670,38 @@ def test_repair_replays_then_checks_adjacent_case_before_applying(tmp_path, monk
     assert source.read_bytes() == original
     with pytest.raises(ValueError, match="unavailable"):
         api.call("apply_verified_repair", {"authorized": True})
-    save_json(api.run / "result.json", {"status": "passed"})
+    candidate = api.trial.variant
+    files = {**report["files"], source.name: {"source": str(candidate), "sha256": digest(candidate)}}
+    passed = {**report, "status": "passed", "files": files}
+    baseline_run = api.run
+    save_json(baseline_run / "result.json", passed)
+    assert "apply_verified_repair" not in {tool["name"] for tool in api.available()}
+    with pytest.raises(ValueError, match="unavailable"):
+        api.call("apply_verified_repair", {"authorized": True})
+    for invalid in ("early", "", "  ", None):
+        with pytest.raises(ValueError, match="distinct"):
+            api.call("verify_adjacent_case", {"case": invalid})
+    assert api.run == baseline_run and source.read_bytes() == original
     api.call("verify_adjacent_case", {"case": "late"})
     assert "--replay" not in calls[-1] and calls[-1][calls[-1].index("--case") + 1] == "late"
-    save_json(api.run / "result.json", {"status": "inconclusive"})
-    with pytest.raises(ValueError, match="passing"):
-        api.call("apply_verified_repair", {"authorized": True})
-    save_json(api.run / "result.json", {"status": "passed"})
+    adjacent = {**passed, "case": "late"}
+    for change in ({"status": "inconclusive"}, {"status": "mission assertion failed"},
+                   {"case": "early"}, {"files": report["files"]}, {"scenario_sha256": "stale"}):
+        save_json(api.run / "result.json", {**adjacent, **change})
+        with pytest.raises(ValueError, match="unavailable"):
+            api.call("apply_verified_repair", {"authorized": True})
+        assert source.read_bytes() == original
+    save_json(api.run / "result.json", adjacent)
+    assert "apply_verified_repair" in {tool["name"] for tool in api.available()}
     with pytest.raises(ValueError, match="authorized"):
         api.call("apply_verified_repair", {"authorized": False})
+    for path in (sibling, campaign, binary, snapshot, candidate):
+        saved = path.read_bytes()
+        path.write_bytes(saved + b"changed")
+        with pytest.raises(ValueError, match="changed"):
+            api.call("apply_verified_repair", {"authorized": True})
+        assert source.read_bytes() == original
+        path.write_bytes(saved)
     source.write_bytes(original + b"# concurrent edit\r\n")
     with pytest.raises(ValueError, match="changed"):
         api.call("apply_verified_repair", {"authorized": True})
@@ -709,6 +737,9 @@ def test_campaign_repair_selects_the_second_mission_in_a_playthrough(tmp_path, m
     assert flags[index + 1] == "second.fsif"
     assert flags[index + 2].read_text(encoding="utf-8") == "name: Repaired\n"
     assert second.read_text(encoding="utf-8") == "name: Second\n"
+    assert not {"verify_adjacent_case", "apply_verified_repair"} & {t["name"] for t in api.available()}
+    with pytest.raises(ValueError, match="unavailable"):
+        api.call("apply_verified_repair", {"authorized": True})
 
 
 def test_repair_uses_the_effective_fcif_variant_and_keeps_the_native_campaign_name(tmp_path, monkeypatch):
@@ -1121,6 +1152,18 @@ def test_repair_after_scripted_resume_restarts_route_with_verified_case(tmp_path
     api.call("verify_adjacent_case", {"case": "force-replay"})
     flags = launched.call_args.args[0]
     assert flags[flags.index("--case")+1] == "force-replay"
+    trial = api.trial
+    files = {mission.name: {"source": str(trial.variant), "sha256": trial.after}}
+    for case in ("complete", "force-replay"):
+        directory = tmp_path / case
+        directory.mkdir()
+        trial.runs[case] = directory
+        save_json(directory / "result.json", {**trial.original, "files": files, "case": case, "status": "passed"})
+    api.run = directory
+    assert "apply_verified_repair" in {tool["name"] for tool in api.available()}
     sidecar.write_text("cases: {other: {}}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="expectations changed"):
         api.call("verify_adjacent_case", {"case": "other"})
+    with pytest.raises(ValueError, match="expectations changed"):
+        api.call("apply_verified_repair", {"authorized": True})
+    assert mission.read_text(encoding="utf-8") == "name: Original\n"

@@ -65,9 +65,9 @@ SOURCE = tool("read_source", "Read a section of the authored or generated file u
 TRIAL = tool("test_repair", "Test an exact replacement in a disposable FSIF or FCIF copy and replay the failing case.",
              {"old": STRING, "new": STRING, "source": {"type": "string", "enum": ["mission", "campaign"]},
               "mission": STRING}, ["old", "new"])
-ADJACENT = tool("verify_adjacent_case", "Fly another case against the same candidate and installation.",
+ADJACENT = tool("verify_adjacent_case", "Fly a distinct named case against the same candidate and installation.",
                 {"case": STRING}, ["case"])
-APPLY = tool("apply_verified_repair", "Apply the verified source change only when the author explicitly authorized this repair.",
+APPLY = tool("apply_verified_repair", "Apply an explicitly authorized repair after the original and a distinct adjacent case pass.",
              {"authorized": {"type": "boolean"}}, ["authorized"])
 BEFORE = [START, CAMPAIGN, ATTACH, CHECK]
 
@@ -133,14 +133,91 @@ def evidence(run):
 
 @dataclass
 class RepairTrial:
+    """Keep the original flight's input hashes fixed across candidate runs."""
+
     baseline: Path
     path: Path
     before: str
     variant: Path
     after: str
     mission: str | None
-    playthrough: bool
-    runs: dict = field(default_factory=dict)
+    original: dict
+    runs: dict[str, Path] = field(default_factory=dict)
+
+    @property
+    def playthrough(self):
+        return self.original.get("mode") == "playthrough"
+
+    @property
+    def supports_adjacent(self):
+        return not self.playthrough or bool(self.original.get("route"))
+
+    def verify_inputs(self):
+        """Check candidate, staged sources, engine and expectations against the baseline.
+
+        Return the scenario to launch, or None for a live campaign. Raise before
+        launching or applying if any input has changed since the original run.
+        """
+        result = self.original
+        if digest(self.variant) != self.after or digest(self.path) != self.before:
+            raise ValueError("The baseline or candidate changed")
+        for file in result["files"].values():
+            if digest(Path(file["source"])) != file["sha256"]:
+                raise ValueError("A mission in the baseline changed")
+        campaign = result.get("campaign")
+        if campaign and digest(Path(campaign.get("source", campaign["path"]))) != campaign["sha256"]:
+            raise ValueError("The campaign changed since the baseline")
+        if digest(Path(result["binary"])) != result["binary_sha256"]:
+            raise ValueError("The FSO build changed since the baseline")
+        if not self.supports_adjacent:
+            return None
+
+        scenario = self.baseline / "scenario.yaml"
+        if self.playthrough or not scenario.is_file():
+            scenario = Path(result["scenario"])
+        if digest(scenario) != result["scenario_sha256"]:
+            raise ValueError("The case expectations changed since the baseline")
+        authored = Path(result.get("scenario", scenario))
+        if authored != scenario and authored.exists() and digest(authored) != result["scenario_sha256"]:
+            raise ValueError("The authored case expectations changed since the baseline")
+        if self.playthrough:
+            for name, file in result["files"].items():
+                key = Path(name).stem.casefold()
+                sidecar = Path(file["path"]).with_suffix(".playtest.yaml")
+                if digest(sidecar) != result["route"]["sidecars"][key]["sha256"]:
+                    raise ValueError(f"The case expectations changed for {name}")
+        return scenario
+
+    def verified(self):
+        """Return whether the original case and distinct checks all passed on this edit."""
+        if not self.supports_adjacent or self.original["case"] not in self.runs or len(self.runs) < 2:
+            return False
+        expected = {name: info["sha256"] for name, info in self.original["files"].items()}
+        campaign_hash = self.original.get("campaign", {}).get("sha256")
+        if self.mission is None:
+            campaign_hash = self.after
+        else:
+            expected[self.mission] = self.after
+        for case, run in self.runs.items():
+            try:
+                report = json.loads((run / "result.json").read_text(encoding="utf-8"))
+                if report["status"] != "passed" or report["case"] != case:
+                    return False
+                if {name: info["sha256"] for name, info in report["files"].items()} != expected:
+                    return False
+                if report.get("campaign", {}).get("sha256") != campaign_hash:
+                    return False
+                if any(report.get(k) != self.original.get(k) for k in
+                       ("binary_sha256", "scenario_sha256", "mods", "speed", "fs2_root")):
+                    return False
+                if self.playthrough:
+                    # Adjacent routes can select different cases from the same sidecars.
+                    for key, stamp in self.original["route"]["sidecars"].items():
+                        if report["route"]["sidecars"][key]["sha256"] != stamp["sha256"]:
+                            return False
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                return False
+        return True
 
 
 class FlightTools:
@@ -174,10 +251,10 @@ class FlightTools:
             tools = [*BEFORE, REVIEW, SOURCE]
             if report.get("files"):
                 tools.append(TRIAL)
-            if self.trial:
-                if not self.trial.playthrough or report.get("route"):
-                    tools.append(ADJACENT)
-                tools.append(APPLY)
+            if self.trial and self.trial.supports_adjacent:
+                tools.append(ADJACENT)
+                if self.trial.verified():
+                    tools.append(APPLY)
             return tools
         if self.trial:
             return [OBS]
@@ -265,42 +342,22 @@ class FlightTools:
             process.wait(timeout=5)
 
     def run_candidate(self, case):
+        """Launch a named case on the verified inputs and remember its result directory."""
         trial = self.trial
-        result = evidence(trial.baseline)
+        result = trial.original
+        scenario = trial.verify_inputs()
         files = result["files"]
         first = next(iter(files.values()))
         starting_mission = Path(result.get("mission") or first.get("path") or first["source"])
-        if digest(trial.variant) != trial.after or digest(trial.path) != trial.before:
-            raise ValueError("The baseline or candidate changed")
-        for file in files.values():
-            if digest(Path(file["source"])) != file["sha256"]:
-                raise ValueError("A mission in the baseline changed")
         campaign = result.get("campaign")
         campaign_source = Path(campaign.get("source", campaign["path"])) if campaign else None
-        if campaign_source and digest(campaign_source) != campaign["sha256"]:
-            raise ValueError("The campaign changed since the baseline")
-        if digest(Path(result["binary"])) != result["binary_sha256"]:
-            raise ValueError("The FSO build changed since the baseline")
         if trial.playthrough:
             flags = [campaign["path"]]
             if result.get("route") and (case != result["case"] or result.get("resumed_from")):
                 # A changed candidate cannot resume the baseline pilot. Re-run the
                 # named route from its first briefing against the verified sidecars.
-                scenario = Path(result["scenario"])
-                if digest(scenario) != result["scenario_sha256"]:
-                    raise ValueError("The campaign scenario changed since the baseline")
-                for name, file in files.items():
-                    key = Path(name).stem.casefold()
-                    sidecar = Path(file["path"]).with_suffix(".playtest.yaml")
-                    if digest(sidecar) != result["route"]["sidecars"][key]["sha256"]:
-                        raise ValueError(f"The case expectations changed for {name}")
                 flags.extend(["--case", case, "--scenario", scenario])
         else:
-            scenario = trial.baseline / "scenario.yaml"
-            if not scenario.is_file():
-                scenario = Path(result["scenario"])
-            if digest(scenario) != result["scenario_sha256"]:
-                raise ValueError("The case expectations changed since the baseline")
             flags = [starting_mission, "--case", case, "--scenario", scenario]
             if campaign:
                 flags.extend(["--campaign", campaign["path"]])
@@ -456,18 +513,19 @@ class FlightTools:
             variant = variant_dir / path.name
             atomic_write(variant, original.replace(old, new, 1))
             self.trial = RepairTrial(
-                baseline, path, expected, variant, digest(variant), mission, result.get("mode") == "playthrough",
+                baseline, path, expected, variant, digest(variant), mission, result,
             )
             return self.run_candidate(result["case"])
         if name == "verify_adjacent_case":
-            return self.run_candidate(args["case"])
+            case = args["case"]
+            if not isinstance(case, str) or not case.strip() or case == self.trial.original["case"]:
+                raise ValueError("Select a distinct case for adjacent verification")
+            return self.run_candidate(case)
         if name == "apply_verified_repair":
             trial = self.trial
-            if args.get("authorized") is not True or not trial.runs or any(
-                    evidence(run)["status"] != "passed" for run in trial.runs.values()):
-                raise ValueError("An authorized repair and a passing trial are required")
-            if digest(trial.path) != trial.before or digest(trial.variant) != trial.after:
-                raise ValueError("The verified source or candidate changed")
+            if args.get("authorized") is not True:
+                raise ValueError("The author must have authorized this specific repair")
+            trial.verify_inputs()
             atomic_write(trial.path, trial.variant.read_bytes().decode("utf-8"))
             self.trial = None
             return {"updated": str(trial.path), "sha256": digest(trial.path)}
