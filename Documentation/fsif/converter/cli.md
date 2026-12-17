@@ -24,7 +24,7 @@ fsif-convert missions/Demo_missions/general_demo.fsif
 Quote input and output paths that contain spaces.
 
 ```sh
-fsif-convert "My Missions/ambush.fsif" -o "My Missions/ambush.fs2"
+fsif-convert missions/Demo_missions/nebula_demo.fsif -o "Nebula Patrol.fs2"
 ```
 
 ## TTS Options
@@ -99,8 +99,8 @@ The Advanced SEXP Validator runs automatically. It performs a deep semantic chec
 
 The output must identify a different file from the input. The converter writes the new FS2 beside the destination and replaces it only after writing succeeds.
 The selected output filename must be at most 30 characters including the extension. By default, the converter writes a peer `.fs2` file next to the input and preserves the base name.
-- Input: `missions/my_ambush_mission.fsif`
-- Output: `missions/my_ambush_mission.fs2`
+- Input: `missions/Demo_missions/general_demo.fsif`
+- Output: `missions/Demo_missions/general_demo.fs2`
 
 ## Version and Implementation Details
 - [FSIF specification](../specification.md)
@@ -116,18 +116,19 @@ The selected output filename must be at most 30 characters including the extensi
 ```bash
 python FSIF_to_FS2_Converter/fsif_to_fs2.py "missions/Demo_missions/general_demo.fsif"
 python FSIF_to_FS2_Converter/fsif_to_fs2.py "missions/Demo_missions/nebula_demo.fsif"
+python FSIF_to_FS2_Converter/fsif_to_fs2.py "missions/Demo_missions/subspace_demo.fsif"
 ```
 
 ### Batch conversion (PowerShell example)
 ```powershell
-Get-ChildItem -Recurse -Filter *.fsif | ForEach-Object {
+Get-ChildItem -LiteralPath missions/Demo_missions -Filter *.fsif | ForEach-Object {
   python FSIF_to_FS2_Converter/fsif_to_fs2.py $_.FullName
 }
 ```
 
 ### Batch conversion (cmd.exe example)
 ```bat
-for /R %%F in (*.fsif) do (
+for %%F in (missions\Demo_missions\*.fsif) do (
   python FSIF_to_FS2_Converter/fsif_to_fs2.py "%%F"
 )
 ```
@@ -142,7 +143,7 @@ exhausted enumeration budget. The maximum is 4,096 assignments per mission.
 ## Offline mission report
 
 ```sh
-python -m FSIF_to_FS2_Converter.fsif_to_fs2 Ships_in_Company/fsif/sic_3_3.fsif --validate-only --report-html close-the-list.html
+python -m FSIF_to_FS2_Converter.fsif_to_fs2 missions/Demo_missions/general_demo.fsif --validate-only --report-html general_demo.html
 ```
 
 Open the file offline. Switch between plan, elevation and orbit, pan with the arrow

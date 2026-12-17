@@ -10,10 +10,12 @@ Use Python 3.9 or later. From the checkout, run `python -m pip install -e .`.
 ## Basic Usage
 
 ```sh
-fcif-convert Ships_in_Company/Ships_in_Company.fcif
+fcif-convert campaigns/Demo_campaigns/campaign_demo.fcif
 ```
 
 The installed `fcif-convert` command works from any directory. The checkout's `FCIF_to_FC2_Converter/fcif_to_fc2.py` script accepts the same arguments.
+
+Run the examples from the checkout root. The [demo campaign](../../../campaigns/Demo_campaigns/campaign_demo.fcif) has four [mission sources](../../../campaigns/Demo_campaigns/fsif/) and two placeholders. Expect warnings about missing sources and unconditional advancement for `demo_m05.fs2` and `demo_m06.fs2`. You can inspect the generated FC2, but the campaign cannot be played through.
 
 ## Arguments
 
@@ -33,7 +35,7 @@ The installed `fcif-convert` command works from any directory. The checkout's `F
 Quote input and output paths that contain spaces.
 
 ```sh
-fcif-convert "My Campaign/patrol.fcif" -o "My Campaign/patrol.fc2"
+fcif-convert campaigns/Demo_campaigns/campaign_demo.fcif -o "Demo Campaign.fc2"
 ```
 
 ## Validation-Only (Log-Only) Mode
@@ -80,25 +82,25 @@ The output must identify a different file from the input. The converter replaces
 
 ### Single conversion (deriving output name)
 ```bash
-python FCIF_to_FC2_Converter/fcif_to_fc2.py campaigns/test_campaign.fcif
-# Creates campaigns/test_campaign.fc2
+python FCIF_to_FC2_Converter/fcif_to_fc2.py campaigns/Demo_campaigns/campaign_demo.fcif
+# Creates campaigns/Demo_campaigns/campaign_demo.fc2
 ```
 
 ### Single conversion (explicit output name)
 ```bash
-python FCIF_to_FC2_Converter/fcif_to_fc2.py campaigns/test_campaign.fcif -o campaigns/custom_name.fc2
+python FCIF_to_FC2_Converter/fcif_to_fc2.py campaigns/Demo_campaigns/campaign_demo.fcif -o demo.fc2
 ```
 
 ### Validate only (no FC2 output)
 ```bash
-python FCIF_to_FC2_Converter/fcif_to_fc2.py campaigns/test_campaign.fcif --validate-only
+python FCIF_to_FC2_Converter/fcif_to_fc2.py campaigns/Demo_campaigns/campaign_demo.fcif --validate-only
 ```
 
 ## Troubleshooting
 - **"Validation Error" with "path separators"** (e.g. `it must not contain path separators`):
-  - A `missions[*].filename` entry contains a `/` or `\` character. The field must be a bare mission filename such as `missionname.fs2`, with no directory components.
+  - A `missions[*].filename` entry contains a `/` or `\` character. The field must be a bare mission filename such as `demo_m01.fs2`, with no directory components.
 - **"Validation Error" with "missing '.fs2' extension"** (e.g. `must end with the '.fs2' extension`):
-  - A `missions[*].filename` entry is missing the `.fs2` extension or has the wrong extension (e.g. `.fc2`, `.fsif`). The field must look like `missionname.fs2`.
+  - A `missions[*].filename` entry is missing the `.fs2` extension or has the wrong extension (e.g. `.fc2`, `.fsif`). The field must look like `demo_m01.fs2`.
 - **"Validation Error" with "double quotes"** (e.g. `must not contain double quotes`):
   - A `missions[*].filename`, `success_goal`, `success_event`, `failure_goal`, or `failure_event` entry contains a `"` character. These values are emitted inside quoted strings in the FC2 SEXP output; a `"` inside would break the FC2 parser.
 - **"Validation Error" with "extra inputs are not permitted"**:

@@ -4,7 +4,7 @@ This is the index for all available documentation on FSIF, FCIF, FSO, and the co
 
 ## Where to Begin
 
-Follow the [project quickstart](../README.md#quickstart) to validate and play the four standalone missions in [Ships in Company Act I](../Ships_in_Company/fsif/). Each mission has a playtest file beside its FSIF source.
+Follow the [project quickstart](../README.md#quickstart) to convert the three [standalone demo missions](#demo-missions-fsif-feature-showcases) and the [demo campaign](#demo-campaign-fcif-feature-showcase). To try a flight in FreeSpace Open, set up the [Nebula Patrol scenario](runtime-playtesting.md#nebula-patrol-example).
 
 ## Developer Setup and Tests
 
@@ -80,4 +80,4 @@ Follow the [project quickstart](../README.md#quickstart) to validate and play th
 
 ## Demo Campaign (FCIF feature showcase)
 
-[FCIF feature showcase](../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates advance conditions. See [Vega Requiem](../Vega_Requiem/Vega_Requiem.fcif) for a complete campaign.
+The [FCIF feature showcase](../campaigns/Demo_campaigns/campaign_demo.fcif) pairs each of the four advance conditions with a [mission source](../campaigns/Demo_campaigns/fsif/). The last two entries are placeholders, so the campaign is an authoring reference only.

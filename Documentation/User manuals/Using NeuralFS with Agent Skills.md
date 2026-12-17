@@ -44,15 +44,17 @@ Open the checkout root as the workspace in your editor. For a GUI editor launche
 Describe your campaign idea (optionally invoking the skill with your editor's trigger, such as `/neuralfs` or `$neuralfs`):
 
 ```text
-Help me design a six-mission FreeSpace Port campaign about a relief convoy following a distress beacon. I want to choose the pitch and review each stage.
+Help me design a three-mission FreeSpace Port campaign inspired by the convoy in missions/Demo_missions/general_demo.fsif. Save the designs in Demo_Build. I want to choose the pitch and review each stage.
 ```
 
 Collaborative design is the default. The agent critiques the pitches and waits for your choice before developing the campaign Bible. You can request autonomous design to let it advance through the reviewed stages. The campaign folder holds `Campaign_Bible.txt`, mission designs grouped by act, and any `*_story.txt` fiction. Give the writer the paths from the design handoff. You can also start with your own designs.
 
 ## Build a playable campaign
 
+Use the folder from the design handoff. This example assumes the previous step created `Demo_Build`. The [demo campaign](../../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates progression rules and has two placeholder missions.
+
 ```text
-Use the campaign Bible and mission designs in Vega_Requiem to build a playable campaign in a new Vega_Requiem_Build folder. Set the TTS provider to none.
+Build a playable campaign in Demo_Build from its campaign Bible and mission designs. Use campaigns/Demo_campaigns/campaign_demo.fcif as a reference for advance conditions. Set the TTS provider to none.
 ```
 
 Start a new chat for the writer. It validates fiction, critiques a plan for each mission, and checks the authored mission with the converter and a five-path mental playtest. It then validates progression and loadouts across the campaign. Find the `.fsif` sources and converted `.fs2` missions in the campaign's `fsif/` folder, and the `.fcif` source and converted `.fc2` beside the Bible. Voice generation is opt-in. Tell the writer which provider you want recorded in the missions and whether to synthesize audio.
@@ -89,10 +91,10 @@ On macOS or Linux, use paths like `/home/you/NeuralFS/.venv/bin/python` and `/ho
 
 ### Start a flight
 
-The writer prepares a `NAME.playtest.yaml` scenario beside the mission. Open a **fresh interactive chat** with just the mission path, case name, and optional campaign path. Leave design documents, open mission files, and case expectations out of the pilot's context.
+The writer prepares a `NAME.playtest.yaml` scenario beside the mission. For this example, first save the [Nebula Patrol scenario](../runtime-playtesting.md#nebula-patrol-example) beside the demo mission. Open a **fresh interactive chat** with just the mission path, case name, and optional campaign path. Leave design documents, open mission files, and case expectations out of the pilot's context.
 
 ```text
-Fly Vega_Requiem/fsif/Mission_1_1.fsif using the early-jump case.
+Fly missions/Demo_missions/nebula_demo.fsif using the ambush-warning case.
 ```
 
 For a complete campaign, give the pilot just the FCIF path and ask it to fly through the ending. The pilot uses `start_campaign` and launches from each verified briefing. Use `attach_run` to reconnect to a running campaign by its run directory name. [Campaign playthrough and resume](../runtime-playtesting.md#fly-a-complete-campaign)
@@ -109,8 +111,8 @@ In Knossos.NET Settings, find the library containing the retail `FS2` directory.
 - macOS — `~/Library/Application Support/io.github.KnossosNET.Knossos_NET/FreespaceOpen/FS2`
 - Linux — `~/KnossosNET/FreespaceOpen/FS2`
 
-1. In Developer, choose **Create New Mod** and select retail FreeSpace 2 as its parent. For Ships in Company, use a mod ID such as `ships-in-company` and version `1.0.0`.
-2. Add a required package named `campaign`. Add FreeSpace Port MediaVPs as a dependency for that package. Use the package's **Open Folder** action. For the example ID and version, this opens `<library>/FS2/ships-in-company-1.0.0/campaign/`. [Knossos.NET mod folder layout](https://github.com/KnossosNET/Knossos.NET/blob/main/Knossos.NET/ViewModels/Windows/DevModCreateNewViewModel.cs)
+1. In Developer, choose **Create New Mod** and select retail FreeSpace 2 as its parent. For the playable campaign built in `Demo_Build`, use a mod ID such as `demo-build` and version `1.0.0`.
+2. Add a required package named `campaign`. Add FreeSpace Port MediaVPs as a dependency for that package. Use the package's **Open Folder** action. For the example ID and version, this opens `<library>/FS2/demo-build-1.0.0/campaign/`. [Knossos.NET mod folder layout](https://github.com/KnossosNET/Knossos.NET/blob/main/Knossos.NET/ViewModels/Windows/DevModCreateNewViewModel.cs)
 3. Into that package, copy your `.fs2` and `.fc2` files under `data/missions/`, your Fiction Viewer `*_story.txt` files under `data/fiction/`, and any generated voice subfolders under `data/voice/`. Launch your mod from Knossos.NET and select the campaign in FSO.
 
-For a direct FSO launch, a loose mod can live in `<library>/FS2/Ships_in_Company/` with the same `data/` layout. Start FSO from the `FS2` directory and put the loose mod first in the `-mod` list, followed by the installed FSPort dependencies. For the default playtest profile, the arguments are `-mod Ships_in_Company,fsport-mediavps-4.7.2,fsport-3.7.3,MVPS-4.7.3,MjnMHs-1.7.3 -campaign Ships_in_Company`. [Verified profile and dependency order](../runtime-playtesting.md#configure-the-game)
+For a direct FSO launch, a loose mod can live in `<library>/FS2/Demo_Build/` with the same `data/` layout. Start FSO from the `FS2` directory and put the loose mod first in the `-mod` list, followed by the installed FSPort dependencies. If the generated campaign file is `Demo_Build.fc2`, the arguments for the default playtest profile are `-mod Demo_Build,fsport-mediavps-4.7.2,fsport-3.7.3,MVPS-4.7.3,MjnMHs-1.7.3 -campaign Demo_Build`. [Verified profile and dependency order](../runtime-playtesting.md#configure-the-game)

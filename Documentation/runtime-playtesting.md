@@ -12,7 +12,9 @@ A custom `--profile` YAML takes `binary`, `fs2_root` and an ordered `mods` list.
 
 ## Fly from the editor
 
-Use the repository `neuralfs` skill in any Agent Skills-compatible editor (or select **Runtime Playtesting Agent** in Zoo Code or OpenCode). In a fresh chat, give it a mission path and case such as `Vega_Requiem/fsif/Mission_1_1.fsif` and `return-to-marker`. Add `Vega_Requiem/Vega_Requiem.fcif` to test campaign advancement. The project MCP configs start the local server with `python -m neuralfs_playtest tools --static-catalog` (OpenCode uses the dynamic catalog in `opencode.json`). The server checks the flight phase on every call. [Editor setup and example flight](<User manuals/Using NeuralFS with Agent Skills.md#fly-a-runtime-case>)
+Use the repository `neuralfs` skill in any Agent Skills-compatible editor (or select **Runtime Playtesting Agent** in Zoo Code or OpenCode). For a first flight, save the [Nebula Patrol scenario](#nebula-patrol-example), then ask the pilot in a fresh chat to fly `missions/Demo_missions/nebula_demo.fsif` using the `ambush-warning` case.
+
+The project MCP configs start the local server with `python -m neuralfs_playtest tools --static-catalog` (OpenCode uses the dynamic catalog in `opencode.json`). The server checks the flight phase on every call. [Editor setup and example flight](<User manuals/Using NeuralFS with Agent Skills.md#fly-a-runtime-case>)
 
 For editor-wide MCP settings, pass `tools --root PATH` to choose the workspace independently of the editor’s working directory. When the editor starts the server with the checkout as its `cwd`, that directory is used by default. Supply `profile` and `speed` to `start_run`, `start_campaign`, or `check_setup` to select the engine profile and time compression. The defaults are `fsport25` and normal mission speed. [Global MCP config example](<User manuals/Using NeuralFS with Agent Skills.md#connect-the-neuralfs-mcp-server>)
 
@@ -22,38 +24,29 @@ The writer prepares the scenario from the approved design and hands off the miss
 
 ## Fly a complete campaign
 
+Use a campaign with an FSIF source for every mission. The [demo campaign](../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates how progression works, but its last two entries are placeholders. You can check its advance conditions with `fcif-convert campaigns/Demo_campaigns/campaign_demo.fcif --validate-only`. It cannot run as a full playthrough.
+
 Give a fresh pilot chat the FCIF path and ask it to fly through the ending. The pilot calls `start_campaign` with that path. The runner checks each native debrief, next briefing and final ending against the FCIF mission's success or failure condition. A mission without an advance condition advances unconditionally. The post-flight report records the advance separately from the primary objective results. At every briefing, wait for `launch_ready` and use the `briefing_id` as the observation for a `launch` objective.
 
-```sh
-neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif
-neuralfs-playtest tools --run .neuralfs-playtests/RUN
-neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --resume-run .neuralfs-playtests/RUN
-```
+From a terminal, run `neuralfs-playtest playthrough CAMPAIGN.fcif` with the path to your complete campaign. Use `neuralfs-playtest tools --run RUN_DIRECTORY` to attach an MCP client. To resume from a checkpoint, repeat the playthrough command with `--resume-run RUN_DIRECTORY`.
 
 In the editor, call `attach_run` with the run directory name to connect to a game started in a terminal. Use the last observation cursor with `read_observation` to catch up on radio and receipts. An MCP connection stops its own flights when it closes. Each of those runs stores launcher diagnostics in `launcher.log`. Resume copies the isolated pilot from the most recent verified checkpoint into a new run directory and validates the source and converted mission revisions. The report lists each attempt, native debrief, actual handoff and any checkpoint used.
 
 ### Run a scripted campaign
 
-```sh
-neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --case complete-campaign --speed 4
-```
+Add `--case CASE` to the playthrough command. The runner reads a `.playtest.yaml` file beside the FCIF. Its `version` must be `1`, its `campaign` must point to the FCIF, and each case's `missions` mapping must select one named case from each mission's adjacent scenario file. Use `--scenario` with `--case` for a different manifest or supply `case` and optional `scenario` to `start_campaign`.
 
-Choose `replay-opening` to jump early once and require a native replay before clearance.
-The [campaign manifest](../Ships_in_Company/Ships_in_Company.playtest.yaml) selects adjacent
-mission cases in FCIF order. Use `--scenario` with `--case` for another manifest or supply
-`case` and optional `scenario` to `start_campaign`. Scripted flights accept read-only observation.
-Resume with the same case and unchanged sidecars. The runner checks the pilot, save, inputs
-and policy before launch. Each attempt retains its own assertions and primary results in
-`attempt_results`. Native progression, retries and final ending are recorded separately.
+To test a forced retry, set `max_attempts_per_mission` to at least 2 and provide `first_attempt`, `subsequent` and `expect_first_replay: true` for the relevant mission. Scripted flights accept read-only observation. Resume with the same case and unchanged scenario files. The runner checks the pilot, save, inputs and policy before launch. Each attempt retains its own assertions and primary results in `attempt_results`. Native progression, retries and final ending are recorded separately.
 
 ## Repeat a case from the terminal
 
+Save the [Nebula Patrol scenario](#nebula-patrol-example) first, then run this command from the checkout root.
+
 ```sh
-python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case early-jump
-python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case weapons-and-comms
-python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case jump-on-clearance
-python -m neuralfs_playtest run Vega_Requiem/fsif/Mission_1_1.fsif --case return-to-marker --campaign Vega_Requiem/Vega_Requiem.fcif
+python -m neuralfs_playtest run missions/Demo_missions/nebula_demo.fsif --case ambush-warning
 ```
+
+For a mission that opens a complete campaign, add `--campaign CAMPAIGN.fcif` to check the first handoff. The three [standalone demos](../missions/Demo_missions/) are independent of the demo campaign.
 
 The installed command is `neuralfs-playtest`. The default scripted policy makes repeatable decisions using the cockpit stream. To fly interactively from a terminal, add `--policy live` and use `observe RUN` and `objective RUN OBSERVATION_ID ACTION` from a second terminal. `tools --run RUN` attaches an MCP client to the same flight. Use a fresh run directory each time. The runner prints its location at startup. The default is `.neuralfs-playtests/<id>/`.
 
@@ -63,18 +56,49 @@ Each run keeps `result.json`, decisions, converter output, native log, generated
 
 Place `NAME.playtest.yaml` beside `NAME.fsif`, or supply `--scenario`. List charted markers and named cases. The pilot can navigate to a sensor-visible nav buoy when its label appears as a navigation icon on a delivered briefing stage that names it. Set `sample_seconds` to change the cockpit sampling interval (0.1–5 mission seconds, default 0.5). `watch_events` lists authored events whose status changes go into the verifier trace. Each case defines the pilot assignment, a positive `mission_timeout` in mission seconds (default 420) and checks.
 
-The scripted policy uses an ordered list of `when` conditions on cockpit observations and `do` objectives. The runner checks each condition and objective before opening FSO. Use the same action, arguments and 1–600 mission-second duration accepted by `submit_objective`. A later cue, such as a retreat order, can preempt an unfinished maneuver. Conditions match fields exactly and support `__contains`, `__gte` and `__lte`. Use dotted paths for nested values, such as `markers.Still Float__lte`. A live agent receives the assignment. Rules, checks and diagnostic records stay with the verifier. [Strange Fires scenarios](../Vega_Requiem/fsif/Mission_1_1.playtest.yaml)
+The scripted policy uses an ordered list of `when` conditions on cockpit observations and `do` objectives. The runner checks each condition and objective before opening FSO. Use the same action, arguments and 1–600 mission-second duration accepted by `submit_objective`. A later cue, such as a retreat order, can preempt an unfinished maneuver. Conditions match fields exactly and support `__contains`, `__gte` and `__lte`. Use dotted paths for nested values, such as `markers.Nav Buoy__lte`. A live agent receives the assignment. Rules, checks and diagnostic records stay with the verifier.
 
 An assertion names its source and specifies an `after` precondition and either `expect` or `forbid`. Optional `within` bounds mission seconds from the precondition and takes a finite, non-negative number. `unless_seen` excludes an already-exercised branch. An unmet precondition is inconclusive. The runner snapshots the scenario in each run directory so replays can check the same expectations. Use `on_miss: inconclusive` for a pilot capability or reachability check. Campaign-specific checks can assert the next mission and ship availability. Debrief eligibility probes evaluate only recognized read-only expressions. An uninspected stage makes an otherwise unproven absence assertion inconclusive. Tests of rendered text, audio or perceived difficulty need additional observation.
 
-For a conditional ship grant, set `next_ship` to the ship class and add a `campaign_checks` assertion after the expected `handoff`. Match `kind: selectable_ship` with the ship name and the expected `unlocked` and `available` values. [Example campaign handoff](../Vega_Requiem/fsif/Mission_1_1.playtest.yaml)
+For a conditional ship grant, set `next_ship` to the ship class and add a `campaign_checks` assertion after the expected `handoff`. Match `kind: selectable_ship` with the ship name and the expected `unlocked` and `available` values.
+
+### Nebula Patrol example
+
+Save this YAML as `missions/Demo_missions/nebula_demo.playtest.yaml` beside [Nebula Patrol](../missions/Demo_missions/nebula_demo.fsif). The case checks that approaching the Nav Buoy triggers the ambush warning and that the pilot can jump out after hearing it. Destroying the cruiser is a separate mission objective.
+
+```yaml
+markers: [Nav Buoy]
+watch_events: [AmbushWarning]
+cases:
+  ambush-warning:
+    assignment: Approach the Nav Buoy and jump out when you hear the hostile contact report.
+    mission_timeout: 90
+    rules:
+      - when: {kind: cockpit, action: idle}
+        do: {action: approach, target: Nav Buoy, duration: 60, stop: contact reported}
+      - when: {kind: radio, text__contains: "Hostile contacts detected"}
+        do: {action: jump, stop: return to base}
+    checks:
+      - name: The patrol receives the ambush warning.
+        source: mission_flow.events.AmbushWarning
+        after: {kind: sortie_started}
+        expect: {kind: radio, text__contains: "Hostile contacts detected"}
+      - name: The pilot reaches debrief after the jump request.
+        source: mission_flow.debriefing
+        after: {kind: warp_request}
+        expect: {kind: debrief}
+```
+
+[Run the case from a terminal](#repeat-a-case-from-the-terminal) or [fly it from the editor](#fly-from-the-editor).
 
 ## Reproduce and repair
 
-Match the first unmet assertion to its cue, decision, input and engine response in the report. Compare the generated condition with the authored FSIF or FCIF. Use `read_source` to locate the exact line in the authored or generated file. `test_repair` stages an exact FSIF or FCIF replacement, validates it and replays the original decisions on matching cues. `verify_adjacent_case` flies a second case using the same candidate and setup. `apply_verified_repair` requires author authorization, passing trial reports and matching source hashes. Use this command to replay a terminal run.
+Match the first unmet assertion to its cue, decision, input and engine response in the report. Compare the generated condition with the authored FSIF or FCIF. Use `read_source` to locate the exact line in the authored or generated file. `test_repair` stages an exact FSIF or FCIF replacement, validates it and replays the original decisions on matching cues. `verify_adjacent_case` flies a second case using the same candidate and setup. `apply_verified_repair` requires author authorization, passing trial reports and matching source hashes.
+
+To replay the Nebula Patrol case against an edited copy, save the copy as `nebula_candidate.fsif` in the checkout root and replace `ORIGINAL_RUN` with the original run directory.
 
 ```sh
-neuralfs-playtest run PATH/NAME.fsif --case CASE --variant PATH/candidate.fsif --replay ORIGINAL_RUN
+neuralfs-playtest run missions/Demo_missions/nebula_demo.fsif --case ambush-warning --variant nebula_candidate.fsif --replay ORIGINAL_RUN
 ```
 
 Rerun adjacent cases with the same candidate and setup. Use `test_repair` with `mission` to select a staged mission, including later missions in a campaign. The terminal equivalent is `--mission-variant MISSION FSIF`. Both retain the in-game mission filename. To change campaign progression, use `--campaign-variant` with the original FCIF. A full campaign trial starts at the first briefing and can replay decisions from a recording that began there. A campaign handoff records the equipped ship, unlocked items, and spare pool. Add `--resume-run COMPLETED_RUN` to reopen an independent copy of the saved pilot and check that loadout again.
@@ -112,24 +136,12 @@ For an isolated persistence check, add `--verify-restore` to a `playthrough --re
 command. The runner compares the saved briefing with the reopened pilot, records the
 inventory differences and stops before launch.
 
-## Ships in Company regressions
-
-See the [verification results](ships-in-company-verification.md) for the comparison baselines, campaign outcomes and repeated flights.
-
-Run `python scripts/ships_regression.py .neuralfs-playtests/suite` for all 32 standalone
-cases. Use a new directory for new inputs. Reusing the directory resumes an interrupted
-batch. The local summary records the 162 original checks separately from the contact,
-survivor, range and Rally observations. The hold check uses sampled cockpit positions.
-Use `python scripts/ships_regression.py RUN --audit` for a completed campaign or case.
-
-### Replaying a scripted route
+## Replaying a scripted route
 
 Use `playthrough CAMPAIGN.fcif --replay RUN_DIRECTORY` on a recorded scripted flight. The verifier checks the saved campaign scenario and each mission sidecar against the original hashes and retains the original named assertions. Decisions follow the recorded public cues within their original mission and attempt. A different briefing cannot trigger a recorded launch. Older hand-authored recordings without IDs keep their explicit cue conditions. The report lists mission and campaign assertions under `checks`, advancing goal verdicts under `primary_checks`, and the engine's ending separately under `native_completion`.
 
-### Navigation range
-
-With the native profile configured, run `python -m neuralfs_playtest run tests/fixtures/navigation_range.fsif --case precision --speed 4`. The test requests an excessive speed, checks a reachable speed, matches a moving courier without an escort slot and brakes at 300 m. A reversed approach must produce a wave-off before the pilot crosses the mark on a new command. Inspect the navigation samples in the private trace after debrief.
-
-After a run closes, use `python scripts/ships_regression.py RUN_DIRECTORY --audit --summary-file AUDIT.json` to save a separate local summary. Choose a new filename to keep earlier evidence. Summaries link to local traces and list each attempt, named check, transition count and goal total. Resumed runs reference their earlier run for the original traces. An interrupted launch can have a runner error without a trace.
-
 When a scripted baseline started at a checkpoint, a repair trial starts a fresh pilot at the first briefing. It checks the campaign and sidecar hashes before flying the original route. Use `verify_adjacent_case` for another named campaign case against the same candidate.
+
+## Navigation range
+
+After the [Nebula Patrol flight](#nebula-patrol-example), inspect the private trace for `cockpit` samples that include `markers.Nav Buoy`. Compare the first range below 800 m with the arrival of SC Dakini and the `AmbushWarning` event. The pilot samples range periodically, so the first recorded crossing can follow the actual trigger.

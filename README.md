@@ -12,47 +12,28 @@ NeuralFS is an agentic AI framework that can create fully playable original camp
 
 ## Quickstart
 
-[Ships in Company](Ships_in_Company/Ships_in_Company.fcif) follows the 6th Fleet through ten missions in three acts. Fly as Alpha 1 from GTD Renown, starting with the withdrawal from Harrow.
-
-From the checkout root, [set up Python](developer_setup.md), install NeuralFS, and validate the campaign's mission references, advance conditions, and loadouts.
+[Set up Python](developer_setup.md), then install NeuralFS from the checkout root.
 
 ```sh
 python -m pip install -e .
-fcif-convert Ships_in_Company/Ships_in_Company.fcif --validate-only
 ```
 
-Convert the [missions](Ships_in_Company/fsif/) and the campaign. Each converter writes its output beside the source file.
+Convert the three [standalone demo missions](missions/Demo_missions/). Each command validates the mission and writes a `.fs2` file beside its `.fsif` source.
 
 ```sh
-fsif-convert Ships_in_Company/fsif/sic_1_1.fsif
-fsif-convert Ships_in_Company/fsif/sic_1_2.fsif
-fsif-convert Ships_in_Company/fsif/sic_1_3.fsif
-fsif-convert Ships_in_Company/fsif/sic_1_4.fsif
-fsif-convert Ships_in_Company/fsif/sic_2_1.fsif
-fsif-convert Ships_in_Company/fsif/sic_2_2.fsif
-fsif-convert Ships_in_Company/fsif/sic_2_3.fsif
-fsif-convert Ships_in_Company/fsif/sic_3_1.fsif
-fsif-convert Ships_in_Company/fsif/sic_3_2.fsif
-fsif-convert Ships_in_Company/fsif/sic_3_3.fsif
-fcif-convert Ships_in_Company/Ships_in_Company.fcif
+fsif-convert missions/Demo_missions/general_demo.fsif
+fsif-convert missions/Demo_missions/nebula_demo.fsif
+fsif-convert missions/Demo_missions/subspace_demo.fsif
 ```
 
-Several missions have intentional balance, callsign, or identification warnings. For example, the larger enemy force in the fourth mission arrives as Alpha receives orders to return to the carrier.
-
-Copy the ten `.fs2` files and `Ships_in_Company.fc2` into `data/missions/` in a [local mod](<Documentation/User manuals/Using NeuralFS with Agent Skills.md#play-the-finished-campaign>) with FreeSpace Port MediaVPs as a dependency. Launch the mod and select **Ships in Company** in the campaign room.
-
-For an automated check, [configure FreeSpace Open and FreeSpace Port MediaVPs](Documentation/runtime-playtesting.md#configure-the-game), then run the first mission's `early-jump` case.
+The [demo campaign](campaigns/Demo_campaigns/campaign_demo.fcif) uses its own [mission sources](campaigns/Demo_campaigns/fsif/) to show how goals and events control campaign progression. Validate it first, then generate `campaign_demo.fc2` beside the source file.
 
 ```sh
-neuralfs-playtest doctor
-neuralfs-playtest run Ships_in_Company/fsif/sic_1_1.fsif --case early-jump --campaign Ships_in_Company/Ships_in_Company.fcif
+fcif-convert campaigns/Demo_campaigns/campaign_demo.fcif --validate-only
+fcif-convert campaigns/Demo_campaigns/campaign_demo.fcif
 ```
 
-To run the ten-mission route locally, use
-`neuralfs-playtest playthrough Ships_in_Company/Ships_in_Company.fcif --case complete-campaign --speed 4`.
-Use `--case replay-opening` to test an early jump and retry in the first mission.
-
-In the single-mission example, the pilot jumps after ten seconds to check the early-departure debrief and replay. Use `--case on-station` to fly the escort and check the next briefing. For a [full campaign playthrough](Documentation/runtime-playtesting.md), give the pilot the FCIF path. The runner saves reports under `.neuralfs-playtests/`.
+The demo campaign is an authoring reference and cannot be played through. Its last two entries, `demo_m05.fs2` and `demo_m06.fs2`, are placeholders. Warnings about missing mission sources and unconditional advancement are expected for both.
 
 ## Main Components
 
@@ -154,8 +135,9 @@ Read the manual for your chosen agentic AI engine.
 - I don't recommend creating campaigns longer than around 8 missions: this results in excessive token consumption and fills a large fraction of the agents' context windows, which reduces their intelligence. I recommend 6 missions as the default length.
 
 ## Example missions
-- `missions/Demo_missions/` — Demo missions (FSIF feature showcase).
+- [General demo](missions/Demo_missions/general_demo.fsif) — Protect an evacuation convoy from a Shivan attack.
+- [Nebula Patrol](missions/Demo_missions/nebula_demo.fsif) — Survive an ambush in a dense nebula.
+- [Subspace Dash](missions/Demo_missions/subspace_demo.fsif) — Survive a transit through subspace.
 
 ## Example campaigns
-- The [FCIF feature showcase](campaigns/Demo_campaigns/campaign_demo.fcif) is an authoring reference with two placeholder mission entries.
-- [Ships in Company](Ships_in_Company/Ships_in_Company.fcif) and [Vega Requiem](Vega_Requiem/) include FSIF sources for every campaign mission.
+- [FCIF Feature Showcase](campaigns/Demo_campaigns/campaign_demo.fcif) — See how `success_goal`, `success_event`, `failure_goal`, and `failure_event` determine whether the player advances or replays a mission.

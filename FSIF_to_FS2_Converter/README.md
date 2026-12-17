@@ -58,8 +58,8 @@ For voice generation, install the relevant extra with `python -m pip install -e 
 ## Usage (CLI)
 
 ```sh
-fsif-convert Ships_in_Company/fsif/sic_1_1.fsif --validate-only
-fsif-convert Ships_in_Company/fsif/sic_1_1.fsif
+fsif-convert missions/Demo_missions/general_demo.fsif --validate-only
+fsif-convert missions/Demo_missions/general_demo.fsif
 ```
 
 ## Documentation

@@ -48,26 +48,33 @@ At most one condition field may be set per mission. This is enforced by a Pydant
          ( ( true ) ( next-mission "current.fs2" ) )
       )
       ```
-    - Examples:
-      - `success_goal: "Primary"` →
+    - The [demo campaign](../../../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates each condition.
+      - `success_goal: "Complete Training"`
         ```scheme
         ( cond
-           ( ( is-previous-goal-true "current.fs2" "Primary" ) ( next-mission "next.fs2" ) )
-           ( ( true ) ( next-mission "current.fs2" ) )
+           ( ( is-previous-goal-true "demo_m01.fs2" "Complete Training" ) ( next-mission "demo_m02.fs2" ) )
+           ( ( true ) ( next-mission "demo_m01.fs2" ) )
         )
         ```
-      - `success_event: "Trap alert!"` →
+      - `success_event: "Ambush triggered"`
         ```scheme
         ( cond
-           ( ( is-previous-event-true "current.fs2" "Trap alert!" ) ( next-mission "next.fs2" ) )
-           ( ( true ) ( next-mission "current.fs2" ) )
+           ( ( is-previous-event-true "demo_m02.fs2" "Ambush triggered" ) ( next-mission "demo_m03.fs2" ) )
+           ( ( true ) ( next-mission "demo_m02.fs2" ) )
         )
         ```
-      - `failure_event: "Arjuna destroyed"` →
+      - `failure_goal: "Convoy Destroyed"`
         ```scheme
         ( cond
-           ( ( is-previous-event-false "current.fs2" "Arjuna destroyed" ) ( next-mission "next.fs2" ) )
-           ( ( true ) ( next-mission "current.fs2" ) )
+           ( ( is-previous-goal-false "demo_m03.fs2" "Convoy Destroyed" ) ( next-mission "demo_m04.fs2" ) )
+           ( ( true ) ( next-mission "demo_m03.fs2" ) )
+        )
+        ```
+      - `failure_event: "Flagship lost"`
+        ```scheme
+        ( cond
+           ( ( is-previous-event-false "demo_m04.fs2" "Flagship lost" ) ( next-mission "demo_m05.fs2" ) )
+           ( ( true ) ( next-mission "demo_m04.fs2" ) )
         )
         ```
 
@@ -75,8 +82,8 @@ At most one condition field may be set per mission. This is enforced by a Pydant
     - If no condition field is set:
       ```scheme
       ( cond
-         ( ( true ) ( next-mission "next.fs2" ) )
-         ( ( true ) ( next-mission "current.fs2" ) )
+         ( ( true ) ( next-mission "demo_m06.fs2" ) )
+         ( ( true ) ( next-mission "demo_m05.fs2" ) )
       )
       ```
 
@@ -125,10 +132,12 @@ On success, an `[INFO]` confirmation is logged.
 
 ### Example error
 
+If the demo campaign refers to `Complete Trainig` instead of `Complete Training`, the converter reports the misspelling.
+
 ```text
-[ERROR] Campaign advance condition reference check failed in mission 'mission_01.fs2':
-  Field 'success_goal' references goal 'EscrotConvoy', but no goal with that name exists in '.../fsif/mission_01.fsif'.
-  Available goals: 'EscortConvoy', 'ScanTransport'
+[ERROR] Campaign advance condition reference check failed in mission 'demo_m01.fs2':
+  Field 'success_goal' references goal 'Complete Trainig', but no goal with that name exists in '.../fsif/demo_m01.fsif'.
+  Available goals: 'Complete Training'
   Actionable advice: Fix the FCIF condition name to match an existing goal in mission_flow.goals, or define the referenced goal in the FSIF mission file.
 ```
 

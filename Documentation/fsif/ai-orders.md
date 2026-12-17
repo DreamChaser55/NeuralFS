@@ -19,15 +19,16 @@ The validator always uses the ship class or wing template authored in FSIF. This
 
 ## Formation leaders
 
-Give each follower its own order when the leader belongs to the same wing. In a three-ship Alpha wing, this event leaves Alpha 1 free to lead.
+Give each follower its own order when the leader belongs to the same wing. In [Nebula Patrol](../../missions/Demo_missions/nebula_demo.fsif), Alpha wing has four ships. This event would leave Alpha 1 free to lead.
 
 ```lisp
 (when (true)
   (add-ship-goal "Alpha 2" (ai-form-on-wing "Alpha 1"))
-  (add-ship-goal "Alpha 3" (ai-form-on-wing "Alpha 1")))
+  (add-ship-goal "Alpha 3" (ai-form-on-wing "Alpha 1"))
+  (add-ship-goal "Alpha 4" (ai-form-on-wing "Alpha 1")))
 ```
 
-In *Ships in Company* 1.1 the original wing order stopped FSO 25.0.0 FastDebug at [aicode.cpp line 3663](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aicode.cpp#L3649-L3672). The validator checks the loader's wing membership, including the player. A different wing can form on Alpha 1. FSO also ignores formation orders given to ships outside the fighter and bomber types.
+Ordering the whole wing to form on Alpha 1 would tell the leader to follow itself. This can stop FSO 25.0.0 FastDebug at [aicode.cpp line 3663](https://github.com/scp-fs2open/fs2open.github.com/blob/release_25_0_0/code/ai/aicode.cpp#L3649-L3672). The validator checks the loader's wing membership, including the player. A different wing can form on Alpha 1. FSO also ignores formation orders given to ships outside the fighter and bomber types.
 
 When a formation order uses `<argument>`, the validator checks the literal choices together. If Alpha is ordered to form on a random choice of Alpha 1 or Alpha 2, both choices give a member an order to form on itself. The check allows a choice that could select a leader outside Alpha.
 

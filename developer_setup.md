@@ -38,11 +38,12 @@ python -m pytest
 
 The default run includes the converters, advanced SEXP validator, waypoint checks, fiction viewer, common utilities, agent prompts, and playtest runner. An installation supplies `fsif-convert`, `fcif-convert` and `fiction-validate` for validating files from any working directory.
 
-The native FreeSpace Open tests are opt-in. Follow the [runtime setup](Documentation/runtime-playtesting.md), then run `python -m neuralfs_playtest doctor` to check the installation. Set `NEURALFS_RUN_FSO_TESTS=1` to enable the native tests. To run one smoke test in PowerShell:
+The native FreeSpace Open tests are opt-in. Follow the [runtime setup](Documentation/runtime-playtesting.md), then run `python -m neuralfs_playtest doctor` to check the installation. Set `NEURALFS_RUN_FSO_TESTS=1` before running pytest to enable the native tests.
 
-```powershell
-$env:NEURALFS_RUN_FSO_TESTS = '1'
-python -m pytest tests/test_runtime_playtest.py::test_strange_fires_in_real_game
+For a single demo flight, save the [Nebula Patrol scenario](Documentation/runtime-playtesting.md#nebula-patrol-example) and run it directly from the checkout root.
+
+```sh
+python -m neuralfs_playtest run missions/Demo_missions/nebula_demo.fsif --case ambush-warning
 ```
 
 ## 4. Run a Python syntax check

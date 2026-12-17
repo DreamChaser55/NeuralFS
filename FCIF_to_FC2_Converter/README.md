@@ -43,9 +43,11 @@ python -m pip install -e .
 ## Usage (CLI)
 
 ```sh
-fcif-convert Ships_in_Company/Ships_in_Company.fcif --validate-only
-fcif-convert Ships_in_Company/Ships_in_Company.fcif
+fcif-convert campaigns/Demo_campaigns/campaign_demo.fcif --validate-only
+fcif-convert campaigns/Demo_campaigns/campaign_demo.fcif
 ```
+
+The [demo campaign](../campaigns/Demo_campaigns/campaign_demo.fcif) illustrates all four advance conditions. Its two final missions are placeholders, so both commands warn about unconditional advancement and missing sources. Conversion succeeds, but the campaign cannot be played through.
 
 ## Usage (GUI)
 A graphical user interface (`fcif_converter_gui.py`) is available for users who prefer not to use the command line.

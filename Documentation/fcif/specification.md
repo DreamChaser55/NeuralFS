@@ -56,7 +56,7 @@ The campaign loadout check covers Friendly Alpha, Beta, and Gamma wings and thei
 ### Missions Section
 List at least one mission in play order. Each mission filename must be unique within the campaign, regardless of case.
 
-- **filename** is the bare mission filename, such as `m01.fs2`. It can contain up to 30 characters including the `.fs2` extension. Path separators and double quotes are invalid.
+- **filename** is the bare mission filename, such as `demo_m01.fs2`. It can contain up to 30 characters including the `.fs2` extension. Path separators and double quotes are invalid.
 
 #### Advance Condition Fields
 
@@ -66,19 +66,19 @@ Set at most one of the following fields per mission and give it a name containin
 
 - **success_goal**: The name of a **goal** in the mission that must be **true** (succeeded) to advance.
   - Emits `is-previous-goal-true` in the fc2 formula.
-  - Example: `success_goal: "Protect the Orff"` — advance if the "Protect the Orff" goal succeeded.
+  - `success_goal: "Complete Training"` advances when the training goal succeeds.
 
 - **success_event**: The name of an **event** in the mission that must be **true** (succeeded) to advance.
   - Emits `is-previous-event-true` in the fc2 formula.
-  - Example: `success_event: "Trap alert!"` — advance if the "Trap alert!" event fired/succeeded.
+  - `success_event: "Ambush triggered"` advances when the ambush event fires.
 
 - **failure_goal**: The name of a **goal** in the mission that must be **false** (failed) to advance.
   - Emits `is-previous-goal-false` in the fc2 formula.
-  - Example: `failure_goal: "Base Destroyed"` — advance if the "Base Destroyed" goal failed (i.e., the base survived).
+  - `failure_goal: "Convoy Destroyed"` advances when the convoy destruction goal fails.
 
 - **failure_event**: The name of an **event** in the mission that must be **false** (failed) to advance.
   - Emits `is-previous-event-false` in the fc2 formula.
-  - Example: `failure_event: "Arjuna destroyed"` — advance if the "Arjuna destroyed" event did not occur (i.e., the Arjuna survived).
+  - `failure_event: "Flagship lost"` advances when the flagship loss event evaluates to false.
 
 If none of these fields is set, the campaign advances to the next mission regardless of the outcome (unconditional advancement). **Note:** While this is perfectly valid, the converter will emit a warning for each mission that lacks an advance condition, to help catch potential oversights.
 
@@ -95,28 +95,18 @@ In FreeSpace missions, **goals** and **events** are distinct concepts:
 
 ### Example
 
+This `missions` section comes from the [demo campaign](../../campaigns/Demo_campaigns/campaign_demo.fcif). The [first four mission sources](../../campaigns/Demo_campaigns/fsif/) define the referenced goals and events. The final two entries are placeholders for unconditional advancement and the campaign ending.
+
 ```yaml
-fcif_version: "1.0"
 missions:
-  # Advance if the "Flight Training" goal succeeded
-  - filename: btm-01.fs2
-    success_goal: "Flight Training"
-
-  # Advance if the "Trap alert!" event fired
-  - filename: sm1-07a.fs2
-    success_event: "Trap alert!"
-
-  # Advance if the "Base Destroyed" goal failed (base survived)
-  - filename: sm2-05a.fs2
-    failure_goal: "Base Destroyed"
-
-  # Advance if the "Arjuna destroyed" event did NOT fire (Arjuna survived)
-  - filename: sm2-07a.fs2
-    failure_event: "Arjuna destroyed"
-
-  # Unconditional advancement (no condition field)
-  - filename: sm2-09a.fs2
-
-  # Last mission — targets end-of-campaign
-  - filename: sm3-10a.fs2
+  - filename: demo_m01.fs2
+    success_goal: "Complete Training"
+  - filename: demo_m02.fs2
+    success_event: "Ambush triggered"
+  - filename: demo_m03.fs2
+    failure_goal: "Convoy Destroyed"
+  - filename: demo_m04.fs2
+    failure_event: "Flagship lost"
+  - filename: demo_m05.fs2
+  - filename: demo_m06.fs2
 ```
