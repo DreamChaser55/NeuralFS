@@ -199,7 +199,9 @@ Optional list and mapping fields in FSIF may be omitted entirely or set explicit
 
 ## FSIF 1.1 advisory acknowledgements
 
-Change `fsif_version` to `"1.1"` and supply exact subjects with a reason.
+Follow the [Gate 3 warning policy](../agent-self-criticism-guide.md#when-a-warning-is-resolved).
+For standalone edits, [obtain explicit author approval for a waiver](../../.agents/skills/neuralfs/references/standalone-editing.md#implement-and-verify)
+before recording it. Use `fsif_version: "1.1"` and supply exact subjects with a reason.
 
 ```yaml
 validation:
@@ -214,7 +216,7 @@ validation:
 A grouped advisory requires every listed subject. For `MISSION_BALANCE` use
 `field: mission` and `subjects: [mission]`. Errors, wildcards, duplicate entries and
 unknown scopes are rejected. Stale entries warn. Acknowledged items remain visible
-in the console and JSON, with separate totals. Remove this metadata before downgrading
+in the console, JSON and HTML report, with separate totals. Remove this metadata before downgrading
 to 1.0. Campaign files stay at FCIF 1.0.
 
 ## Reusable Boolean conditions in FSIF 1.1

@@ -1055,6 +1055,7 @@ After completing a mission file, confirm:
 
 Use [named conditions](specification.md#reusable-boolean-conditions-in-fsif-11)
 for repeated Boolean guards. Keep actions in their events. Compare inline and factored
-conversions before adopting the change. Review each advisory and explain any intentional
-exception with [an exact acknowledgement](specification.md#fsif-11-advisory-acknowledgements).
+conversions before adopting the change. Apply the [Gate 3 warning policy](../agent-self-criticism-guide.md#when-a-warning-is-resolved)
+and use [scoped acknowledgements](specification.md#fsif-11-advisory-acknowledgements)
+only for eligible advisories.
 A stale entry should be removed or corrected. The bundled missions still use 1.0.

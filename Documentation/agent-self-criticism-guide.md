@@ -23,7 +23,7 @@ Every agent runs the same 5-step refinement cycle at each mandatory gate:
    - **Minor (Polish)**: Prose tightening, phrasing polish, or minor aesthetic tweaks. Fix opportunistically; never stall convergence over minor items.
 4. **Targeted Revision & Re-Verification**: Fix root causes rather than papering over symptoms. After revising, re-check every affected section (and re-run validators such as `--validate-only`) so fixes do not introduce regressions.
 5. **Bounded Convergence & Token Discipline**:
-   - **Exit criteria**: `0 Critical`, `0 Major`, clean validator pass (when applicable), and every remaining advisory warning either fixed or explicitly justified.
+   - **Proceed only with `0 Critical` and `0 Major`.** Run the applicable validators, fix every error and meet the [warning policy for the current gate](#when-a-warning-is-resolved).
    - **Hard cap**: At most **3 critique-and-revise cycles** per gate/artifact. If defects remain at cycle 3:
      - In collaborative workflows, surface the exact remaining tradeoffs to the user and ask for direction.
      - In autonomous workflows, select the safest canonical/playable fallback and log the tradeoff briefly.
@@ -79,8 +79,20 @@ Check all three dimensions on **every** MDD before advancing:
 
 ## 3. Part B — FSIF+FCIF Writing & Editing Agent Rubrics
 
+### When a warning is resolved
+
+A warning is **resolved** when a rerun confirms the fix, or when Gate 3 permits a documented design exception. Read the diagnostics even after exit code 0. Every gate requires zero errors and completion of its review checks.
+
+| Gate | Required result |
+| --- | --- |
+| 1 · Fiction | Zero warnings. Check the actual story file. |
+| 3 · FSIF mission | Fix each warning. An advisory may remain only with a written explanation of the intentional mission design that warrants it. |
+| 4 · FCIF campaign | Resolve all campaign warnings and rerun validation until none remain. The mission exception applies only to Gate 3. |
+
+For standalone edits, [get explicit author approval for any warning waiver](../.agents/skills/neuralfs/references/standalone-editing.md#implement-and-verify). FSIF 1.1 can record the reason in the mission for [eligible codes, fields and exact subjects](fsif/specification.md#fsif-11-advisory-acknowledgements). An acknowledgement records the decision. It does not grant approval.
+
 ### Gate 1: Fiction Viewer Audit
-- Validate with `python Fiction_Viewer_Validator/fiction_viewer_validator.py <story.txt>` until zero errors and zero warnings remain.
+- Run `fiction-validate <story.txt>` and apply the [Gate 1 warning policy](#when-a-warning-is-resolved).
 - Confirm no leaked MDD headers, developer notes, or stage labels; verify color tags (`$f`, `$h`, `$V`, `$y`) match faction usage in mission briefings and close cleanly with `$}`.
 
 ### Gate 2: Implementation Plan Critique (Before Writing YAML)
@@ -95,7 +107,7 @@ Critique `<basename>_implementation_plan.md` adversarially before authoring or e
 ### Gate 3: Automated Validation + 5-Path Mental Playtest
 1. **Iterative Validation (`--validate-only`)**:
    - Run `python FSIF_to_FS2_Converter/fsif_to_fs2.py <file.fsif> --validate-only` during fix iterations.
-   - Fix **every error** and **every warning**. A warning may remain *only* with an explicit written justification grounded in intentional mission design.
+   - Revalidate every fix and apply the [Gate 3 warning policy](#when-a-warning-is-resolved) before tracing the mission.
 2. **5-Path Mental Playtest** (trace step-by-step *after* `--validate-only` passes):
    - **Path A — Happy Path**: Start (`t=0`) → opening sightlines & orientations → arrival cues → HUD directives → comms → primary/secondary/bonus goals → departure. Confirm no distance check or goal formula can evaluate true at `t=0` prematurely, and no event chain can soft-lock.
    - **Path B — Premature Departure / AWOL**: Simulate pressing `Alt-J` at `t=10s` and mid-mission before primary objectives resolve. Trace every debriefing `display_condition` to verify **exactly one** AWOL/failure stage triggers—never a blank debrief and never praise for unreached combat beats.
@@ -112,7 +124,7 @@ Critique `<basename>_implementation_plan.md` adversarially before authoring or e
 3. **Final Conversion**: Once `0 Critical` and `0 Major` remain, run full `fsif_to_fs2.py` (without `--validate-only`) to produce `.fs2`.
 
 ### Gate 4: FCIF & Cross-Mission Campaign Audit
-1. Run `python FCIF_to_FC2_Converter/fcif_to_fc2.py <file.fcif> --validate-only` and resolve all errors/warnings.
+1. Run `python FCIF_to_FC2_Converter/fcif_to_fc2.py <file.fcif> --validate-only` and apply the [Gate 4 warning policy](#when-a-warning-is-resolved).
 2. Audit across all mission `.fsif` files + `.fcif`:
    - **Unlock Reachability**: Review the converter's unlock audit log and verify every `allow-ship` / `allow-weapon` needed by Mission `N+1` runs on *every* victory path satisfying Mission `N`'s advance condition (never trapped in an optional/secondary event).
    - **Advance ↔ Debriefing Alignment**: Failing a mission's FCIF advance condition must show a failure/repeat debriefing; passing it must show a victory debriefing.

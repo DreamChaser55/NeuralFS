@@ -53,7 +53,9 @@ This agent also writes the campaign definition file in a custom *FreeSpace Campa
 
 The agent also adds FSO text-coloring tags to the fiction viewer files written by the previous agent and checks them for issues using a small dedicated Python script (Fiction Viewer Validator).
 
-The agent follows a **Plan → Self-Critique → Act → Mental-Playtest** workflow that improves the performance of AI agents compared to simple immediate implementation workflows: for each mission, it first writes and adversarially self-critiques an implementation plan in `<campaign_folder>/plans/` before authoring the corresponding `.fsif` file. The plan captures mission metadata, entity lists, debriefing truth tables, mission flow, SEXP strategy, campaign unlocks, and known risks. After writing each `.fsif` or `.fcif` file, the agent validates it with `--validate-only`, resolves all errors and warnings, runs a structured 5-path mental playtest (covering happy path, premature AWOL departure, failure/partial outcomes, speaker/voice consistency, and spatial/timing/balance checks) plus a cross-mission campaign audit on `.fcif`, and iterates until zero Critical/Major defects remain before generating game-ready `.fs2` and `.fc2` files.
+The agent follows a **Plan → Self-Critique → Act → Mental-Playtest** workflow. Before writing each `.fsif`, it drafts and reviews an implementation plan in `<campaign_folder>/plans/`. The plan covers mission metadata, entities, debriefing truth tables, mission flow, SEXP strategy, campaign unlocks, and known risks.
+
+The agent validates each `.fsif` and `.fcif` with `--validate-only` and reviews the findings under the [warning policy for each gate](Documentation/agent-self-criticism-guide.md#when-a-warning-is-resolved). A successful exit can still leave warnings to address. The five mission checks cover success, early departure, failure or partial success, speaker and voice consistency, and spatial timing and balance. The campaign audit checks progression across missions. The agent generates `.fs2` and `.fc2` files once the applicable gates pass with zero Critical or Major defects.
 
 #### Single FSIF Mission Editing Agent
 
