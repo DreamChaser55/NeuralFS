@@ -133,6 +133,13 @@ class TestCheckCampaignPlayerLoadouts(unittest.TestCase):
 
     # -- Happy path ----------------------------------------------------------
 
+    def test_non_player_starting_class_is_advisory(self):
+        ok, logs = self._run_check({"mission_01.fsif": "{}"}, ["GTF Apollo", "Terran NavBuoy"], [])
+        self.assertTrue(ok)
+        warnings = [line for line in logs if "not marked playable" in line]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("Terran NavBuoy", warnings[0])
+
     def test_all_ships_and_weapons_present_passes(self):
         """When all ships and weapons are in starting_loadout, it returns True."""
         fsif = """

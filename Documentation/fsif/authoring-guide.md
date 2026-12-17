@@ -748,7 +748,7 @@ Note: A briefing `"Waypoint"` icon is a schematic-only symbol — it does **not*
 All available primary and secondary weapon banks (hardpoints) in fighters and bombers must have assigned weapons. The number of entries in `weapons.primary` and `weapons.secondary` must equal the hardpoint count in `\Documentation\FSO and fs2 format\fighter_bomber_hardpoints.md`.
 
 ## Introducing new ships and weapons
-If the mission is part of a campaign, all ships and weapons are unavailable by default. They must be explicitly allowed in the FCIF `starting_loadout` or via `allow-ship`/`allow-weapon` SEXPs (see `/FSO SEXPs/Mission and Campaign.txt`) executed at the **end of the previous mission**.
+For campaigns, include player loadout items in [the FCIF starting loadout](../fcif/specification.md#starting-loadout) or grant them in an earlier mission using `allow-ship` or `allow-weapon`. Ensure the grants run on every advancing path before the items are needed. Check that the player's starting class and alternative choices are flyable in the target mod.
 
 ## Providing alternative player ships
 Use `additional_ship_choices` to provide a pool of alternative ships the player can swap in on the loadout screen. Player can swap these extra ships into the loadout-screen wings Alpha, Beta, and Gamma.

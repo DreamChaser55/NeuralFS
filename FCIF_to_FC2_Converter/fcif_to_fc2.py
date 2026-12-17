@@ -15,6 +15,7 @@ from common.text_styling_utils import format_xstr
 from common.utils import atomic_text_output, conversion_output, sanitize_path
 from common.validation_utils import AsciiStr, FsoIdentifier, MAX_FSO_FILENAME_LENGTH, XstrText
 from common.fs_data import ALLOWED_SHIP_CLASSES, ALLOWED_WEAPONS
+from common.ship_catalog import player_class_warning
 from common.yaml_loader import UniqueKeyLoader
 
 SUCCESS_LEVEL = 25
@@ -438,6 +439,10 @@ def check_campaign_player_loadouts(fcif: 'FCIF', input_path: Path, sources=None)
     required item without a possible grant produces an error. A missing
     FSIF file yields a warning. A present file must parse successfully.
     """
+    for ship in fcif.starting_loadout.ships:
+        if warning := player_class_warning(ship):
+            logger.warning("Campaign starting_loadout.ships: %s", warning)
+
     guaranteed = {("allow-ship", ship) for ship in fcif.starting_loadout.ships}
     guaranteed.update(("allow-weapon", weapon) for weapon in fcif.starting_loadout.weapons)
     conditional = defaultdict(list)

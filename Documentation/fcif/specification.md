@@ -3,7 +3,7 @@
 FCIF is a simplified, YAML-based format for defining FreeSpace 2 campaigns. It is designed to be human-readable and easily writable by AI agents, abstracting away the verbose syntax of the legacy `.fc2` format.
 
 ## Version
-Current version: "1.0"
+Use `fcif_version: "1.0"`. Omitting it defaults to `"1.0"`. The FCIF reader also accepts numeric `1.0` by converting it to a string. Quote version strings in both formats for consistency.
 
 ## File Structure
 
@@ -49,7 +49,7 @@ The campaign type is always `single` (hardcoded by the converter).
 
 Each list defaults to empty when omitted or set to YAML `null`.
 
-Important: any ship or weapon used in the campaign must be either listed here or explicitly allowed with the appropriate SEXP (`allow-ship` or `allow-weapon`) during the campaign; otherwise it will not appear in the game even if it is defined in the mission files. By default, all ships and weapons are unavailable at campaign start.
+List the ships and weapons needed in player loadouts and selection pools here, or grant them in an earlier mission with `allow-ship` or `allow-weapon`. An enemy cruiser needs no player unlock. A recognized ship class can still be unsuitable for the player. The converter warns when a starting ship lacks the `player_ship` flag in the bundled tables.
 
 The campaign loadout check covers Friendly Alpha, Beta, and Gamma wings and their weapons, plus the named player ship and the `additional_ship_choices` and `additional_weapons` fields. The converter tracks earlier grants in campaign order and checks them against each mission's normal advance condition. A required item with only conditional grants produces a warning. A required item with no reachable grant causes conversion to fail. A missing `.fsif` produces a warning for the loadout check. A present file must be readable and parse as a YAML mapping.
 

@@ -2,7 +2,7 @@ import re
 from typing import Set
 from FSIF_to_FS2_Converter import fs_flags_constants
 from common import fs_data
-from common.ship_catalog import class_hint
+from common.ship_catalog import class_hint, player_class_warning
 from .mission_logic import player_arrival_at_launch
 
 try:
@@ -502,9 +502,13 @@ class ShipWingChecksMixin:
             if w_name not in self.allowed_weapons:
                 self.log_error(f"Player setup 'additional_weapons' references unknown weapon '{w_name}'")
                 
-        for choice in setup.additional_ship_choices:
+        for index, choice in enumerate(setup.additional_ship_choices):
             if choice.ship_class not in self.ship_classes:
                 self.log_error(f"Player setup 'additional_ship_choices' references invalid ship class '{choice.ship_class}'. {class_hint(choice.ship_class)}")
+            elif warning := player_class_warning(choice.ship_class):
+                self.log_warning(f"Additional ship choice {index + 1}: {warning}", code="NON_PLAYABLE_SHIP",
+                                 field=f"player_setup.additional_ship_choices[{index}].class",
+                                 subjects=(choice.ship_class,))
 
     def validate_start_ship(self):
         """
@@ -595,6 +599,10 @@ class ShipWingChecksMixin:
                 f"player_setup.start_ship to one of its members."
             )
             return
+
+        if warning := player_class_warning(ship.ship_class):
+            self.log_warning(f"Player start '{start_name}': {warning}", code="NON_PLAYABLE_SHIP",
+                             field="player_setup.start_ship", subjects=(start_name,))
 
         # Wing members have (false) object cues. Only the wing's cue determines
         # whether FSO can create the player before post_process_mission uses it.

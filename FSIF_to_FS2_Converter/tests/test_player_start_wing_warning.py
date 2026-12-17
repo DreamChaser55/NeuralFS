@@ -33,7 +33,7 @@ if str(_repo_root) not in sys.path:
 if str(_parent_dir) not in sys.path:
     sys.path.insert(0, str(_parent_dir))
 
-from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, Weapons, Wing
+from FSIF_to_FS2_Converter.data_models import Mission, MissionInfo, PlayerSetup, Environment, Ship, ShipChoice, Weapons, Wing
 from FSIF_to_FS2_Converter.validator import Validator
 from _fsif_test_helpers import make_valid_mission
 
@@ -44,6 +44,30 @@ _ERROR_FRAGMENT = "Invalid player start ship"
 
 def _make_validator(mission: Mission) -> Validator:
     return Validator(mission, _REPO_ROOT)
+
+
+@pytest.mark.parametrize("role, expected", [
+    ("start", ["player_setup.start_ship"]),
+    ("choice", ["player_setup.additional_ship_choices[0].class"]),
+    ("npc", []),
+    ("fighter", []),
+])
+def test_non_player_class_advisory_is_scoped_to_player_selections(role, expected):
+    mission = make_valid_mission()
+    mission.player_setup.additional_ship_choices = [ShipChoice(**{
+        "class": "Terran NavBuoy" if role == "choice" else "GTF Apollo", "count": 1,
+    })]
+    if role == "start":
+        mission.ships[0].ship_class = "Terran NavBuoy"
+    if role == "npc":
+        npc = _ulysses("Beacon")
+        npc.ship_class = "Terran NavBuoy"
+        mission.ships.append(npc)
+    validator = _make_validator(mission)
+    validator.validate_start_ship()
+    validator.validate_player_setup()
+    assert not validator.errors
+    assert [d.field for d in validator.diagnostics if d.code == "NON_PLAYABLE_SHIP"] == expected
 
 
 def _ulysses(name: str, team: str = "Friendly") -> Ship:
