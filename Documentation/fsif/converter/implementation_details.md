@@ -63,7 +63,7 @@ Subspace missions: Author "subspace" in mission_info.flags to mark a mission as 
 
 Versioning:
 - The writer emits the FS2 format header `$Version: 23.1`. The current runtime verification profile uses FSO 25.0.0.
-- **FSIF input support:** the converter accepts FSIF version `"1.0"` only.
+- The converter accepts FSIF `"1.0"` and `"1.1"`. [FSIF 1.1 features](../authoring-guide.md#optional-fsif-11-features) affect authoring and validation. Both versions use the same FS2 header.
 
 ---
 

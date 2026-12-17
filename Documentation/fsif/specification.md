@@ -1,7 +1,7 @@
 # FSIF Specification
 
 ## Status
-- FSIF version: 1.0 (current)
+- Supported versions are `"1.0"` and `"1.1"`. Both require a quoted version string. See the [migration guide](migration-guide.md).
 - Scope: Field shapes, required/optional keys, defaults, constraints. This is the canonical contract for authoring FSIF.
 - Not in scope: Converter implementation details, extended examples/tutorials, exhaustive FSO operator catalogs.
 - This file is the single source of truth for FSIF. Non-normative details will remain in the Authoring Guide and Converter Implementation Details.

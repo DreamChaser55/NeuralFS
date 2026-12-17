@@ -26,8 +26,8 @@ FSIF is a YAML-based, human-readable, and LLM-friendly representation that abstr
 - Advanced SEXP validation
 
 ## Versions
-- **Current FSIF version**: 1.0
-- **FSIF version support**: the converter accepts FSIF **1.0** only.
+- The converter accepts `fsif_version: "1.0"` and `fsif_version: "1.1"`.
+- Existing 1.0 missions need no migration. Use [FSIF 1.1](../Documentation/fsif/authoring-guide.md#optional-fsif-11-features) for reusable Boolean conditions or validation acknowledgements.
 
 ## Requirements
 - Python 3.9+
