@@ -83,13 +83,10 @@ def atomic_write(destination, text: str):
 
 
 def calculate_briefing_camera_height(delta_x: float, delta_z: float) -> float:
-    """
-    Calculate the height (and effective width) of the FSO briefing camera 
-    given the bounding box dimensions of the briefing icons.
-    
-    The calculation uses a tight bounding box, constrained by the FSO 
-    briefing camera aspect ratio (2.5) and FOV. It ensures a safety 
-    factor of 15% (1.15) and clamps the minimum height to 1000.0.
+    """Return the base height for a top-down bounding box in the XZ plane.
+
+    The mission viewer uses this height directly. Briefing stages also
+    account for the screen space occupied by their icons.
     """
     target_ratio = 2.5
     final_width = max(delta_x, target_ratio * delta_z)

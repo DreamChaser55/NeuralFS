@@ -1,6 +1,6 @@
 import math
 from typing import Optional
-from common.utils import calculate_briefing_camera_height
+from FSIF_to_FS2_Converter.briefing_camera import briefing_camera_position
 from common.text_styling_utils import extract_briefing_style_tags, validate_span_style_tags, has_color_styling_tag
 
 class BriefingChecksMixin:
@@ -116,30 +116,6 @@ class BriefingChecksMixin:
                 "(e.g. '$f{ GTC Fenris $}' for a friendly ship, '$h Rama' for a hostile wing)."
             )
 
-    def _calculate_briefing_camera_width(self, icons) -> float:
-        """
-        Replicate the briefing camera width calculation from MissionLoader.
-
-        Returns the camera Y-height (== camera width) that the converter would
-        automatically assign to a stage containing the given icons.  This is the
-        same value used as the reference distance for the icon proximity check.
-
-        See ``common.utils.calculate_briefing_camera_height`` for the formula.
-
-        Args:
-            icons: Iterable of BriefingIcon objects (must have .map_position as [x, 0, z]).
-
-        Returns:
-            float: The computed camera width (minimum 1000.0).
-        """
-        x_values = [ic.map_position[0] for ic in icons]
-        z_values = [ic.map_position[2] for ic in icons]
-
-        delta_x = max(x_values) - min(x_values)
-        delta_z = max(z_values) - min(z_values)
-
-        return calculate_briefing_camera_height(delta_x, delta_z)
-
     def validate_briefing(self):
         """
         Validate briefing stages and icons.
@@ -205,9 +181,8 @@ class BriefingChecksMixin:
                             )
 
             # Icon proximity check: warn if any two icons are closer than 5% of the camera width.
-            # Camera width calculated here mirrors the calculation in MissionLoader._calculate_briefing_camera.
             if stage.icons and len(stage.icons) >= 2:
-                cam_width = self._calculate_briefing_camera_width(stage.icons)
+                cam_width = (stage.camera_pos or briefing_camera_position(stage.icons))[1]
                 threshold = 0.05 * cam_width
 
                 def _icon_label(ic) -> str:

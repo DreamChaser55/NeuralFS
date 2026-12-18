@@ -1,0 +1,36 @@
+fsif_version: "1.0"
+mission_info:
+  name: Briefing map corners
+  author: NeuralFS
+  description: Inspect large icons at the corners of an off-center map.
+environment:
+  ambient_light_level: [30, 30, 30]
+  background_bitmaps:
+    - {texture: neb02, angles: [0, 2.3, 0]}
+    - {texture: neb12, angles: [0.4, 0.6, 0.1]}
+    - {texture: neb11, angles: [0.8, 1.2, 0.5]}
+player_setup:
+  start_ship: Alpha 1
+entities:
+  ship_templates:
+    player:
+      class: GTF Ulysses
+      team: Friendly
+      weapons: {primary: [Avenger, Avenger], secondary: [MX-50]}
+  wings:
+    - name: Alpha
+      template: player
+      count: 1
+      position: [0, 100, 0]
+      initial_orders: |
+        ( ai-chase-any 89 )
+mission_flow:
+  briefing:
+    stages:
+      - text: "Check all four corners, including the highlighted $f Arcadia station."
+        icons:
+          - {icon_type: Installation, display_class: GTI Arcadia, team: Friendly, map_position: [500, 3000], label: GTI Arcadia, highlighted: true}
+          - {icon_type: Capital Ship, display_class: GTD Orion, team: Friendly, map_position: [7500, 3000], label: GTD Orion}
+          - {icon_type: Freighter Wing (has cargo), display_class: GTFr Poseidon, team: Friendly, map_position: [500, 1000], label: Cargo}
+          - {icon_type: Asteroid Field, team: Unknown, map_position: [4000, 1000], label: Asteroids}
+          - {icon_type: Planet, team: Friendly, map_position: [7500, 1000], label: Vega Prime}

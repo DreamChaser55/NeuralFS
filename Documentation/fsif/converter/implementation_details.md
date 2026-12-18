@@ -347,7 +347,7 @@ The converter checks weapon names and bank types for every ship. When specifying
 
 #### **Briefing Icon Proximity**:
 *   Warns if any two briefing icons in the same stage are closer than **5 % of the auto-computed camera width** for that stage. Icons that close visually overlap, making them hard to distinguish on the briefing map.
-*   Camera width is calculated using the same formula as `MissionLoader._calculate_briefing_camera` (tight bounding box → 2.5 aspect ratio clamp → 15 % safety factor → 1000 m minimum).
+*   The check uses the final briefing camera height as the effective map width, including any extra clearance for icons at the edges.
 *   The warning is advisory and does not abort conversion.
 
 #### **SEXP YAML Scalar Style**:
@@ -383,7 +383,9 @@ For full details on the validator architecture and the complete coverage table, 
 
 ## Briefing emission and normalization
 
-- Briefing camera calculation: The converter computes the tightest axis-aligned bounding box for the icons in the XZ plane, expands it if necessary to meet the 2.5 aspect ratio requirement, and positions the camera at XZ equal to the bounding box center and Y equal to the bounding box width with a 15% safety factor (clamped to a minimum of 1000m), looking directly down.
+The camera starts directly above the center of the icon positions on the XZ plane. Its starting height in meters is `max(1000, 1.15 × max(X span, 2.5 × Z span))`.
+
+FSPort draws icons at fixed sizes. The converter raises the camera enough to fit the bitmaps and leave room above them for labels on the smaller 554 × 230 briefing map at the default icon scale. When the top and bottom need different amounts of space, the camera shifts along Z just enough to keep both in view. This leaves more space between icons on crowded maps. The [edge](../../../tests/fixtures/briefing_edges.fsif) and [corner](../../../tests/fixtures/briefing_corners.fsif) missions exercise both axes.
 
 **Icon type normalization:**
 - Authoring: `icons[*].icon_type` is a canonical string; mission_loader normalizes it to the FS2 numeric `$type` using briefing_icon_types.py.

@@ -20,7 +20,7 @@ from FSIF_to_FS2_Converter.data_models import (
 from FSIF_to_FS2_Converter import briefing_icon_types as brief_types
 from FSIF_to_FS2_Converter.fs_flags_constants import resolve_mission_flag
 from FSIF_to_FS2_Converter.validate_sexp_scalar_styles import load_yaml_with_styles
-from common.utils import calculate_briefing_camera_height
+from FSIF_to_FS2_Converter.briefing_camera import briefing_camera_position
 
 logger = logging.getLogger(__name__)
 
@@ -571,7 +571,8 @@ class MissionLoader:
                  new_icons.append(BriefingIcon(**ic_data))
              st['icons'] = new_icons
 
-             self._calculate_briefing_camera(st, new_icons)
+             st['camera_pos'] = briefing_camera_position(new_icons)
+             st['camera_orient'] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0]
 
         briefing_raw['stages'] = briefing_stages
         briefing = Briefing(**briefing_raw)
@@ -592,40 +593,6 @@ class MissionLoader:
             'debriefing': debriefing,
             'command_briefing': command_briefing
         }
-
-    def _calculate_briefing_camera(self, stage_data: Dict, icons: List[BriefingIcon]):
-         """
-         Calculate the optimal camera position and orientation to view a set of icons.
-         
-         The calculation uses a tight bounding box around all icons, constrained by the FSO briefing camera aspect ratio (2.5) and FOV (45 degrees).
-         
-         Args:
-             stage_data: The briefing stage dictionary to update with 'camera_pos' and 'camera_orient'.
-             icons: List of BriefingIcon objects in this stage.
-         """
-         if icons:
-             # 1. Find the extent of the points (Tight Bounding Box)
-             x_values = [ic.map_position[0] for ic in icons]
-             z_values = [ic.map_position[2] for ic in icons]
-             
-             x_min = min(x_values)
-             x_max = max(x_values)
-             z_min = min(z_values)
-             z_max = max(z_values)
-             
-             delta_x = x_max - x_min
-             delta_z = z_max - z_min
-             
-             center_x = (x_min + x_max) / 2.0
-             center_z = (z_min + z_max) / 2.0
-             
-             cam_h = calculate_briefing_camera_height(delta_x, delta_z)
-             
-             stage_data['camera_pos'] = [center_x, cam_h, center_z]
-             stage_data['camera_orient'] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0]
-         else:
-             stage_data['camera_pos'] = [0.0, 2000.0, 0.0]
-             stage_data['camera_orient'] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0]
 
     def _process_reinforcements(self) -> List[Reinforcement]:
         """

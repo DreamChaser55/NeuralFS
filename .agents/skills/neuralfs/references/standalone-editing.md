@@ -15,7 +15,8 @@ Use `<campaign_folder>/plans/<basename>_implementation_plan.md` for campaign mis
 
 - Implement the approved change. If an engine or format limit calls for a different design, explain it and seek approval for the revised plan. Run the appropriate converter with `--validate-only` before generating game files.
 - For FSIF, check that untouched sections are intact and that entity, event, goal, message, briefing, and debriefing references still resolve. Run all five Gate 3 paths for missions designed from scratch and major edits, or trace only affected paths for localized edits. Run `--validate-only` on any parent FCIF when mission references, goal or event names, FCIF advance conditions, or loadouts are affected. Propose any needed FCIF edits through the same approval gate.
-- For FCIF edits, run Gate 4's cross-mission audit after validation. Run full conversion for the changed source once the applicable checks pass.
+- For FCIF edits, run Gate 4's cross-mission audit after validation.
+- Run full conversion once the applicable checks pass. After generating `.fs2`, [visually check every briefing stage in FSO](../../../../Documentation/fsif/authoring-guide.md#check-briefing-icons-in-fso) for clipped or overlapping icons and labels.
 - After an approved edit, use up to three automatic fix-and-reverify cycles only for converter or validation errors or clear typos within the approved scope. Summarize every fix. Get explicit approval for design, behavior, gameplay, or scope changes and for warning waivers or other tradeoffs that need the author's decision.
 
 For a scoped runtime check, use the fresh pilot chat handoff in the shared reference. Author a `.playtest.yaml` sidecar only within the approved scope. [Scenario authoring format](../../../../Documentation/runtime-playtesting.md#author-a-scenario) Review the flight evidence and keep the same approval gate for any proposed gameplay change.

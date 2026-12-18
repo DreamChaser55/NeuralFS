@@ -338,31 +338,31 @@ mission_flow:
         voice_style_instructions: "Calm, final, authoritative"
         icons:
           - { icon_type: "Capital Ship", team: "Friendly", display_class: "GTD Orion", map_position: [0, -500], label: "Amadeus (Nav Charlie)" }
-          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [-350, -250], label: "Pod Group A" }
-          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [0, -250], label: "Pod Group B" }
-          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [350, -250], label: "Pod Group C" }
-          - { icon_type: "Support Ship", team: "Friendly", display_class: "GTS Centaur", map_position: [-600, -100], label: "Casca" }
+          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [-800, -150], label: "Pod Group A" }
+          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [0, -150], label: "Pod Group B" }
+          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [800, -150], label: "Pod Group C" }
+          - { icon_type: "Support Ship", team: "Friendly", display_class: "GTS Centaur", map_position: [-1200, 250], label: "Casca" }
           - { icon_type: "Waypoint", team: "Unknown", map_position: [0, 800], label: "Nav Bravo" }
       - text: "Alpha wing, your assignment is the pods. Nine of them, three groups. They come out in sequence over the next two minutes. You get them to $y{ Nav Bravo$}.\n\nThe $h{ Ahriman $} is closing. We'll use the $f{ Amadeus$}'s position and turrets to cover the pod corridor for as long as we can.\n\nI would appreciate it if you did not waste time trying to protect this ship. The $f{ Amadeus $} has served her purpose. The people in those pods have not."
         voice_name: "Alnilam"
         voice_style_instructions: "Direct, realistic"
         icons:
-          - { icon_type: "Player Fighter Wing", team: "Friendly", display_class: "GTF Valkyrie", map_position: [0, -100], label: "Alpha Wing", highlighted: true }
+          - { icon_type: "Player Fighter Wing", team: "Friendly", display_class: "GTF Valkyrie", map_position: [0, 0], label: "Alpha Wing", highlighted: true }
           - { icon_type: "Capital Ship", team: "Friendly", display_class: "GTD Orion", map_position: [0, -500], label: "Amadeus" }
-          - { icon_type: "Cruiser", team: "Hostile", display_class: "SC Lilith", map_position: [500, -800], label: "Ahriman (NOT A TARGET)" }
-          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [0, -300], label: "Pod Group A" }
-          - { icon_type: "Bomber Wing", team: "Hostile", display_class: "SB Shaitan", map_position: [800, -700], label: "Brahma ETA 01:30" }
-          - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Scorpion", map_position: [-500, -800], label: "Vishnu ETA 03:00" }
+          - { icon_type: "Cruiser", team: "Hostile", display_class: "SC Lilith", map_position: [150, -900], label: "Ahriman (NOT A TARGET)" }
+          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [-800, -150], label: "Pod Group A" }
+          - { icon_type: "Bomber Wing", team: "Hostile", display_class: "SB Shaitan", map_position: [1550, -750], label: "Brahma ETA 01:30" }
+          - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Scorpion", map_position: [-1550, -900], label: "Vishnu ETA 03:00" }
           - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Scorpion", map_position: [0, 500], label: "Asura Wing" }
       - text: "One final item. I am aware that some of you know what this briefing implies about where I will be during this operation. I want it noted for the log that I consider this the correct decision and that I made it freely. Command will review the documentation.\n\nGood luck. $f{ Amadeus $} out."
         voice_name: "Alnilam"
         voice_style_instructions: "Resolute, concluding"
         icons:
-          - { icon_type: "Player Fighter Wing", team: "Friendly", display_class: "GTF Valkyrie", map_position: [0, -100], label: "Alpha Wing" }
+          - { icon_type: "Player Fighter Wing", team: "Friendly", display_class: "GTF Valkyrie", map_position: [0, 0], label: "Alpha Wing" }
           - { icon_type: "Capital Ship", team: "Friendly", display_class: "GTD Orion", map_position: [0, -500], label: "Amadeus" }
-          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [-100, -300], label: "Pod 1" }
-          - { icon_type: "Freighter (has cargo)", team: "Friendly", display_class: "GTFr Chronos", map_position: [250, -260], label: "Aldrin 4" }
-          - { icon_type: "Cargo", team: "Friendly", display_class: "TAC 1", map_position: [550, -260], label: "Tech Cargo" }
+          - { icon_type: "Transport", team: "Friendly", display_class: "GTEP Hermes", map_position: [-800, -150], label: "Pod 1" }
+          - { icon_type: "Freighter (has cargo)", team: "Friendly", display_class: "GTFr Chronos", map_position: [800, -150], label: "Aldrin 4" }
+          - { icon_type: "Cargo", team: "Friendly", display_class: "TAC 1", map_position: [1500, -150], label: "Tech Cargo" }
           - { icon_type: "Fighter Wing", team: "Hostile", display_class: "SF Dragon", map_position: [0, 900], label: "Bheema Sector" }
 
   debriefing:

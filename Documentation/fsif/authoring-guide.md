@@ -718,7 +718,7 @@ Unless the mission is very short and trivial, you should always author a briefin
 ### Layout
 The briefing room uses a grid on the **XZ plane**.
 - Place icons using 2D coordinates `[x, z]` (e.g. `map_position: [500, 1000]`).
-- The briefing camera is automatically positioned to ensure all icons are in view.
+- The converter frames each stage automatically. Icons and labels keep their screen size as the camera zooms out, so well-separated map coordinates can still produce overlaps.
 
 ### Icons
 - **icon_type**: Must be a canonical string (e.g., "Fighter", "Jump Node", "Waypoint"). See `../FSO and fs2 format/FSO_Tokens_Reference.md` for the full list.
@@ -743,6 +743,18 @@ mission_flow:
 ```
 
 Note: A briefing `"Waypoint"` icon is a schematic-only symbol — it does **not** create a visible in-mission waypoint.
+
+### Check briefing icons in FSO
+
+After conversion, open the current `.fs2` in [FSO with the mission's mods](<../User manuals/Using NeuralFS with Agent Skills.md#play-the-finished-campaign>). Keep this check separate from the automated flight. The pilot's text and marker observations cannot show clipping or overlap.
+
+1. Step through **every** `mission_flow.briefing.stages` entry. Wait for the camera to settle, then inspect the rendered map directly or review a screenshot of that stage. Check both 640×480 and 1024×768 when available.
+2. Match each icon to its intended position and label. Check all four edges and corners, especially around large icons such as `Installation`. Make sure icons, highlights and labels are fully visible and do not obscure neighboring markers or text.
+3. For each issue, record the stage number, resolution and affected icons. Within the approved scope, adjust `map_position` in the FSIF, preserve the intended directions, rerun `--validate-only`, regenerate the mission and inspect the whole stage again. Moving one icon can change the framing of all the others.
+
+For automated screenshots, use a separate FSO preview with automatic launch disabled. In an `On Frame` hook, capture each settled stage with `gr.screenToBlob()` before advancing with `ui.Briefing.callNextMapStage()`. Save the images by stage number and resolution for visual review.
+
+Report which stages and resolutions you inspected. Mark any map you could not see as unverified. Stages that intentionally show no map, such as a red-alert briefing, need no icon check.
 
 ## Fighter and bomber weapon hardpoints
 All available primary and secondary weapon banks (hardpoints) in fighters and bombers must have assigned weapons. The number of entries in `weapons.primary` and `weapons.secondary` must equal the hardpoint count in `\Documentation\FSO and fs2 format\fighter_bomber_hardpoints.md`.

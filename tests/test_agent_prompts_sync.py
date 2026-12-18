@@ -304,13 +304,14 @@ class AgentPromptSyncTests(unittest.TestCase):
             self.assertIn("After the user approves, save the approved plan before editing the source.", prompt)
             self.assertNotIn("may be implemented directly", prompt)
 
-    def test_authors_link_to_scenarios_and_reserve_generated_files_for_diagnosis(self):
+    def test_authors_share_scenario_and_mission_verification_instructions(self):
         for slug, role in (("fsif-fcif-writing-agent", "campaign-writing.md"),
                            ("single-fsif-mission-editing-agent", "standalone-editing.md")):
             for prompt in self.workflow_versions(slug, role, "fsif-fcif.md"):
                 with self.subTest(role=role):
                     self.assertIn(".playtest.yaml", prompt)
                     self.assertIn("Documentation/runtime-playtesting.md#author-a-scenario", prompt)
+                    self.assertIn("visually check every briefing stage in fso", prompt.casefold())
                     self.assertIn("Reserve generated-file inspection for focused post-flight diagnosis.", prompt)
 
     def test_runtime_prompts_use_the_same_preflight_inflight_and_repair_workflow(self):

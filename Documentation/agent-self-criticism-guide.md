@@ -122,6 +122,7 @@ Critique `<basename>_implementation_plan.md` adversarially before authoring or e
      - Escort flag covers mission-critical large ships; HUD directives match important goals.
      - Same star system across missions keeps consistent `suns`, `background_bitmaps`, and `ambient_light_level` palette.
 3. **Final Conversion**: Once `0 Critical` and `0 Major` remain, run full `fsif_to_fs2.py` (without `--validate-only`) to produce `.fs2`.
+4. **Briefing map review.** [Visually check every briefing stage in FSO](fsif/authoring-guide.md#check-briefing-icons-in-fso) after conversion. Check for clipped icons and overlapping labels even if the validator reported no spacing warnings. Report any stage you could not inspect as unverified.
 
 ### Gate 4: FCIF & Cross-Mission Campaign Audit
 1. Run `python FCIF_to_FC2_Converter/fcif_to_fc2.py <file.fcif> --validate-only` and apply the [Gate 4 warning policy](#when-a-warning-is-resolved).
